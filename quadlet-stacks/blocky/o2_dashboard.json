@@ -1,0 +1,1494 @@
+{
+    "version": 8,
+    "dashboardId": "blocky-dns-metrics",
+    "title": "Blocky DNS",
+    "description": "Blocky DNS resolver and ad-blocker metrics",
+    "role": "",
+    "created": "2026-02-23T02:16:41.292Z",
+    "tabs": [
+        {
+            "tabId": "default",
+            "name": "Default",
+            "panels": [
+                {
+                    "id": "Panel_blocky_state",
+                    "type": "metric",
+                    "title": "State",
+                    "description": "Current service state",
+                    "config": {
+                        "show_legends": false,
+                        "legends_position": null,
+                        "unit": "none",
+                        "decimals": 0,
+                        "base_map": null,
+                        "map_view": null,
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "color": {
+                            "mode": "palette-classic",
+                            "fixedColor": [],
+                            "seriesBy": "last"
+                        },
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "sum(up{job=\"blocky\"})",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "State",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 0,
+                        "y": 0,
+                        "w": 48,
+                        "h": 8,
+                        "i": 1
+                    },
+                    "htmlContent": "",
+                    "markdownContent": ""
+                },
+                {
+                    "id": "Panel_blocky_blocking",
+                    "type": "metric",
+                    "title": "Blocking",
+                    "description": "Is blocking enabled?",
+                    "config": {
+                        "show_legends": false,
+                        "legends_position": null,
+                        "unit": "none",
+                        "decimals": 0,
+                        "base_map": null,
+                        "map_view": null,
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "color": {
+                            "mode": "palette-classic",
+                            "fixedColor": [],
+                            "seriesBy": "last"
+                        },
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "blocky_blocking_enabled",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "Blocking",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 48,
+                        "y": 0,
+                        "w": 48,
+                        "h": 8,
+                        "i": 2
+                    },
+                    "htmlContent": "",
+                    "markdownContent": ""
+                },
+                {
+                    "id": "Panel_blocky_avg_response",
+                    "type": "metric",
+                    "title": "Avg Response Time",
+                    "description": "Average query response time for all query types",
+                    "config": {
+                        "show_legends": false,
+                        "legends_position": null,
+                        "unit": "seconds",
+                        "decimals": 3,
+                        "base_map": null,
+                        "map_view": null,
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "color": {
+                            "mode": "palette-classic",
+                            "fixedColor": [],
+                            "seriesBy": "last"
+                        },
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "sum(rate(blocky_request_duration_seconds_sum[5m])) / sum(rate(blocky_request_duration_seconds_count[5m]))",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "Avg Response Time",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 96,
+                        "y": 0,
+                        "w": 48,
+                        "h": 8,
+                        "i": 3
+                    },
+                    "htmlContent": "",
+                    "markdownContent": ""
+                },
+                {
+                    "id": "Panel_blocky_queries_blocked_pct",
+                    "type": "metric",
+                    "title": "Queries Blocked %",
+                    "description": "Percentage of blocked queries",
+                    "config": {
+                        "show_legends": false,
+                        "legends_position": null,
+                        "unit": "percent",
+                        "decimals": 2,
+                        "base_map": null,
+                        "map_view": null,
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "color": {
+                            "mode": "palette-classic",
+                            "fixedColor": [],
+                            "seriesBy": "last"
+                        },
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "sum(increase(blocky_response_total{response_type=\"BLOCKED\"}[1h])) / sum(increase(blocky_query_total[1h])) * 100",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "Blocked %",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "min": 0,
+                                "max": 100,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 144,
+                        "y": 0,
+                        "w": 48,
+                        "h": 8,
+                        "i": 4
+                    },
+                    "htmlContent": "",
+                    "markdownContent": ""
+                },
+                {
+                    "id": "Panel_blocky_query_count",
+                    "type": "metric",
+                    "title": "Query Count Total",
+                    "description": "Number of all queries in the selected time range",
+                    "config": {
+                        "show_legends": false,
+                        "legends_position": null,
+                        "unit": "none",
+                        "decimals": 0,
+                        "base_map": null,
+                        "map_view": null,
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "color": {
+                            "mode": "palette-classic",
+                            "fixedColor": [],
+                            "seriesBy": "last"
+                        },
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "ceil(sum(increase(blocky_query_total[1h])))",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "Total Queries",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 0,
+                        "y": 8,
+                        "w": 48,
+                        "h": 8,
+                        "i": 5
+                    },
+                    "htmlContent": "",
+                    "markdownContent": ""
+                },
+                {
+                    "id": "Panel_blocky_denylist_entries",
+                    "type": "metric",
+                    "title": "Denylist Entries",
+                    "description": "Number of denylist entries",
+                    "config": {
+                        "show_legends": false,
+                        "legends_position": null,
+                        "unit": "none",
+                        "decimals": 0,
+                        "base_map": null,
+                        "map_view": null,
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "color": {
+                            "mode": "palette-classic",
+                            "fixedColor": [],
+                            "seriesBy": "last"
+                        },
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "sum(blocky_denylist_cache_entries) or sum(blocky_denylist_cache)",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "Denylist Entries",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 48,
+                        "y": 8,
+                        "w": 48,
+                        "h": 8,
+                        "i": 6
+                    },
+                    "htmlContent": "",
+                    "markdownContent": ""
+                },
+                {
+                    "id": "Panel_blocky_cache_entries",
+                    "type": "metric",
+                    "title": "Cache Entries",
+                    "description": "Number of entries in the DNS cache",
+                    "config": {
+                        "show_legends": false,
+                        "legends_position": null,
+                        "unit": "none",
+                        "decimals": 0,
+                        "base_map": null,
+                        "map_view": null,
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "color": {
+                            "mode": "palette-classic",
+                            "fixedColor": [],
+                            "seriesBy": "last"
+                        },
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "sum(blocky_cache_entries) or sum(blocky_cache_entry_count)",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "Cache Entries",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 96,
+                        "y": 8,
+                        "w": 48,
+                        "h": 8,
+                        "i": 7
+                    },
+                    "htmlContent": "",
+                    "markdownContent": ""
+                },
+                {
+                    "id": "Panel_blocky_cache_hit_ratio",
+                    "type": "metric",
+                    "title": "Cache Hit/Miss Ratio",
+                    "description": "100% means all queries answered from cache; 0% means all resolved upstream",
+                    "config": {
+                        "show_legends": false,
+                        "legends_position": null,
+                        "unit": "percent",
+                        "decimals": 1,
+                        "base_map": null,
+                        "map_view": null,
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "color": {
+                            "mode": "palette-classic",
+                            "fixedColor": [],
+                            "seriesBy": "last"
+                        },
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "sum(increase(blocky_cache_hits_total[1h])) / (sum(increase(blocky_cache_hits_total[1h])) + sum(increase(blocky_cache_misses_total[1h]))) * 100",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "Cache Hit %",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "min": 0,
+                                "max": 100,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 144,
+                        "y": 8,
+                        "w": 48,
+                        "h": 8,
+                        "i": 8
+                    },
+                    "htmlContent": "",
+                    "markdownContent": ""
+                },
+                {
+                    "id": "Panel_blocky_error_count",
+                    "type": "metric",
+                    "title": "Error Count",
+                    "description": "Number of errors that occurred",
+                    "config": {
+                        "show_legends": false,
+                        "legends_position": null,
+                        "unit": "none",
+                        "decimals": 0,
+                        "base_map": null,
+                        "map_view": null,
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "color": {
+                            "mode": "palette-classic",
+                            "fixedColor": [],
+                            "seriesBy": "last"
+                        },
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "sum(increase(blocky_error_total[1h]))",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "Errors",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 0,
+                        "y": 16,
+                        "w": 48,
+                        "h": 8,
+                        "i": 9
+                    },
+                    "htmlContent": "",
+                    "markdownContent": ""
+                },
+                {
+                    "id": "Panel_blocky_prefetch_count",
+                    "type": "metric",
+                    "title": "Prefetch Count",
+                    "description": "Amount of performed DNS queries to prefetch cached entries",
+                    "config": {
+                        "show_legends": false,
+                        "legends_position": null,
+                        "unit": "none",
+                        "decimals": 0,
+                        "base_map": null,
+                        "map_view": null,
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "color": {
+                            "mode": "palette-classic",
+                            "fixedColor": [],
+                            "seriesBy": "last"
+                        },
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "ceil(sum(increase(blocky_prefetches_total[1h])) or sum(increase(blocky_prefetch_count[1h])))",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "Prefetches",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 48,
+                        "y": 16,
+                        "w": 48,
+                        "h": 8,
+                        "i": 10
+                    },
+                    "htmlContent": "",
+                    "markdownContent": ""
+                },
+                {
+                    "id": "Panel_blocky_prefetch_hit_ratio",
+                    "type": "metric",
+                    "title": "Prefetch Hit Ratio",
+                    "description": "How many cache hits were served from prefetched entries",
+                    "config": {
+                        "show_legends": false,
+                        "legends_position": null,
+                        "unit": "percent",
+                        "decimals": 1,
+                        "base_map": null,
+                        "map_view": null,
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "color": {
+                            "mode": "palette-classic",
+                            "fixedColor": [],
+                            "seriesBy": "last"
+                        },
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "sum(increase(blocky_prefetch_hits_total[1h])) / sum(increase(blocky_cache_hits_total[1h])) * 100",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "Prefetch Hit %",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "min": 0,
+                                "max": 100,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 96,
+                        "y": 16,
+                        "w": 48,
+                        "h": 8,
+                        "i": 11
+                    },
+                    "htmlContent": "",
+                    "markdownContent": ""
+                },
+                {
+                    "id": "Panel_blocky_last_list_refresh",
+                    "type": "metric",
+                    "title": "Last List Refresh",
+                    "description": "Time since last blocklist refresh",
+                    "config": {
+                        "show_legends": false,
+                        "legends_position": null,
+                        "unit": "seconds",
+                        "decimals": 0,
+                        "base_map": null,
+                        "map_view": null,
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "color": {
+                            "mode": "palette-classic",
+                            "fixedColor": [],
+                            "seriesBy": "last"
+                        },
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "sum(time() - blocky_last_list_group_refresh_timestamp_seconds)",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "Last Refresh",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 144,
+                        "y": 16,
+                        "w": 48,
+                        "h": 8,
+                        "i": 12
+                    },
+                    "htmlContent": "",
+                    "markdownContent": ""
+                },
+                {
+                    "id": "Panel_blocky_request_rate",
+                    "type": "line",
+                    "title": "Request Rate",
+                    "description": "DNS queries per minute",
+                    "config": {
+                        "show_legends": true,
+                        "legends_position": "bottom",
+                        "unit": "none",
+                        "decimals": 1,
+                        "line_thickness": 1.5,
+                        "step_value": "0",
+                        "top_results_others": false,
+                        "axis_border_show": true,
+                        "label_option": {
+                            "rotate": 0
+                        },
+                        "show_symbol": false,
+                        "line_interpolation": "smooth",
+                        "legend_width": {
+                            "unit": "px"
+                        },
+                        "base_map": null,
+                        "map_view": null,
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "color": {
+                            "mode": "palette-classic",
+                            "fixedColor": [],
+                            "seriesBy": "last"
+                        },
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "sum(rate(blocky_query_total[5m])) * 60",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "Queries/min",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 0,
+                        "y": 24,
+                        "w": 192,
+                        "h": 18,
+                        "i": 13
+                    },
+                    "htmlContent": "",
+                    "markdownContent": ""
+                },
+                {
+                    "id": "Panel_blocky_request_rate_client",
+                    "type": "line",
+                    "title": "Request Rate per Client",
+                    "description": "DNS query rate broken down by client IP",
+                    "config": {
+                        "show_legends": true,
+                        "legends_position": "bottom",
+                        "unit": "none",
+                        "decimals": 1,
+                        "line_thickness": 1.5,
+                        "step_value": "0",
+                        "top_results_others": false,
+                        "axis_border_show": true,
+                        "label_option": {
+                            "rotate": 0
+                        },
+                        "show_symbol": false,
+                        "line_interpolation": "smooth",
+                        "legend_width": {
+                            "unit": "px"
+                        },
+                        "base_map": null,
+                        "map_view": null,
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "color": {
+                            "mode": "palette-classic",
+                            "fixedColor": [],
+                            "seriesBy": "last"
+                        },
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "sum by (client) (rate(blocky_query_total[5m])) * 60",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "{client}",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 0,
+                        "y": 42,
+                        "w": 192,
+                        "h": 18,
+                        "i": 14
+                    },
+                    "htmlContent": "",
+                    "markdownContent": ""
+                },
+                {
+                    "id": "Panel_blocky_response_type_ts",
+                    "type": "line",
+                    "title": "Response Type Over Time",
+                    "description": "Rate of each response type (BLOCKED, CACHED, RESOLVED, etc.) over time",
+                    "config": {
+                        "show_legends": true,
+                        "legends_position": "bottom",
+                        "unit": "none",
+                        "decimals": 1,
+                        "line_thickness": 1.5,
+                        "step_value": "0",
+                        "top_results_others": false,
+                        "axis_border_show": true,
+                        "label_option": {
+                            "rotate": 0
+                        },
+                        "show_symbol": false,
+                        "line_interpolation": "smooth",
+                        "legend_width": {
+                            "unit": "px"
+                        },
+                        "base_map": null,
+                        "map_view": null,
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "color": {
+                            "mode": "palette-classic",
+                            "fixedColor": [],
+                            "seriesBy": "last"
+                        },
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "sum by (response_type) (rate(blocky_response_total[5m])) * 60",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "{response_type}",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 0,
+                        "y": 60,
+                        "w": 192,
+                        "h": 18,
+                        "i": 15
+                    },
+                    "htmlContent": "",
+                    "markdownContent": ""
+                },
+                {
+                    "id": "Panel_blocky_query_by_type",
+                    "type": "pie",
+                    "title": "Query by Type",
+                    "description": "DNS query type distribution (A, AAAA, CNAME, etc.)",
+                    "config": {
+                        "show_legends": true,
+                        "legends_position": "right",
+                        "unit": "none",
+                        "decimals": 0,
+                        "base_map": null,
+                        "map_view": null,
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "color": {
+                            "mode": "palette-classic",
+                            "fixedColor": [],
+                            "seriesBy": "last"
+                        },
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "sort_desc(sum by (type) (ceil(increase(blocky_query_total[1h]))))",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "{type}",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 0,
+                        "y": 78,
+                        "w": 96,
+                        "h": 18,
+                        "i": 16
+                    },
+                    "htmlContent": "",
+                    "markdownContent": ""
+                },
+                {
+                    "id": "Panel_blocky_query_per_client",
+                    "type": "pie",
+                    "title": "Query per Client",
+                    "description": "Query count distribution by client",
+                    "config": {
+                        "show_legends": true,
+                        "legends_position": "right",
+                        "unit": "none",
+                        "decimals": 0,
+                        "base_map": null,
+                        "map_view": null,
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "color": {
+                            "mode": "palette-classic",
+                            "fixedColor": [],
+                            "seriesBy": "last"
+                        },
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "sort_desc(sum by (client) (ceil(increase(blocky_query_total[1h]))))",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "{client}",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 96,
+                        "y": 78,
+                        "w": 96,
+                        "h": 18,
+                        "i": 17
+                    },
+                    "htmlContent": "",
+                    "markdownContent": ""
+                },
+                {
+                    "id": "Panel_blocky_response_type_pie",
+                    "type": "pie",
+                    "title": "Response Type",
+                    "description": "Breakdown of response types (BLOCKED, CACHED, RESOLVED, etc.)",
+                    "config": {
+                        "show_legends": true,
+                        "legends_position": "right",
+                        "unit": "none",
+                        "decimals": 0,
+                        "base_map": null,
+                        "map_view": null,
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "color": {
+                            "mode": "palette-classic",
+                            "fixedColor": [],
+                            "seriesBy": "last"
+                        },
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "sort_desc(sum by (response_type) (ceil(increase(blocky_response_total[1h]))))",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "{response_type}",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 0,
+                        "y": 96,
+                        "w": 96,
+                        "h": 18,
+                        "i": 18
+                    },
+                    "htmlContent": "",
+                    "markdownContent": ""
+                },
+                {
+                    "id": "Panel_blocky_response_reasons",
+                    "type": "pie",
+                    "title": "Response Reasons",
+                    "description": "Breakdown of response reasons",
+                    "config": {
+                        "show_legends": true,
+                        "legends_position": "right",
+                        "unit": "none",
+                        "decimals": 0,
+                        "base_map": null,
+                        "map_view": null,
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "color": {
+                            "mode": "palette-classic",
+                            "fixedColor": [],
+                            "seriesBy": "last"
+                        },
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "sort_desc(sum by (reason) (ceil(increase(blocky_response_total[1h]))))",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "{reason}",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 96,
+                        "y": 96,
+                        "w": 96,
+                        "h": 18,
+                        "i": 19
+                    },
+                    "htmlContent": "",
+                    "markdownContent": ""
+                },
+                {
+                    "id": "Panel_blocky_response_status",
+                    "type": "pie",
+                    "title": "Response Status",
+                    "description": "DNS response codes (NOERROR, NXDOMAIN, etc.)",
+                    "config": {
+                        "show_legends": true,
+                        "legends_position": "right",
+                        "unit": "none",
+                        "decimals": 0,
+                        "base_map": null,
+                        "map_view": null,
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "color": {
+                            "mode": "palette-classic",
+                            "fixedColor": [],
+                            "seriesBy": "last"
+                        },
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "sort_desc(sum by (response_code) (ceil(increase(blocky_response_total[1h]))))",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "{response_code}",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 0,
+                        "y": 114,
+                        "w": 96,
+                        "h": 18,
+                        "i": 20
+                    },
+                    "htmlContent": "",
+                    "markdownContent": ""
+                },
+                {
+                    "id": "Panel_blocky_denylist_by_group",
+                    "type": "pie",
+                    "title": "Denylist by Group",
+                    "description": "Number of blocked entries per denylist group",
+                    "config": {
+                        "show_legends": true,
+                        "legends_position": "right",
+                        "unit": "none",
+                        "decimals": 0,
+                        "base_map": null,
+                        "map_view": null,
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "color": {
+                            "mode": "palette-classic",
+                            "fixedColor": [],
+                            "seriesBy": "last"
+                        },
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "topk(10, blocky_denylist_cache_entries) by (group)",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "{group}",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 96,
+                        "y": 114,
+                        "w": 96,
+                        "h": 18,
+                        "i": 21
+                    },
+                    "htmlContent": "",
+                    "markdownContent": ""
+                }
+            ]
+        }
+    ],
+    "variables": {
+        "list": [],
+        "showDynamicFilters": true
+    },
+    "defaultDatetimeDuration": {
+        "type": "relative",
+        "relativeTimePeriod": "3h"
+    }
+}

@@ -1,0 +1,89 @@
+{
+  "name": "warning-error-logs",
+  "org_id": "default",
+  "stream_type": "logs",
+  "stream_name": "logs",
+  "is_real_time": true,
+  "description": "Alert on warning or error level log entries from all containers",
+  "enabled": true,
+  "query_condition": {
+    "type": "custom",
+    "conditions": {
+      "version": 2,
+      "conditions": {
+        "filterType": "group",
+        "logicalOperator": "OR",
+        "conditions": [
+          {
+            "filterType": "condition",
+            "column": "level",
+            "operator": "=",
+            "value": "warn",
+            "logicalOperator": "OR"
+          },
+          {
+            "filterType": "condition",
+            "column": "level",
+            "operator": "=",
+            "value": "warning",
+            "logicalOperator": "OR"
+          },
+          {
+            "filterType": "condition",
+            "column": "level",
+            "operator": "=",
+            "value": "err",
+            "logicalOperator": "OR"
+          },
+          {
+            "filterType": "condition",
+            "column": "level",
+            "operator": "=",
+            "value": "crit",
+            "logicalOperator": "OR"
+          },
+          {
+            "filterType": "condition",
+            "column": "level",
+            "operator": "=",
+            "value": "alert",
+            "logicalOperator": "OR"
+          },
+          {
+            "filterType": "condition",
+            "column": "level",
+            "operator": "=",
+            "value": "emerg",
+            "logicalOperator": "OR"
+          }
+        ]
+      }
+    },
+    "sql": null,
+    "promql": null,
+    "promql_condition": null,
+    "aggregation": null,
+    "vrl_function": null,
+    "search_event_type": null,
+    "multi_time_range": []
+  },
+  "trigger_condition": {
+    "period": 10,
+    "operator": ">=",
+    "threshold": 1,
+    "frequency": 1,
+    "cron": "",
+    "frequency_type": "minutes",
+    "silence": 600,
+    "timezone": "UTC",
+    "tolerance_in_secs": null,
+    "align_time": true
+  },
+  "destinations": [
+    "ntfy-alert-destination"
+  ],
+  "context_attributes": {},
+  "row_template": "• [{level}] {container_name}: {body}",
+  "row_template_type": "String",
+  "tz_offset": 0
+}

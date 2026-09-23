@@ -1,0 +1,13 @@
+# Nix build artifacts
+result
+result-*
+
+# Direnv & environment
+.direnv
+.envrc
+
+# Temporary & editor files
+*.bak
+*.swp
+DEBUG_*
+*._nix

@@ -1,0 +1,18 @@
+{
+  global = {
+    # <https://www.robustperception.io/what-range-should-i-use-with-rate/>
+    # Some graphs use rate[1m], so default to 15s scrape interval.
+    scrape_interval = "15s";
+    scrape_timeout = "10s";
+    evaluation_interval = "15s";
+  };
+  scrape_configs = [
+    # {
+    #   job_name = "prometheus";
+    #   honor_timestamps = true;
+    #   metrics_path = "/metrics";
+    #   scheme = "http";
+    #   static_configs = [{targets = ["localhost:9090"];}];
+    # }
+  ];
+}

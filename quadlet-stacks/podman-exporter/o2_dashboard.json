@@ -1,0 +1,743 @@
+{
+    "version": 8,
+    "dashboardId": "podman",
+    "title": "Podman Container Metrics",
+    "description": "",
+    "role": "",
+    "owner": "",
+    "created": "2025-04-01T05:01:07.176Z",
+    "tabs": [
+        {
+            "tabId": "default",
+            "name": "Default",
+            "panels": [
+                {
+                    "id": "Panel_ID1601410",
+                    "type": "line",
+                    "title": "CPU Utilization by Container",
+                    "description": "",
+                    "config": {
+                        "show_legends": true,
+                        "legends_position": "bottom",
+                        "unit": "percent",
+                        "decimals": 0,
+                        "line_thickness": 1.5,
+                        "step_value": "0",
+                        "top_results_others": false,
+                        "axis_border_show": true,
+                        "label_option": {
+                            "rotate": 0
+                        },
+                        "show_symbol": true,
+                        "line_interpolation": "smooth",
+                        "legend_width": {
+                            "unit": "px"
+                        },
+                        "base_map": {
+                            "type": "osm"
+                        },
+                        "map_type": {
+                            "type": "world"
+                        },
+                        "map_view": {
+                            "zoom": 1,
+                            "lat": 0,
+                            "lng": 0
+                        },
+                        "map_symbol_style": {
+                            "size": "by Value",
+                            "size_by_value": {
+                                "min": 1,
+                                "max": 100
+                            },
+                            "size_fixed": 2
+                        },
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "color": {
+                            "mode": "palette-classic",
+                            "fixedColor": [],
+                            "seriesBy": "last"
+                        },
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "rate(podman_container_cpu_seconds_total{}[5m]) * on(id) group_left(name) podman_container_info * 100",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "container_cpu_usage_total",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "{name}",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "min": 0,
+                                "max": 100,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 0,
+                        "y": 0,
+                        "w": 96,
+                        "h": 16,
+                        "i": 1,
+                        "moved": false
+                    },
+                    "htmlContent": "",
+                    "markdownContent": "",
+                    "customChartContent": " // To know more about ECharts , \n// visit: https://echarts.apache.org/examples/en/index.html \n// Example: https://echarts.apache.org/examples/en/editor.html?c=line-simple \n// Define your ECharts 'option' here. \n// 'data' variable is available for use and contains the response data from the search result and it is an array.\noption = {  \n \n};\n  "
+                },
+                {
+                    "id": "Panel_ID9939510",
+                    "type": "line",
+                    "title": "Memory Usage by Container",
+                    "description": "",
+                    "config": {
+                        "show_legends": true,
+                        "legends_position": null,
+                        "unit": "bytes",
+                        "decimals": 0,
+                        "line_thickness": 1.5,
+                        "step_value": "0",
+                        "top_results_others": false,
+                        "axis_border_show": true,
+                        "label_option": {
+                            "rotate": 0
+                        },
+                        "show_symbol": true,
+                        "line_interpolation": "linear",
+                        "legend_width": {
+                            "unit": "px"
+                        },
+                        "base_map": {
+                            "type": "osm"
+                        },
+                        "map_type": {
+                            "type": "world"
+                        },
+                        "map_view": {
+                            "zoom": 1,
+                            "lat": 0,
+                            "lng": 0
+                        },
+                        "map_symbol_style": {
+                            "size": "by Value",
+                            "size_by_value": {
+                                "min": 1,
+                                "max": 100
+                            },
+                            "size_fixed": 2
+                        },
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "color": {
+                            "mode": "palette-classic-by-series",
+                            "fixedColor": [
+                                "#53ca53"
+                            ],
+                            "seriesBy": "last"
+                        },
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "podman_container_mem_usage_bytes{} * on(id) group_left(name) podman_container_info",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "container_blockio_io_service_bytes_recursive",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "{name}",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "min": 0,
+                                "max": 100,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 96,
+                        "y": 0,
+                        "w": 96,
+                        "h": 16,
+                        "i": 2,
+                        "moved": false
+                    },
+                    "htmlContent": "",
+                    "markdownContent": "",
+                    "customChartContent": " // To know more about ECharts , \n// visit: https://echarts.apache.org/examples/en/index.html \n// Example: https://echarts.apache.org/examples/en/editor.html?c=line-simple \n// Define your ECharts 'option' here. \n// 'data' variable is available for use and contains the response data from the search result and it is an array.\noption = {  \n \n};\n  "
+                },
+                {
+                    "id": "Panel_ID9443110",
+                    "type": "line",
+                    "title": "Network Input by Container",
+                    "description": "",
+                    "config": {
+                        "show_legends": true,
+                        "legends_position": null,
+                        "unit": "nanoseconds",
+                        "decimals": 2,
+                        "line_thickness": 1.5,
+                        "step_value": "0",
+                        "top_results_others": false,
+                        "axis_width": 80,
+                        "axis_border_show": true,
+                        "label_option": {
+                            "rotate": 0
+                        },
+                        "show_symbol": true,
+                        "line_interpolation": "smooth",
+                        "legend_width": {
+                            "unit": "px"
+                        },
+                        "base_map": {
+                            "type": "osm"
+                        },
+                        "map_type": {
+                            "type": "world"
+                        },
+                        "map_view": {
+                            "zoom": 1,
+                            "lat": 0,
+                            "lng": 0
+                        },
+                        "map_symbol_style": {
+                            "size": "by Value",
+                            "size_by_value": {
+                                "min": 1,
+                                "max": 100
+                            },
+                            "size_fixed": 2
+                        },
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "color": {
+                            "mode": "palette-classic-by-series",
+                            "fixedColor": [
+                                "#53ca53"
+                            ],
+                            "seriesBy": "last"
+                        },
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "rate(podman_container_net_input_total{}[5m]) * on(id) group_left(name) podman_container_info",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "container_blockio_io_service_bytes_recursive",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "{name}",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "min": 0,
+                                "max": 100,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 0,
+                        "y": 16,
+                        "w": 96,
+                        "h": 16,
+                        "i": 3,
+                        "moved": false
+                    },
+                    "htmlContent": "",
+                    "markdownContent": "",
+                    "customChartContent": " // To know more about ECharts , \n// visit: https://echarts.apache.org/examples/en/index.html \n// Example: https://echarts.apache.org/examples/en/editor.html?c=line-simple \n// Define your ECharts 'option' here. \n// 'data' variable is available for use and contains the response data from the search result and it is an array.\noption = {  \n \n};\n  "
+                },
+                {
+                    "id": "Panel_ID8611010",
+                    "type": "line",
+                    "title": "Network Output by Container",
+                    "description": "",
+                    "config": {
+                        "show_legends": true,
+                        "legends_position": "right",
+                        "unit": "bytes",
+                        "decimals": 2,
+                        "line_thickness": 1.5,
+                        "step_value": "0",
+                        "top_results_others": false,
+                        "axis_border_show": true,
+                        "label_option": {
+                            "rotate": 0
+                        },
+                        "show_symbol": true,
+                        "line_interpolation": "smooth",
+                        "legend_width": {
+                            "unit": "px"
+                        },
+                        "base_map": {
+                            "type": "osm"
+                        },
+                        "map_type": {
+                            "type": "world"
+                        },
+                        "map_view": {
+                            "zoom": 1,
+                            "lat": 0,
+                            "lng": 0
+                        },
+                        "map_symbol_style": {
+                            "size": "by Value",
+                            "size_by_value": {
+                                "min": 1,
+                                "max": 100
+                            },
+                            "size_fixed": 2
+                        },
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "color": {
+                            "mode": "palette-classic-by-series",
+                            "fixedColor": [
+                                "#53ca53"
+                            ],
+                            "seriesBy": "last"
+                        },
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "rate(podman_container_net_output_total{}[5m]) * on(id) group_left(name) podman_container_info",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "container_blockio_io_service_bytes_recursive",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "{name}",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "min": 0,
+                                "max": 100,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 96,
+                        "y": 16,
+                        "w": 96,
+                        "h": 16,
+                        "i": 4,
+                        "moved": false
+                    },
+                    "htmlContent": "",
+                    "markdownContent": "",
+                    "customChartContent": " // To know more about ECharts , \n// visit: https://echarts.apache.org/examples/en/index.html \n// Example: https://echarts.apache.org/examples/en/editor.html?c=line-simple \n// Define your ECharts 'option' here. \n// 'data' variable is available for use and contains the response data from the search result and it is an array.\noption = {  \n \n};\n  "
+                },
+                {
+                    "id": "Panel_ID4277610",
+                    "type": "line",
+                    "title": "Block I/O Input by Container",
+                    "description": "",
+                    "config": {
+                        "show_legends": true,
+                        "legends_position": null,
+                        "unit": "bytes",
+                        "decimals": 2,
+                        "line_thickness": 1.5,
+                        "step_value": "0",
+                        "top_results_others": false,
+                        "axis_width": 80,
+                        "axis_border_show": true,
+                        "label_option": {
+                            "rotate": 0
+                        },
+                        "show_symbol": true,
+                        "line_interpolation": "smooth",
+                        "legend_width": {
+                            "unit": "px"
+                        },
+                        "base_map": {
+                            "type": "osm"
+                        },
+                        "map_type": {
+                            "type": "world"
+                        },
+                        "map_view": {
+                            "zoom": 1,
+                            "lat": 0,
+                            "lng": 0
+                        },
+                        "map_symbol_style": {
+                            "size": "by Value",
+                            "size_by_value": {
+                                "min": 1,
+                                "max": 100
+                            },
+                            "size_fixed": 2
+                        },
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "color": {
+                            "mode": "palette-classic",
+                            "fixedColor": [],
+                            "seriesBy": "last"
+                        },
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "rate(podman_container_block_input_total{}[5m]) * on(id) group_left(name) podman_container_info",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "container_blockio_io_service_bytes_recursive",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "{name}",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "min": 0,
+                                "max": 100,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 0,
+                        "y": 32,
+                        "w": 64,
+                        "h": 16,
+                        "i": 5,
+                        "moved": false
+                    },
+                    "htmlContent": "",
+                    "markdownContent": "",
+                    "customChartContent": " // To know more about ECharts , \n// visit: https://echarts.apache.org/examples/en/index.html \n// Example: https://echarts.apache.org/examples/en/editor.html?c=line-simple \n// Define your ECharts 'option' here. \n// 'data' variable is available for use and contains the response data from the search result and it is an array.\noption = {  \n \n};\n  "
+                },
+                {
+                    "id": "Panel_ID8721610",
+                    "type": "line",
+                    "title": "Block I/O Output by Container",
+                    "description": "",
+                    "config": {
+                        "show_legends": true,
+                        "legends_position": null,
+                        "unit": "bytes",
+                        "decimals": 2,
+                        "line_thickness": 1.5,
+                        "step_value": "0",
+                        "top_results_others": false,
+                        "axis_width": 80,
+                        "axis_border_show": true,
+                        "label_option": {
+                            "rotate": 0
+                        },
+                        "show_symbol": true,
+                        "line_interpolation": "smooth",
+                        "legend_width": {
+                            "unit": "px"
+                        },
+                        "base_map": {
+                            "type": "osm"
+                        },
+                        "map_type": {
+                            "type": "world"
+                        },
+                        "map_view": {
+                            "zoom": 1,
+                            "lat": 0,
+                            "lng": 0
+                        },
+                        "map_symbol_style": {
+                            "size": "by Value",
+                            "size_by_value": {
+                                "min": 1,
+                                "max": 100
+                            },
+                            "size_fixed": 2
+                        },
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "color": {
+                            "mode": "palette-classic",
+                            "fixedColor": [],
+                            "seriesBy": "last"
+                        },
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "rate(podman_container_block_output_total{}[5m]) * on(id) group_left(name) podman_container_info",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "container_blockio_io_service_bytes_recursive",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "{name}",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "min": 0,
+                                "max": 100,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 64,
+                        "y": 32,
+                        "w": 64,
+                        "h": 16,
+                        "i": 6,
+                        "moved": false
+                    },
+                    "htmlContent": "",
+                    "markdownContent": "",
+                    "customChartContent": " // To know more about ECharts , \n// visit: https://echarts.apache.org/examples/en/index.html \n// Example: https://echarts.apache.org/examples/en/editor.html?c=line-simple \n// Define your ECharts 'option' here. \n// 'data' variable is available for use and contains the response data from the search result and it is an array.\noption = {  \n \n};\n  "
+                },
+                {
+                    "id": "Panel_ID4601010",
+                    "type": "line",
+                    "title": "Container States",
+                    "description": "",
+                    "config": {
+                        "show_legends": true,
+                        "legends_position": null,
+                        "unit": "bytes",
+                        "decimals": 2,
+                        "line_thickness": 1.5,
+                        "step_value": "0",
+                        "top_results_others": false,
+                        "axis_border_show": true,
+                        "label_option": {
+                            "rotate": 0
+                        },
+                        "show_symbol": true,
+                        "line_interpolation": "smooth",
+                        "legend_width": {
+                            "unit": "px"
+                        },
+                        "base_map": {
+                            "type": "osm"
+                        },
+                        "map_type": {
+                            "type": "world"
+                        },
+                        "map_view": {
+                            "zoom": 1,
+                            "lat": 0,
+                            "lng": 0
+                        },
+                        "map_symbol_style": {
+                            "size": "by Value",
+                            "size_by_value": {
+                                "min": 1,
+                                "max": 100
+                            },
+                            "size_fixed": 2
+                        },
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "color": {
+                            "mode": "palette-classic-by-series",
+                            "fixedColor": [
+                                "#53ca53"
+                            ],
+                            "seriesBy": "last"
+                        },
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "podman_container_state{} * on(id) group_left(name) podman_container_info",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "container_blockio_io_service_bytes_recursive",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "{name}",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "min": 0,
+                                "max": 100,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 128,
+                        "y": 32,
+                        "w": 64,
+                        "h": 16,
+                        "i": 7,
+                        "moved": false
+                    },
+                    "htmlContent": "",
+                    "markdownContent": "",
+                    "customChartContent": " // To know more about ECharts , \n// visit: https://echarts.apache.org/examples/en/index.html \n// Example: https://echarts.apache.org/examples/en/editor.html?c=line-simple \n// Define your ECharts 'option' here. \n// 'data' variable is available for use and contains the response data from the search result and it is an array.\noption = {  \n \n};\n  "
+                }
+            ]
+        }
+    ],
+    "variables": {
+        "list": [],
+        "showDynamicFilters": true
+    },
+    "defaultDatetimeDuration": {
+        "type": "relative",
+        "relativeTimePeriod": "15m"
+    }
+}

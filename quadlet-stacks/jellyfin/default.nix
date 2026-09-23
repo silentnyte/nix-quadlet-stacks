@@ -1,0 +1,100 @@
+# Stack docs: <https://docs.linuxserver.io/images/docker-jellyfin/>
+#
+# ### OIDC Configuration
+# Authelia Client Documentation: <https://www.authelia.com/integration/openid-connect/clients/jellyfin/>
+#
+# To enable SSO in the Jellyfin Web UI, install the SSO plugin using this repository manifest:
+# - **jellyfin-plugin-sso**: [manifest](https://raw.githubusercontent.com/9p4/jellyfin-plugin-sso/manifest-release/manifest.json)
+#   - Repository: [9p4/jellyfin-plugin-sso](https://github.com/9p4/jellyfin-plugin-sso)
+#
+# ### Plugin Management
+#
+# You can install plugins using these resources:
+# - **awesome-jellyfin**: [awesome-jellyfin/awesome-jellyfin](https://github.com/awesome-jellyfin/awesome-jellyfin)
+# - **jyourstone**: [manifest](https://raw.githubusercontent.com/jyourstone/jellyfin-plugin-manifest/main/manifest.json)
+#   - [jyourstone/jellyfin-smartlists-plugin](https://github.com/jyourstone/jellyfin-smartlists-plugin)
+# - **iamparadox**: [manifest](https://www.iamparadox.dev/jellyfin/plugins/manifest.json)
+#   - [IAmParadox27/jellyfin-plugin-file-transformation](https://github.com/IAmParadox27/jellyfin-plugin-file-transformation)
+#   - [IAmParadox27/jellyfin-plugin-pages](https://github.com/IAmParadox27/jellyfin-plugin-pages)
+#
+# > [!IMPORTANT]
+# > Always restart the container after enabling a new plugin.
+{
+  config,
+  lib,
+  stackCommon,
+  ...
+}:
+with lib; let
+  stack = "jellyfin";
+  stackMetadata = {
+    displayName = "Jellyfin";
+    group = "Media & Downloads";
+    description = "Media Server";
+  };
+
+  cfg = config.hmStacks.${stack};
+  appCfg = config.virtualisation.quadlet.containers.${stack};
+  dataDir = "${stackCommon.stacksDataDir}/${stack}";
+  mediaDir = "${stackCommon.stacksMediaDir}";
+in {
+  imports = [./oidc.nix];
+
+  options.hmStacks.${stack} = {
+    enable = mkEnableOption stackMetadata.displayName;
+
+    imageVersion = mkOption {
+      type = types.str;
+      default = "latest";
+      description = "The specific container image tag/version to deploy.";
+    };
+
+    port = mkOption {
+      type = types.str;
+      default = "8096";
+      description = "The internal container port exposed to the reverse proxy or network.";
+    };
+  };
+
+  config = mkIf cfg.enable {
+    virtualisation.quadlet.containers.${stack} = {
+      inherit stackMetadata;
+
+      containerConfig = {
+        image = "lscr.io/linuxserver/jellyfin:${cfg.imageVersion}";
+
+        # devices = ["/dev/dri:/dev/dri"];
+
+        volumes = [
+          "${dataDir}:/config:rw"
+          "${mediaDir}:/media:ro"
+        ];
+
+        environments = {
+          # FIXME(UID): These need to be set to 0 for correct file permissions
+          PUID = "0";
+          PGID = "0";
+          JELLYFIN_PublishedServerUrl = appCfg.traefik-ext.url;
+        };
+      };
+
+      traefik-ext = {
+        enable = true;
+        subdomain = stack;
+        inherit (cfg) port;
+      };
+
+      homepage-ext = {
+        enable = true;
+        # widget = mkDefault {
+        #   type = "jellyfin";
+        # };
+      };
+
+      gatus-ext = {
+        enable = true;
+        endpoint = "/health";
+      };
+    };
+  };
+}

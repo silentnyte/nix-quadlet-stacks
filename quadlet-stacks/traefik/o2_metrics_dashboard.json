@@ -1,0 +1,1313 @@
+{
+    "version": 8,
+    "dashboardId": "traefik-metrics",
+    "title": "Traefik Metrics",
+    "description": "Traefik reverse proxy metrics - requests, latency, errors, and connections",
+    "role": "",
+    "owner": "",
+    "tabs": [
+        {
+            "tabId": "default",
+            "name": "Default",
+            "panels": [
+                {
+                    "id": "Panel_traefik_instances",
+                    "type": "metric",
+                    "title": "Traefik Instances",
+                    "description": "Number of running Traefik instances",
+                    "config": {
+                        "show_legends": false,
+                        "legends_position": null,
+                        "unit": "none",
+                        "decimals": 0,
+                        "color": {
+                            "mode": "palette-classic",
+                            "fixedColor": [],
+                            "seriesBy": "last"
+                        },
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "count(traefik_config_reloads_total)",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "Instances",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 0,
+                        "y": 0,
+                        "w": 48,
+                        "h": 8,
+                        "i": 1,
+                        "moved": false
+                    },
+                    "htmlContent": "",
+                    "markdownContent": ""
+                },
+                {
+                    "id": "Panel_traefik_open_connections",
+                    "type": "metric",
+                    "title": "Open Connections",
+                    "description": "Total open connections across all entrypoints",
+                    "config": {
+                        "show_legends": false,
+                        "legends_position": null,
+                        "unit": "none",
+                        "decimals": 0,
+                        "color": {
+                            "mode": "palette-classic",
+                            "fixedColor": [],
+                            "seriesBy": "last"
+                        },
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "sum(traefik_open_connections)",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "Open Connections",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 48,
+                        "y": 0,
+                        "w": 48,
+                        "h": 8,
+                        "i": 2,
+                        "moved": false
+                    },
+                    "htmlContent": "",
+                    "markdownContent": ""
+                },
+                {
+                    "id": "Panel_traefik_total_req_rate",
+                    "type": "metric",
+                    "title": "Total Request Rate",
+                    "description": "Current total HTTP requests per second across all services",
+                    "config": {
+                        "show_legends": false,
+                        "legends_position": null,
+                        "unit": "reqps",
+                        "decimals": 2,
+                        "color": {
+                            "mode": "palette-classic",
+                            "fixedColor": [],
+                            "seriesBy": "last"
+                        },
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "sum(rate(traefik_entrypoint_requests_total[5m]))",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "Req/s",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 96,
+                        "y": 0,
+                        "w": 48,
+                        "h": 8,
+                        "i": 3,
+                        "moved": false
+                    },
+                    "htmlContent": "",
+                    "markdownContent": ""
+                },
+                {
+                    "id": "Panel_traefik_error_rate",
+                    "type": "metric",
+                    "title": "5xx Error Rate",
+                    "description": "Current rate of HTTP 5xx errors per second",
+                    "config": {
+                        "show_legends": false,
+                        "legends_position": null,
+                        "unit": "reqps",
+                        "decimals": 2,
+                        "color": {
+                            "mode": "palette-classic",
+                            "fixedColor": [],
+                            "seriesBy": "last"
+                        },
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "sum(rate(traefik_service_requests_total{code=~\"5..\",protocol=\"http\"}[5m])) or vector(0)",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "5xx Errors/s",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 144,
+                        "y": 0,
+                        "w": 48,
+                        "h": 8,
+                        "i": 4,
+                        "moved": false
+                    },
+                    "htmlContent": "",
+                    "markdownContent": ""
+                },
+                {
+                    "id": "Panel_traefik_req_per_entrypoint",
+                    "type": "line",
+                    "title": "Requests per Entrypoint",
+                    "description": "HTTP request rate broken down by entrypoint",
+                    "config": {
+                        "show_legends": true,
+                        "legends_position": "bottom",
+                        "unit": "reqps",
+                        "decimals": 2,
+                        "line_thickness": 1.5,
+                        "step_value": "0",
+                        "top_results_others": false,
+                        "axis_border_show": true,
+                        "label_option": {
+                            "rotate": 0
+                        },
+                        "show_symbol": false,
+                        "line_interpolation": "smooth",
+                        "legend_width": {
+                            "unit": "px"
+                        },
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "color": {
+                            "mode": "palette-classic",
+                            "fixedColor": [],
+                            "seriesBy": "last"
+                        },
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "sum(rate(traefik_entrypoint_requests_total[5m])) by (entrypoint)",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "{entrypoint}",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 0,
+                        "y": 8,
+                        "w": 96,
+                        "h": 8,
+                        "i": 5,
+                        "moved": false
+                    },
+                    "htmlContent": "",
+                    "markdownContent": ""
+                },
+                {
+                    "id": "Panel_traefik_apdex",
+                    "type": "line",
+                    "title": "Apdex Score",
+                    "description": "Application Performance Index - ratio of satisfactory responses (≤300ms tolerated, ≤1200ms). Score of 1.0 is perfect.",
+                    "config": {
+                        "show_legends": true,
+                        "legends_position": "bottom",
+                        "unit": "none",
+                        "decimals": 3,
+                        "line_thickness": 1.5,
+                        "step_value": "0",
+                        "top_results_others": false,
+                        "axis_border_show": true,
+                        "label_option": {
+                            "rotate": 0
+                        },
+                        "show_symbol": false,
+                        "line_interpolation": "smooth",
+                        "legend_width": {
+                            "unit": "px"
+                        },
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "color": {
+                            "mode": "palette-classic",
+                            "fixedColor": [],
+                            "seriesBy": "last"
+                        },
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "(sum(rate(traefik_entrypoint_request_duration_seconds_bucket{le=\"0.3\",code=\"200\"}[5m])) by (method) + sum(rate(traefik_entrypoint_request_duration_seconds_bucket{le=\"1.2\",code=\"200\"}[5m])) by (method)) / 2 / sum(rate(traefik_entrypoint_request_duration_seconds_count{code=\"200\"}[5m])) by (method)",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "{method}",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "min": 0,
+                                "max": 1,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 96,
+                        "y": 8,
+                        "w": 96,
+                        "h": 8,
+                        "i": 6,
+                        "moved": false
+                    },
+                    "htmlContent": "",
+                    "markdownContent": ""
+                },
+                {
+                    "id": "Panel_traefik_http_code_pie",
+                    "type": "pie",
+                    "title": "HTTP Code Distribution",
+                    "description": "Request distribution by HTTP method and response code",
+                    "config": {
+                        "show_legends": true,
+                        "legends_position": "right",
+                        "unit": "reqps",
+                        "decimals": 2,
+                        "color": {
+                            "mode": "palette-classic",
+                            "fixedColor": [],
+                            "seriesBy": "last"
+                        },
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "sum(rate(traefik_service_requests_total{protocol=\"http\"}[5m])) by (method, code)",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "{method}[{code}]",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 0,
+                        "y": 16,
+                        "w": 48,
+                        "h": 8,
+                        "i": 7,
+                        "moved": false
+                    },
+                    "htmlContent": "",
+                    "markdownContent": ""
+                },
+                {
+                    "id": "Panel_traefik_connections_per_entrypoint",
+                    "type": "line",
+                    "title": "Connections per Entrypoint",
+                    "description": "Number of open connections per entrypoint over time",
+                    "config": {
+                        "show_legends": true,
+                        "legends_position": "right",
+                        "unit": "none",
+                        "decimals": 0,
+                        "line_thickness": 1.5,
+                        "step_value": "0",
+                        "top_results_others": false,
+                        "axis_border_show": true,
+                        "label_option": {
+                            "rotate": 0
+                        },
+                        "show_symbol": false,
+                        "line_interpolation": "smooth",
+                        "legend_width": {
+                            "unit": "px"
+                        },
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "color": {
+                            "mode": "palette-classic",
+                            "fixedColor": [],
+                            "seriesBy": "last"
+                        },
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "sum(traefik_open_connections) by (entrypoint)",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "{entrypoint}",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 48,
+                        "y": 16,
+                        "w": 144,
+                        "h": 8,
+                        "i": 8,
+                        "moved": false
+                    },
+                    "htmlContent": "",
+                    "markdownContent": ""
+                },
+                {
+                    "id": "Panel_traefik_top_slow_services",
+                    "type": "line",
+                    "title": "Top Slow Services",
+                    "description": "Top 15 slowest services by mean request duration",
+                    "config": {
+                        "show_legends": true,
+                        "legends_position": "right",
+                        "unit": "seconds",
+                        "decimals": 3,
+                        "line_thickness": 1.5,
+                        "step_value": "0",
+                        "top_results_others": false,
+                        "axis_border_show": true,
+                        "label_option": {
+                            "rotate": 0
+                        },
+                        "show_symbol": false,
+                        "line_interpolation": "smooth",
+                        "legend_width": {
+                            "unit": "px"
+                        },
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "color": {
+                            "mode": "palette-classic",
+                            "fixedColor": [],
+                            "seriesBy": "last"
+                        },
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "topk(15, traefik_service_request_duration_seconds_sum{protocol=\"http\"} / traefik_service_request_duration_seconds_count{protocol=\"http\"})",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "{method}[{code}] on {service}",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 0,
+                        "y": 24,
+                        "w": 96,
+                        "h": 8,
+                        "i": 9,
+                        "moved": false
+                    },
+                    "htmlContent": "",
+                    "markdownContent": ""
+                },
+                {
+                    "id": "Panel_traefik_most_requested",
+                    "type": "line",
+                    "title": "Most Requested Services",
+                    "description": "Top 15 most requested services by request rate and HTTP code",
+                    "config": {
+                        "show_legends": true,
+                        "legends_position": "right",
+                        "unit": "reqps",
+                        "decimals": 2,
+                        "line_thickness": 1.5,
+                        "step_value": "0",
+                        "top_results_others": false,
+                        "axis_border_show": true,
+                        "label_option": {
+                            "rotate": 0
+                        },
+                        "show_symbol": false,
+                        "line_interpolation": "smooth",
+                        "legend_width": {
+                            "unit": "px"
+                        },
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "color": {
+                            "mode": "palette-classic",
+                            "fixedColor": [],
+                            "seriesBy": "last"
+                        },
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "topk(15, sum by (service, code) (rate(traefik_service_requests_total{protocol=\"http\"}[5m])) > 0)",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "[{code}] on {service}",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 96,
+                        "y": 24,
+                        "w": 96,
+                        "h": 8,
+                        "i": 10,
+                        "moved": false
+                    },
+                    "htmlContent": "",
+                    "markdownContent": ""
+                },
+                {
+                    "id": "Panel_traefik_2xx",
+                    "type": "line",
+                    "title": "2xx Responses by Service",
+                    "description": "Top 15 services by successful (2xx) request rate",
+                    "config": {
+                        "show_legends": true,
+                        "legends_position": "bottom",
+                        "unit": "reqps",
+                        "decimals": 2,
+                        "line_thickness": 1.5,
+                        "step_value": "0",
+                        "top_results_others": false,
+                        "axis_border_show": true,
+                        "label_option": {
+                            "rotate": 0
+                        },
+                        "show_symbol": false,
+                        "line_interpolation": "smooth",
+                        "legend_width": {
+                            "unit": "px"
+                        },
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "color": {
+                            "mode": "palette-classic",
+                            "fixedColor": [],
+                            "seriesBy": "last"
+                        },
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "topk(15, sum by (service, method, code) (rate(traefik_service_requests_total{code=~\"2..\",protocol=\"http\"}[5m])) > 0)",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "{method}[{code}] on {service}",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 0,
+                        "y": 32,
+                        "w": 64,
+                        "h": 8,
+                        "i": 11,
+                        "moved": false
+                    },
+                    "htmlContent": "",
+                    "markdownContent": ""
+                },
+                {
+                    "id": "Panel_traefik_5xx",
+                    "type": "line",
+                    "title": "5xx Errors by Service",
+                    "description": "Top 15 services by server error (5xx) request rate",
+                    "config": {
+                        "show_legends": true,
+                        "legends_position": "bottom",
+                        "unit": "reqps",
+                        "decimals": 2,
+                        "line_thickness": 1.5,
+                        "step_value": "0",
+                        "top_results_others": false,
+                        "axis_border_show": true,
+                        "label_option": {
+                            "rotate": 0
+                        },
+                        "show_symbol": false,
+                        "line_interpolation": "smooth",
+                        "legend_width": {
+                            "unit": "px"
+                        },
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "color": {
+                            "mode": "palette-classic",
+                            "fixedColor": [],
+                            "seriesBy": "last"
+                        },
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "topk(15, sum by (service, method, code) (rate(traefik_service_requests_total{code=~\"5..\",protocol=\"http\"}[5m])) > 0)",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "{method}[{code}] on {service}",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 64,
+                        "y": 32,
+                        "w": 64,
+                        "h": 8,
+                        "i": 12,
+                        "moved": false
+                    },
+                    "htmlContent": "",
+                    "markdownContent": ""
+                },
+                {
+                    "id": "Panel_traefik_other_codes",
+                    "type": "line",
+                    "title": "Other Response Codes by Service",
+                    "description": "Top 15 services by non-2xx/5xx response codes (redirects, client errors, etc.)",
+                    "config": {
+                        "show_legends": true,
+                        "legends_position": "bottom",
+                        "unit": "reqps",
+                        "decimals": 2,
+                        "line_thickness": 1.5,
+                        "step_value": "0",
+                        "top_results_others": false,
+                        "axis_border_show": true,
+                        "label_option": {
+                            "rotate": 0
+                        },
+                        "show_symbol": false,
+                        "line_interpolation": "smooth",
+                        "legend_width": {
+                            "unit": "px"
+                        },
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "color": {
+                            "mode": "palette-classic",
+                            "fixedColor": [],
+                            "seriesBy": "last"
+                        },
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "topk(15, sum by (service, method, code) (rate(traefik_service_requests_total{code!~\"2..|5..\",protocol=\"http\"}[5m])) > 0)",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "{method}[{code}] on {service}",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 128,
+                        "y": 32,
+                        "w": 64,
+                        "h": 8,
+                        "i": 13,
+                        "moved": false
+                    },
+                    "htmlContent": "",
+                    "markdownContent": ""
+                },
+                {
+                    "id": "Panel_traefik_slo_1200ms",
+                    "type": "line",
+                    "title": "Services Failing SLO (1200ms)",
+                    "description": "Fraction of requests exceeding 1200ms latency per service (0 = all requests meet SLO)",
+                    "config": {
+                        "show_legends": true,
+                        "legends_position": "right",
+                        "unit": "percent",
+                        "decimals": 2,
+                        "line_thickness": 1.5,
+                        "step_value": "0",
+                        "top_results_others": false,
+                        "axis_border_show": true,
+                        "label_option": {
+                            "rotate": 0
+                        },
+                        "show_symbol": false,
+                        "line_interpolation": "smooth",
+                        "legend_width": {
+                            "unit": "px"
+                        },
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "color": {
+                            "mode": "palette-classic",
+                            "fixedColor": [],
+                            "seriesBy": "last"
+                        },
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "(1 - sum by (service) (rate(traefik_service_request_duration_seconds_bucket{le=\"1.2\"}[5m])) / sum by (service) (rate(traefik_service_request_duration_seconds_count[5m]))) > 0",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "{service}",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "min": 0,
+                                "max": 100,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 0,
+                        "y": 40,
+                        "w": 96,
+                        "h": 8,
+                        "i": 14,
+                        "moved": false
+                    },
+                    "htmlContent": "",
+                    "markdownContent": ""
+                },
+                {
+                    "id": "Panel_traefik_slo_300ms",
+                    "type": "line",
+                    "title": "Services Failing SLO (300ms)",
+                    "description": "Fraction of requests exceeding 300ms latency per service (0 = all requests meet SLO)",
+                    "config": {
+                        "show_legends": true,
+                        "legends_position": "right",
+                        "unit": "percent",
+                        "decimals": 2,
+                        "line_thickness": 1.5,
+                        "step_value": "0",
+                        "top_results_others": false,
+                        "axis_border_show": true,
+                        "label_option": {
+                            "rotate": 0
+                        },
+                        "show_symbol": false,
+                        "line_interpolation": "smooth",
+                        "legend_width": {
+                            "unit": "px"
+                        },
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "color": {
+                            "mode": "palette-classic",
+                            "fixedColor": [],
+                            "seriesBy": "last"
+                        },
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "(1 - sum by (service) (rate(traefik_service_request_duration_seconds_bucket{le=\"0.3\"}[5m])) / sum by (service) (rate(traefik_service_request_duration_seconds_count[5m]))) > 0",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "{service}",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "min": 0,
+                                "max": 100,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 96,
+                        "y": 40,
+                        "w": 96,
+                        "h": 8,
+                        "i": 15,
+                        "moved": false
+                    },
+                    "htmlContent": "",
+                    "markdownContent": ""
+                },
+                {
+                    "id": "Panel_traefik_req_size",
+                    "type": "line",
+                    "title": "Request Size by Service",
+                    "description": "Top 15 services by inbound request bytes per second",
+                    "config": {
+                        "show_legends": true,
+                        "legends_position": "right",
+                        "unit": "bytes",
+                        "decimals": 2,
+                        "line_thickness": 1.5,
+                        "step_value": "0",
+                        "top_results_others": false,
+                        "axis_border_show": true,
+                        "label_option": {
+                            "rotate": 0
+                        },
+                        "show_symbol": false,
+                        "line_interpolation": "smooth",
+                        "legend_width": {
+                            "unit": "px"
+                        },
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "color": {
+                            "mode": "palette-classic",
+                            "fixedColor": [],
+                            "seriesBy": "last"
+                        },
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "topk(15, sum by (service, method) (rate(traefik_service_requests_bytes_total{protocol=\"http\"}[5m])) > 0)",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "{method} on {service}",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 0,
+                        "y": 48,
+                        "w": 96,
+                        "h": 8,
+                        "i": 16,
+                        "moved": false
+                    },
+                    "htmlContent": "",
+                    "markdownContent": ""
+                },
+                {
+                    "id": "Panel_traefik_resp_size",
+                    "type": "line",
+                    "title": "Response Size by Service",
+                    "description": "Top 15 services by outbound response bytes per second",
+                    "config": {
+                        "show_legends": true,
+                        "legends_position": "right",
+                        "unit": "bytes",
+                        "decimals": 2,
+                        "line_thickness": 1.5,
+                        "step_value": "0",
+                        "top_results_others": false,
+                        "axis_border_show": true,
+                        "label_option": {
+                            "rotate": 0
+                        },
+                        "show_symbol": false,
+                        "line_interpolation": "smooth",
+                        "legend_width": {
+                            "unit": "px"
+                        },
+                        "drilldown": [],
+                        "mark_line": [],
+                        "override_config": [],
+                        "connect_nulls": false,
+                        "no_value_replacement": "",
+                        "wrap_table_cells": false,
+                        "table_transpose": false,
+                        "table_dynamic_columns": false,
+                        "color": {
+                            "mode": "palette-classic",
+                            "fixedColor": [],
+                            "seriesBy": "last"
+                        },
+                        "trellis": {
+                            "layout": null,
+                            "num_of_columns": 1
+                        }
+                    },
+                    "queryType": "promql",
+                    "queries": [
+                        {
+                            "query": "topk(15, sum by (service, method) (rate(traefik_service_responses_bytes_total{protocol=\"http\"}[5m])) > 0)",
+                            "vrlFunctionQuery": "",
+                            "customQuery": true,
+                            "fields": {
+                                "stream": "",
+                                "stream_type": "metrics",
+                                "x": [],
+                                "y": [],
+                                "z": [],
+                                "breakdown": [],
+                                "filter": {
+                                    "filterType": "group",
+                                    "logicalOperator": "AND",
+                                    "conditions": []
+                                }
+                            },
+                            "config": {
+                                "promql_legend": "{method} on {service}",
+                                "layer_type": "scatter",
+                                "weight_fixed": 1,
+                                "limit": 0,
+                                "time_shift": []
+                            }
+                        }
+                    ],
+                    "layout": {
+                        "x": 96,
+                        "y": 48,
+                        "w": 96,
+                        "h": 8,
+                        "i": 17,
+                        "moved": false
+                    },
+                    "htmlContent": "",
+                    "markdownContent": ""
+                }
+            ]
+        }
+    ],
+    "variables": {
+        "list": [],
+        "showDynamicFilters": true
+    },
+    "defaultDatetimeDuration": {
+        "type": "relative",
+        "relativeTimePeriod": "6h"
+    }
+}

@@ -1,0 +1,166 @@
+# Stack docs: <https://docs.ntfy.sh/>
+{
+  config,
+  lib,
+  pkgs,
+  stackCommon,
+  ...
+}:
+with lib; let
+  stack = "ntfy";
+  stackMetadata = {
+    displayName = "Ntfy";
+    group = "Observability";
+    description = "Sends push notifications to mobile and web";
+  };
+
+  cfg = config.hmStacks.${stack};
+  appCfg = config.virtualisation.quadlet.containers.${stack};
+  dataDir = "${stackCommon.stacksDataDir}/${stack}";
+  configDir = "${stackCommon.stacksConfigDir}/${stack}";
+
+  yaml = pkgs.formats.yaml {};
+in {
+  options.hmStacks.${stack} = {
+    enable = mkEnableOption stackMetadata.displayName;
+
+    imageVersion = mkOption {
+      type = types.str;
+      default = "latest";
+      description = "The specific container image tag/version to deploy.";
+    };
+
+    port = mkOption {
+      type = types.str;
+      default = "80";
+      description = "The internal container port exposed to the reverse proxy or network.";
+    };
+
+    ntfyAdminToken = mkOption {
+      type = types.path;
+      example = config.sops.secrets."${stack}/ntfy_admin_token".path;
+      description = "Path to the ntfy admin token secret file (NTFY_ADMIN_TOKEN).";
+    };
+
+    ntfyAuthTokens = mkOption {
+      type = types.path;
+      example = config.sops.secrets."${stack}/ntfy_auth_tokens".path;
+      description = "Path to the ntfy auth tokens secret file (NTFY_AUTH_TOKENS).";
+    };
+
+    ntfyAuthUsers = mkOption {
+      type = types.path;
+      example = config.sops.secrets."${stack}/ntfy_auth_users".path;
+      description = "Path to the ntfy auth users secret file (NTFY_AUTH_USERS).";
+    };
+
+    settingsFile = mkOption {
+      inherit (yaml) type;
+      default = {};
+      apply = yaml.generate "server.yml";
+      description = ''
+        Structured configuration settings for ${stackMetadata.displayName}.
+        These values are serialized to YAML and provided to the container.
+
+        The final configuration file will be templated with `gomplate`, so secrets can be read from files or environment variables.
+        - <https://docs.ntfy.sh/config/#config-options>
+        - <https://docs.ntfy.sh/config/#configuring-the-ntfy-server>
+        - <https://github.com/binwiederhier/ntfy/blob/main/server/server.yml>
+      '';
+      example = {
+        enable-login = true;
+        auth-default-access = "deny-all";
+        web-push-private-key = "{{ file.Read `/run/secrets/web_push_private_key` }}";
+      };
+    };
+
+    grafanaDashboards = mkOption {
+      type = types.listOf types.path;
+      default = optional (builtins.pathExists ./grafana_dashboard.json) ./grafana_dashboard.json;
+      description = "List of Grafana dashboard JSON files to provision for this stack.";
+    };
+
+    openobserveDashboards = mkOption {
+      type = types.listOf types.path;
+      default = optional (builtins.pathExists ./o2_dashboard.json) ./o2_dashboard.json;
+      description = "List of OpenObserve dashboard JSON files to provision for this stack.";
+    };
+  };
+
+  config = mkIf cfg.enable {
+    hmStacks.common.ntfyUrl = mkDefault appCfg.traefik-ext.internalUrl;
+
+    virtualisation.quadlet.containers.${stack} = {
+      inherit stackMetadata;
+
+      stack-secrets = {
+        "ntfy_auth_tokens" = {
+          source = cfg.ntfyAuthTokens;
+          type = "env";
+          target = "NTFY_AUTH_TOKENS";
+        };
+        "ntfy_auth_users" = {
+          source = cfg.ntfyAuthUsers;
+          type = "env";
+          target = "NTFY_AUTH_USERS";
+        };
+      };
+
+      stack-files = mkIf (cfg.settingsFile != {}) [
+        "${cfg.settingsFile}:${configDir}/server.yml"
+      ];
+
+      containerConfig = {
+        image = "docker.io/binwiederhier/ntfy:${cfg.imageVersion}";
+        # userns = "keep-id";
+        # user = "1000:100";
+        exec = "serve";
+
+        volumes =
+          [
+            "${dataDir}:/var/lib/ntfy:rw"
+          ]
+          ++ optional (cfg.settingsFile != {}) "${configDir}:/etc/ntfy:rw";
+
+        environments = {
+          NTFY_BASE_URL = appCfg.traefik-ext.url;
+          NTFY_BEHIND_PROXY = "true";
+          NTFY_AUTH_FILE = "/var/lib/ntfy/auth.db";
+          NTFY_AUTH_DEFAULT_ACCESS = "deny-all";
+          NTFY_ENABLE_LOGIN = "true";
+          NTFY_ATTACHMENT_CACHE_DIR = "/var/lib/ntfy/attachments";
+          NTFY_REQUIRE_LOGIN = "true";
+          NTFY_CACHE_FILE = "/var/lib/ntfy/cache.db";
+          # NTFY_UPSTREAM_BASE_URL = "https://ntfy.sh";
+          # NTFY_AUTH_USERS is set via stack-secrets (NTFY_AUTH_USERS)
+          NTFY_AUTH_ACCESS = "*:up*:write-only";
+          # NTFY_AUTH_TOKENS is set via stack-secrets (NTFY_AUTH_TOKENS)
+          # NTFY_MESSAGE_SIZE_LIMIT = "65536"; # Increase from 4KB to 64KB for log alerts
+          NTFY_ENABLE_METRICS = boolToString appCfg.alloy-ext.metricsEnabled;
+        };
+      };
+
+      traefik-ext = {
+        enable = true;
+        inherit (cfg) port;
+      };
+
+      alloy-ext = {
+        metricsPort = cfg.port;
+      };
+
+      homepage-ext = {
+        enable = true;
+      };
+
+      gatus-ext = {
+        enable = true;
+        endpoint = "/v1/health";
+        conditions = [
+          "[STATUS] == 200"
+          "[BODY].healthy == true"
+        ];
+      };
+    };
+  };
+}

@@ -1,0 +1,7 @@
+{
+  "name": "ntfy-alert-template",
+  "body": "[{alert_name}] {alert_count} Alerts Triggered\n\n{rows}\n\nPeriod: {alert_start_time} - {alert_end_time}\nDetails: {alert_url}",
+  "isDefault": true,
+  "type": "http",
+  "title": "ntfy-alert-template"
+}

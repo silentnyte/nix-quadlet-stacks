@@ -1,0 +1,15 @@
+{
+  "name": "ntfy-alert-destination",
+  "url": "${NTFY_URL}/openobserve-alerts",
+  "method": "post",
+  "skip_tls_verify": false,
+  "headers": {
+    "Authorization": "Bearer ${NTFY_ADMIN_TOKEN}",
+    "Priority": "4",
+    "Tags": "warning"
+  },
+  "template": "ntfy-alert-template",
+  "emails": [],
+  "type": "http",
+  "metadata": {}
+}

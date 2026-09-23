@@ -1,0 +1,105 @@
+lib: cfg: let
+  mkRedirect = to: {
+    address = ":80";
+    http = {
+      redirections = {
+        entryPoint = {
+          inherit to;
+          scheme = "https";
+        };
+      };
+    };
+  };
+  websecure = {
+    asDefault = true;
+    address = ":443";
+    http = {
+      tls = {
+        certResolver = "letsencrypt";
+        domains = [
+          {
+            main = cfg.domain;
+            sans = ["*.${cfg.domain}"];
+          }
+        ];
+      };
+    };
+    transport.respondingTimeouts.readTimeout = "30m";
+  };
+in {
+  entryPoints = {
+    # External entrypoints (socket activated)
+    web = mkRedirect "websecure";
+
+    # Used with Socket Activation
+    inherit websecure;
+
+    # Internal entrypoints (for container-to-container communication)
+    web-internal = mkRedirect "websecure-internal";
+
+    # Used with podman network internal connections
+    websecure-internal = websecure;
+
+    # API entrypoint for internal access (no TLS, no redirect)
+    api-internal = {
+      address = ":8082";
+    };
+  };
+
+  serversTransport = {
+    # This is only needed if containers on the podman network are using self-signed certificates
+    insecureSkipVerify = false;
+  };
+
+  api = {
+    dashboard = true;
+    # insecure = true; # Enables API on port 8080 for internal network access
+  };
+
+  providers = {
+    docker = {
+      exposedByDefault = false;
+      network = cfg.network.name;
+      defaultRule = "Host(`{{ coalesce (index .Labels \"com.docker.compose.service\") (normalize .Name) }}.${cfg.domain}`)";
+    };
+    file = {
+      directory = "/etc/traefik/conf.d";
+      watch = true;
+    };
+  };
+
+  certificatesResolvers = {
+    letsencrypt = {
+      acme = {
+        email = cfg.adminUser.email;
+        storage = "/letsencrypt/acme.json";
+        dnsChallenge = {
+          provider = lib.mkDefault "cloudflare";
+          resolvers = [
+            "1.1.1.1:53"
+            "8.8.8.8:53"
+          ];
+        };
+      };
+    };
+  };
+
+  # experimental = {
+  #   plugins = {
+  #     geoblock = {
+  #       moduleName = "github.com/nscuro/traefik-plugin-geoblock";
+  #       version = "v0.14.0";
+  #     };
+  #   };
+  # };
+
+  # ping.entryPoint = "web";
+
+  accessLog = {
+    format = "json";
+  };
+
+  log = {
+    level = "WARN";
+  };
+}
