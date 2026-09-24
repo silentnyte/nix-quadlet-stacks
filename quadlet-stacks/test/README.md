@@ -20,8 +20,8 @@ hmStacks.test = {
   dbPassword = "value";
   secretEnv = "value";
   settingsFile = {
-      # settings
-    };
+    # settings
+  };
 };
 ```
 
@@ -33,5 +33,5 @@ The following options are specific to this stack (in addition to the common opti
 | :--- | :--- | :--- | :--- |
 | `dbPassword` | `str` | `None` | Database password path or string. |
 | `secretEnv` | `str` | `None` | Secret enviorment variable. |
-| `settingsFile` | `yaml settings` | `None` | Structured configuration settings for Test Stack. These values are serialized to YAML and provided to the container. <https://docs.pangolin.net/self-host/advanced/config-file> |
+| `settingsFile` | `yaml settings` | `None` | Structured configuration settings for ${stackMeta.displayName}. These values are serialized to YAML and provided to the container. <https://docs.pangolin.net/self-host/advanced/config-file> |
 

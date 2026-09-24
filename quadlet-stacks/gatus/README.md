@@ -17,10 +17,9 @@ Add the following code snippet to your machine's configuration to enable and con
 hmStacks.gatus = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
-  port = "8080";
   settingsFile = {
-      # settings
-    };
+    # settings
+  };
 };
 ```
 

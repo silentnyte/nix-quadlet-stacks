@@ -17,21 +17,24 @@ Add the following code snippet to your machine's configuration to enable and con
 hmStacks.grafana = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
-  port = "3000";
   adminPassword = config.sops.secrets."grafana/admin_password".path;
   dashboards = [ ];
+  plugins = [ ];
   settingsAlertingFile = {
-      # settings
-    };
+    # settings
+  };
   settingsDashboardProviderFile = {
-      # settings
-    };
+    # settings
+  };
   settingsDatasourcesFile = {
-      # settings
-    };
+    # settings
+  };
   settingsFile = {
-      # settings
-    };
+    # settings
+  };
+  settingsPluginsFile = {
+    # settings
+  };
   oidc = {
     enable = true;
     clientSecret = config.sops.secrets."grafana/oidc_client_secret".path;
@@ -47,24 +50,13 @@ The following options are specific to this stack (in addition to the common opti
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `adminPassword` | `path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
-| `dashboards` | `attrsOf (listOf path)` | `filterAttrs
-        (_stackName: dashboards: dashboards != [])
-        (
-          mapAttrs
-          (
-            _stackName: stackCfg:
-              if (stackCfg ? enable && stackCfg.enable && stackCfg ? grafanaDashboards)
-              then stackCfg.grafanaDashboards
-              else []
-          )
-          config.hmStacks
-        )` | Attribute set of stack names to their dashboard JSON files |
+| `dashboards` | `attrsOf (listOf path)` | `filterAttrs (_stackName: dashboards: dashboards != []) ( mapAttrs ( _stackName: stackCfg: if (stackCfg ? enable && stackCfg.enable && stackCfg ? grafanaDashboards) then stackCfg.grafanaDashboards else [] ) config.hmStacks )` | Attribute set of stack names to their dashboard JSON files |
+| `plugins` | `listOf str` | `[]` | List of Grafana plugins to install via GF_INSTALL_PLUGINS environment variable. |
 | `settingsAlertingFile` | `yaml settings` | `{apiVersion = 1` | Grafana alerting rules (alerting.yaml). <https://grafana.com/docs/grafana/latest/administration/provisioning/#alerting> |
 | `settingsDashboardProviderFile` | `yaml settings` | `None` | Grafana dashboard provider configuration. <https://grafana.com/docs/grafana/latest/administration/provisioning/#dashboards> |
 | `settingsDatasourcesFile` | `yaml settings` | `None` | Grafana datasources (datasources.yaml). <https://grafana.com/docs/grafana/latest/administration/provisioning/#data-sources> |
-| `settingsPluginsFile` | `yaml settings` | `{apiVersion = 1; apps = [];}` | Grafana plugins provisioning configuration (plugins.yaml). <https://grafana.com/docs/grafana/latest/administration/provisioning/#plugins> |
-| `plugins` | `listOf str` | `[]` | List of Grafana plugins to install via GF_INSTALL_PLUGINS environment variable. |
-| `settingsFile` | `yaml settings` | `None` | Structured configuration settings for Grafana. These values are serialized to INI and provided to the container. <https://grafana.com/docs/grafana/latest/setup-grafana/configure-grafana/> |
+| `settingsFile` | `yaml settings` | `None` | Structured configuration settings for ${stackMeta.displayName}. These values are serialized to INI and provided to the container. <https://grafana.com/docs/grafana/latest/setup-grafana/configure-grafana/> |
+| `settingsPluginsFile` | `yaml settings` | `{ apiVersion = 1` | Grafana plugins provisioning configuration (plugins.yaml). <https://grafana.com/docs/grafana/latest/administration/provisioning/#plugins> |
 
 ## OIDC SSO Integration
 

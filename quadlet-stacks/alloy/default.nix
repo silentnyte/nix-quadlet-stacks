@@ -10,13 +10,14 @@
 }:
 with lib; let
   stack = "alloy";
-  stackMetadata = {
+  stackMeta = {
     displayName = "Alloy";
     group = "Observability";
     description = "Collects, processes, and routes telemetry data";
   };
 
   cfg = config.hmStacks.${stack};
+  appCfg = config.virtualisation.quadlet.containers.${stack};
   dataDir = "${stackCommon.stacksDataDir}/${stack}";
   configDir = "${stackCommon.stacksConfigDir}/${stack}";
 in {
@@ -28,18 +29,12 @@ in {
   ];
 
   options.hmStacks.${stack} = {
-    enable = mkEnableOption stackMetadata.displayName;
+    enable = mkEnableOption stackMeta.displayName;
 
     imageVersion = mkOption {
       type = types.str;
       default = "latest";
       description = "The specific container image tag/version to deploy.";
-    };
-
-    port = mkOption {
-      type = types.str;
-      default = "12345";
-      description = "The internal container port exposed to the reverse proxy or network.";
     };
 
     openobserveToken = mkOption {
@@ -93,7 +88,17 @@ in {
     );
 
     virtualisation.quadlet.containers.${stack} = {
-      inherit stackMetadata;
+      meta =
+        stackMeta
+        // {
+          port = mkDefault "12345";
+          subdomain = mkDefault "${stack}.${systemInfo.subdomain}";
+          healthPath = mkDefault "/-/ready";
+          healthConditions = mkDefault [
+            "[STATUS] == 200"
+            "[BODY] == Alloy is ready."
+          ];
+        };
 
       unitConfig = {
         Wants = concatStringsSep " " (
@@ -140,26 +145,7 @@ in {
           JOURNAL_MAX_PRIORITY = "6";
         };
 
-        exec = "run --server.http.listen-addr=0.0.0.0:${cfg.port} --storage.path=/var/lib/alloy/data --disable-reporting=true /etc/alloy/config.alloy";
-      };
-
-      traefik-ext = {
-        enable = true;
-        inherit (cfg) port;
-        subdomain = "${stack}.${systemInfo.subdomain}";
-      };
-
-      homepage-ext = {
-        enable = true;
-      };
-
-      gatus-ext = {
-        enable = true;
-        endpoint = "/-/ready";
-        conditions = [
-          "[STATUS] == 200"
-          "[BODY] == Alloy is ready."
-        ];
+        exec = "run --server.http.listen-addr=0.0.0.0:${appCfg.meta.port} --storage.path=/var/lib/alloy/data --disable-reporting=true /etc/alloy/config.alloy";
       };
     };
   });

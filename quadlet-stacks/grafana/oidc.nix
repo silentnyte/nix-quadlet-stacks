@@ -73,7 +73,7 @@ in {
         pkce_challenge_method = "S256";
         pre_configured_consent_duration = mkDefault oidcCfg.defaultConsentDuration;
         redirect_uris = [
-          "${appCfg.traefik-ext.url}/login/generic_oauth"
+          "${appCfg.meta.externalUrl}/login/generic_oauth"
         ];
         scopes = ["openid" "profile" "email" "groups"];
         access_token_signed_response_alg = "RS256";
@@ -113,7 +113,7 @@ in {
 
       containerConfig = {
         environments = {
-          GF_SERVER_ROOT_URL = appCfg.traefik-ext.url;
+          GF_SERVER_ROOT_URL = appCfg.meta.externalUrl;
           GF_AUTH_GENERIC_OAUTH_ENABLED = "true";
           GF_AUTH_GENERIC_OAUTH_NAME = "Authelia";
           GF_AUTH_GENERIC_OAUTH_ICON = "signin";

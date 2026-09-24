@@ -1,7 +1,7 @@
-lib: cfg: stackCommon: {
+lib: appCfg: stackCommon: {
   auth_enabled = false;
   server = {
-    http_listen_port = lib.toInt cfg.port;
+    http_listen_port = lib.toInt appCfg.meta.port;
     grpc_listen_port = 9096;
     http_server_read_timeout = "600s";
     http_server_write_timeout = "600s";

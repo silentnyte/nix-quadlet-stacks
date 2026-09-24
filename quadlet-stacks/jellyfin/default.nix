@@ -27,7 +27,7 @@
 }:
 with lib; let
   stack = "jellyfin";
-  stackMetadata = {
+  stackMeta = {
     displayName = "Jellyfin";
     group = "Media & Downloads";
     description = "Media Server";
@@ -41,24 +41,23 @@ in {
   imports = [./oidc.nix];
 
   options.hmStacks.${stack} = {
-    enable = mkEnableOption stackMetadata.displayName;
+    enable = mkEnableOption stackMeta.displayName;
 
     imageVersion = mkOption {
       type = types.str;
       default = "latest";
       description = "The specific container image tag/version to deploy.";
     };
-
-    port = mkOption {
-      type = types.str;
-      default = "8096";
-      description = "The internal container port exposed to the reverse proxy or network.";
-    };
   };
 
   config = mkIf cfg.enable {
     virtualisation.quadlet.containers.${stack} = {
-      inherit stackMetadata;
+      meta =
+        stackMeta
+        // {
+          port = mkDefault "8096";
+          healthPath = mkDefault "/health";
+        };
 
       containerConfig = {
         image = "lscr.io/linuxserver/jellyfin:${cfg.imageVersion}";
@@ -74,26 +73,8 @@ in {
           # FIXME(UID): These need to be set to 0 for correct file permissions
           PUID = "0";
           PGID = "0";
-          JELLYFIN_PublishedServerUrl = appCfg.traefik-ext.url;
+          JELLYFIN_PublishedServerUrl = appCfg.meta.externalUrl;
         };
-      };
-
-      traefik-ext = {
-        enable = true;
-        subdomain = stack;
-        inherit (cfg) port;
-      };
-
-      homepage-ext = {
-        enable = true;
-        # widget = mkDefault {
-        #   type = "jellyfin";
-        # };
-      };
-
-      gatus-ext = {
-        enable = true;
-        endpoint = "/health";
       };
     };
   };

@@ -8,7 +8,7 @@
 }:
 with lib; let
   stack = "prometheus";
-  stackMetadata = {
+  stackMeta = {
     displayName = "Prometheus";
     group = "Observability";
     description = "Collects and stores time-series monitoring metrics";
@@ -22,7 +22,7 @@ with lib; let
   yaml = pkgs.formats.yaml {};
 in {
   options.hmStacks.${stack} = {
-    enable = mkEnableOption stackMetadata.displayName;
+    enable = mkEnableOption stackMeta.displayName;
 
     imageVersion = mkOption {
       type = types.str;
@@ -30,17 +30,11 @@ in {
       description = "The specific container image tag/version to deploy.";
     };
 
-    port = mkOption {
-      type = types.str;
-      default = "9090";
-      description = "The internal container port exposed to the reverse proxy or network.";
-    };
-
     settingsFile = mkOption {
       inherit (yaml) type;
       apply = yaml.generate "prometheus.yml";
       description = ''
-        Structured configuration settings for ${stackMetadata.displayName}.
+        Structured configuration settings for ${stackMeta.displayName}.
         These values are serialized to YAML and provided to the container.
 
         <https://prometheus.io/docs/prometheus/latest/configuration/configuration/>
@@ -58,7 +52,7 @@ in {
   };
 
   config = mkIf cfg.enable {
-    hmStacks.common.prometheusUrl = mkDefault appCfg.traefik-ext.internalUrl;
+    hmStacks.common.prometheusUrl = mkDefault appCfg.meta.internalUrl;
 
     hmStacks.${stack} = {
       settingsFile = let
@@ -71,7 +65,16 @@ in {
     };
 
     virtualisation.quadlet.containers.${stack} = {
-      inherit stackMetadata;
+      meta =
+        stackMeta
+        // {
+          port = mkDefault "9090";
+          healthPath = mkDefault "/-/ready";
+          healthConditions = [
+            "[STATUS] == 200"
+            "[BODY] == Prometheus Server is Ready."
+          ];
+        };
 
       stack-files = [
         "${cfg.settingsFile}:${configDir}/prometheus.yml"
@@ -97,24 +100,6 @@ in {
         // lib.optionalAttrs config.hmStacks.traefik.enable {
           networks = ["${config.hmStacks.traefik.network.name}:ip=${config.hmStacks.traefik.network.subnet}.14"];
         };
-
-      traefik-ext = {
-        enable = true;
-        inherit (cfg) port;
-      };
-
-      homepage-ext = {
-        enable = true;
-      };
-
-      gatus-ext = {
-        enable = true;
-        endpoint = "/-/ready";
-        conditions = [
-          "[STATUS] == 200"
-          "[BODY] == Prometheus Server is Ready."
-        ];
-      };
     };
   };
 }

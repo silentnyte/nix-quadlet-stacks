@@ -17,7 +17,6 @@ Add the following code snippet to your machine's configuration to enable and con
 hmStacks.alloy = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
-  port = "12345";
   openobserveToken = config.sops.secrets."alloy/openobserve_token".path;
   settingsFile = "value";
 };

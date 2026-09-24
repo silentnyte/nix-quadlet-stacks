@@ -17,13 +17,12 @@ Add the following code snippet to your machine's configuration to enable and con
 hmStacks.prometheus = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
-  port = "9090";
   settingsFile = {
-      # settings
-    };
+    # settings
+  };
   settingsRulesFile = {
-      # settings
-    };
+    # settings
+  };
 };
 ```
 
@@ -33,6 +32,6 @@ The following options are specific to this stack (in addition to the common opti
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `settingsFile` | `yaml settings` | `None` | Structured configuration settings for Prometheus. These values are serialized to YAML and provided to the container. <https://prometheus.io/docs/prometheus/latest/configuration/configuration/> |
+| `settingsFile` | `yaml settings` | `None` | Structured configuration settings for ${stackMeta.displayName}. These values are serialized to YAML and provided to the container. <https://prometheus.io/docs/prometheus/latest/configuration/configuration/> |
 | `settingsRulesFile` | `yaml settings` | `None` | Prometheus alerting rules (rules.yml). <https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/> |
 

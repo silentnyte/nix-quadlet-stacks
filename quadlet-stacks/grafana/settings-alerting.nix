@@ -82,7 +82,7 @@ appCfg: stackCommon: {
           ];
           annotations = {
             summary = "{{ $labels.level | toUpper }} in {{ $labels.container_name }} on {{ $labels.instance }}";
-            description = "Container {{ $labels.container_name }} (level: {{ $labels.level | toUpper }}) on host {{ $labels.instance }} reported error/warning log events in the last 5 minutes.\n\nView logs: ${appCfg.traefik-ext.url}/explore?left=%5B%22now-1h%22,%22now%22,%22loki%22,%7B%22expr%22:%22%7Bcontainer_name%3D%5C%22{{ $labels.container_name }}%5C%22,level%3D%5C%22{{ $labels.level }}%5C%22,instance%3D%5C%22{{ $labels.instance }}%5C%22%7D%22%7D%5D";
+            description = "Container {{ $labels.container_name }} (level: {{ $labels.level | toUpper }}) on host {{ $labels.instance }} reported error/warning log events in the last 5 minutes.\n\nView logs: ${appCfg.meta.externalUrl}/explore?left=%5B%22now-1h%22,%22now%22,%22loki%22,%7B%22expr%22:%22%7Bcontainer_name%3D%5C%22{{ $labels.container_name }}%5C%22,level%3D%5C%22{{ $labels.level }}%5C%22,instance%3D%5C%22{{ $labels.instance }}%5C%22%7D%22%7D%5D";
           };
           labels = {
             severity = "warning";

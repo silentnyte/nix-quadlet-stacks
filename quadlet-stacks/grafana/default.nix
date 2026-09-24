@@ -9,7 +9,7 @@
 }:
 with lib; let
   stack = "grafana";
-  stackMetadata = {
+  stackMeta = {
     displayName = "Grafana";
     group = "Observability";
     description = "Visualizes metrics, logs, and traces interactively";
@@ -26,18 +26,12 @@ in {
   imports = [./oidc.nix];
 
   options.hmStacks.${stack} = {
-    enable = mkEnableOption stackMetadata.displayName;
+    enable = mkEnableOption stackMeta.displayName;
 
     imageVersion = mkOption {
       type = types.str;
       default = "latest";
       description = "The specific container image tag/version to deploy.";
-    };
-
-    port = mkOption {
-      type = types.str;
-      default = "3000";
-      description = "The internal container port exposed to the reverse proxy or network.";
     };
 
     adminUser = mkOption {
@@ -56,7 +50,7 @@ in {
       inherit (ini) type;
       apply = ini.generate "grafana.ini";
       description = ''
-        Structured configuration settings for ${stackMetadata.displayName}.
+        Structured configuration settings for ${stackMeta.displayName}.
         These values are serialized to INI and provided to the container.
 
         <https://grafana.com/docs/grafana/latest/setup-grafana/configure-grafana/>
@@ -137,14 +131,14 @@ in {
   };
 
   config = mkIf cfg.enable {
-    hmStacks.common.grafanaUrl = mkDefault appCfg.traefik-ext.url;
+    hmStacks.common.grafanaUrl = mkDefault appCfg.meta.externalUrl;
 
     hmStacks.${stack} = {
       settingsFile = mkDefault (
         recursiveUpdate
         (import ./settings-grafana.nix lib cfg)
         (optionalAttrs config.hmStacks.traefik.enable {
-          server.root_url = appCfg.traefik-ext.url;
+          server.root_url = appCfg.meta.externalUrl;
         })
       );
       settingsDatasourcesFile = mkDefault (import ./settings-datasources.nix lib stackCommon);
@@ -153,7 +147,16 @@ in {
     };
 
     virtualisation.quadlet.containers.${stack} = {
-      inherit stackMetadata;
+      meta =
+        stackMeta
+        // {
+          port = mkDefault "3000";
+          healthPath = mkDefault "/api/health";
+          healthConditions = [
+            "[STATUS] == 200"
+            "[BODY].database == ok"
+          ];
+        };
 
       stack-secrets = {
         "admin_password" = {source = cfg.adminPassword;};
@@ -190,24 +193,6 @@ in {
           GF_PLUGINS_PREINSTALL_AUTO_UPDATE = "false";
           GF_INSTALL_PLUGINS = mkIf (cfg.plugins != []) (concatStringsSep "," cfg.plugins);
         };
-      };
-
-      traefik-ext = {
-        enable = true;
-        inherit (cfg) port;
-      };
-
-      homepage-ext = {
-        enable = true;
-      };
-
-      gatus-ext = {
-        enable = true;
-        endpoint = "/api/health";
-        conditions = [
-          "[STATUS] == 200"
-          "[BODY].database == ok"
-        ];
       };
     };
   };

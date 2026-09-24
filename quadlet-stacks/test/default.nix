@@ -35,7 +35,7 @@ with lib; let
   poddb2 = "${stack}-db2-pod";
   podredis = "${stack}-redis-pod";
 
-  stackMetadata = {
+  stackMeta = {
     displayName = "Test Stack";
     group = "System";
     description = "Provides a testing environment for stacks";
@@ -181,13 +181,13 @@ with lib; let
     ++ (optional (seedScript != null) "${pkgs.coreutils}/bin/chmod 755 ${dataDir}/${containerName}/seed-db");
 in {
   options.hmStacks.${stack} = {
-    enable = mkEnableOption stackMetadata.displayName;
+    enable = mkEnableOption stackMeta.displayName;
 
     settingsFile = mkOption {
       inherit (yaml) type;
       apply = yaml.generate "config.yml";
       description = ''
-        Structured configuration settings for ${stackMetadata.displayName}.
+        Structured configuration settings for ${stackMeta.displayName}.
         These values are serialized to YAML and provided to the container.
 
         <https://docs.pangolin.net/self-host/advanced/config-file>

@@ -9,7 +9,7 @@
 }:
 with lib; let
   stack = "gatus";
-  stackMetadata = {
+  stackMeta = {
     displayName = "Gatus";
     group = "Observability";
     description = "Monitors service health and uptime dynamically";
@@ -32,18 +32,12 @@ in {
     ./gatus-ext.nix
   ];
   options.hmStacks.${stack} = {
-    enable = mkEnableOption stackMetadata.displayName;
+    enable = mkEnableOption stackMeta.displayName;
 
     imageVersion = mkOption {
       type = types.str;
       default = "latest";
       description = "The specific container image tag/version to deploy.";
-    };
-
-    port = mkOption {
-      type = types.str;
-      default = "8080";
-      description = "The internal container port exposed to the reverse proxy or network.";
     };
 
     settingsFile = mkOption {
@@ -70,7 +64,12 @@ in {
       });
 
     virtualisation.quadlet.containers.${stack} = {
-      inherit stackMetadata;
+      meta =
+        stackMeta
+        // {
+          port = mkDefault "8080";
+          subdomain = mkDefault "${stack}.${systemInfo.subdomain}";
+        };
 
       stack-files = [
         "${cfg.settingsFile}:${configDir}/config.yaml"
@@ -102,19 +101,9 @@ in {
         };
       };
 
-      traefik-ext = {
-        enable = true;
-        inherit (cfg) port;
-        subdomain = "${stack}.${systemInfo.subdomain}";
-      };
-
-      homepage-ext = {
-        enable = true;
-        icon = "gatus.png";
-        widget = mkDefault {
-          type = "gatus";
-          url = appCfg.traefik-ext.internalUrl;
-        };
+      homepage-ext.widget = mkDefault {
+        type = "gatus";
+        url = appCfg.meta.internalUrl;
       };
     };
   });

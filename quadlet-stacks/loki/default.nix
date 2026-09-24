@@ -8,7 +8,7 @@
 }:
 with lib; let
   stack = "loki";
-  stackMetadata = {
+  stackMeta = {
     displayName = "Loki";
     group = "Observability";
     description = "Aggregates and queries system application logs";
@@ -22,7 +22,7 @@ with lib; let
   yaml = pkgs.formats.yaml {};
 in {
   options.hmStacks.${stack} = {
-    enable = mkEnableOption stackMetadata.displayName;
+    enable = mkEnableOption stackMeta.displayName;
 
     imageVersion = mkOption {
       type = types.str;
@@ -30,17 +30,11 @@ in {
       description = "The specific container image tag/version to deploy.";
     };
 
-    port = mkOption {
-      type = types.str;
-      default = "3100";
-      description = "The internal container port exposed to the reverse proxy or network.";
-    };
-
     settingsFile = mkOption {
       inherit (yaml) type;
       apply = yaml.generate "local-config.yaml";
       description = ''
-        Structured configuration settings for ${stackMetadata.displayName}.
+        Structured configuration settings for ${stackMeta.displayName}.
         These values are serialized to YAML and provided to the container.
 
         <https://grafana.com/docs/loki/latest/configure/>
@@ -61,12 +55,18 @@ in {
   };
 
   config = mkIf cfg.enable {
-    hmStacks.common.lokiUrl = mkDefault appCfg.traefik-ext.internalUrl;
+    hmStacks.common.lokiUrl = mkDefault appCfg.meta.internalUrl;
 
-    hmStacks.${stack}.settingsFile = mkDefault (import ./settings-local-config.nix lib cfg stackCommon);
+    hmStacks.${stack}.settingsFile = mkDefault (import ./settings-local-config.nix lib appCfg stackCommon);
 
     virtualisation.quadlet.containers.${stack} = {
-      inherit stackMetadata;
+      meta =
+        stackMeta
+        // {
+          port = mkDefault "3100";
+          healthPath = mkDefault "/ready";
+          metricsPort = mkDefault "3100";
+        };
 
       unitConfig = {
         Wants = "network-online.target";
@@ -96,30 +96,12 @@ in {
           networks = ["${config.hmStacks.traefik.network.name}:ip=${config.hmStacks.traefik.network.subnet}.13"];
         };
 
-      traefik-ext = {
-        enable = true;
-        inherit (cfg) port;
-      };
-
-      alloy-ext = {
-        metricsPort = cfg.port;
-      };
-
       homepage-ext = {
-        enable = true;
         hideVisitURL = stackCommon.grafanaUrl == null;
         href =
           if stackCommon.grafanaUrl != null
           then "${stackCommon.grafanaUrl}/d/${stack}"
           else "";
-      };
-
-      gatus-ext = {
-        enable = true;
-        endpoint = "/ready";
-        conditions = [
-          "[STATUS] == 200"
-        ];
       };
     };
   };

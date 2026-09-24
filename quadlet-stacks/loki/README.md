@@ -17,10 +17,9 @@ Add the following code snippet to your machine's configuration to enable and con
 hmStacks.loki = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
-  port = "3100";
   settingsFile = {
-      # settings
-    };
+    # settings
+  };
 };
 ```
 
@@ -30,5 +29,5 @@ The following options are specific to this stack (in addition to the common opti
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `settingsFile` | `yaml settings` | `None` | Structured configuration settings for Loki. These values are serialized to YAML and provided to the container. <https://grafana.com/docs/loki/latest/configure/> |
+| `settingsFile` | `yaml settings` | `None` | Structured configuration settings for ${stackMeta.displayName}. These values are serialized to YAML and provided to the container. <https://grafana.com/docs/loki/latest/configure/> |
 

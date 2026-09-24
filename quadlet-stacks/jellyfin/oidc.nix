@@ -95,8 +95,8 @@ in {
         pkce_challenge_method = "S256";
         pre_configured_consent_duration = "1 month";
         redirect_uris = [
-          "${appCfg.traefik-ext.url}/sso/OID/redirect/authelia"
-          "${appCfg.traefik-ext.url}/sso/OID/r/authelia"
+          "${appCfg.meta.externalUrl}/sso/OID/redirect/authelia"
+          "${appCfg.meta.externalUrl}/sso/OID/r/authelia"
         ];
         token_endpoint_auth_method = "client_secret_post";
       };

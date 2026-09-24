@@ -39,7 +39,6 @@ Add the following code snippet to your machine's configuration to enable and con
 hmStacks.jellyfin = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
-  port = "8096";
   oidc = {
     enable = true;
     clientSecret = config.sops.secrets."jellyfin/oidc_client_secret".path;

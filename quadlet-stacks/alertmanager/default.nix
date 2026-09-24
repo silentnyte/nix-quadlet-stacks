@@ -10,7 +10,7 @@ with lib; let
   stack = "alertmanager";
   stackMain = "${stack}-main";
   stackNtfy = "${stack}-ntfy";
-  stackMetadata = {
+  stackMeta = {
     displayName = "Alertmanager";
     group = "Observability";
     description = "Handles and routes alerts";
@@ -24,7 +24,7 @@ with lib; let
   yaml = pkgs.formats.yaml {};
 in {
   options.hmStacks.${stack} = {
-    enable = mkEnableOption stackMetadata.displayName;
+    enable = mkEnableOption stackMeta.displayName;
 
     imageVersion = mkOption {
       type = types.str;
@@ -32,17 +32,11 @@ in {
       description = "The specific container image tag/version to deploy.";
     };
 
-    port = mkOption {
-      type = types.str;
-      default = "9093";
-      description = "The internal container port exposed to the reverse proxy or network.";
-    };
-
     settingsFile = mkOption {
       inherit (yaml) type;
       apply = yaml.generate "alertmanager.yml";
       description = ''
-        Structured configuration settings for ${stackMetadata.displayName}.
+        Structured configuration settings for ${stackMeta.displayName}.
         These values are serialized to YAML and provided to the container.
 
         <https://prometheus.io/docs/alerting/latest/configuration/>
@@ -94,7 +88,7 @@ in {
       }
     ];
 
-    hmStacks.common.alertmanagerUrl = mkDefault appCfg.traefik-ext.internalUrl;
+    hmStacks.common.alertmanagerUrl = mkDefault appCfg.meta.internalUrl;
 
     hmStacks.${stack} = {
       settingsFile = mkIf cfg.ntfy.enable (mkDefault {
@@ -146,7 +140,17 @@ in {
 
       containers = {
         ${stackMain} = {
-          inherit stackMetadata;
+          meta =
+            stackMeta
+            // {
+              port = mkDefault "9093";
+              healthPath = mkDefault "/-/ready";
+              healthConditions = [
+                "[STATUS] == 200"
+                "[BODY] == OK"
+              ];
+              metricsPort = mkDefault "9093";
+            };
 
           unitConfig = mkIf cfg.ntfy.enable {
             Wants = ["${stackNtfy}.service"];
@@ -170,34 +174,15 @@ in {
 
             exec = "--config.file=/config/alertmanager.yml --storage.path=/data";
           };
-
-          traefik-ext = {
-            enable = true;
-            inherit (cfg) port;
-            subdomain = stack;
-            internalHost = stack;
-          };
-
-          alloy-ext = {
-            metricsPort = cfg.port;
-          };
-
-          homepage-ext = {
-            enable = true;
-            icon = "alertmanager.png";
-          };
-
-          gatus-ext = {
-            enable = true;
-            endpoint = "/-/ready";
-            conditions = [
-              "[STATUS] == 200"
-              "[BODY] == OK"
-            ];
-          };
         };
 
         ${stackNtfy} = mkIf cfg.ntfy.enable {
+          meta = {
+            parent = stack;
+            displayName = "${stackMeta.displayName} ntfy";
+            description = "Forward alerts to ntfy";
+          };
+
           unitConfig = mkIf (config.hmStacks.ntfy.enable or false) {
             Requires = ["ntfy.service"];
             After = ["ntfy.service"];
