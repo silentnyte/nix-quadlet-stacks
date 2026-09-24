@@ -10,8 +10,7 @@ with lib; let
   traefikConfig = config.hmStacks.traefik;
   hasAuthRouting =
     (systemConfig.hmStacks.authelia.enable or false)
-    || ((traefikConfig.edgeIngress.enable or false) && ((traefikConfig.edgeIngress.services.authelia.mode or "blocked") != "blocked"))
-    || ((systemConfig.hmStacks.common.authUrl or null) != null);
+    || ((traefikConfig.edgeIngress.enable or false) && ((traefikConfig.edgeIngress.services.authelia.mode or "blocked") != "blocked"));
 
   # Shared helper: given a list of "host:container[:opts]" volume strings,
   # return the unique set of host-side paths that need to be created as directories.
@@ -228,7 +227,7 @@ with lib; let
         readOnly = true;
         default = let
           resolvedPort =
-            if config.meta.port != null
+            if config.meta.port != ""
             then config.meta.port
             else (config.traefik-ext.port or "");
         in
