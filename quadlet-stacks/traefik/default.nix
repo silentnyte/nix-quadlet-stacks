@@ -194,7 +194,7 @@ in {
         stackMeta
         // {
           port = mkDefault "8082";
-          subdomain = mkDefault "${stack}.${subdomain}";
+          subdomain = mkDefault "${stack}.${systemInfo.subdomain}";
           metricsPort = mkDefault "9100";
           healthPath = mkDefault "/api/overview";
           healthConditions = mkDefault [

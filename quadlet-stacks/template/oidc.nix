@@ -58,7 +58,7 @@ in {
         pkce_challenge_method = "S256";
         pre_configured_consent_duration = mkDefault oidcCfg.defaultConsentDuration;
         redirect_uris = [
-          "${appCfg.traefik-ext.url}/oauth/callback"
+          "${appCfg.meta.externalUrl}/oauth/callback"
         ]; # Adjust path per app
         scopes = ["openid" "profile" "email" "groups"];
         response_types = ["code"];

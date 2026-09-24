@@ -12,7 +12,7 @@ nix-quadlet-stacks/
 └── quadlet-stacks/              # Root of all stack modules
     ├── default.nix              # Imports stack-common, stack-files, stack-defaults, stack-secrets, stack-sockets, per-stack *-ext.nix, and all subdirs
     ├── stack-common.nix         # Shared hmStacks.common options (dirs, socket, shared URLs, shared image versions)
-    ├── stack-defaults.nix       # Common baseline settings (autoStart, restarts, networks, stackMetadata options, IP assertion)
+    ├── stack-defaults.nix       # Common baseline settings (autoStart, restarts, networks, stackMeta options, IP assertion)
     ├── stack-files.nix          # Declarative config-file copy support (stack-files option)
     ├── stack-secrets.nix        # Podman secrets integration natively for Quadlet (stack-secrets option)
     ├── stack-sockets.nix        # Socket activation support for containers (stack-sockets option)
@@ -252,7 +252,7 @@ stackMain = "${stack}-main";
 stackDb   = "${stack}-db";
 ```
 
-### `meta` (and legacy `stackMetadata`)
+### `stackMeta`
 
 An operational and presentation contract declared directly on the container. Extension modules (`traefik-ext`, `homepage-ext`, `gatus-ext`, `alloy-ext`) read it to configure routing, populate dashboard tiles, set up health checks, and scrape metrics automatically.
 
@@ -272,8 +272,6 @@ virtualisation.quadlet.containers.${stack} = {
 };
 ```
 
-> **Legacy compatibility**: Containers that still pass `inherit stackMetadata;` continue to work unchanged; `meta` automatically inherits `displayName`, `group`, and `description` from `stackMetadata`.
-
 ### `appCfg`
 
 A shorthand for the computed container attribute set, used to read back extension-derived values **after** they have been resolved:
@@ -288,8 +286,10 @@ Typical uses:
 
 | Access | Provides |
 |---|---|
-| `appCfg.traefik-ext.url` | Public HTTPS URL (e.g. `https://app.domain.com`) |
-| `appCfg.traefik-ext.internalUrl` | Internal HTTP URL (e.g. `http://app:8080`) |
+| `appCfg.meta.externalHost` | Public hostname without protocol (e.g. `app.domain.com`) |
+| `appCfg.meta.externalUrl` | Public HTTPS URL (e.g. `https://app.domain.com`) |
+| `appCfg.meta.internalHost` | Internal host address (e.g. `app` or pod name) |
+| `appCfg.meta.internalUrl` | Internal HTTP base URL (e.g. `http://app:8080`) |
 | `appCfg.alloy-ext.metricsEnabled` | Whether Alloy metrics scraping is active |
 
 ### Directory Variables
