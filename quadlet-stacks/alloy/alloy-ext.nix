@@ -15,33 +15,30 @@ with lib; let
       };
 
       metricsPort = mkOption {
-        type = types.nullOr types.str;
-        default = null;
+        type = types.str;
+        default = config.meta.metricsPort;
         description = ''
           Port where this container exposes Prometheus metrics.
           Setting this enables socket-based discovery for this container.
-          null disables metrics scraping via socket discovery.
+          Empty string disables metrics scraping via socket discovery.
         '';
       };
 
       metricsHost = mkOption {
         type = types.str;
-        default =
-          if (config.containerConfig ? pod) && config.containerConfig.pod != null && config.containerConfig.pod != ""
-          then removeSuffix ".pod" config.containerConfig.pod
-          else name;
+        default = config.meta.internalHost;
         description = "Hostname for Prometheus scraping. Automatically uses the pod name if running inside a pod, otherwise defaults to the container name.";
       };
 
       metricsPath = mkOption {
         type = types.str;
-        default = "/metrics";
+        default = config.meta.metricsPath;
         description = "Path where Prometheus metrics are exposed.";
       };
 
       metricsEnabled = mkOption {
         type = types.bool;
-        default = config.alloy-ext.metricsPort != null;
+        default = config.alloy-ext.metricsPort != "";
         readOnly = true;
         description = "Whether metrics are enabled (computed based on metricsPort).";
       };

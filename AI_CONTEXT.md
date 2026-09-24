@@ -252,23 +252,27 @@ stackMain = "${stack}-main";
 stackDb   = "${stack}-db";
 ```
 
-### `stackMetadata`
+### `meta` (and legacy `stackMetadata`)
 
-A plain attribute set passed to the container via `inherit stackMetadata`. Extension modules (`homepage-ext`, `gatus-ext`) read it to populate dashboard tiles and health-check entries automatically — you never need to re-specify `displayName`, `group`, or `description` inside those extensions.
+An operational and presentation contract declared directly on the container. Extension modules (`traefik-ext`, `homepage-ext`, `gatus-ext`, `alloy-ext`) read it to configure routing, populate dashboard tiles, set up health checks, and scrape metrics automatically.
+
+Setting `port` automatically configures and enables `traefik-ext` and `homepage-ext`. Setting `healthPath` automatically configures and enables `gatus-ext`.
 
 ```nix
-stackMetadata = {
-  displayName = "My App";       # Human-readable name shown in Homepage / Gatus
-  group       = "Media";        # Homepage dashboard group
-  description = "Does a thing"; # ≤10 words, sentence-case, no trailing period
-};
-
-# … later, inside the container block:
 virtualisation.quadlet.containers.${stack} = {
-  inherit stackMetadata;
+  meta = meta // {
+    # icon        = "${stack}.png"; # Dashboard icon (defaults to ${name}.png)
+    port        = mkDefault "8080";  # Listening port (auto-enables traefik-ext & homepage-ext; stacks-vops can override)
+    # subdomain   = stack;           # Reverse proxy subdomain (defaults to container name)
+    # expose      = false;           # false = private LAN/VPN, true = public WAN
+    healthPath  = mkDefault "/health"; # Health endpoint (auto-enables gatus-ext)
+    # healthConditions = [ "[STATUS] == 200" ];
+  };
   # …
 };
 ```
+
+> **Legacy compatibility**: Containers that still pass `inherit stackMetadata;` continue to work unchanged; `meta` automatically inherits `displayName`, `group`, and `description` from `stackMetadata`.
 
 ### `appCfg`
 
@@ -324,7 +328,7 @@ Available via `pkgs.callPackage ../../lib/utils.nix {inherit config;}`:
 3. **Rootless**: Use `userns = "keep-id"` in `containerConfig` or `podConfig` when mapping volumes owned by the user.
 4. **Secrets stay in the hub**: Never reference sops secret paths inside this repo. They are passed in by `nix-system-config/systems/<host>/stacks-<user>.nix`.
 5. **No boilerplate**: Do NOT set `autoStart`, `serviceConfig.Restart*`, `containerConfig.autoUpdate`, `containerConfig.networks`, or `/etc/localtime`/`/etc/timezone` — `stack-defaults.nix` handles all of these.
-6. **URLs via traefik-ext**: Always derive `url` and `internalUrl` via `appCfg` (e.g. `appCfg.traefik-ext.url`), never hardcode domain strings.
+6. **Canonical URLs via meta**: Always derive external and internal URLs via `appCfg.meta.externalUrl` and `appCfg.meta.internalUrl` (legacy: `appCfg.traefik-ext.url`), never hardcode domain strings.
 7. **Auto-Discovery**: `quadlet-stacks/default.nix` uses `lib.myLib.readSubdirs` — do not manually register new stacks.
 8. **Git-track**: Remind that files must be `git add`-ed before `nixos-rebuild` will find them. Never offer to `git add` or `git commit` automatically.
 9. **No 'File' Suffix**: Do NOT append `File` to the end of secret option names. (e.g. use `password`, not `passwordFile`).

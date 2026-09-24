@@ -32,7 +32,6 @@ These are defined inside the `options.hmStacks.${stack}` block in the stack's `d
 | :--- | :--- | :--- | :--- |
 | `enable` | `boolean` | `false` | Whether to deploy the container stack. |
 | `imageVersion` | `string` | `"latest"` | The specific container image tag/version to run. |
-| `port` | `string` | *Varies* | The internal container port exposed to the reverse proxy or network. |
 | `adminUser` | `attribute set` | `systemInfo.adminUser` | User registry metadata (email, displayName) used to bootstrap the admin account. |
 | `settingsFile` | `serialized path` | *Generated* | Nix attribute set automatically serialized to YAML/JSON/TOML/INI and placed inside the container. |
 | `grafanaDashboards` | `list of paths` | `./grafana_dashboard.json` (if exists) | Dashboard JSON files to provision in Grafana for monitoring this service. |
@@ -110,7 +109,7 @@ If OIDC SSO support is enabled for a stack:
 
 1. **Copy the directory**: Copy `quadlet-stacks/template` to `quadlet-stacks/<your-stack-name>`.
 2. **Rename references**: Open `default.nix` (and `oidc.nix` if needed) and replace all instances of `<stack-name>` and `<Display Name>` with your new stack's details.
-3. **Configure metadata**: Define the correct `displayName`, `group`, and `description` inside the `stackMetadata` attribute set.
-4. **Adjust Ports & Image**: Update the default `port` and the container `image` string inside the containerConfig block.
+3. **Configure metadata**: Define the correct `displayName`, `group`, and `description` inside the `stackMeta` attribute set.
+4. **Adjust Ports & Image**: Update `meta.port` and `meta.healthPath` under `virtualisation.quadlet.containers.<name>.meta`, and update the container `image` string inside the `containerConfig` block.
 5. **Declare Secrets/Files**: Set up any required configuration files or secrets using `stack-files` or `stack-secrets`.
 6. **Write documentation**: Create a basic `README.md` pointing to this template and listing any stack-specific options.

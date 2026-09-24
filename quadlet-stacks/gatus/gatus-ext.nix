@@ -36,28 +36,29 @@ with lib; let
   };
 
   mkEndpointOptions = {
-    stackMetadata ? {
+    meta ? {
       displayName = "";
       group = null;
     },
   }: {
     displayName = mkOption {
       type = types.str;
-      default = stackMetadata.displayName;
+      default = meta.displayName;
       description = "Display name of the endpoint shown in Gatus.";
     };
 
     baseUrl = mkOption {
       type = types.str;
+      default = meta.internalUrl or "";
       description = ''
         Base URL for this endpoint.
-        Defaults to traefik-ext.internalUrl if traefik is enabled, otherwise empty.
+        Defaults to meta.internalUrl.
       '';
     };
 
     endpoint = mkOption {
       type = types.str;
-      default = "";
+      default = meta.healthPath or "";
       description = ''
         Path appended to the base internal URL (e.g. "/api/health").
         Only applies when automatically assembling the URL from baseUrl.
@@ -74,7 +75,7 @@ with lib; let
 
     group = mkOption {
       type = types.nullOr types.str;
-      default = stackMetadata.group;
+      default = meta.group;
       description = ''
         Optional group to categorise this endpoint in the Gatus UI.
         If null no group label is emitted.
@@ -91,7 +92,7 @@ with lib; let
 
     conditions = mkOption {
       type = types.listOf types.str;
-      default = ["[STATUS] == 200"];
+      default = meta.healthConditions or ["[STATUS] == 200"];
       description = ''
         List of Gatus condition expressions that must all pass for
         the endpoint to be considered healthy.
@@ -101,7 +102,7 @@ with lib; let
 
     alerts = mkOption {
       type = types.listOf (types.submodule {
-        options = mkAlertOptions {defaultDescription = stackMetadata.displayName;};
+        options = mkAlertOptions {defaultDescription = meta.displayName;};
       });
       default =
         if outerConfig.hmStacks.common.ntfyUrl != null
@@ -131,14 +132,12 @@ with lib; let
     name,
     config,
     ...
-  }: let
-    traefikExt = config.traefik-ext or {enable = false;};
-  in {
+  }: {
     options.gatus-ext =
       {
         enable = mkOption {
           type = types.bool;
-          default = false;
+          default = config.meta.healthPath != "";
           description = "Enable Gatus health-check endpoint for this container.";
         };
 
@@ -146,15 +145,11 @@ with lib; let
           type = types.listOf (types.submodule ({config, ...}: {
             options = mkEndpointOptions {}; # default name to empty, must be specified
             config = {
-              baseUrl = mkDefault (
-                if traefikExt.enable or false
-                then traefikExt.internalUrl
-                else ""
-              );
+              baseUrl = mkDefault config.meta.internalUrl;
               url = mkDefault (
                 if config.baseUrl != ""
                 then "${config.baseUrl}${config.endpoint}"
-                else throw "gatus-ext: container '${name}', extraEndpoint '${config.displayName}' requires a valid URL. traefik-ext is disabled, you must manually set 'baseUrl' or 'url'."
+                else throw "gatus-ext: container '${name}', extraEndpoint '${config.displayName}' requires a valid URL."
               );
             };
           }));
@@ -163,19 +158,14 @@ with lib; let
         };
       }
       // (mkEndpointOptions {
-        inherit (config) stackMetadata;
+        inherit (config) meta;
       });
 
     config = mkIf config.gatus-ext.enable {
-      gatus-ext.baseUrl = mkDefault (
-        if traefikExt.enable or false
-        then traefikExt.internalUrl
-        else ""
-      );
       gatus-ext.url = mkDefault (
         if config.gatus-ext.baseUrl != ""
         then "${config.gatus-ext.baseUrl}${config.gatus-ext.endpoint}"
-        else throw "gatus-ext: container '${name}' requires a valid URL. traefik-ext is disabled, you must manually set 'baseUrl' or 'url'."
+        else throw "gatus-ext: container '${name}' requires a valid URL. Please set meta.port or gatus-ext.baseUrl/url."
       );
     };
   };

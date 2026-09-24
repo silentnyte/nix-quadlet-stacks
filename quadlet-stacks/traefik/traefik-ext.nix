@@ -19,7 +19,7 @@ with lib; let
     options.traefik-ext = {
       enable = mkOption {
         type = types.bool;
-        default = false;
+        default = config.meta.port != "";
         description = ''
           Enable Traefik integration for this container.
           When enabled, automatically generates Traefik labels and adds container to Traefik network.
@@ -37,38 +37,40 @@ with lib; let
 
       internalHost = mkOption {
         type = types.str;
-        default = name;
+        default = config.meta.internalHost;
         description = ''
           Hostname used for internal container-to-container communication.
-          Defaults to the container name.
+          Defaults to meta.internalHost (which automatically resolves pod hostnames).
         '';
       };
 
       subdomain = mkOption {
         type = types.str;
-        default = cfg.serviceName;
+        default = config.meta.subdomain;
         description = ''
           Subdomain for the service (e.g., 'app' results in app.example.com).
-          Defaults to serviceName. Set to empty string for apex domain.
+          Defaults to meta.subdomain. Set to empty string for apex domain.
         '';
       };
 
       port = mkOption {
         type = types.str;
-        default = "";
+        default = config.meta.port;
         description = ''
           Container port that Traefik forwards traffic to.
           This is the port your application listens on inside the container.
+          Defaults to meta.port.
         '';
       };
 
       expose = mkOption {
         type = types.bool;
-        default = false;
+        default = config.meta.expose;
         description = ''
           Public access control:
           - false: Apply 'private' middleware (internal networks only)
           - true: Apply 'public' middleware (internet accessible with rate limiting, security headers)
+          Defaults to meta.expose.
         '';
       };
 

@@ -99,9 +99,12 @@ with lib; let
     ...
   }: let
     isNotPOD = !(config.containerConfig ? pod) || config.containerConfig.pod == null || config.containerConfig.pod == "";
-    podServiceName = "${removeSuffix ".pod" config.containerConfig.pod}-pod.service";
+    stackName =
+      if isNotPOD
+      then name
+      else removeSuffix ".pod" config.containerConfig.pod;
+    podServiceName = "${stackName}-pod.service";
     hostVolumeDirs = mkHostVolumeDirs (config.containerConfig.volumes or []);
-    stackName = head (splitString "-" name);
     hasAuth =
       (stackName != "authelia")
       && (stackName != "headscale")
@@ -109,6 +112,148 @@ with lib; let
       && (systemConfig.hmStacks.common.authUrl != null);
     autheliaTarget = "wait-for-auth.service";
   in {
+    options.meta = {
+      # 1. Identity & Presentation
+      displayName = mkOption {
+        type = types.str;
+        default = config.stackMetadata.displayName;
+        description = "Display name for dashboards (Homepage, Glance) and alerts (Gatus).";
+      };
+
+      group = mkOption {
+        type = types.str;
+        default = config.stackMetadata.group;
+        description = "Category/group for dashboards and monitors.";
+      };
+
+      description = mkOption {
+        type = types.str;
+        default = config.stackMetadata.description;
+        description = "Short description of the service.";
+      };
+
+      icon = mkOption {
+        type = types.str;
+        default = stackName;
+        description = "Icon identifier (e.g. 'vaultwarden', 'immich').";
+      };
+
+      parent = mkOption {
+        type = types.nullOr types.str;
+        default = null;
+        description = "Parent stack or service name for grouping auxiliary containers (e.g. database, redis).";
+      };
+
+      # 2. Networking & Routing
+      port = mkOption {
+        type = types.str;
+        default = "";
+        description = "Primary listening port of the service. Setting this enables Traefik and Homepage by default.";
+      };
+
+      subdomain = mkOption {
+        type = types.str;
+        default = stackName;
+        description = "Ingress subdomain for reverse proxy.";
+      };
+
+      expose = mkOption {
+        type = types.bool;
+        default = false;
+        description = "Whether service is public internet (true) or private LAN/VPN only (false).";
+      };
+
+      edge = {
+        enable = mkOption {
+          type = types.bool;
+          default = config.meta.port != "";
+          description = "Whether this service should be discoverable for edge ingress routing.";
+        };
+
+        mode = mkOption {
+          type = types.enum ["public" "private" "blocked"];
+          default =
+            if config.meta.expose
+            then "public"
+            else "private";
+          description = "Target access control mode on the edge proxy.";
+        };
+      };
+
+      # 3. Observability & Health
+      healthPath = mkOption {
+        type = types.str;
+        default = "";
+        example = "/api/health";
+        description = "Healthcheck path. When non-empty, gatus-ext is enabled automatically.";
+      };
+
+      healthConditions = mkOption {
+        type = types.listOf types.str;
+        default = ["[STATUS] == 200"];
+        description = "List of Gatus condition expressions for health checks.";
+      };
+
+      metricsPort = mkOption {
+        type = types.str;
+        default = "";
+        description = "Prometheus metrics port. When non-empty, alloy-ext is enabled automatically.";
+      };
+
+      metricsPath = mkOption {
+        type = types.str;
+        default = "/metrics";
+        example = "/metrics";
+        description = "Prometheus metrics scrape path.";
+      };
+
+      logging = mkOption {
+        type = types.bool;
+        default = true;
+        description = "Enable centralized log scraping with Alloy/Loki for this container.";
+      };
+
+      # 4. Computed Canonical Addresses
+      internalHost = mkOption {
+        type = types.str;
+        default =
+          if (!isNotPOD)
+          then stackName
+          else name;
+        description = "Host address for intra-pod or container-to-container calls. Automatically handles pods.";
+      };
+
+      internalUrl = mkOption {
+        type = types.str;
+        readOnly = true;
+        default = let
+          resolvedPort =
+            if config.meta.port != null
+            then config.meta.port
+            else (config.traefik-ext.port or "");
+        in
+          if resolvedPort != ""
+          then "http://${config.meta.internalHost}:${resolvedPort}"
+          else "http://${config.meta.internalHost}";
+        description = "Base internal HTTP URL.";
+      };
+
+      externalUrl = mkOption {
+        type = types.str;
+        readOnly = true;
+        default =
+          if (traefikConfig.enable or false)
+          then
+            (
+              if config.meta.subdomain == ""
+              then "https://${traefikConfig.domain}"
+              else "https://${config.meta.subdomain}.${traefikConfig.domain}"
+            )
+          else config.meta.internalUrl;
+        description = "Public or reverse-proxied URL for users.";
+      };
+    };
+
     options.stackMetadata = {
       displayName = mkOption {
         type = types.str;
@@ -162,7 +307,7 @@ with lib; let
 
     config = mkMerge [
       {
-        alloy-ext.loggingEnable = mkDefault (systemConfig.hmStacks.alloy.enable or false);
+        alloy-ext.loggingEnable = mkDefault (config.meta.logging && (systemConfig.hmStacks.alloy.enable or false));
 
         autoStart = mkDefault isNotPOD;
 
@@ -232,6 +377,44 @@ with lib; let
         # BindsTo and After are added automatically by quadlet generator
         # Requires = mkDefault podServiceName;
         unitConfig.PartOf = mkDefault podServiceName;
+      })
+
+      # Convention over configuration: auto-wire extensions from meta at priority 1500
+      # This allows stack modules to use mkDefault (priority 1000) and users to use direct assignments (priority 100).
+      (mkIf (config.meta.port != "") {
+        traefik-ext = {
+          enable = mkOptionDefault true;
+          port = mkOptionDefault config.meta.port;
+          subdomain = mkOptionDefault config.meta.subdomain;
+          expose = mkOptionDefault config.meta.expose;
+        };
+
+        homepage-ext = {
+          enable = mkOptionDefault true;
+          displayName = mkOptionDefault config.meta.displayName;
+          group = mkOptionDefault config.meta.group;
+          description = mkOptionDefault config.meta.description;
+          icon = mkOptionDefault config.meta.icon;
+          href = mkOptionDefault config.meta.externalUrl;
+        };
+      })
+
+      (mkIf (config.meta.healthPath != "") {
+        gatus-ext = {
+          enable = mkOptionDefault true;
+          displayName = mkOptionDefault config.meta.displayName;
+          group = mkOptionDefault config.meta.group;
+          endpoint = mkOptionDefault config.meta.healthPath;
+          baseUrl = mkOptionDefault config.meta.internalUrl;
+          conditions = mkOptionDefault config.meta.healthConditions;
+        };
+      })
+
+      (mkIf (config.meta.metricsPort != "") {
+        alloy-ext = {
+          metricsPort = mkOptionDefault config.meta.metricsPort;
+          metricsPath = mkOptionDefault config.meta.metricsPath;
+        };
       })
     ];
   };

@@ -11,46 +11,44 @@ with lib; let
     name,
     config,
     ...
-  }: let
-    traefikExt = config.traefik-ext or {enable = false;};
-  in {
+  }: {
     options.homepage-ext = {
       enable = mkOption {
         type = types.bool;
-        default = false;
+        default = config.meta.port != "";
         description = "Enable Homepage integration for this container.";
       };
 
       group = mkOption {
         type = types.str;
-        default = config.stackMetadata.group;
+        default = config.meta.group;
         description = "Group name for the service in Homepage.";
       };
 
       displayName = mkOption {
         type = types.str;
-        default = config.stackMetadata.displayName;
+        default = config.meta.displayName;
         description = "Display name for the service in Homepage.";
       };
 
       icon = mkOption {
         type = types.str;
-        default = "${name}.png";
+        default = config.meta.icon;
         description = "Icon name for the service (e.g., 'alloy.png').";
       };
 
       description = mkOption {
         type = types.str;
-        default = config.stackMetadata.description;
+        default = config.meta.description;
         description = "Description of the service.";
       };
 
       href = mkOption {
         type = types.str;
-        default = "";
+        default = config.meta.externalUrl;
         description = ''
           URL for the service.
-          If empty and traefik-ext is enabled, defaults to the Traefik URL.
+          Defaults to meta.externalUrl.
         '';
       };
 
@@ -64,7 +62,7 @@ with lib; let
               };
               url = mkOption {
                 type = types.str;
-                default = traefikExt.internalUrl or "";
+                default = config.meta.internalUrl;
                 description = "Widget URL if different from service URL";
               };
               username = mkOption {
@@ -93,13 +91,11 @@ with lib; let
 
     config = mkIf (config.homepage-ext.enable && (systemConfig.hmStacks.homepage.enable or false)) {
       containerConfig.labels = let
-        # Determine href: explicit > traefik-ext > error/empty
+        # Determine href: explicit > meta.externalUrl > error/empty
         finalHref =
           if config.homepage-ext.href != ""
           then config.homepage-ext.href
-          else if traefikExt.enable or false
-          then traefikExt.url or ""
-          else throw "homepage-ext: container '${name}' href must be set if traefik-ext is not enabled and hideVisitURL is false";
+          else throw "homepage-ext: container '${name}' href must be set if hideVisitURL is false";
       in
         {
           "homepage.group" = config.homepage-ext.group;

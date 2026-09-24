@@ -11,7 +11,7 @@ with lib; let
   stack = "<stack-name>";
   # stackMain = "${stack}-main"; # Only needed for pods
   # stackDb   = "${stack}-db";   # Only needed for pods
-  stackMetadata = {
+  stackMeta = {
     displayName = "<Display Name>";
     group = "<Category>";
     description = "Provides a baseline template for new stacks";
@@ -40,7 +40,7 @@ in {
   ];
 
   options.hmStacks.${stack} = {
-    enable = mkEnableOption stackMetadata.displayName;
+    enable = mkEnableOption stackMeta.displayName;
 
     imageVersion = mkOption {
       type = types.str;
@@ -48,12 +48,7 @@ in {
       description = "The specific container image tag/version to deploy.";
     };
 
-    port = mkOption {
-      type = types.str;
-      default = "12345";
-      description = "The internal container port exposed to the reverse proxy or network.";
-    };
-
+    # Remove if the application does not require bootstrapping or an initial admin user
     adminUser = mkOption {
       type = types.attrs;
       default = systemInfo.adminUser;
@@ -82,7 +77,7 @@ in {
       inherit (yaml) type;
       apply = yaml.generate "config.yaml";
       description = ''
-        Structured configuration settings for ${stackMetadata.displayName}.
+        Structured configuration settings for ${stackMeta.displayName}.
         These values are serialized to YAML and provided to the container.
 
         <https://example.com/docs/configuration>
@@ -109,11 +104,24 @@ in {
     #   hmStacks.${stack}.settingsFile = mkDefault (import ./settings-config.nix {inherit lib cfg appCfg;});
     hmStacks.${stack}.settingsFile = mkDefault {
       # server.host = "0.0.0.0";
-      # server.port = cfg.port;
+      # server.port = appCfg.meta.port;
     };
 
     virtualisation.quadlet.containers.${stack} = {
-      inherit stackMetadata;
+      # meta encapsulates operational & dashboard metadata.
+      # Setting port and healthPath auto-enables traefik-ext, homepage-ext, gatus-ext, and alloy-ext.
+      # mkDefault allows consumers in stacks-vops.nix to override with direct assignments.
+      meta =
+        stackMeta
+        // {
+          port = mkDefault "12345";
+          # icon = "<icon-slug>"; # Defaults to stack name without extension
+          # subdomain = stack; # Defaults to stack name
+          # expose = false; # true for public internet, false for LAN/VPN
+          healthPath = mkDefault "/health";
+          # healthConditions = [ "[STATUS] == 200" ];
+          # metricsPort = "9090"; # Uncomment if Prometheus metrics scraping is supported
+        };
 
       unitConfig = {
         # Depend on another service (e.g., a database or auth provider)
@@ -149,49 +157,23 @@ in {
         environments = {
           SECRET_FILE = "/run/secrets/secret_file";
           # LOKI_URL = stackCommon.lokiUrl;
-          # APP_URL = appCfg.traefik-ext.url;
+          # APP_URL = appCfg.meta.externalUrl;
+          # INTERNAL_URL = appCfg.meta.internalUrl;
         };
       };
 
-      # --- Integration extensions ---
-
-      # Traefik reverse proxy (traefik-ext.nix handles all label generation)
-      traefik-ext = {
-        enable = true;
-        inherit (cfg) port;
-        # subdomain = stack;    # Defaults to "${stack}.domain.com"
-        # internalHost = stack; # Only needed for pods
-        # expose = false;       # Defaults to false = private network only, true = public internet
-      };
-
-      alloy-ext = {
-        metricsPort = cfg.port;
-      };
+      # --- Integration extensions (optional overrides) ---
+      # Note: traefik-ext, homepage-ext, and gatus-ext are already auto-configured
+      # by `meta`. Only specify them below if you need container-specific customizations.
 
       # Protect this route with Authelia ForwardAuth
       # authelia-ext.enable = true;
 
-      # Homepage dashboard tile
+      # Homepage custom widget override (optional)
       homepage-ext = {
-        enable = true;
-        # displayName, group, description are inherited from stackMetadata
-        # icon = "${stack}.png";  # Defaults to "${stack}.png"
-        # Use this to redirect to grafana dashboard, defaults to false
-        # hideVisitURL = stackCommon.grafanaUrl == null;
-        # href = if stackCommon.grafanaUrl != null then "${stackCommon.grafanaUrl}/d/${stack}" else "";
         widget = mkDefault {
           type = "template";
-          # url = appCfg.traefik-ext.internalUrl; # Defaults to appCfg.traefik-ext.internalUrl
         };
-      };
-
-      # Gatus health monitor
-      gatus-ext = {
-        enable = true;
-        # displayName, group, description are inherited from stackMetadata
-        # baseUrl = appCfg.traefik-ext.internalUrl; # Defaults to appCfg.traefik-ext.internalUrl
-        endpoint = "/health";
-        conditions = ["[STATUS] == 200"];
       };
     };
   };
