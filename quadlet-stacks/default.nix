@@ -1,4 +1,13 @@
-{lib, ...}: {
+{...}: let
+  # Auto-discover subdirectories containing a default.nix file
+  readSubdirs = basePath:
+    builtins.concatMap (
+      name:
+        if builtins.pathExists (basePath + "/${name}/default.nix")
+        then [(basePath + "/${name}")]
+        else []
+    ) (builtins.attrNames (builtins.readDir basePath));
+in {
   # This module will import all submodules (the default.nix in each subfolder).
   # Each module should have a enable flag, which is false by default.
   # Enabling certain modules should happen in a profile (see the profiles folder on root level).
@@ -18,5 +27,5 @@
       ./homepage/homepage-ext.nix
       ./traefik/traefik-ext.nix
     ]
-    ++ (lib.myLib.readSubdirs ./.); # Import subdirectories
+    ++ (readSubdirs ./.); # Import subdirectories
 }
