@@ -115,19 +115,19 @@ with lib; let
       # 1. Identity & Presentation
       displayName = mkOption {
         type = types.str;
-        default = config.stackMetadata.displayName;
+        default = name;
         description = "Display name for dashboards (Homepage, Glance) and alerts (Gatus).";
       };
 
       group = mkOption {
         type = types.str;
-        default = config.stackMetadata.group;
+        default = "Services";
         description = "Category/group for dashboards and monitors.";
       };
 
       description = mkOption {
         type = types.str;
-        default = config.stackMetadata.description;
+        default = "";
         description = "Short description of the service.";
       };
 
@@ -237,7 +237,7 @@ with lib; let
         description = "Base internal HTTP URL.";
       };
 
-      externalUrl = mkOption {
+      externalHost = mkOption {
         type = types.str;
         readOnly = true;
         default =
@@ -245,29 +245,21 @@ with lib; let
           then
             (
               if config.meta.subdomain == ""
-              then "https://${traefikConfig.domain}"
-              else "https://${config.meta.subdomain}.${traefikConfig.domain}"
+              then traefikConfig.domain
+              else "${config.meta.subdomain}.${traefikConfig.domain}"
             )
+          else config.meta.internalHost;
+        description = "Public or reverse-proxied host for users (without protocol).";
+      };
+
+      externalUrl = mkOption {
+        type = types.str;
+        readOnly = true;
+        default =
+          if (traefikConfig.enable or false)
+          then "https://${config.meta.externalHost}"
           else config.meta.internalUrl;
         description = "Public or reverse-proxied URL for users.";
-      };
-    };
-
-    options.stackMetadata = {
-      displayName = mkOption {
-        type = types.str;
-        default = name;
-        description = "Display name for the stack (used by homepage, etc.)";
-      };
-      group = mkOption {
-        type = types.str;
-        default = "Services";
-        description = "Category group (used by homepage, gatus, etc.)";
-      };
-      description = mkOption {
-        type = types.str;
-        default = "";
-        description = "Short description of the service";
       };
     };
 
