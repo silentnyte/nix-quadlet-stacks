@@ -29,5 +29,5 @@ The following options are specific to this stack (in addition to the common opti
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `settingsFile` | `yaml settings` | `None` | Structured configuration settings for Gatus. These values are serialized to YAML and provided to the container. <https://gatus.io/docs> |
+| `settingsFile` | `yaml settings` | `None` | Structured configuration settings for ${stackMeta.displayName}. These values are serialized to YAML and provided to the container. <https://gatus.io/docs> |
 

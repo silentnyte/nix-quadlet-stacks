@@ -44,7 +44,7 @@ in {
       inherit (yaml) type;
       apply = yaml.generate "config.yaml";
       description = ''
-        Structured configuration settings for ${stackMetadata.displayName}.
+        Structured configuration settings for ${stackMeta.displayName}.
         These values are serialized to YAML and provided to the container.
 
         <https://gatus.io/docs>

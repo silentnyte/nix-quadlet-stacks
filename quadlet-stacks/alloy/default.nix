@@ -47,7 +47,7 @@ in {
       type = types.lines;
       apply = pkgs.writeText "config.alloy";
       description = ''
-        Structured configuration settings for ${stackMetadata.displayName}.
+        Structured configuration settings for ${stackMeta.displayName}.
         These values are serialized and provided to the container.
 
         <https://grafana.com/docs/alloy/latest/configure/>
@@ -98,6 +98,7 @@ in {
             "[STATUS] == 200"
             "[BODY] == Alloy is ready."
           ];
+          metricsPort = mkDefault "12345";
         };
 
       unitConfig = {

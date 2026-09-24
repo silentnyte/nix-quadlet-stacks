@@ -145,7 +145,7 @@ in {
             // {
               port = mkDefault "9093";
               healthPath = mkDefault "/-/ready";
-              healthConditions = [
+              healthConditions = mkDefault [
                 "[STATUS] == 200"
                 "[BODY] == OK"
               ];
