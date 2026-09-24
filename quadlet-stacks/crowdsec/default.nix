@@ -21,7 +21,7 @@
 }:
 with lib; let
   stack = "crowdsec";
-  stackMetadata = {
+  stackMeta = {
     displayName = "CrowdSec";
     group = "Security";
     description = "Provides collaborative threat prevention and IP blocking";
@@ -31,8 +31,6 @@ with lib; let
   appCfg = config.virtualisation.quadlet.containers.${stack};
   dataDir = "${stackCommon.stacksDataDir}/${stack}";
   configDir = "${stackCommon.stacksConfigDir}/${stack}";
-
-  internalUrl = "http://${stack}:${cfg.port}";
 
   yaml = pkgs.formats.yaml {};
 
@@ -66,7 +64,7 @@ in {
   ];
 
   options.hmStacks.${stack} = {
-    enable = mkEnableOption stackMetadata.displayName;
+    enable = mkEnableOption stackMeta.displayName;
 
     imageVersion = mkOption {
       type = types.str;
@@ -74,21 +72,9 @@ in {
       description = "The specific container image tag/version to deploy.";
     };
 
-    port = mkOption {
-      type = types.str;
-      default = "8080";
-      description = "The internal container port exposed to the reverse proxy or network.";
-    };
-
-    metricsPort = mkOption {
-      type = types.str;
-      default = "6060";
-      description = "The internal container port for metrics endpoint.";
-    };
-
     lapiHost = mkOption {
       type = types.str;
-      default = "${stack}:${cfg.port}";
+      default = "${stack}:${appCfg.meta.port}";
       description = "Host of the CrowdSec LAPI server.";
     };
 
@@ -114,7 +100,7 @@ in {
       inherit (yaml) type;
       default = {};
       description = ''
-        Structured configuration settings for ${stackMetadata.displayName}.
+        Structured configuration settings for ${stackMeta.displayName}.
         These values are serialized to YAML and provided to the container.
 
         <https://docs.crowdsec.net/docs/configuration/crowdsec_configuration/>
@@ -259,7 +245,7 @@ in {
           enabled = appCfg.alloy-ext.metricsEnabled;
           level = "full";
           listen_addr = "0.0.0.0";
-          listen_port = toInt cfg.metricsPort;
+          listen_port = toInt appCfg.meta.metricsPort;
         };
       };
       acquis.collections = ["crowdsecurity/http-cve" "crowdsecurity/whitelist-good-actors"];
@@ -333,7 +319,26 @@ in {
     };
 
     virtualisation.quadlet.containers.${stack} = {
-      inherit stackMetadata;
+      meta =
+        stackMeta
+        // {
+          port = mkDefault "8080";
+          subdomain = mkDefault "${stack}.${systemInfo.subdomain}";
+          metricsPort = mkDefault "6060";
+          healthPath = mkDefault (
+            if cfg.remoteAgent.enable
+            then "/metrics"
+            else "/health"
+          );
+          healthConditions = mkDefault (
+            if cfg.remoteAgent.enable
+            then ["[STATUS] == 200"]
+            else [
+              "[STATUS] == 200"
+              "[BODY].status == up"
+            ]
+          );
+        };
 
       unitConfig = {
         Wants =
@@ -393,19 +398,11 @@ in {
         };
 
       traefik-ext = {
-        enable = true;
-        inherit (cfg) port;
-        subdomain = "${stack}.${systemInfo.subdomain}";
         useBaseMiddleware = false;
         extraMiddleware = ["ipwhitelist-internal" "security-headers"];
       };
 
-      alloy-ext = {
-        inherit (cfg) metricsPort;
-      };
-
       homepage-ext = {
-        enable = true;
         hideVisitURL = stackCommon.grafanaUrl == null;
         href =
           if stackCommon.grafanaUrl != null
@@ -417,35 +414,15 @@ in {
           then null
           else {
             type = "crowdsec";
-            url = internalUrl;
+            url = appCfg.meta.internalUrl;
             username = "{{HOMEPAGE_FILE_AGENT_USERNAME}}";
             password = "{{HOMEPAGE_FILE_AGENT_PASSWORD}}";
           }
         );
       };
 
-      gatus-ext = {
-        enable = mkDefault true;
-        baseUrl =
-          if cfg.remoteAgent.enable
-          then mkForce "http://${stack}:${cfg.metricsPort}"
-          else mkDefault internalUrl;
-        endpoint = mkDefault (
-          if cfg.remoteAgent.enable
-          then "/metrics"
-          else "/health"
-        );
-        conditions = mkDefault (
-          if cfg.remoteAgent.enable
-          then [
-            "[STATUS] == 200"
-            # "[BODY] == pat(*cs_parser_hits_total{*)"
-          ]
-          else [
-            "[STATUS] == 200"
-            "[BODY].status == up"
-          ]
-        );
+      gatus-ext = mkIf cfg.remoteAgent.enable {
+        baseUrl = mkDefault "http://${stack}:${appCfg.meta.metricsPort}";
       };
     };
   };

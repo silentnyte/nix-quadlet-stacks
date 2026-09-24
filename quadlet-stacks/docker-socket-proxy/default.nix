@@ -8,16 +8,17 @@
 }:
 with lib; let
   stack = "docker-socket-proxy";
-  stackMetadata = {
+  stackMeta = {
     displayName = "Docker Socket Proxy";
     group = "Networking";
     description = "Secures and proxies Docker socket access";
   };
 
   cfg = config.hmStacks.${stack};
+  appCfg = config.virtualisation.quadlet.containers.${stack};
 in {
   options.hmStacks.${stack} = {
-    enable = mkEnableOption stackMetadata.displayName;
+    enable = mkEnableOption stackMeta.displayName;
 
     imageVersion = mkOption {
       type = types.str;
@@ -27,16 +28,10 @@ in {
 
     address = mkOption {
       type = types.str;
-      default = "tcp://${stack}:${cfg.port}";
+      default = "tcp://${stack}:${appCfg.meta.port}";
       description = "The internal address of the Docker Socket Proxy service.";
       readOnly = true;
       visible = false;
-    };
-
-    port = mkOption {
-      type = types.str;
-      default = "2375";
-      description = "The internal container port for the proxy service.";
     };
   };
 
@@ -49,7 +44,13 @@ in {
     };
 
     virtualisation.quadlet.containers.${stack} = {
-      inherit stackMetadata;
+      meta =
+        stackMeta
+        // {
+          port = mkDefault "2375";
+          icon = mkDefault "haproxy";
+          healthConditions = mkDefault ["[CONNECTED] == true"];
+        };
 
       unitConfig = {
         Wants = [
@@ -86,22 +87,13 @@ in {
         };
       };
 
-      traefik-ext = {
-        enable = false;
-      };
+      traefik-ext.enable = false;
 
-      homepage-ext = {
-        enable = true;
-        icon = "haproxy.png";
-        hideVisitURL = true;
-      };
+      homepage-ext.hideVisitURL = true;
 
       gatus-ext = {
         enable = true;
         baseUrl = cfg.address;
-        conditions = [
-          "[CONNECTED] == true"
-        ];
       };
     };
   };

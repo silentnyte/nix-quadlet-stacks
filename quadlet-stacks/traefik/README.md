@@ -20,17 +20,17 @@ hmStacks.traefik = {
   cfDnsApiToken = config.sops.secrets."traefik/cf_dns_api_token".path;
   domain = "value";
   dynamicConfig = {
-      # settings
-    };
+    # settings
+  };
   extraDynamicConfig = {
-      # settings
-    };
-  metricsPort = "9100";
+    # settings
+  };
+  internalAllowedRanges = [ ];
   settingsDynamicFile = config.sops.secrets."traefik/settings_dynamic_file".path;
   settingsTraefikFile = {
-      # settings
-    };
-  subnet = "10.42.0";
+    # settings
+  };
+  subnet = "10.42.1";
 };
 ```
 
@@ -43,9 +43,9 @@ The following options are specific to this stack (in addition to the common opti
 | `cfDnsApiToken` | `path` | `None` | Path to the Cloudflare DNS API token secret file (CF_DNS_API_TOKEN_FILE). |
 | `domain` | `str` | `None` | Base domain for Traefik. <https://doc.traefik.io/traefik/routing/entrypoints/> |
 | `dynamicConfig` | `yaml settings` | `None` | Dynamic configuration (raw attrset; used for build-time validation and file generation). <https://doc.traefik.io/traefik/reference/install-configuration/providers/docker/> |
-| `extraDynamicConfig` | `attrs` | `{}` | Extra dynamic configuration to merge cleanly with the default dynamicConfig. Useful for importing remote routes without wiping out natively defined middlewares. |
-| `metricsPort` | `str` | `"9100"` | The internal container port for metrics endpoint exposed to the reverse proxy or network. <https://doc.traefik.io/traefik/observability/metrics/prometheus/> |
+| `extraDynamicConfig` | `attrsOf anything` | `{}` | Extra dynamic configuration to merge cleanly with the default dynamicConfig. Useful for importing remote routes without wiping out natively defined middlewares. |
+| `internalAllowedRanges` | `listOf str` | `[ # "127.0.0.1/32" # "192.0.2.1/16" # Wireguard # "100.64.0.0/10" # Tailscale "172.16.0.0/12" "192.168.0.0/16" # "fd7a:115c:a1e0::/48" # Tailscale ]` | List of IP ranges allowed by the internal whitelist middleware (private-chain). |
 | `settingsDynamicFile` | `path` | `yaml.generate "dynamic.yml" (lib.recursiveUpdate cfg.dynamicConfig cfg.extraDynamicConfig)` | Generated dynamic configuration YAML file mounted into Traefik. Defaults to a file generated from `dynamicConfig`. Override with a raw file path to bypass Nix-based generation and validation. <https://doc.traefik.io/traefik/reference/routing-configuration/other-providers/file/> |
-| `settingsTraefikFile` | `yaml settings` | `None` | Structured configuration settings for Traefik. These values are serialized to YAML and provided to the container. <https://doc.traefik.io/traefik/reference/static-configuration/cli/> |
-| `subnet` | `str` | `"10.42.0"` | First 3 octets of the subnet for the podman traefik proxy network (e.g. '10.42.0'). |
+| `settingsTraefikFile` | `yaml settings` | `None` | Structured configuration settings for ${stackMeta.displayName}. These values are serialized to YAML and provided to the container. <https://doc.traefik.io/traefik/reference/static-configuration/cli/> |
+| `subnet` | `str` | `"10.42.1"` | First 3 octets of the subnet for the podman traefik proxy network (e.g. '10.42.1'). |
 

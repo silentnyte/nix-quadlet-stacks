@@ -17,15 +17,6 @@ Add the following code snippet to your machine's configuration to enable and con
 hmStacks.podman-exporter = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
-  metricsPort = "9882";
 };
 ```
-
-## Configuration Options
-
-The following options are specific to this stack (in addition to the common options defined in the template):
-
-| Option | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `metricsPort` | `str` | `"9882"` | The internal container port for metrics endpoint. |
 

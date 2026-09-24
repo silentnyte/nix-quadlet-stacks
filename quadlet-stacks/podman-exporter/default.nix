@@ -7,14 +7,13 @@
 }:
 with lib; let
   stack = "podman-exporter";
-  stackMetadata = {
+  stackMeta = {
     displayName = "Podman Exporter";
     group = "Observability";
     description = "Exports Podman container metrics";
   };
 
   cfg = config.hmStacks.${stack};
-  appCfg = config.virtualisation.quadlet.containers.${stack};
 in {
   # FIXME(podman-exporter): Unable to use docker-socket-proxy due to permissions issues
   # imports = [
@@ -25,18 +24,12 @@ in {
   # ];
 
   options.hmStacks.${stack} = {
-    enable = mkEnableOption stackMetadata.displayName;
+    enable = mkEnableOption stackMeta.displayName;
 
     imageVersion = mkOption {
       type = types.str;
       default = "latest";
       description = "The specific container image tag/version to deploy.";
-    };
-
-    metricsPort = mkOption {
-      type = types.str;
-      default = "9882";
-      description = "The internal container port for metrics endpoint.";
     };
 
     grafanaDashboards = mkOption {
@@ -61,7 +54,15 @@ in {
     ];
 
     virtualisation.quadlet.containers.${stack} = {
-      inherit stackMetadata;
+      meta =
+        stackMeta
+        // {
+          port = mkDefault "9882";
+          metricsPort = mkDefault "9882";
+          icon = mkDefault "podman";
+          healthPath = mkDefault "/metrics";
+          healthConditions = mkDefault ["[CONNECTED] == true"];
+        };
 
       containerConfig = {
         image = "quay.io/navidys/prometheus-podman-exporter:${cfg.imageVersion}";
@@ -95,31 +96,14 @@ in {
         };
       };
 
-      traefik-ext = {
-        enable = false;
-      };
-
-      alloy-ext = {
-        inherit (cfg) metricsPort;
-      };
+      traefik-ext.enable = false;
 
       homepage-ext = {
-        enable = true;
-        icon = "podman.png";
         hideVisitURL = stackCommon.grafanaUrl == null;
         href =
           if stackCommon.grafanaUrl != null
           then "${stackCommon.grafanaUrl}/d/${stack}"
           else "";
-      };
-
-      gatus-ext = {
-        enable = true;
-        baseUrl = "${appCfg.traefik-ext.internalUrl}:${cfg.metricsPort}";
-        endpoint = "/metrics";
-        conditions = [
-          "[CONNECTED] == true"
-        ];
       };
     };
   };

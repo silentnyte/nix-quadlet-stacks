@@ -10,7 +10,7 @@
 }:
 with lib; let
   stack = "homepage";
-  stackMetadata = {
+  stackMeta = {
     displayName = "Homepage";
     group = "Observability";
     description = "Hosts a customizable application dashboard";
@@ -29,7 +29,7 @@ in {
     })
   ];
   options.hmStacks.${stack} = {
-    enable = mkEnableOption stackMetadata.displayName;
+    enable = mkEnableOption stackMeta.displayName;
 
     imageVersion = mkOption {
       type = types.str;
@@ -37,17 +37,11 @@ in {
       description = "The specific container image tag/version to deploy.";
     };
 
-    port = mkOption {
-      type = types.str;
-      default = "3000";
-      description = "The internal container port exposed to the reverse proxy or network.";
-    };
-
     settingsFile = mkOption {
       inherit (yaml) type;
       apply = yaml.generate "settings.yaml";
       description = ''
-        Structured configuration settings for ${stackMetadata.displayName}.
+        Structured configuration settings for ${stackMeta.displayName}.
         These values are serialized to YAML and provided to the container.
 
         <https://gethomepage.dev/configs/settings/>
@@ -123,7 +117,7 @@ in {
         then {
           local = {
             host = "docker-socket-proxy";
-            port = config.hmStacks.docker-socket-proxy.port;
+            port = config.virtualisation.quadlet.containers.docker-socket-proxy.meta.port;
           };
         }
         else {
@@ -142,7 +136,14 @@ in {
     };
 
     virtualisation.quadlet.containers.${stack} = {
-      inherit stackMetadata;
+      meta =
+        stackMeta
+        // {
+          port = mkDefault "3000";
+          subdomain = mkDefault "home.${systemInfo.subdomain}";
+          healthPath = mkDefault "/";
+          healthConditions = mkDefault ["[STATUS] == 200"];
+        };
 
       stack-files = [
         "${cfg.settingsBookmarksFile}:${configDir}/bookmarks.yaml"
@@ -176,16 +177,7 @@ in {
         ];
       };
 
-      traefik-ext = {
-        enable = true;
-        subdomain = "home.${systemInfo.subdomain}";
-        inherit (cfg) port;
-      };
-
-      gatus-ext = {
-        enable = true;
-        group = "Observability";
-      };
+      homepage-ext.enable = false;
     };
   };
 }

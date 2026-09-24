@@ -17,8 +17,7 @@ Add the following code snippet to your machine's configuration to enable and con
 hmStacks.docker-socket-proxy = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
-  port = "2375";
-  address = "tcp://${stack}:${cfg.port}";
+  address = "tcp://${stack}:${appCfg.meta.port}";
 };
 ```
 
@@ -28,5 +27,5 @@ The following options are specific to this stack (in addition to the common opti
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `address` | `str` | `"tcp://${stack}:${cfg.port}"` | The internal address of the Docker Socket Proxy service. |
+| `address` | `str` | `"tcp://${stack}:${appCfg.meta.port}"` | The internal address of the Docker Socket Proxy service. |
 
