@@ -13,7 +13,7 @@ with lib; let
   dexCfg = config.virtualisation.quadlet.containers.${stackDex};
   configDir = "${stackCommon.stacksConfigDir}/${stack}";
   oidcCfg = config.hmStacks.authelia.oidc;
-  dexHost = removePrefix "https://" dexCfg.traefik-ext.url;
+  dexHost = removePrefix "https://" dexCfg.meta.externalUrl;
   yaml = pkgs.formats.yaml {};
 in {
   options.hmStacks.${stack}.oidc = {
@@ -104,7 +104,7 @@ in {
         pkce_challenge_method = "S256";
         pre_configured_consent_duration = mkDefault oidcCfg.defaultConsentDuration;
         redirect_uris = [
-          "${dexCfg.traefik-ext.url}/dex/callback"
+          "${dexCfg.meta.externalUrl}/dex/callback"
         ];
         scopes = ["openid" "profile" "email" "groups"];
         response_types = ["code"];
@@ -152,9 +152,9 @@ in {
           O2_DEX_ENABLED = "true";
           O2_DEX_CLIENT_ID = stack;
           # O2_DEX_CLIENT_SECRET is injected via stack-secrets (env type)
-          O2_DEX_BASE_URL = "${dexCfg.traefik-ext.url}/dex";
-          O2_DEX_REDIRECT_URL = "${appCfg.traefik-ext.url}/config/redirect";
-          O2_CALLBACK_URL = "${appCfg.traefik-ext.url}/web/cb";
+          O2_DEX_BASE_URL = "${dexCfg.meta.externalUrl}/dex";
+          O2_DEX_REDIRECT_URL = "${appCfg.meta.externalUrl}/config/redirect";
+          O2_CALLBACK_URL = "${appCfg.meta.externalUrl}/web/cb";
           O2_DEX_SCOPES = "openid profile email groups offline_access";
           O2_DEX_GROUP_ATTRIBUTE = "css"; # css groups
           O2_DEX_ROLE_ATTRIBUTE = "cn"; # cn roles
@@ -165,6 +165,16 @@ in {
 
     # <https://github.com/openobserve/openobserve/issues/5373#issuecomment-2597518363>
     virtualisation.quadlet.containers.${stackDex} = {
+      meta = {
+        parent = stack;
+        displayName = "${appCfg.meta.displayName} Dex";
+        description = "Dex OIDC connector for ${appCfg.meta.displayName}";
+        port = mkDefault cfg.oidc.dexPort;
+        subdomain = mkDefault "dex";
+      };
+
+      homepage-ext.enable = false;
+
       unitConfig = {
         After = ["wait-for-auth.service"];
         Requires = ["wait-for-auth.service"];
@@ -190,12 +200,6 @@ in {
           "${configDir}/dex:/etc/dex:rw"
           "openobserve-dex-data:/var/dex:rw"
         ];
-      };
-
-      traefik-ext = {
-        enable = true;
-        subdomain = "dex";
-        port = cfg.oidc.dexPort;
       };
     };
   };

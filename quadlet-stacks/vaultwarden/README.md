@@ -17,7 +17,6 @@ Add the following code snippet to your machine's configuration to enable and con
 hmStacks.vaultwarden = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
-  port = "80";
   adminToken = config.sops.secrets."vaultwarden/admin_token".path;
   oidc = {
     enable = true;

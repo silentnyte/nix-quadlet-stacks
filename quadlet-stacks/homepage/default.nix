@@ -172,7 +172,7 @@ in {
             PGID = toString hmUser.gid;
           }
           (mkIf config.hmStacks.traefik.enable {
-            HOMEPAGE_ALLOWED_HOSTS = appCfg.traefik-ext.host;
+            HOMEPAGE_ALLOWED_HOSTS = appCfg.meta.externalHost;
           })
         ];
       };

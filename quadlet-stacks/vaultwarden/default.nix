@@ -7,7 +7,7 @@
 }:
 with lib; let
   stack = "vaultwarden";
-  stackMetadata = {
+  stackMeta = {
     displayName = "Vaultwarden";
     group = "Security";
     description = "Manages and secures user passwords";
@@ -18,18 +18,12 @@ with lib; let
   dataDir = "${stackCommon.stacksDataDir}/${stack}";
 in {
   options.hmStacks.${stack} = {
-    enable = mkEnableOption stackMetadata.displayName;
+    enable = mkEnableOption stackMeta.displayName;
 
     imageVersion = mkOption {
       type = types.str;
       default = "latest";
       description = "The specific container image tag/version to deploy.";
-    };
-
-    port = mkOption {
-      type = types.str;
-      default = "80";
-      description = "The internal container port exposed to the reverse proxy or network.";
     };
 
     adminToken = mkOption {
@@ -43,7 +37,13 @@ in {
 
   config = mkIf cfg.enable {
     virtualisation.quadlet.containers.${stack} = {
-      inherit stackMetadata;
+      meta =
+        stackMeta
+        // {
+          port = mkDefault "80";
+          subdomain = mkDefault "vault";
+          healthPath = mkDefault "/alive";
+        };
 
       stack-secrets =
         {
@@ -83,7 +83,7 @@ in {
         # <https://github.com/dani-garcia/vaultwarden/blob/main/.env.template>
         environments =
           {
-            DOMAIN = appCfg.traefik-ext.url;
+            DOMAIN = appCfg.meta.externalUrl;
             ADMIN_TOKEN_FILE = "/run/secrets/admin_token";
             # ADMIN_SESSION_LIFETIME = 30;
             SIGNUPS_ALLOWED = "false";
@@ -98,24 +98,6 @@ in {
           // optionalAttrs (stackCommon.smtp.fromName != null) {
             SMTP_FROM_NAME = toString stackCommon.smtp.fromName;
           };
-      };
-
-      traefik-ext = {
-        enable = true;
-        port = "80";
-        subdomain = "vault";
-      };
-
-      homepage-ext = {
-        enable = true;
-      };
-
-      gatus-ext = {
-        enable = true;
-        endpoint = "/alive";
-        conditions = [
-          "[STATUS] == 200"
-        ];
       };
     };
   };

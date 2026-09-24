@@ -7,7 +7,7 @@
 with lib; let
   stack = "paperless";
   cfg = config.hmStacks.${stack};
-  appCfg = config.virtualisation.quadlet.containers."${stack}-ngx";
+  appCfg = config.virtualisation.quadlet.containers."${stack}-main";
   oidcCfg = config.hmStacks.authelia.oidc;
 
   # Build the PAPERLESS_SOCIALACCOUNT_PROVIDERS JSON value (secret read at runtime from pod secret)
@@ -79,7 +79,7 @@ in {
         pkce_challenge_method = "S256";
         pre_configured_consent_duration = mkDefault oidcCfg.defaultConsentDuration;
         redirect_uris = [
-          "${appCfg.traefik-ext.url}/accounts/oidc/authelia/login/callback/"
+          "${appCfg.meta.externalUrl}/accounts/oidc/authelia/login/callback/"
         ];
       };
     };
@@ -89,7 +89,7 @@ in {
     };
 
     virtualisation.quadlet = {
-      containers."${stack}-ngx" = {
+      containers."${stack}-main" = {
         containerConfig = {
           stack-secrets = {
             "oidc_client_secret" = {
@@ -104,8 +104,6 @@ in {
             PAPERLESS_SOCIALACCOUNT_PROVIDERS = socialAccountProviders;
           };
         };
-
-        authelia-ext.enable = mkDefault true;
       };
     };
   };

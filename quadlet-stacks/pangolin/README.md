@@ -49,7 +49,6 @@ Add the following code snippet to your machine's configuration to enable and con
 hmStacks.pangolin = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
-  port = "3001";
   addHosts = [ ];
   dashboardUrl = "https://pangolin.${config.hmStacks.traefik.domain}";
   dbConnection = "value";

@@ -8,7 +8,7 @@
 }:
 with lib; let
   stack = "maddy";
-  stackMetadata = {
+  stackMeta = {
     displayName = "Maddy";
     group = "Communication";
     description = "Composable all-in-one mail server";
@@ -18,18 +18,12 @@ with lib; let
   dataDir = "${stackCommon.stacksDataDir}/${stack}";
 in {
   options.hmStacks.${stack} = {
-    enable = mkEnableOption stackMetadata.displayName;
+    enable = mkEnableOption stackMeta.displayName;
 
     imageVersion = mkOption {
       type = types.str;
       default = "latest";
       description = "The specific container image tag/version to deploy.";
-    };
-
-    port = mkOption {
-      type = types.str;
-      default = "9749";
-      description = "The internal metrics or proxy port exposed to the network.";
     };
 
     primaryDomain = mkOption {
@@ -85,7 +79,13 @@ in {
 
   config = mkIf cfg.enable {
     virtualisation.quadlet.containers.${stack} = {
-      inherit stackMetadata;
+      meta =
+        stackMeta
+        // {
+          port = mkDefault "9749";
+          subdomain = mkDefault "mx";
+          healthPath = mkDefault "/";
+        };
 
       stack-secrets = mkMerge [
         (mkIf (cfg.tlsCert != null) {
@@ -115,24 +115,6 @@ in {
           MADDY_HOSTNAME = cfg.hostname;
           MADDY_DOMAIN = cfg.primaryDomain;
         };
-      };
-
-      traefik-ext = {
-        enable = true;
-        inherit (cfg) port;
-        subdomain = "mx";
-      };
-
-      homepage-ext = {
-        enable = true;
-      };
-
-      gatus-ext = {
-        enable = true;
-        endpoint = "/";
-        conditions = [
-          "[STATUS] == 200"
-        ];
       };
     };
   };

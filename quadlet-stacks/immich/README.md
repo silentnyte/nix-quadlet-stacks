@@ -17,13 +17,12 @@ Add the following code snippet to your machine's configuration to enable and con
 hmStacks.immich = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
-  port = "2283";
   dbPassword = config.sops.secrets."immich/db_password".path;
   imageVersionDb = "alpine3.23";
   imageVersionRedisValkey = "alpine3.23";
   settings = {
-      # settings
-    };
+    # settings
+  };
   settingsFile = config.sops.secrets."immich/settings_file".path;
   oidc = {
     enable = true;

@@ -8,7 +8,7 @@ with lib; let
   cfg = config.hmStacks.${stack};
   appCfg = config.virtualisation.quadlet.containers.${stack};
   oidcCfg = config.hmStacks.authelia.oidc;
-  inherit (appCfg) stackMetadata;
+  inherit (appCfg) meta;
 in {
   options.hmStacks.${stack}.oidc = {
     enable = mkEnableOption ''
@@ -50,7 +50,7 @@ in {
     hmStacks.authelia = {
       oidc.clients.${stack} = {
         client_id = stack;
-        client_name = stackMetadata.displayName;
+        client_name = meta.displayName;
         client_secret = mkDefault cfg.oidc.clientSecretHash;
         public = false;
         authorization_policy = mkDefault "two_factor";
@@ -61,7 +61,7 @@ in {
         token_endpoint_auth_method = "client_secret_basic";
         pre_configured_consent_duration = mkDefault oidcCfg.defaultConsentDuration;
         redirect_uris = [
-          "${appCfg.traefik-ext.url}/oidc/callback"
+          "${appCfg.meta.externalUrl}/oidc/callback"
         ];
         scopes = ["openid" "profile" "email"] ++ optional (cfg.oidc.groups.user != null) "groups";
         userinfo_signed_response_alg = "none";

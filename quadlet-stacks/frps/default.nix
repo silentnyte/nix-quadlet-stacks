@@ -9,7 +9,7 @@
 }:
 with lib; let
   stack = "frps";
-  stackMetadata = {
+  stackMeta = {
     displayName = "FRP Server";
     group = "Networking";
     description = "Fast Reverse Proxy server for exposing internal services and game ports";
@@ -21,7 +21,7 @@ with lib; let
   toml = pkgs.formats.toml {};
 in {
   options.hmStacks.${stack} = {
-    enable = mkEnableOption stackMetadata.displayName;
+    enable = mkEnableOption stackMeta.displayName;
 
     imageVersion = mkOption {
       type = types.str;
@@ -232,7 +232,7 @@ in {
       inherit (toml) type;
       apply = toml.generate "frps.toml";
       description = ''
-        Structured configuration settings for ${stackMetadata.displayName}.
+        Structured configuration settings for ${stackMeta.displayName}.
         These values are serialized to TOML and provided to the container.
 
         <https://gofrp.org/docs/reference/server-configures/>
@@ -260,7 +260,7 @@ in {
     hmStacks.${stack}.settingsFile = mkDefault (import ./settings-frps.nix lib cfg);
 
     virtualisation.quadlet.containers.${stack} = {
-      inherit stackMetadata;
+      meta = stackMeta;
 
       stack-files = [
         "${cfg.settingsFile}:${configDir}/frps.toml"
@@ -296,18 +296,6 @@ in {
         // optionalAttrs (!cfg.useHostNetwork && cfg.publishPorts != []) {
           inherit (cfg) publishPorts;
         };
-
-      traefik-ext = {
-        enable = false;
-      };
-
-      homepage-ext = {
-        enable = false;
-      };
-
-      gatus-ext = {
-        enable = false;
-      };
     };
   };
 }

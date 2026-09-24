@@ -7,7 +7,7 @@
 }:
 with lib; let
   stack = "pangolin-newt";
-  stackMetadata = {
+  stackMeta = {
     displayName = "Pangolin Newt";
     group = "Networking";
     description = "Provides lightweight, client-side agent for the Pangolin";
@@ -15,8 +15,6 @@ with lib; let
 
   cfg = config.hmStacks.${stack};
   appCfg = config.virtualisation.quadlet.containers.${stack};
-
-  internalUrl = "http://${stack}:${cfg.port}";
 in {
   imports = [
     (import ../docker-socket-proxy/mkSocketProxyOptionModule.nix {
@@ -25,18 +23,12 @@ in {
     })
   ];
   options.hmStacks.${stack} = {
-    enable = mkEnableOption stackMetadata.displayName;
+    enable = mkEnableOption stackMeta.displayName;
 
     imageVersion = mkOption {
       type = types.str;
       default = "latest";
       description = "The specific container image tag/version to deploy.";
-    };
-
-    port = mkOption {
-      type = types.str;
-      default = "2112";
-      description = "The internal container port exposed to the reverse proxy or network.";
     };
 
     grafanaDashboards = mkOption {
@@ -72,7 +64,15 @@ in {
 
   config = mkIf cfg.enable {
     virtualisation.quadlet.containers.${stack} = {
-      inherit stackMetadata;
+      meta =
+        stackMeta
+        // {
+          port = mkDefault "2112";
+          metricsPort = mkDefault "2112";
+          icon = mkDefault "pangolin";
+          healthPath = mkDefault "/";
+          healthConditions = mkDefault ["[CONNECTED] == true"];
+        };
 
       stack-secrets = {
         "pangolin_endpoint" = {
@@ -104,7 +104,7 @@ in {
           environments = {
             DOCKER_SOCKET = config.hmStacks.docker-socket-proxy.address;
             NEWT_METRICS_PROMETHEUS_ENABLED = boolToString appCfg.alloy-ext.metricsEnabled;
-            NEWT_ADMIN_ADDR = ":${cfg.port}";
+            NEWT_ADMIN_ADDR = ":${appCfg.meta.port}";
             LOG_LEVEL = "INFO";
           };
         }
@@ -112,26 +112,14 @@ in {
           networks = ["${config.hmStacks.traefik.network.name}:ip=${config.hmStacks.traefik.network.subnet}.21"] ++ (optional cfg.useSocketProxy "docker-socket-proxy");
         };
 
-      alloy-ext = {
-        metricsPort = cfg.port;
-      };
+      traefik-ext.enable = false;
 
       homepage-ext = {
-        enable = true;
-        icon = "pangolin.png";
         hideVisitURL = stackCommon.grafanaUrl == null;
         href =
           if stackCommon.grafanaUrl != null
           then "${stackCommon.grafanaUrl}/d/${stack}"
           else "";
-      };
-
-      gatus-ext = {
-        enable = true;
-        baseUrl = internalUrl;
-        conditions = [
-          "[CONNECTED] == true"
-        ];
       };
     };
   };

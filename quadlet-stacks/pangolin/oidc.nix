@@ -71,7 +71,7 @@ in {
         pkce_challenge_method = "S256";
         pre_configured_consent_duration = mkDefault oidcCfg.defaultConsentDuration;
         redirect_uris = [
-          "${appCfg.traefik-ext.url}/auth/idp/1/oidc/callback"
+          "${appCfg.meta.externalUrl}/auth/idp/1/oidc/callback"
         ];
         scopes = ["openid" "profile" "email" "groups"];
         userinfo_signed_response_alg = "none";

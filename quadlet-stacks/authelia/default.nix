@@ -10,7 +10,7 @@ with lib; let
   stack = "authelia";
   stackMain = "${stack}-main";
   stackRedis = "${stack}-redis";
-  stackMetadata = {
+  stackMeta = {
     displayName = "Authelia";
     group = "Security";
     description = "Provides Single Sign-On and user authentication";
@@ -26,7 +26,7 @@ in {
   imports = [./oidc.nix];
 
   options.hmStacks.${stack} = {
-    enable = mkEnableOption stackMetadata.displayName;
+    enable = mkEnableOption stackMeta.displayName;
 
     imageVersion = mkOption {
       type = types.str;
@@ -38,12 +38,6 @@ in {
       type = types.str;
       default = stackCommon.imageVersionRedisValkey;
       description = "The specific container image tag/version to deploy for redis.";
-    };
-
-    port = mkOption {
-      type = types.str;
-      default = "9091";
-      description = "The internal container port exposed to the reverse proxy or network.";
     };
 
     jwtSecret = mkOption {
@@ -74,7 +68,7 @@ in {
       inherit (yaml) type;
       default = {};
       description = ''
-        Structured configuration settings for ${stackMetadata.displayName}.
+        Structured configuration settings for ${stackMeta.displayName}.
         These values are merged and provided to the container via `settingsFile`.
 
         <https://github.com/authelia/authelia/blob/master/config.template.yml>
@@ -89,7 +83,7 @@ in {
   };
 
   config = mkIf cfg.enable {
-    hmStacks.common.authUrl = mkDefault appCfg.traefik-ext.url;
+    hmStacks.common.authUrl = mkDefault appCfg.meta.externalUrl;
 
     assertions = [
       {
@@ -114,7 +108,7 @@ in {
         http.middlewares = {
           # default forwardAuth middleware
           authelia.forwardAuth = {
-            address = "${appCfg.traefik-ext.internalUrl}/api/authz/forward-auth?authelia_url=${appCfg.traefik-ext.url}/";
+            address = "${appCfg.meta.internalUrl}/api/authz/forward-auth?authelia_url=${appCfg.meta.externalUrl}/";
             trustForwardHeader = true;
             authResponseHeaders = [
               "Remote-User"
@@ -129,7 +123,7 @@ in {
 
           # forwardAuth middleware for headless clients like Subsonic
           authelia-basic.forwardAuth = {
-            address = "${appCfg.traefik-ext.internalUrl}/api/authz/forward-auth?auth=basic";
+            address = "${appCfg.meta.internalUrl}/api/authz/forward-auth?auth=basic";
             trustForwardHeader = true;
             authResponseHeaders = ["Remote-User"];
           };
@@ -167,7 +161,17 @@ in {
 
       containers = {
         ${stackMain} = {
-          inherit stackMetadata;
+          meta =
+            stackMeta
+            // {
+              port = mkDefault "9091";
+              subdomain = mkDefault "auth";
+              healthPath = mkDefault "/api/health";
+              healthConditions = mkDefault [
+                "[STATUS] == 200"
+                "[BODY].status == OK"
+              ];
+            };
 
           unitConfig = mkIf (cfg.sessionProvider == "redis") {
             Requires = ["${stackRedis}.service"];
@@ -222,30 +226,15 @@ in {
               AUTHELIA_NOTIFIER_SMTP_PASSWORD_FILE = mkIf (stackCommon.smtp.password != null) "/run/secrets/smtp_password";
             };
           };
-
-          traefik-ext = {
-            enable = true;
-            subdomain = "auth";
-            inherit (cfg) port;
-            internalHost = stack;
-          };
-
-          homepage-ext = {
-            enable = true;
-            icon = "authelia.png";
-          };
-
-          gatus-ext = {
-            enable = true;
-            endpoint = "/api/health";
-            conditions = [
-              "[STATUS] == 200"
-              "[BODY].status == OK"
-            ];
-          };
         };
 
         ${stackRedis} = mkIf (cfg.sessionProvider == "redis") {
+          meta = {
+            parent = stack;
+            displayName = "${stackMeta.displayName} Redis";
+            description = "In-memory session storage for ${stackMeta.displayName}";
+          };
+
           containerConfig = {
             image = "docker.io/valkey/valkey:${cfg.imageVersionRedisValkey}";
             pod = "${stack}.pod";

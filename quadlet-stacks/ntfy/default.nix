@@ -8,7 +8,7 @@
 }:
 with lib; let
   stack = "ntfy";
-  stackMetadata = {
+  stackMeta = {
     displayName = "Ntfy";
     group = "Observability";
     description = "Sends push notifications to mobile and web";
@@ -22,18 +22,12 @@ with lib; let
   yaml = pkgs.formats.yaml {};
 in {
   options.hmStacks.${stack} = {
-    enable = mkEnableOption stackMetadata.displayName;
+    enable = mkEnableOption stackMeta.displayName;
 
     imageVersion = mkOption {
       type = types.str;
       default = "latest";
       description = "The specific container image tag/version to deploy.";
-    };
-
-    port = mkOption {
-      type = types.str;
-      default = "80";
-      description = "The internal container port exposed to the reverse proxy or network.";
     };
 
     ntfyAdminToken = mkOption {
@@ -59,7 +53,7 @@ in {
       default = {};
       apply = yaml.generate "server.yml";
       description = ''
-        Structured configuration settings for ${stackMetadata.displayName}.
+        Structured configuration settings for ${stackMeta.displayName}.
         These values are serialized to YAML and provided to the container.
 
         The final configuration file will be templated with `gomplate`, so secrets can be read from files or environment variables.
@@ -88,10 +82,20 @@ in {
   };
 
   config = mkIf cfg.enable {
-    hmStacks.common.ntfyUrl = mkDefault appCfg.traefik-ext.internalUrl;
+    hmStacks.common.ntfyUrl = mkDefault appCfg.meta.internalUrl;
 
     virtualisation.quadlet.containers.${stack} = {
-      inherit stackMetadata;
+      meta =
+        stackMeta
+        // {
+          port = mkDefault "80";
+          metricsPort = mkDefault "80";
+          healthPath = mkDefault "/v1/health";
+          healthConditions = mkDefault [
+            "[STATUS] == 200"
+            "[BODY].healthy == true"
+          ];
+        };
 
       stack-secrets = {
         "ntfy_auth_tokens" = {
@@ -123,7 +127,7 @@ in {
           ++ optional (cfg.settingsFile != {}) "${configDir}:/etc/ntfy:rw";
 
         environments = {
-          NTFY_BASE_URL = appCfg.traefik-ext.url;
+          NTFY_BASE_URL = appCfg.meta.externalUrl;
           NTFY_BEHIND_PROXY = "true";
           NTFY_AUTH_FILE = "/var/lib/ntfy/auth.db";
           NTFY_AUTH_DEFAULT_ACCESS = "deny-all";
@@ -138,28 +142,6 @@ in {
           # NTFY_MESSAGE_SIZE_LIMIT = "65536"; # Increase from 4KB to 64KB for log alerts
           NTFY_ENABLE_METRICS = boolToString appCfg.alloy-ext.metricsEnabled;
         };
-      };
-
-      traefik-ext = {
-        enable = true;
-        inherit (cfg) port;
-      };
-
-      alloy-ext = {
-        metricsPort = cfg.port;
-      };
-
-      homepage-ext = {
-        enable = true;
-      };
-
-      gatus-ext = {
-        enable = true;
-        endpoint = "/v1/health";
-        conditions = [
-          "[STATUS] == 200"
-          "[BODY].healthy == true"
-        ];
       };
     };
   };

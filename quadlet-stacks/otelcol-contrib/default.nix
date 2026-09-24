@@ -9,7 +9,7 @@
 }:
 with lib; let
   stack = "otelcol-contrib";
-  stackMetadata = {
+  stackMeta = {
     displayName = "OTel Collector";
     group = "Observability";
     description = "Collects and routes telemetry data.";
@@ -28,7 +28,7 @@ in {
   ];
 
   options.hmStacks.${stack} = {
-    enable = mkEnableOption stackMetadata.displayName;
+    enable = mkEnableOption stackMeta.displayName;
 
     imageVersion = mkOption {
       type = types.str;
@@ -40,7 +40,7 @@ in {
       inherit (yaml) type;
       apply = yaml.generate "config.yml";
       description = ''
-        Structured configuration settings for ${stackMetadata.displayName}.
+        Structured configuration settings for ${stackMeta.displayName}.
         These values are serialized to YAML and provided to the container.
 
         <https://opentelemetry.io/docs/collector/configuration/>
@@ -56,11 +56,15 @@ in {
 
   config = mkIf cfg.enable {
     hmStacks.${stack}.settingsFile = mkDefault (
-      import ./settings-config.nix lib stackCommon config.hmStacks.podman-exporter
+      import ./settings-config.nix lib stackCommon config
     );
 
     virtualisation.quadlet.containers.${stack} = {
-      inherit stackMetadata;
+      meta =
+        stackMeta
+        // {
+          icon = mkDefault "opentelemetry";
+        };
 
       stack-secrets = {
         "openobserve_token" = {
@@ -104,19 +108,7 @@ in {
         # exec = "--config=/etc/otelcol-contrib/config.yaml";
       };
 
-      traefik-ext = {
-        enable = false;
-      };
-
-      homepage-ext = {
-        enable = true;
-        icon = "https://cdn.jsdelivr.net/gh/selfhst/icons@main/png/opentelemetry.png";
-        hideVisitURL = true;
-      };
-
-      gatus-ext = {
-        enable = true;
-      };
+      homepage-ext.hideVisitURL = true;
     };
   };
 }

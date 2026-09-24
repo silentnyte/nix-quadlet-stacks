@@ -12,7 +12,7 @@ with lib; let
   stackMain = "${stack}-main";
   stackDb = "${stack}-db";
 
-  stackMetadata = {
+  stackMeta = {
     displayName = "Forgejo";
     group = "Web Apps";
     description = "Git Server";
@@ -36,7 +36,7 @@ in {
   imports = [./oidc.nix];
 
   options.hmStacks.${stack} = {
-    enable = mkEnableOption stackMetadata.displayName;
+    enable = mkEnableOption stackMeta.displayName;
 
     imageVersion = mkOption {
       type = types.str;
@@ -48,12 +48,6 @@ in {
       type = types.str;
       default = stackCommon.imageVersionPostgres;
       description = "The PostgreSQL container image tag/version.";
-    };
-
-    port = mkOption {
-      type = types.str;
-      default = "3000";
-      description = "The internal container HTTP port.";
     };
 
     sshPort = mkOption {
@@ -155,7 +149,17 @@ in {
 
       containers = {
         "${stackMain}" = {
-          inherit stackMetadata;
+          meta =
+            stackMeta
+            // {
+              port = mkDefault "3000";
+              subdomain = mkDefault "git";
+              healthPath = mkDefault "/api/healthz";
+              healthConditions = mkDefault [
+                "[STATUS] == 200"
+                "[BODY].status == pass"
+              ];
+            };
 
           unitConfig = mkIf (cfg.dbType == "postgres") {
             Requires = ["${stackDb}.service"];
@@ -229,30 +233,15 @@ in {
               "admin_password" = {source = cfg.adminProvisioning.password;};
             })
           ];
-
-          traefik-ext = {
-            enable = true;
-            subdomain = "git";
-            inherit (cfg) port;
-            internalHost = stack;
-          };
-
-          homepage-ext = {
-            enable = true;
-            icon = "forgejo";
-          };
-
-          gatus-ext = {
-            enable = true;
-            endpoint = "/api/healthz";
-            conditions = [
-              "[STATUS] == 200"
-              "[BODY].status == pass"
-            ];
-          };
         };
 
         ${stackDb} = mkIf (cfg.dbType == "postgres") {
+          meta = {
+            parent = stack;
+            displayName = "${stackMeta.displayName} Database";
+            description = "PostgreSQL database for ${stackMeta.displayName}";
+          };
+
           containerConfig = {
             image = "docker.io/postgres:${cfg.imageVersionPostgres}";
             pod = "${stack}.pod";

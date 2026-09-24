@@ -50,7 +50,7 @@ in {
         pkce_challenge_method = "S256";
         pre_configured_consent_duration = "1 month";
         redirect_uris = [
-          "${appCfg.traefik-ext.url}/identity/connect/oidc-signin"
+          "${appCfg.meta.externalUrl}/identity/connect/oidc-signin"
         ];
       };
 

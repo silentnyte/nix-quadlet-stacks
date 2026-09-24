@@ -13,7 +13,7 @@ with lib; let
   stackRedis = "${stack}-redis";
   stackDb = "${stack}-db";
   stackFtp = "${stack}-ftp";
-  stackMetadata = {
+  stackMeta = {
     displayName = "Paperless";
     group = "Web Apps";
     description = "Archives and indexes digital documents";
@@ -27,7 +27,7 @@ in {
   imports = [./oidc.nix];
 
   options.hmStacks.${stack} = {
-    enable = mkEnableOption stackMetadata.displayName;
+    enable = mkEnableOption stackMeta.displayName;
 
     imageVersion = mkOption {
       type = types.str;
@@ -51,12 +51,6 @@ in {
       type = types.str;
       default = "latest";
       description = "The specific container image tag/version to deploy for ftp server.";
-    };
-
-    port = mkOption {
-      type = types.str;
-      default = "8000";
-      description = "The internal container port exposed to the reverse proxy or network.";
     };
 
     secretKey = mkOption {
@@ -128,7 +122,11 @@ in {
       containers =
         {
           ${stackMain} = {
-            inherit stackMetadata;
+            meta =
+              stackMeta
+              // {
+                port = mkDefault "8000";
+              };
 
             unitConfig = {
               Requires = [
@@ -161,7 +159,7 @@ in {
                   PAPERLESS_DBUSER = "${stack}_db_user";
                   PAPERLESS_DBPASS_FILE = "/run/secrets/db_password";
                   PAPERLESS_SECRET_KEY_FILE = "/run/secrets/secret_key";
-                  PAPERLESS_URL = appCfg.traefik-ext.url;
+                  PAPERLESS_URL = appCfg.meta.externalUrl;
                   USERMAP_UID = toString hmUser.uid;
                   USERMAP_GID = toString hmUser.gid;
                 }
@@ -171,22 +169,15 @@ in {
                   PAPERLESS_ADMIN_PASSWORD_FILE = "/run/secrets/admin_password";
                 };
             };
-
-            traefik-ext = {
-              enable = true;
-              inherit (cfg) port;
-            };
-
-            homepage-ext = {
-              enable = true;
-            };
-
-            gatus-ext = {
-              enable = true;
-            };
           };
 
           ${stackRedis} = {
+            meta = {
+              parent = stack;
+              displayName = "${stackMeta.displayName} Redis";
+              description = "In-memory cache for ${stackMeta.displayName}";
+            };
+
             containerConfig = {
               image = "docker.io/valkey/valkey:${cfg.imageVersionRedisValkey}";
               pod = "${stack}.pod";
@@ -195,6 +186,12 @@ in {
           };
 
           ${stackDb} = {
+            meta = {
+              parent = stack;
+              displayName = "${stackMeta.displayName} Database";
+              description = "PostgreSQL database for ${stackMeta.displayName}";
+            };
+
             containerConfig = {
               image = "docker.io/postgres:${cfg.imageVersionPostgres}";
               pod = "${stack}.pod";
@@ -213,6 +210,12 @@ in {
         }
         // optionalAttrs cfg.ftp.enable {
           ${stackFtp} = {
+            meta = {
+              parent = stack;
+              displayName = "${stackMeta.displayName} FTP";
+              description = "FTP server for ${stackMeta.displayName} consumption";
+            };
+
             containerConfig = {
               image = "docker.io/garethflowers/ftp-server:${cfg.imageVersionFtp}";
               pod = "${stack}.pod";

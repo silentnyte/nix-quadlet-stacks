@@ -101,8 +101,8 @@ in {
         pkce_challenge_method = "";
         pre_configured_consent_duration = mkDefault oidcCfg.defaultConsentDuration;
         redirect_uris = [
-          "${appCfg.traefik-ext.url}/auth/login"
-          "${appCfg.traefik-ext.url}/user-settings"
+          "${appCfg.meta.externalUrl}/auth/login"
+          "${appCfg.meta.externalUrl}/user-settings"
           "app.immich:///oauth-callback"
         ];
         scopes = ["openid" "profile" "email" stack];

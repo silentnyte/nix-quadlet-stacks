@@ -17,7 +17,6 @@ Add the following code snippet to your machine's configuration to enable and con
 hmStacks.pangolin-newt = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
-  port = "2112";
   newtId = config.sops.secrets."pangolin-newt/newt_id".path;
   newtSecret = config.sops.secrets."pangolin-newt/newt_secret".path;
   pangolinEndpoint = config.sops.secrets."pangolin-newt/pangolin_endpoint".path;

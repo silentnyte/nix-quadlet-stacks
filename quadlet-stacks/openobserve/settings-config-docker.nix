@@ -1,5 +1,5 @@
 stackName: stackCommon: appCfg: dexCfg: {
-  issuer = "${dexCfg.traefik-ext.url}/dex";
+  issuer = "${dexCfg.meta.externalUrl}/dex";
   storage = {
     type = "sqlite3";
     config = {
@@ -19,7 +19,7 @@ stackName: stackCommon: appCfg: dexCfg: {
     {
       id = stackName;
       redirectURIs = [
-        "${appCfg.traefik-ext.url}/config/redirect"
+        "${appCfg.meta.externalUrl}/config/redirect"
       ];
       name = stackName;
       secretEnv = "O2_DEX_CLIENT_SECRET";
@@ -40,7 +40,7 @@ stackName: stackCommon: appCfg: dexCfg: {
         issuer = stackCommon.authUrl;
         clientID = stackName;
         clientSecret = "$O2_DEX_CLIENT_SECRET";
-        redirectURI = "${dexCfg.traefik-ext.url}/dex/callback";
+        redirectURI = "${dexCfg.meta.externalUrl}/dex/callback";
         basicAuthUnsupported = true; # token_endpoint_auth_method: 'client_secret_post'
         getUserInfo = true;
         claimMapping = {

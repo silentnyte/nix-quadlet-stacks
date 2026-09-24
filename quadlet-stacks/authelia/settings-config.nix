@@ -30,7 +30,7 @@ lib: cfg: appCfg: lldapCfg: traefikCfg: stackCommon: {
       cookies = [
         {
           inherit (traefikCfg) domain;
-          authelia_url = appCfg.traefik-ext.url;
+          authelia_url = appCfg.meta.externalUrl;
           name = "authelia_session";
         }
       ];

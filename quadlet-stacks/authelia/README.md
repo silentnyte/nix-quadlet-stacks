@@ -17,15 +17,14 @@ Add the following code snippet to your machine's configuration to enable and con
 hmStacks.authelia = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
-  port = "9091";
   encryptionKey = config.sops.secrets."authelia/encryption_key".path;
   imageVersionRedisValkey = "alpine3.23";
   jwtSecret = config.sops.secrets."authelia/jwt_secret".path;
   sessionProvider = "memory";
   sessionSecret = config.sops.secrets."authelia/session_secret".path;
   settings = {
-      # settings
-    };
+    # settings
+  };
   settingsFile = config.sops.secrets."authelia/settings_file".path;
   oidc = {
     enable = true;

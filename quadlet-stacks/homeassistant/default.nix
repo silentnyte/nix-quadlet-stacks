@@ -7,7 +7,7 @@
 }:
 with lib; let
   stack = "homeassistant";
-  stackMetadata = {
+  stackMeta = {
     displayName = "Home Assistant";
     group = "Automation";
     description = "Controls and automates smart home devices";
@@ -17,24 +17,29 @@ with lib; let
   configDir = "${stackCommon.stacksConfigDir}/${stack}";
 in {
   options.hmStacks.${stack} = {
-    enable = mkEnableOption stackMetadata.displayName;
+    enable = mkEnableOption stackMeta.displayName;
 
     imageVersion = mkOption {
       type = types.str;
       default = "stable";
       description = "The specific container image tag/version to deploy.";
     };
-
-    port = mkOption {
-      type = types.str;
-      default = "8123";
-      description = "The internal container port exposed to the reverse proxy or network.";
-    };
   };
 
   config = mkIf cfg.enable {
     virtualisation.quadlet.containers.${stack} = {
-      inherit stackMetadata;
+      meta =
+        stackMeta
+        // {
+          port = mkDefault "8123";
+          subdomain = mkDefault "ha";
+          healthPath = mkDefault "/";
+          healthConditions = mkDefault [
+            "[STATUS] == 200"
+            "[BODY] == contains(Healthy)"
+            "[BODY] == contains(Connected)"
+          ];
+        };
 
       containerConfig = {
         image = "ghcr.io/home-assistant/home-assistant:${cfg.imageVersion}";
@@ -47,26 +52,8 @@ in {
         };
       };
 
-      traefik-ext = {
-        enable = true;
-        subdomain = "ha";
-        inherit (cfg) port;
-      };
-
-      homepage-ext = {
-        enable = true;
-      };
-
-      gatus-ext = {
-        enable = true;
-        # Health check endpoint uses port 4357, not 8123
-        baseUrl = "http://${stack}:4357";
-        conditions = [
-          "[STATUS] == 200"
-          "[BODY] == contains(Healthy)"
-          "[BODY] == contains(Connected)"
-        ];
-      };
+      # Health check endpoint uses port 4357, not 8123
+      gatus-ext.baseUrl = mkDefault "http://${stack}:4357";
     };
   };
 }

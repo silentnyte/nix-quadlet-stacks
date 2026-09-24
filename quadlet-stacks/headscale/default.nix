@@ -36,7 +36,7 @@
 }:
 with lib; let
   stack = "headscale";
-  stackMetadata = {
+  stackMeta = {
     displayName = "Headscale";
     group = "Networking";
     description = "An open source, self-hosted implementation of the Tailscale coordination server";
@@ -54,18 +54,12 @@ in {
   ];
 
   options.hmStacks.${stack} = {
-    enable = mkEnableOption stackMetadata.displayName;
+    enable = mkEnableOption stackMeta.displayName;
 
     imageVersion = mkOption {
       type = types.str;
       default = "latest";
       description = "The specific container image tag/version to deploy.";
-    };
-
-    port = mkOption {
-      type = types.str;
-      default = "8080";
-      description = "The internal container HTTP port exposed to the reverse proxy.";
     };
 
     stunPort = mkOption {
@@ -84,7 +78,7 @@ in {
       inherit (yaml) type;
       apply = yaml.generate "config.yaml";
       description = ''
-        Structured configuration settings for ${stackMetadata.displayName}.
+        Structured configuration settings for ${stackMeta.displayName}.
         These values are serialized to YAML and provided to the container.
 
         <https://headscale.net/configuration/>
@@ -98,7 +92,15 @@ in {
     });
 
     virtualisation.quadlet.containers.${stack} = {
-      inherit stackMetadata;
+      meta =
+        stackMeta
+        // {
+          port = mkDefault "8080";
+          subdomain = mkDefault "hs";
+          expose = mkDefault true;
+          metricsPort = mkDefault "9090";
+          healthPath = mkDefault "/health";
+        };
 
       stack-files = [
         "${cfg.settingsFile}:${configDir}/config.yaml"
@@ -121,24 +123,6 @@ in {
         environments = {
           HEADSCALE_CONFIG = "/etc/headscale/config.yaml";
         };
-      };
-
-      traefik-ext = {
-        enable = true;
-        inherit (cfg) port;
-        subdomain = "hs";
-        expose = true;
-      };
-
-      homepage-ext = {
-        enable = true;
-        icon = "headscale.png";
-      };
-
-      gatus-ext = {
-        enable = true;
-        endpoint = "/health";
-        conditions = ["[STATUS] == 200"];
       };
     };
   };

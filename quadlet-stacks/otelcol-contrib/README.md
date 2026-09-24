@@ -19,8 +19,8 @@ hmStacks.otelcol-contrib = {
   imageVersion = "x.y.z"; # Replace with desired version tag
   openobserveToken = config.sops.secrets."otelcol-contrib/openobserve_token".path;
   settingsFile = {
-      # settings
-    };
+    # settings
+  };
 };
 ```
 

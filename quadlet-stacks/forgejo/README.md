@@ -17,7 +17,6 @@ Add the following code snippet to your machine's configuration to enable and con
 hmStacks.forgejo = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
-  port = "3000";
   dbPassword = "value";
   dbType = "postgres";
   giteaPath = "/var/lib/gitea";
@@ -26,12 +25,13 @@ hmStacks.forgejo = {
   jwtSecret = config.sops.secrets."forgejo/jwt_secret".path;
   lfsJwtSecret = config.sops.secrets."forgejo/lfs_jwt_secret".path;
   password = config.sops.secrets."forgejo/password".path;
+  requireSignInView = true;
   secretKey = config.sops.secrets."forgejo/secret_key".path;
   settingsFile = "value";
   sshPort = "2222";
   user = {
-      # settings
-    };
+    # settings
+  };
   oidc = {
     enable = true;
     clientSecret = config.sops.secrets."forgejo/oidc_client_secret".path;
@@ -54,6 +54,7 @@ The following options are specific to this stack (in addition to the common opti
 | `jwtSecret` | `path` | `None` | Path to a file containing the OAuth2 jwt secret. |
 | `lfsJwtSecret` | `path` | `None` | Path to a file containing the LFS JWT secret. |
 | `password` | `path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
+| `requireSignInView` | `bool` | `true` | Whether to require sign-in to view any pages or repositories in Forgejo. |
 | `secretKey` | `path` | `None` | Path to a file containing the global secret key. |
 | `settingsFile` | `nullOr (either path ini.type)` | `None` | Structured configuration settings for Forgejo. |
 | `sshPort` | `str` | `"2222"` | The external SSH port exposed on the host. |

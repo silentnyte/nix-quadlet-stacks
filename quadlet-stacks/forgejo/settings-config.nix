@@ -24,9 +24,9 @@
 
   server = {
     APP_DATA_PATH = cfg.giteaPath;
-    DOMAIN = appCfg.traefik-ext.host or "";
-    SSH_DOMAIN = appCfg.traefik-ext.host or "";
-    ROOT_URL = appCfg.traefik-ext.url or "";
+    DOMAIN = appCfg.meta.externalHost or "";
+    SSH_DOMAIN = appCfg.meta.externalHost or "";
+    ROOT_URL = appCfg.meta.externalUrl or "";
     HTTP_PORT = 3000;
     DISABLE_SSH = false;
     START_SSH_SERVER = true;

@@ -6,8 +6,8 @@
   ...
 }:
 {
-  server_url = appCfg.traefik-ext.url;
-  listen_addr = "0.0.0.0:${cfg.port}";
+  server_url = appCfg.meta.externalUrl;
+  listen_addr = "0.0.0.0:${appCfg.meta.port}";
   metrics_listen_addr = "0.0.0.0:9090";
   grpc_listen_addr = "0.0.0.0:50443";
   grpc_allow_insecure = false;

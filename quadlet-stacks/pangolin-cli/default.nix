@@ -6,7 +6,7 @@
 }:
 with lib; let
   stack = "pangolin-cli";
-  stackMetadata = {
+  stackMeta = {
     displayName = "Pangolin CLI";
     group = "Networking";
     description = "Official containerized version of the Pangolin CLI tool and VPN client";
@@ -15,7 +15,7 @@ with lib; let
   cfg = config.hmStacks.${stack};
 in {
   options.hmStacks.${stack} = {
-    enable = mkEnableOption stackMetadata.displayName;
+    enable = mkEnableOption stackMeta.displayName;
 
     imageVersion = mkOption {
       type = types.str;
@@ -47,7 +47,11 @@ in {
 
   config = mkIf cfg.enable {
     virtualisation.quadlet.containers.${stack} = {
-      inherit stackMetadata;
+      meta =
+        stackMeta
+        // {
+          icon = mkDefault "pangolin";
+        };
 
       stack-secrets = {
         "endpoint" = {
@@ -82,15 +86,6 @@ in {
         // lib.optionalAttrs config.hmStacks.traefik.enable {
           networks = ["${config.hmStacks.traefik.network.name}:ip=${config.hmStacks.traefik.network.subnet}.22"];
         };
-
-      traefik-ext.enable = mkDefault false;
-
-      homepage-ext = {
-        enable = mkDefault false;
-        icon = "pangolin.png";
-      };
-
-      gatus-ext.enable = mkDefault false;
     };
   };
 }

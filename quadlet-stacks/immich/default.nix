@@ -13,7 +13,7 @@ with lib; let
   stackDb = "${stack}-db";
   stackRedis = "${stack}-redis";
   stackML = "${stack}-machine-learning";
-  stackMetadata = {
+  stackMeta = {
     displayName = "Immich";
     group = "Web Apps";
     description = "Manages, organizes, and backs up photos";
@@ -44,7 +44,7 @@ in {
   imports = [./oidc.nix];
 
   options.hmStacks.${stack} = {
-    enable = mkEnableOption stackMetadata.displayName;
+    enable = mkEnableOption stackMeta.displayName;
 
     imageVersion = mkOption {
       type = types.str;
@@ -64,12 +64,6 @@ in {
       description = "The specific container image tag/version to deploy for redis.";
     };
 
-    port = mkOption {
-      type = types.str;
-      default = "2283";
-      description = "The internal container port exposed to the reverse proxy or network.";
-    };
-
     dbPassword = mkOption {
       type = types.path;
       example = config.sops.secrets."${stack}/db_password".path;
@@ -80,7 +74,7 @@ in {
       inherit (json) type;
       default = {};
       description = ''
-        Structured configuration settings for ${stackMetadata.displayName}.
+        Structured configuration settings for ${stackMeta.displayName}.
         These values are serialized to JSON and provided to the container.
 
         <https://docs.immich.app/install/config-file>
@@ -114,7 +108,17 @@ in {
 
       containers = {
         ${stackMain} = {
-          inherit stackMetadata;
+          meta =
+            stackMeta
+            // {
+              port = mkDefault "2283";
+              subdomain = mkDefault "photos";
+              healthPath = mkDefault "/api/server/ping";
+              healthConditions = mkDefault [
+                "[STATUS] == 200"
+                "[BODY].res == pong"
+              ];
+            };
 
           unitConfig = {
             Requires = [
@@ -152,32 +156,15 @@ in {
               IMMICH_NOTIFICATION_SMTP_ENABLED = mkIf (stackCommon.smtp.host != null) "true";
             };
           };
-
-          traefik-ext = {
-            enable = true;
-            subdomain = "photos";
-            inherit (cfg) port;
-            internalHost = stack;
-          };
-
-          homepage-ext = {
-            enable = true;
-            icon = "immich.png";
-          };
-
-          gatus-ext = {
-            enable = true;
-            # FIXME(gatus-ext): Incorrectly inheriting traefik-ext.internalUrl for a pod
-            baseUrl = "http://${stack}:${cfg.port}";
-            endpoint = "/api/server/ping";
-            conditions = [
-              "[STATUS] == 200"
-              "[BODY].res == pong"
-            ];
-          };
         };
 
         ${stackRedis} = {
+          meta = {
+            parent = stack;
+            displayName = "${stackMeta.displayName} Redis";
+            description = "In-memory cache for ${stackMeta.displayName}";
+          };
+
           containerConfig = {
             image = "docker.io/valkey/valkey:${cfg.imageVersionRedisValkey}";
             pod = "${stack}.pod";
@@ -189,6 +176,12 @@ in {
         };
 
         ${stackDb} = {
+          meta = {
+            parent = stack;
+            displayName = "${stackMeta.displayName} Database";
+            description = "PostgreSQL database for ${stackMeta.displayName}";
+          };
+
           containerConfig = {
             image = "ghcr.io/immich-app/postgres:${cfg.imageVersionDb}";
             pod = "${stack}.pod";
@@ -206,6 +199,12 @@ in {
         };
 
         ${stackML} = {
+          meta = {
+            parent = stack;
+            displayName = "${stackMeta.displayName} Machine Learning";
+            description = "Machine learning engine for ${stackMeta.displayName}";
+          };
+
           containerConfig = {
             image = "ghcr.io/immich-app/immich-machine-learning:${cfg.imageVersion}";
             pod = "${stack}.pod";

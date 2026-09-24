@@ -8,7 +8,7 @@
 }:
 with lib; let
   stack = "frpc";
-  stackMetadata = {
+  stackMeta = {
     displayName = "FRP Client";
     group = "Networking";
     description = "Fast Reverse Proxy client for publishing local services and game servers to an frps server";
@@ -24,7 +24,7 @@ in {
   ];
 
   options.hmStacks.${stack} = {
-    enable = mkEnableOption stackMetadata.displayName;
+    enable = mkEnableOption stackMeta.displayName;
 
     imageVersion = mkOption {
       type = types.str;
@@ -105,7 +105,7 @@ in {
       inherit (toml) type;
       apply = toml.generate "frpc.toml";
       description = ''
-        Structured configuration settings for ${stackMetadata.displayName}.
+        Structured configuration settings for ${stackMeta.displayName}.
         These values are serialized to TOML and provided to the container.
 
         <https://gofrp.org/docs/reference/client-configures/>
@@ -117,7 +117,7 @@ in {
     hmStacks.${stack}.settingsFile = mkDefault (import ./settings-frpc.nix lib cfg stackCommon);
 
     virtualisation.quadlet.containers.${stack} = {
-      inherit stackMetadata;
+      meta = stackMeta;
 
       stack-files = [
         "${cfg.settingsFile}:${configDir}/frpc.toml"
@@ -139,18 +139,6 @@ in {
         volumes = [
           "${configDir}:/etc/frp:ro"
         ];
-      };
-
-      traefik-ext = {
-        enable = false;
-      };
-
-      homepage-ext = {
-        enable = false;
-      };
-
-      gatus-ext = {
-        enable = false;
       };
     };
   };

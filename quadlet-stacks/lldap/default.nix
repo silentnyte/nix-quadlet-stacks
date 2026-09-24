@@ -12,7 +12,7 @@
 }:
 with lib; let
   stack = "lldap";
-  stackMetadata = {
+  stackMeta = {
     displayName = "LLDAP";
     group = "Security";
     description = "Provides lightweight LDAP user directory services";
@@ -28,7 +28,7 @@ in {
   ];
 
   options.hmStacks.${stack} = {
-    enable = mkEnableOption stackMetadata.displayName;
+    enable = mkEnableOption stackMeta.displayName;
 
     imageVersion = mkOption {
       type = types.str;
@@ -36,18 +36,12 @@ in {
       description = "The specific container image tag/version to deploy.";
     };
 
-    port = mkOption {
-      type = types.str;
-      default = "17170";
-      description = "The internal container port exposed to the reverse proxy or network.";
-    };
-
     settingsFile = mkOption {
       inherit (toml) type;
       apply = toml.generate "lldap_config.toml";
       default = {};
       description = ''
-        Structured configuration settings for ${stackMetadata.displayName}.
+        Structured configuration settings for ${stackMeta.displayName}.
         These values are serialized to TOML and provided to the container.
 
         <https://github.com/lldap/lldap#client-configuration>
@@ -104,7 +98,16 @@ in {
     hmStacks.${stack}.settingsFile = mkDefault (import ./settings-config.nix cfg);
 
     virtualisation.quadlet.containers.${stack} = {
-      inherit stackMetadata;
+      meta =
+        stackMeta
+        // {
+          port = mkDefault "17170";
+          subdomain = mkDefault "ldap";
+          healthPath = mkDefault "/";
+          healthConditions = mkDefault [
+            "[CONNECTED] == true"
+          ];
+        };
 
       unitConfig = {
         Wants = [
@@ -141,23 +144,6 @@ in {
           LLDAP_FORCE_UPDATE_PRIVATE_KEY = cfg.forceUpdatePrivateKey;
           LLDAP_FORCE_LDAP_USER_PASS_RESET = cfg.forceLdapUserPassReset;
         };
-      };
-
-      traefik-ext = {
-        enable = true;
-        subdomain = "ldap";
-        inherit (cfg) port;
-      };
-
-      homepage-ext = {
-        enable = true;
-      };
-
-      gatus-ext = {
-        enable = true;
-        conditions = [
-          "[CONNECTED] == true"
-        ];
       };
     };
   };

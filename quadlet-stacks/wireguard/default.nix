@@ -7,7 +7,7 @@
 }:
 with lib; let
   stack = "wireguard";
-  stackMetadata = {
+  stackMeta = {
     displayName = "WireGuard";
     group = "Networking";
     description = "Fast, modern, secure VPN tunnel";
@@ -36,7 +36,7 @@ with lib; let
   '';
 in {
   options.hmStacks.${stack} = {
-    enable = mkEnableOption stackMetadata.displayName;
+    enable = mkEnableOption stackMeta.displayName;
 
     imageVersion = mkOption {
       type = types.str;
@@ -88,7 +88,7 @@ in {
 
   config = mkIf cfg.enable {
     virtualisation.quadlet.containers.${stack} = {
-      inherit stackMetadata;
+      meta = stackMeta;
 
       serviceConfig.ExecStartPre = [
         (lib.getExe (utils.mkGomplateScript {

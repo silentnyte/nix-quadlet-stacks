@@ -43,7 +43,7 @@ with lib; let
   stackMain = "${stack}-main";
   stackGerbil = "${stack}-gerbil";
   stackDb = "${stack}-db";
-  stackMetadata = {
+  stackMeta = {
     displayName = "Pangolin";
     group = "Networking";
     description = "Secure identity-based remote access powered by WireGuard";
@@ -59,7 +59,7 @@ in {
   imports = [./oidc.nix];
 
   options.hmStacks.${stack} = {
-    enable = mkEnableOption stackMetadata.displayName;
+    enable = mkEnableOption stackMeta.displayName;
 
     imageVersion = mkOption {
       type = types.str;
@@ -77,12 +77,6 @@ in {
       type = types.str;
       default = "latest";
       description = "The specific container image tag/version to deploy for gerbil.";
-    };
-
-    port = mkOption {
-      type = types.str;
-      default = "3001";
-      description = "The internal container port exposed to the reverse proxy or network.";
     };
 
     dbPassword = mkOption {
@@ -107,7 +101,7 @@ in {
       inherit (yaml) type;
       apply = yaml.generate "config.yml";
       description = ''
-        Structured configuration settings for ${stackMetadata.displayName}.
+        Structured configuration settings for ${stackMeta.displayName}.
         These values are serialized to YAML and provided to the container.
 
         <https://docs.pangolin.net/self-host/advanced/config-file>
@@ -235,7 +229,11 @@ in {
 
       containers = {
         ${stackMain} = {
-          inherit stackMetadata;
+          meta =
+            stackMeta
+            // {
+              port = mkDefault "3002";
+            };
 
           serviceConfig = {
             TimeoutStartSec = "300";
@@ -292,7 +290,7 @@ in {
             # (different port + path conditions). traefik-ext handles pangolin-main.
             labels = {
               # API Router (Port 3000)
-              "traefik.http.routers.pangolin-api.rule" = "Host(`${appCfg.traefik-ext.host}`) && PathPrefix(`/api/v1`)";
+              "traefik.http.routers.pangolin-api.rule" = "Host(`${appCfg.meta.externalHost}`) && PathPrefix(`/api/v1`)";
               "traefik.http.routers.pangolin-api.entrypoints" = "websecure";
               "traefik.http.routers.pangolin-api.tls" = "true";
               "traefik.http.routers.pangolin-api.tls.certresolver" = "letsencrypt";
@@ -302,7 +300,7 @@ in {
               "traefik.http.services.pangolin-api-svc.loadbalancer.server.port" = "3000";
 
               # WebSocket Router (Port 3000, reuses the API service)
-              "traefik.http.routers.pangolin-ws.rule" = "Host(`${appCfg.traefik-ext.host}`) && PathPrefix(`/ws`)";
+              "traefik.http.routers.pangolin-ws.rule" = "Host(`${appCfg.meta.externalHost}`) && PathPrefix(`/ws`)";
               "traefik.http.routers.pangolin-ws.entrypoints" = "websecure";
               "traefik.http.routers.pangolin-ws.tls" = "true";
               "traefik.http.routers.pangolin-ws.service" = "pangolin-api-svc";
@@ -317,28 +315,18 @@ in {
 
           # traefik-ext handles the Next.js UI router (port 3002, !PathPrefix rule)
           traefik-ext = {
-            enable = true;
-            subdomain = stack;
-            port = "3002";
             internalHost = stack;
-            rule = "Host(`${appCfg.traefik-ext.host}`) && !PathPrefix(`/api/v1`)";
+            rule = "Host(`${appCfg.meta.externalHost}`) && !PathPrefix(`/api/v1`)";
           };
-
-          # homepage-ext = {
-          #   enable = true;
-          # };
-
-          # gatus-ext = {
-          #   enable = true;
-          #   endpoint = "/api/v1/";
-          #   conditions = [
-          #     "[STATUS] == 200"
-          #     "[BODY].message == Healthy"
-          #   ];
-          # };
         };
 
         ${stackGerbil} = {
+          meta = {
+            parent = stack;
+            displayName = "${stackMeta.displayName} Gerbil";
+            description = "${stackMeta.displayName} control plane agent";
+          };
+
           serviceConfig = {
             TimeoutStartSec = "300";
           };
@@ -367,6 +355,12 @@ in {
         };
 
         ${stackDb} = {
+          meta = {
+            parent = stack;
+            displayName = "${stackMeta.displayName} Database";
+            description = "PostgreSQL database for ${stackMeta.displayName}";
+          };
+
           serviceConfig = {
             TimeoutStartSec = "300";
           };

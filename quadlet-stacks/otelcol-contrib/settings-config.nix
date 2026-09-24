@@ -1,4 +1,7 @@
-lib: stackCommon: podmanExporterCfg: {
+lib: stackCommon: config: let
+  podmanExporterEnabled = config.hmStacks.podman-exporter.enable or false;
+  podmanExporterPort = config.virtualisation.quadlet.containers.podman-exporter.meta.metricsPort or "9882";
+in {
   receivers = {
     # otlp = {
     #   protocols = {
@@ -22,12 +25,12 @@ lib: stackCommon: podmanExporterCfg: {
     # Scrapes podman metrics via podman-exporter
     prometheus = {
       config = {
-        scrape_configs = lib.optional podmanExporterCfg.enable {
+        scrape_configs = lib.optional podmanExporterEnabled {
           job_name = "podman";
           scrape_interval = "15s";
           static_configs = [
             {
-              targets = ["podman-exporter:${podmanExporterCfg.metricsPort}"];
+              targets = ["podman-exporter:${podmanExporterPort}"];
             }
           ];
         };

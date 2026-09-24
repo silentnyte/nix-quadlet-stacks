@@ -21,7 +21,6 @@ hmStacks.frpc = {
     "entry-name" = {
       localIP = "traefik";
       localPort = 25;
-      remotePort = 25;
       type = "tcp";
     };
   };
@@ -48,7 +47,6 @@ The following options are specific to this stack (in addition to the common opti
 | `proxies` | `attrsOf submodule` | `{}` | Map of proxy configurations to publish through frps. |
 | `proxies.*.localIP` | `str` | `"traefik"` | Local IP address or hostname of the target service. |
 | `proxies.*.localPort` | `int` | `None` | Local port of the target service. |
-| `proxies.*.remotePort` | `nullOr int` | `null` | Remote port to bind on the frps server. |
 | `proxies.*.type` | `enum ["tcp" "udp" "http" "https" "tcpmux" "stcp" "sudp" "xtcp"]` | `"tcp"` | Proxy protocol type. |
 | `serverAddr` | `str` | `None` | Address of the remote frps server. |
 | `serverPort` | `str` | `"7000"` | Port of the remote frps server. |

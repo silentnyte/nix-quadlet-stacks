@@ -7,34 +7,38 @@
 }:
 with lib; let
   stack = "n8n";
-  stackMetadata = {
+  stackMeta = {
     displayName = "n8n";
     group = "Automation";
     description = "Automates workflows using a visual editor";
   };
 
   cfg = config.hmStacks.${stack};
+  appCfg = config.virtualisation.quadlet.containers.${stack};
   dataDir = "${stackCommon.stacksDataDir}/${stack}";
 in {
   options.hmStacks.${stack} = {
-    enable = mkEnableOption stackMetadata.displayName;
+    enable = mkEnableOption stackMeta.displayName;
 
     imageVersion = mkOption {
       type = types.str;
       default = "stable";
       description = "The specific container image tag/version to deploy.";
     };
-
-    port = mkOption {
-      type = types.str;
-      default = "5678";
-      description = "The internal container port exposed to the reverse proxy or network.";
-    };
   };
 
   config = mkIf cfg.enable {
     virtualisation.quadlet.containers.${stack} = {
-      inherit stackMetadata;
+      meta =
+        stackMeta
+        // {
+          port = mkDefault "5678";
+          healthPath = mkDefault "/health";
+          healthConditions = mkDefault [
+            "[STATUS] == 200"
+            "[BODY] == OK"
+          ];
+        };
 
       containerConfig = {
         image = "docker.io/n8nio/n8n:${cfg.imageVersion}";
@@ -44,26 +48,8 @@ in {
         ];
 
         environments = {
-          N8N_PORT = cfg.port;
+          N8N_PORT = appCfg.meta.port;
         };
-      };
-
-      traefik-ext = {
-        enable = true;
-        inherit (cfg) port;
-      };
-
-      homepage-ext = {
-        enable = true;
-      };
-
-      gatus-ext = {
-        enable = true;
-        endpoint = "/health";
-        conditions = [
-          "[STATUS] == 200"
-          "[BODY] == OK"
-        ];
       };
     };
   };

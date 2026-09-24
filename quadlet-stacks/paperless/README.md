@@ -17,7 +17,7 @@ Add the following code snippet to your machine's configuration to enable and con
 hmStacks.paperless = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
-  port = "8000";
+  port = "21";
   adminPassword = config.sops.secrets."paperless/admin_password".path;
   dbPassword = config.sops.secrets."paperless/db_password".path;
   ftpPassword = config.sops.secrets."paperless/ftp_password".path;

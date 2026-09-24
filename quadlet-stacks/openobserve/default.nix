@@ -9,7 +9,7 @@
 }:
 with lib; let
   stack = "openobserve";
-  stackMetadata = {
+  stackMeta = {
     displayName = "OpenObserve";
     group = "Observability";
     description = "Stores, visualizes and analyzes telemetry data.";
@@ -22,18 +22,12 @@ in {
   imports = [./oidc.nix];
 
   options.hmStacks.${stack} = {
-    enable = mkEnableOption stackMetadata.displayName;
+    enable = mkEnableOption stackMeta.displayName;
 
     imageVersion = mkOption {
       type = types.str;
       default = "latest";
       description = "The specific container image tag/version to deploy.";
-    };
-
-    port = mkOption {
-      type = types.str;
-      default = "5080";
-      description = "The internal container port exposed to the reverse proxy or network.";
     };
 
     adminUser = mkOption {
@@ -125,12 +119,18 @@ in {
   };
 
   config = mkIf cfg.enable {
-    hmStacks.common.openobserveUrl = mkDefault appCfg.traefik-ext.internalUrl;
+    hmStacks.common.openobserveUrl = mkDefault appCfg.meta.internalUrl;
 
     # TODO(openobserve): should this use an optional pod?
     virtualisation.quadlet.containers = {
       ${stack} = {
-        inherit stackMetadata;
+        meta =
+          stackMeta
+          // {
+            port = mkDefault "5080";
+            icon = mkDefault "open-observe";
+            healthPath = mkDefault "/healthz";
+          };
 
         unitConfig = mkIf (config.hmStacks.ntfy.enable or false) {
           Wants = "ntfy.service";
@@ -169,7 +169,7 @@ in {
 
             publishPorts = [
               # Web UI and ingestion APIs (HTTP)
-              "${cfg.port}:5080"
+              "${appCfg.meta.port}:5080"
               # Syslog ingestion (UDP/TCP, optional)
               "514:514/udp"
               "514:514/tcp"
@@ -185,7 +185,7 @@ in {
               # ZO_ROOT_USER_PASSWORD is injected via stack-secrets (env type)
               # ADMIN_PASSWORD_BASE64 is injected via stack-secrets (env type)
               # NTFY_ADMIN_TOKEN is injected via stack-secrets (env type)
-              ZO_WEB_URL = appCfg.traefik-ext.url;
+              ZO_WEB_URL = appCfg.meta.externalUrl;
               ZO_SSRF_ALLOW_LOOPBACK = "true";
               ZO_USAGE_REPORTING_ENABLED = "false";
               ZO_TELEMETRY = "false";
@@ -207,23 +207,17 @@ in {
           // lib.optionalAttrs config.hmStacks.traefik.enable {
             networks = ["${config.hmStacks.traefik.network.name}:ip=${config.hmStacks.traefik.network.subnet}.15"];
           };
-
-        traefik-ext = {
-          enable = true;
-          inherit (cfg) port;
-        };
-
-        homepage-ext = {
-          enable = true;
-          icon = "open-observe.png";
-        };
-
-        gatus-ext.enable = true;
       };
 
       # Configuration provisioning container (oneshot)
       # Provisions dashboards, alert templates, and alert destinations
       openobserve-config-provisioner = mkIf cfg.enableConfigProvisioning {
+        meta = {
+          parent = stack;
+          displayName = "${stackMeta.displayName} Config Provisioner";
+          description = "One-shot provisioner for ${stackMeta.displayName} dashboards and alerts";
+        };
+
         serviceConfig = {
           Type = "oneshot";
           RemainAfterExit = "no";
@@ -263,7 +257,7 @@ in {
             alertTemplates = cfg.settingsAlertTemplatesFile;
             alertDestinations = cfg.settingsAlertDestinationsFile;
             alerts = cfg.settingsAlertsFile;
-            url = appCfg.traefik-ext.internalUrl;
+            url = appCfg.meta.internalUrl;
             inherit (cfg) organization;
           };
         in {
@@ -286,14 +280,6 @@ in {
 
           # Run the provisioning script (dependencies are installed within the script)
           exec = "sh /provisioning/bin/run-provisioning";
-        };
-
-        traefik-ext = {
-          enable = false;
-        };
-
-        homepage-ext = {
-          enable = false;
         };
       };
     };

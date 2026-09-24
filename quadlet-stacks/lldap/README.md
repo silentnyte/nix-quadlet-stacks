@@ -22,7 +22,6 @@ Add the following code snippet to your machine's configuration to enable and con
 hmStacks.lldap = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
-  port = "17170";
   adminPassword = config.sops.secrets."lldap/admin_password".path;
   baseDn = "value";
   forceLdapUserPassReset = "false";
@@ -47,5 +46,5 @@ The following options are specific to this stack (in addition to the common opti
 | `forceUpdatePrivateKey` | `str` | `"false"` | Whether to force update the private key on startup. |
 | `jwtSecret` | `path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
 | `keySeed` | `path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
-| `settingsFile` | `yaml settings` | `{}` | Structured configuration settings for LLDAP. These values are serialized to TOML and provided to the container. <https://github.com/lldap/lldap#client-configuration> |
+| `settingsFile` | `yaml settings` | `{}` | Structured configuration settings for ${stackMeta.displayName}. These values are serialized to TOML and provided to the container. <https://github.com/lldap/lldap#client-configuration> |
 

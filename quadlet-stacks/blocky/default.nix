@@ -10,7 +10,7 @@
 with lib; let
   stack = "blocky";
   inherit (systemInfo) hostIP;
-  stackMetadata = {
+  stackMeta = {
     displayName = "Blocky";
     group = "Networking";
     description = "Proxies DNS requests and blocks ads";
@@ -23,7 +23,7 @@ with lib; let
   yaml = pkgs.formats.yaml {};
 in {
   options.hmStacks.${stack} = {
-    enable = mkEnableOption stackMetadata.displayName;
+    enable = mkEnableOption stackMeta.displayName;
 
     imageVersion = mkOption {
       type = types.str;
@@ -31,17 +31,11 @@ in {
       description = "The specific container image tag/version to deploy.";
     };
 
-    port = mkOption {
-      type = types.str;
-      default = "4000";
-      description = "The internal container port exposed to the reverse proxy or network.";
-    };
-
     settingsFile = mkOption {
       inherit (yaml) type;
       apply = yaml.generate "config.yml";
       description = ''
-        Structured configuration settings for ${stackMetadata.displayName}.
+        Structured configuration settings for ${stackMeta.displayName}.
         These values are serialized to YAML and provided to the container.
 
         <https://0xerr0r.github.io/blocky/latest/configuration/>
@@ -92,7 +86,17 @@ in {
     );
 
     virtualisation.quadlet.containers.${stack} = {
-      inherit stackMetadata;
+      meta =
+        stackMeta
+        // {
+          port = mkDefault "4000";
+          metricsPort = mkDefault "4000";
+          healthPath = mkDefault "/api/blocking/status";
+          healthConditions = mkDefault [
+            "[STATUS] == 200"
+            "[BODY].enabled == true"
+          ];
+        };
 
       unitConfig = {
         Wants = [
@@ -124,45 +128,24 @@ in {
         };
       };
 
-      traefik-ext = {
-        enable = true;
-        inherit (cfg) port;
-        extraMiddleware = optional config.hmStacks.grafana.enable "cors-blocky";
-        # extraMiddleware = optionals config.hmStacks.grafana.enable ["cors-blocky"];
-      };
+      traefik-ext.extraMiddleware = optional config.hmStacks.grafana.enable "cors-blocky";
 
-      alloy-ext = {
-        metricsPort = cfg.port;
-      };
-
-      homepage-ext = {
-        enable = true;
-      };
-
-      gatus-ext = {
-        enable = true;
-        endpoint = "/api/blocking/status";
-        conditions = [
-          "[STATUS] == 200"
-          "[BODY].enabled == true"
-        ];
-        extraEndpoints = [
-          {
-            displayName = "Blocky DNS Resolution";
-            group = "Networking";
-            url = "blocky";
-            extraConfig = {
-              dns = {
-                query-name = "google.com";
-                query-type = "A";
-              };
+      gatus-ext.extraEndpoints = [
+        {
+          displayName = "Blocky DNS Resolution";
+          group = "Networking";
+          url = "blocky";
+          extraConfig = {
+            dns = {
+              query-name = "google.com";
+              query-type = "A";
             };
-            conditions = [
-              "[DNS_RCODE] == NOERROR"
-            ];
-          }
-        ];
-      };
+          };
+          conditions = [
+            "[DNS_RCODE] == NOERROR"
+          ];
+        }
+      ];
     };
   };
 }
