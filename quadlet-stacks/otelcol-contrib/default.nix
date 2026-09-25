@@ -79,14 +79,12 @@ in {
       ];
 
       unitConfig = {
-        Wants = concatStringsSep " " (
+        Wants =
           (optional config.hmStacks.docker-socket-proxy.enable "docker-socket-proxy.service")
-          "openobserve.service"
-        );
-        After = concatStringsSep " " (
+          ++ ["openobserve.service"];
+        After =
           (optional config.hmStacks.docker-socket-proxy.enable "docker-socket-proxy.service")
-          "openobserve.service"
-        );
+          ++ ["openobserve.service"];
       };
 
       containerConfig = {
