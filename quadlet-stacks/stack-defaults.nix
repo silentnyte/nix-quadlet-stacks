@@ -11,6 +11,10 @@ with lib; let
   hasAuthRouting =
     (systemConfig.hmStacks.authelia.enable or false)
     || ((traefikConfig.edgeIngress.enable or false) && ((traefikConfig.edgeIngress.services.authelia.mode or "blocked") != "blocked"));
+  timeZone =
+    if osConfig != null && osConfig ? time && osConfig.time ? timeZone
+    then osConfig.time.timeZone
+    else "UTC";
 
   # Shared helper: given a list of "host:container[:opts]" volume strings,
   # return the unique set of host-side paths that need to be created as directories.
@@ -330,11 +334,11 @@ with lib; let
             # ++ (optional (systemConfig.hmStacks.pangolin.enable or false) "${traefikConfig.domain}:169.254.1.2")
           );
           volumes = mkBefore [
-            "${pkgs.tzdata}/share/zoneinfo/${osConfig.time.timeZone}:/etc/localtime:ro"
-            "${pkgs.writeText "timezone" osConfig.time.timeZone}:/etc/timezone:ro"
+            "${pkgs.tzdata}/share/zoneinfo/${timeZone}:/etc/localtime:ro"
+            "${pkgs.writeText "timezone" timeZone}:/etc/timezone:ro"
           ];
           environments = {
-            TZ = mkDefault (replaceStrings ["Etc/"] [""] osConfig.time.timeZone);
+            TZ = mkDefault (replaceStrings ["Etc/"] [""] timeZone);
           };
         };
       }
