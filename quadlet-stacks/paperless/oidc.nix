@@ -90,15 +90,15 @@ in {
 
     virtualisation.quadlet = {
       containers."${stack}-main" = {
-        containerConfig = {
-          stack-secrets = {
-            "oidc_client_secret" = {
-              source = cfg.oidc.clientSecret;
-              type = "env";
-              target = "PAPERLESS_OIDC_CLIENT_SECRET";
-            };
+        stack-secrets = {
+          "oidc_client_secret" = {
+            source = cfg.oidc.clientSecret;
+            type = "env";
+            target = "PAPERLESS_OIDC_CLIENT_SECRET";
           };
+        };
 
+        containerConfig = {
           environments = {
             PAPERLESS_APPS = "allauth.socialaccount.providers.openid_connect";
             PAPERLESS_SOCIALACCOUNT_PROVIDERS = socialAccountProviders;
