@@ -1,52 +1,191 @@
-{pkgs, ...}: let
-  dummySecret = "insecure_ci_test_secret_0123456789abcdef";
-  dummySecretFile = pkgs.writeText "dummy-secret" dummySecret;
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}: let
+  dummySecretFile = "${pkgs.writeText "dummy-secret" "insecure_ci_test_secret_0123456789abcdef"}";
+  dummySecrets = names: lib.genAttrs names (_: dummySecretFile);
+
+  # Automatically discover all stack modules under quadlet-stacks/ (ignoring template)
+  allDiscoveredStacks =
+    lib.filter (name: name != "template" && builtins.pathExists (../quadlet-stacks + "/${name}/default.nix"))
+    (builtins.attrNames (builtins.readDir ../quadlet-stacks));
+
+  # Automatically enable all discovered stacks (overrideable with mkDefault)
+  autoEnabledStacks = lib.genAttrs allDiscoveredStacks (_: {enable = lib.mkDefault true;});
+
+  # Optional list of stacks to exclude from test assertion during debugging
+  excludedStacks = [];
+  untestedStacks = lib.filter (name: !(lib.elem name excludedStacks || (config.hmStacks ? ${name} && config.hmStacks.${name}.enable))) allDiscoveredStacks;
 in {
+  # Guard: fail CI if any stack in quadlet-stacks/ is not evaluated
+  assertions = [
+    {
+      assertion = untestedStacks == [];
+      message = "CI coverage failure: The following stacks in quadlet-stacks/ are not enabled in tests/ci.nix: ${lib.concatStringsSep ", " untestedStacks}";
+    }
+  ];
+
   # Context normally passed from nix-system-config
   _module.args = {
     inherit dummySecretFile;
     systemInfo = {
       systemName = "ci";
+      hostName = "ci";
+      subdomain = "ci";
       domain = "example.com";
       hostIP = "127.0.0.1";
       persistStateDir = "/tmp/persist/state";
       persistStorageDir = "/tmp/persist/storage";
       persistMediaDir = "/tmp/persist/media";
       persistBackupDir = "/tmp/persist/backup";
+      adminUser = {
+        userName = "admin";
+        email = "admin@example.com";
+      };
     };
     hmUser = {
       username = "ci";
       uid = 1000;
+      gid = 1000;
+    };
+    osConfig = {
+      time.timeZone = "UTC";
+      nsModules.nsNodeExporter.enable = false;
     };
   };
 
-  # Base directory overrides for evaluation
-  hmStacks.common = {
-    stacksConfigDir = "/tmp/stacks/config";
-    stacksDataDir = "/tmp/stacks/data";
-    stacksMediaDir = "/tmp/stacks/media";
+  # Enable quadlet autoEscape
+  virtualisation.quadlet.autoEscape = true;
+
+  # Base directory overrides and stack configurations
+  # Stacks with default settings are auto-enabled via autoEnabledStacks; only stacks requiring secrets/config appear below
+  hmStacks = lib.recursiveUpdate autoEnabledStacks {
+    common = {
+      stacksConfigDir = "/tmp/stacks/config";
+      stacksDataDir = "/tmp/stacks/data";
+      stacksMediaDir = "/tmp/stacks/media";
+      authUrl = "https://auth.example.com";
+      ntfyUrl = "https://ntfy.example.com";
+    };
+
+    alertmanager = {
+      settingsFile = {};
+      ntfy = {
+        enable = true;
+        tokenFile = dummySecretFile;
+      };
+    };
+
+    alloy = {
+      openobserveToken = dummySecretFile;
+      settingsFile = "";
+    };
+
+    authelia = dummySecrets [
+      "jwtSecret"
+      "sessionSecret"
+      "encryptionKey"
+    ];
+
+    crowdsec = {
+      agentUsername = dummySecretFile;
+      agentPassword = dummySecretFile;
+      traefikBouncer.key = dummySecretFile;
+    };
+
+    forgejo =
+      {
+        adminProvisioning.password = dummySecretFile;
+      }
+      // dummySecrets [
+        "jwtSecret"
+        "lfsJwtSecret"
+        "secretKey"
+        "internalToken"
+        "dbPassword"
+      ];
+
+    frpc = {
+      serverAddr = "127.0.0.1";
+      token = dummySecretFile;
+    };
+
+    frps = {
+      token = dummySecretFile;
+    };
+
+    grafana = {
+      adminPassword = dummySecretFile;
+    };
+
+    immich = {
+      dbPassword = dummySecretFile;
+    };
+
+    lldap = dummySecrets [
+      "adminPassword"
+      "jwtSecret"
+      "keySeed"
+    ];
+
+    ntfy = dummySecrets [
+      "ntfyAdminToken"
+      "ntfyAuthTokens"
+      "ntfyAuthUsers"
+    ];
+
+    openobserve = dummySecrets [
+      "adminPassword"
+      "adminPasswordBase64"
+    ];
+
+    otelcol-contrib = {
+      openobserveToken = dummySecretFile;
+    };
+
+    pangolin = {
+      dbPassword = dummySecretFile;
+      serverSecret = "dummy-secret";
+      dbConnection = "postgres://dummy:dummy@127.0.0.1:5432/pangolin";
+    };
+
+    pangolin-cli = dummySecrets [
+      "pangolinEndpoint"
+      "clientId"
+      "clientSecret"
+    ];
+
+    pangolin-newt = dummySecrets [
+      "pangolinEndpoint"
+      "newtId"
+      "newtSecret"
+    ];
+
+    paperless = {
+      secretKey = dummySecretFile;
+      dbPassword = dummySecretFile;
+      adminProvisioning.adminPassword = dummySecretFile;
+    };
+
+    test = {
+      dbPassword = dummySecretFile;
+      secretEnv = "EDCBA";
+    };
+
+    traefik = {
+      domain = "example.com";
+      cfDnsApiToken = dummySecretFile;
+    };
+
+    vaultwarden = {
+      adminToken = dummySecretFile;
+    };
+
+    wireguard = {
+      privateKeyFile = dummySecretFile;
+      wgAddress = "192.0.2.1/32";
+    };
   };
-
-  # Enable stacks with dummy secret files to validate module evaluation
-  hmStacks.test.enable = true;
-
-  hmStacks.vaultwarden = {
-    enable = true;
-    adminToken = dummySecretFile;
-  };
-
-  hmStacks.forgejo = {
-    enable = true;
-    mailerPassword = dummySecretFile;
-  };
-
-  hmStacks.paperless = {
-    enable = true;
-    secretKey = dummySecretFile;
-    dbPassword = dummySecretFile;
-  };
-
-  hmStacks.ntfy.enable = true;
-  hmStacks.homepage.enable = true;
-  hmStacks.traefik.enable = true;
 }

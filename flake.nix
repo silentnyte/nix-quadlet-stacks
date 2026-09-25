@@ -45,8 +45,25 @@
       ];
     };
 
+    homeConfigurations.ci-oidc = home-manager.lib.homeManagerConfiguration {
+      pkgs = nixpkgs.legacyPackages."x86_64-linux";
+      modules = [
+        quadlet-nix.homeManagerModules.quadlet
+        self.stackModules.default
+        {
+          home = {
+            username = "ci";
+            homeDirectory = "/home/ci";
+            stateVersion = "25.11";
+          };
+        }
+        ./tests/ci-oidc.nix
+      ];
+    };
+
     checks.x86_64-linux = {
       ci-eval = self.homeConfigurations.ci.activationPackage;
+      ci-oidc-eval = self.homeConfigurations.ci-oidc.activationPackage;
     };
 
     # Formatter
