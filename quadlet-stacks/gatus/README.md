@@ -17,6 +17,7 @@ Add the following code snippet to your machine's configuration to enable and con
 hmStacks.gatus = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
+  ntfyAdminToken = "value";
   settingsFile = {
     # settings
   };
@@ -29,5 +30,6 @@ The following options are specific to this stack (in addition to the common opti
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `settingsFile` | `yaml settings` | `None` | Structured configuration settings for ${stackMeta.displayName}. These values are serialized to YAML and provided to the container. <https://gatus.io/docs> |
+| `ntfyAdminToken` | `nullOr path` | `if config.hmStacks.ntfy.enable or false then config.hmStacks.ntfy.ntfyAdminToken else null` | Path to the ntfy admin token secret file (NTFY_ADMIN_TOKEN). |
+| `settingsFile` | `yaml settings` | `None` | Structured configuration settings for Gatus. These values are serialized to YAML and provided to the container. <https://gatus.io/docs> |
 

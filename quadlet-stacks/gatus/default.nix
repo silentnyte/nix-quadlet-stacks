@@ -50,6 +50,16 @@ in {
         <https://gatus.io/docs>
       '';
     };
+
+    ntfyAdminToken = mkOption {
+      type = types.nullOr types.path;
+      default =
+        if config.hmStacks.ntfy.enable or false
+        then config.hmStacks.ntfy.ntfyAdminToken
+        else null;
+      example = config.sops.secrets."ntfy/ntfy_admin_token".path;
+      description = "Path to the ntfy admin token secret file (NTFY_ADMIN_TOKEN).";
+    };
   };
 
   config = mkIf cfg.enable (let
@@ -75,9 +85,9 @@ in {
         "${cfg.settingsFile}:${configDir}/config.yaml"
       ];
 
-      stack-secrets = mkIf (stackCommon.ntfyUrl != null && config.hmStacks.ntfy.ntfyAdminToken or null != null) {
+      stack-secrets = mkIf (stackCommon.ntfyUrl != null && cfg.ntfyAdminToken != null) {
         "ntfy_admin_token" = {
-          source = config.hmStacks.ntfy.ntfyAdminToken;
+          source = cfg.ntfyAdminToken;
           type = "env";
           target = "NTFY_ADMIN_TOKEN";
         };
