@@ -1,4 +1,4 @@
-{...}: let
+_: let
   # Auto-discover subdirectories containing a default.nix file
   readSubdirs = basePath:
     builtins.concatMap (

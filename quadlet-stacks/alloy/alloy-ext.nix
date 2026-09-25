@@ -1,10 +1,6 @@
 {lib, ...}:
 with lib; let
-  alloyContainerOptions = {
-    config,
-    name,
-    ...
-  }: {
+  alloyContainerOptions = {config, ...}: {
     options.alloy-ext = {
       loggingEnable = mkOption {
         type = types.bool;
