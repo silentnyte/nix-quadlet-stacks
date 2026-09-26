@@ -33,22 +33,25 @@ in {
         stackMeta
         // {
           port = mkDefault "5678";
-          healthPath = mkDefault "/health";
+          healthPath = mkDefault "/healthz";
           healthConditions = mkDefault [
             "[STATUS] == 200"
-            "[BODY] == OK"
           ];
         };
 
       containerConfig = {
-        image = "docker.io/n8nio/n8n:${cfg.imageVersion}";
+        image = "docker.n8n.io/n8nio/n8n:${cfg.imageVersion}";
 
         volumes = [
-          "${dataDir}:/home/node/.n8n:rw"
+          # Chown host volume automatically (:U), since n8n runs as node (UID/GID 1000)
+          "${dataDir}:/home/node/.n8n:rw,U"
         ];
 
         environments = {
           N8N_PORT = appCfg.meta.port;
+          DB_TYPE = "sqlite";
+          N8N_EDITOR_BASE_URL = appCfg.meta.externalUrl;
+          N8N_DIAGNOSTICS_ENABLED = "false";
         };
       };
     };
