@@ -80,13 +80,21 @@ with lib; let
   userSchemasDir = "/bootstrap/user-schemas";
   groupSchemasDir = "/bootstrap/group-schemas";
 
+  activeGroupNames = map (g: g.name) (attrValues cfg.bootstrap.groups);
+
   finalUserVolumes =
     cfg.bootstrap.users
     |> attrValues
     |> map (
       u:
         filterAttrs (_: v: v != null) (
-          u // {password_file = userPasswordFiles.${u.id}.dstPath or null;}
+          u
+          // {
+            password_file = userPasswordFiles.${u.id}.dstPath or null;
+          }
+          // optionalAttrs (u ? groups) {
+            groups = filter (g: elem g activeGroupNames) u.groups;
+          }
         )
     )
     |> map (u: "${json.generate "${u.id}.json" u}:${userConfigsDir}/${u.id}.json:ro");
