@@ -17,10 +17,11 @@ Add the following code snippet to your machine's configuration to enable and con
 hmStacks.gatus = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
-  ntfyAdminToken = "value";
+  ntfyAdminToken = config.sops.secrets."gatus/ntfy_admin_token".path;
   settingsFile = {
-    # settings
-  };
+      # settings
+    };
+  useSocketProxy = true;
 };
 ```
 
@@ -30,6 +31,8 @@ The following options are specific to this stack (in addition to the common opti
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `ntfyAdminToken` | `nullOr path` | `if config.hmStacks.ntfy.enable or false then config.hmStacks.ntfy.ntfyAdminToken else null` | Path to the ntfy admin token secret file (NTFY_ADMIN_TOKEN). |
-| `settingsFile` | `yaml settings` | `None` | Structured configuration settings for Gatus. These values are serialized to YAML and provided to the container. <https://gatus.io/docs> |
+| `ntfyAdminToken` | `null or path` | `"<dummy-secret>"` | Path to the ntfy admin token secret file (NTFY_ADMIN_TOKEN). |
+| `settingsFile` | `YAML 1.1 value` | `None` | Structured configuration settings for Gatus. These values are serialized to YAML and provided to the container. <https://gatus.io/docs> |
+| `socketHost` | `str` | `"tcp://docker-socket-proxy:2375" *(read-only)*` | Computed socket host for environment variables |
+| `useSocketProxy` | `bool` | `config.hmStacks.docker-socket-proxy.enable` | Whether to access the Podman socket through the read-only proxy for the gatus stack. Will be enabled by default if the 'docker-socket-proxy' stack is enabled. |
 

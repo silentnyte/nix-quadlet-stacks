@@ -41,12 +41,12 @@ The following options are specific to this stack (in addition to the common opti
 | :--- | :--- | :--- | :--- |
 | `adminPassword` | `path` | `None` | Path to the OpenObserve root user password secret file (ZO_ROOT_USER_PASSWORD). |
 | `adminPasswordBase64` | `path` | `None` | Path to the base64-encoded admin password secret file (ADMIN_PASSWORD_BASE64). |
-| `dashboards` | `attrsOf (listOf path)` | `filterAttrs (_stackName: dashboards: dashboards != []) ( mapAttrs ( _stackName: stackCfg: if (stackCfg ? enable && stackCfg.enable && stackCfg ? openobserveDashboards) then stackCfg.openobserveDashboards else [] ) config.hmStacks )` | Attribute set of stack names to their dashboard JSON files |
-| `enableConfigProvisioning` | `boolean` | `false` | Enable Automatic configuration provisioning for OpenObserve (dashboards, alert templates, alert destinations) |
+| `dashboards` | `attrsOf listOf path` | *Discovered from enabled stacks* | Attribute set of stack names to their dashboard JSON files |
+| `enableConfigProvisioning` | `bool` | `false` | Whether to enable Automatic configuration provisioning for OpenObserve (dashboards, alert templates, alert destinations). |
 | `organization` | `str` | `"default"` | The OpenObserve organization name. |
-| `settingsAlertDestinationsFile` | `listOf path` | `[./provision/alert-destination-ntfy.json]` | List of OpenObserve alert destination JSON files to provision. These define where notifications are sent (e.g., Slack, ntfy). <https://openobserve.ai/docs/user-guide/management/alert-destinations/> |
-| `settingsAlertTemplatesFile` | `listOf path` | `[./provision/alert-template-ntfy.json]` | List of OpenObserve alert template JSON files to provision. These templates define the format of alert notifications. <https://openobserve.ai/docs/user-guide/management/templates/> |
-| `settingsAlertsFile` | `listOf path` | `[./provision/alert-warn-error-logs.json]` | List of OpenObserve alert JSON files to provision. These define the conditions that trigger notifications and link them to destinations. <https://openobserve.ai/docs/user-guide/alerts/alert-conditions/> |
+| `settingsAlertDestinationsFile` | `listOf path` | `[ ./provision/alert-destination-ntfy.json ]` | List of OpenObserve alert destination JSON files to provision. These define where notifications are sent (e.g., Slack, ntfy). <https://openobserve.ai/docs/user-guide/management/alert-destinations/> |
+| `settingsAlertTemplatesFile` | `listOf path` | `[ ./provision/alert-template-ntfy.json ]` | List of OpenObserve alert template JSON files to provision. These templates define the format of alert notifications. <https://openobserve.ai/docs/user-guide/management/templates/> |
+| `settingsAlertsFile` | `listOf path` | `[ ./provision/alert-warn-error-logs.json ]` | List of OpenObserve alert JSON files to provision. These define the conditions that trigger notifications and link them to destinations. <https://openobserve.ai/docs/user-guide/alerts/alert-conditions/> |
 
 ## OIDC SSO Integration
 

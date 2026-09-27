@@ -46,8 +46,12 @@ hmStacks.homeassistant = {
   };
   enableDbusPatch = false;
   enableDhcpWatcher = true;
-  settings = "value";
-  settingsFile = "value";
+  settings = {
+      # settings
+    };
+  settingsFile = {
+      # settings
+    };
   trustedProxies = [ ];
   oidc = {
     enable = true;
@@ -63,17 +67,17 @@ The following options are specific to this stack (in addition to the common opti
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `customComponents.hacs.enable` | `boolean` | `false` | Whether to install HACS (enabled automatically when version and hash are set). |
-| `customComponents.hacs.hash` | `null or string` | `null` | SRI hash for HACS release zip. |
-| `customComponents.hacs.version` | `null or string` | `null` | HACS release version. |
-| `customComponents.oidc.enable` | `boolean` | `false` | Whether to install hass-oidc-auth (enabled automatically when version and hash are set). |
-| `customComponents.oidc.hash` | `null or string` | `null` | SRI hash for hass-oidc-auth release zip. |
-| `customComponents.oidc.version` | `null or string` | `null` | hass-oidc-auth release version. |
-| `enableDbusPatch` | `boolean` | `false` | Whether to deploy the DBus user namespace patch for Bluetooth support in rootless containers. |
-| `enableDhcpWatcher` | `boolean` | `true` | Whether to enable the DHCP discovery watcher (grants the CAP_NET_RAW capability to allow discovery of new devices on the network). |
+| `customComponents.hacs.enable` | `bool` | `false` | Whether to install HACS (enabled automatically when version and hash are set). |
+| `customComponents.hacs.hash` | `null or str` | `null` | SRI hash for HACS release zip. |
+| `customComponents.hacs.version` | `null or str` | `null` | HACS release version. |
+| `customComponents.oidc.enable` | `bool` | `false` | Whether to install hass-oidc-auth (enabled automatically when version and hash are set). |
+| `customComponents.oidc.hash` | `null or str` | `null` | SRI hash for hass-oidc-auth release zip. |
+| `customComponents.oidc.version` | `null or str` | `null` | hass-oidc-auth release version. |
+| `enableDbusPatch` | `bool` | `false` | Whether to deploy the DBus user namespace patch for Bluetooth support in rootless containers. |
+| `enableDhcpWatcher` | `bool` | `true` | Whether to enable the DHCP discovery watcher (grants the CAP_NET_RAW capability to allow discovery of new devices on the network). |
 | `settings` | `YAML 1.1 value` | `{ }` | Structured configuration settings for Home Assistant. These values are merged and provided to the container via `settingsFile`. <https://www.home-assistant.io/docs/configuration/> |
-| `settingsFile` | `null or absolute path` | `<derivation configuration.yaml>` | Generated configuration YAML file mounted into Home Assistant as `configuration.yaml`. |
-| `trustedProxies` | `list of string` | `[ "192.0.2.1/32" ]` | List of trusted reverse proxy IP addresses or subnets (in CIDR notation) to allow in Home Assistant's HTTP configuration (`.storage/http`). |
+| `settingsFile` | `null or path` | `<derivation configuration.yaml>` | Generated configuration YAML file mounted into Home Assistant as `configuration.yaml`. |
+| `trustedProxies` | `listOf str` | `[ "192.0.2.1/32" ]` | List of trusted reverse proxy IP addresses or subnets (in CIDR notation) to allow in Home Assistant's HTTP configuration (`.storage/http`). |
 
 ## OIDC SSO Integration
 

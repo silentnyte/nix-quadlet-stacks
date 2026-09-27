@@ -17,15 +17,6 @@ Add the following code snippet to your machine's configuration to enable and con
 hmStacks.docker-socket-proxy = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
-  address = "tcp://${stack}:${appCfg.meta.port}";
 };
 ```
-
-## Configuration Options
-
-The following options are specific to this stack (in addition to the common options defined in the template):
-
-| Option | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `address` | `str` | `"tcp://${stack}:${appCfg.meta.port}"` | The internal address of the Docker Socket Proxy service. |
 

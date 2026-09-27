@@ -46,10 +46,10 @@ Add the following code snippet to your machine's configuration to enable and con
 hmStacks.headscale = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
-  baseDomain = "ts.${systemInfo.domain}";
+  baseDomain = "ts.example.com";
   settingsFile = {
-    # settings
-  };
+      # settings
+    };
   stunPort = 3478;
   oidc = {
     enable = true;
@@ -65,8 +65,8 @@ The following options are specific to this stack (in addition to the common opti
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `baseDomain` | `str` | `"ts.${systemInfo.domain}"` | Base domain used for MagicDNS. |
-| `settingsFile` | `yaml settings` | `None` | Structured configuration settings for ${stackMeta.displayName}. These values are serialized to YAML and provided to the container. <https://headscale.net/configuration/> |
+| `baseDomain` | `str` | `"ts.example.com"` | Base domain used for MagicDNS. |
+| `settingsFile` | `YAML 1.1 value` | `None` | Structured configuration settings for Headscale. These values are serialized to YAML and provided to the container. <https://headscale.net/configuration/> |
 | `stunPort` | `port` | `3478` | The UDP STUN port for NAT traversal. |
 
 ## OIDC SSO Integration

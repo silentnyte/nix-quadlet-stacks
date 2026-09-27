@@ -50,24 +50,26 @@ hmStacks.pangolin = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
   addHosts = [ ];
-  dashboardUrl = "https://pangolin.${config.hmStacks.traefik.domain}";
+  dashboardUrl = "https://pangolin.example.com";
   dbConnection = "value";
   dbPassword = config.sops.secrets."pangolin/db_password".path;
-  domains = [
-    {
+  domains = {
+    "entry-name" = {
       baseDomain = "value";
       certResolver = "letsencrypt";
       preferWildcardCert = true;
-    }
-  ];
-  gerbilBaseEndpoint = "pangolin.${config.hmStacks.traefik.domain}";
+    };
+  };
+  gerbilBaseEndpoint = "pangolin.example.com";
   imageVersionGerbil = "alpine3.23";
   imageVersionPostgres = "alpine3.23";
-  pluginVersion = "alpine3.23";
+  pangolinBadger = {
+    pluginVersion = "alpine3.23";
+  };
   serverSecret = "value";
   settingsFile = {
-    # settings
-  };
+      # settings
+    };
   oidc = {
     enable = true;
     clientSecret = config.sops.secrets."pangolin/oidc_client_secret".path;
@@ -82,20 +84,20 @@ The following options are specific to this stack (in addition to the common opti
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `addHosts` | `listOf str` | `[ "auth.${systemInfo.domain}:${systemInfo.hostIP}" ]` | List of additional hosts to add to the Pangolin pod /etc/hosts. |
-| `dashboardUrl` | `str` | `"https://pangolin.${config.hmStacks.traefik.domain}"` | The public dashboard URL for Pangolin (e.g., https://pangolin.example.com). |
+| `addHosts` | `listOf str` | `[ "auth.example.com:127.0.0.1" ]` | List of additional hosts to add to the Pangolin pod /etc/hosts. |
+| `dashboardUrl` | `str` | `"https://pangolin.example.com"` | The public dashboard URL for Pangolin (e.g., https://pangolin.example.com). |
 | `dbConnection` | `str` | `None` | The database connection string. |
 | `dbPassword` | `path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
-| `domains` | `listOf submodule` | `[]` | List of domains to configure for Pangolin. |
+| `domains` | `listOf submodule` | `[ ]` | List of domains to configure for Pangolin. |
 | `domains.*.baseDomain` | `str` | `None` | The base domain for this domain entry. |
 | `domains.*.certResolver` | `str` | `"letsencrypt"` | The certificate resolver to use. |
 | `domains.*.preferWildcardCert` | `bool` | `true` | Whether to prefer wildcard certificates. |
-| `gerbilBaseEndpoint` | `str` | `"pangolin.${config.hmStacks.traefik.domain}"` | The base endpoint URL for Gerbil (e.g., pangolin.example.com). |
+| `gerbilBaseEndpoint` | `str` | `"pangolin.example.com"` | The base endpoint URL for Gerbil (e.g., pangolin.example.com). |
 | `imageVersionGerbil` | `str` | `"latest"` | The specific container image tag/version to deploy for gerbil. |
-| `imageVersionPostgres` | `str` | `stackCommon.imageVersionPostgres` | The specific container image tag/version to deploy for database. |
-| `pluginVersion` | `str` | `"v1.2.0"` | The specific container image tag/version to deploy for bouncer plugin. |
+| `imageVersionPostgres` | `str` | `"alpine3.23"` | The specific container image tag/version to deploy for database. |
+| `pangolinBadger.pluginVersion` | `str` | `"v1.2.0"` | The specific container image tag/version to deploy for bouncer plugin. |
 | `serverSecret` | `str` | `None` | The server secret for Pangolin. |
-| `settingsFile` | `yaml settings` | `None` | Structured configuration settings for Pangolin. These values are serialized to YAML and provided to the container. <https://docs.pangolin.net/self-host/advanced/config-file> |
+| `settingsFile` | `YAML 1.1 value` | `None` | Structured configuration settings for Pangolin. These values are serialized to YAML and provided to the container. <https://docs.pangolin.net/self-host/advanced/config-file> |
 
 ## OIDC SSO Integration
 

@@ -18,13 +18,20 @@ hmStacks.paperless = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
   port = "21";
-  adminPassword = config.sops.secrets."paperless/admin_password".path;
+  adminProvisioning = {
+    adminPassword = config.sops.secrets."paperless/admin_password".path;
+    enable = true;
+  };
   dbPassword = config.sops.secrets."paperless/db_password".path;
-  ftpPassword = config.sops.secrets."paperless/ftp_password".path;
+  ftp = {
+    enable = false;
+    ftpPassword = config.sops.secrets."paperless/ftp_password".path;
+    passivePorts = "40000-40009";
+    port = "21";
+  };
   imageVersionFtp = "alpine3.23";
   imageVersionPostgres = "alpine3.23";
   imageVersionRedisValkey = "alpine3.23";
-  passivePorts = "40000-40009";
   secretKey = config.sops.secrets."paperless/secret_key".path;
   oidc = {
     enable = true;
@@ -40,13 +47,17 @@ The following options are specific to this stack (in addition to the common opti
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `adminPassword` | `path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
+| `adminProvisioning.adminPassword` | `path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
+| `adminProvisioning.adminUser` | `attribute set` | `{ email = "admin@example.com"; userName = "admin"; }` | The administrative user record for initial setup or authentication. |
+| `adminProvisioning.enable` | `bool` | `true` | Whether to automatically create an admin user on the first run |
 | `dbPassword` | `path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
-| `ftpPassword` | `path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
+| `ftp.enable` | `bool` | `false` | Whether to enable FTP server. |
+| `ftp.ftpPassword` | `path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
+| `ftp.passivePorts` | `str` | `"40000-40009"` | The FTP passive ports range. |
+| `ftp.port` | `str` | `"21"` | The FTP port. |
 | `imageVersionFtp` | `str` | `"latest"` | The specific container image tag/version to deploy for ftp server. |
-| `imageVersionPostgres` | `str` | `stackCommon.imageVersionPostgres` | The specific container image tag/version to deploy for postgres. |
-| `imageVersionRedisValkey` | `str` | `stackCommon.imageVersionRedisValkey` | The specific container image tag/version to deploy for redis. |
-| `passivePorts` | `str` | `"40000-40009"` | The FTP passive ports range. |
+| `imageVersionPostgres` | `str` | `"alpine3.23"` | The specific container image tag/version to deploy for postgres. |
+| `imageVersionRedisValkey` | `str` | `"alpine3.23"` | The specific container image tag/version to deploy for redis. |
 | `secretKey` | `path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
 
 ## OIDC SSO Integration

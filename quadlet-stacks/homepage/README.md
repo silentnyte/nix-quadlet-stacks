@@ -18,20 +18,21 @@ hmStacks.homepage = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
   settingsBookmarksFile = {
-    # settings
-  };
+      # settings
+    };
   settingsDockerFile = {
-    # settings
-  };
+      # settings
+    };
   settingsFile = {
-    # settings
-  };
+      # settings
+    };
   settingsServicesFile = {
-    # settings
-  };
+      # settings
+    };
   settingsWidgetsFile = {
-    # settings
-  };
+      # settings
+    };
+  useSocketProxy = true;
 };
 ```
 
@@ -41,9 +42,11 @@ The following options are specific to this stack (in addition to the common opti
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `settingsBookmarksFile` | `yaml settings` | `None` | Homepage bookmarks configuration. <https://gethomepage.dev/configs/bookmarks> |
-| `settingsDockerFile` | `yaml settings` | `None` | Homepage docker configuration. <https://gethomepage.dev/configs/docker> |
-| `settingsFile` | `yaml settings` | `None` | Structured configuration settings for ${stackMeta.displayName}. These values are serialized to YAML and provided to the container. <https://gethomepage.dev/configs/settings/> |
-| `settingsServicesFile` | `yaml settings` | `None` | Homepage services configuration. <https://gethomepage.dev/configs/services> |
-| `settingsWidgetsFile` | `yaml settings` | `None` | Homepage widgets configuration. <https://gethomepage.dev/configs/info-widgets/> |
+| `settingsBookmarksFile` | `YAML 1.1 value` | `None` | Homepage bookmarks configuration. <https://gethomepage.dev/configs/bookmarks> |
+| `settingsDockerFile` | `YAML 1.1 value` | `None` | Homepage docker configuration. <https://gethomepage.dev/configs/docker> |
+| `settingsFile` | `YAML 1.1 value` | `None` | Structured configuration settings for Homepage. These values are serialized to YAML and provided to the container. <https://gethomepage.dev/configs/settings/> |
+| `settingsServicesFile` | `YAML 1.1 value` | `None` | Homepage services configuration. <https://gethomepage.dev/configs/services> |
+| `settingsWidgetsFile` | `YAML 1.1 value` | `None` | Homepage widgets configuration. <https://gethomepage.dev/configs/info-widgets/> |
+| `socketHost` | `str` | `"tcp://docker-socket-proxy:2375" *(read-only)*` | Computed socket host for environment variables |
+| `useSocketProxy` | `bool` | `config.hmStacks.docker-socket-proxy.enable` | Whether to access the Podman socket through the read-only proxy for the homepage stack. Will be enabled by default if the 'docker-socket-proxy' stack is enabled. |
 

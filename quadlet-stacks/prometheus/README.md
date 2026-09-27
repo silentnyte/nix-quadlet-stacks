@@ -18,11 +18,11 @@ hmStacks.prometheus = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
   settingsFile = {
-    # settings
-  };
+      # settings
+    };
   settingsRulesFile = {
-    # settings
-  };
+      # settings
+    };
 };
 ```
 
@@ -32,6 +32,6 @@ The following options are specific to this stack (in addition to the common opti
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `settingsFile` | `yaml settings` | `None` | Structured configuration settings for ${stackMeta.displayName}. These values are serialized to YAML and provided to the container. <https://prometheus.io/docs/prometheus/latest/configuration/configuration/> |
-| `settingsRulesFile` | `yaml settings` | `None` | Prometheus alerting rules (rules.yml). <https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/> |
+| `settingsFile` | `YAML 1.1 value` | `None` | Structured configuration settings for Prometheus. These values are serialized to YAML and provided to the container. <https://prometheus.io/docs/prometheus/latest/configuration/configuration/> |
+| `settingsRulesFile` | `YAML 1.1 value` | `None` | Prometheus alerting rules (rules.yml). <https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/> |
 

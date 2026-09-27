@@ -18,8 +18,8 @@ hmStacks.blocky = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
   settingsFile = {
-    # settings
-  };
+      # settings
+    };
 };
 ```
 
@@ -29,5 +29,5 @@ The following options are specific to this stack (in addition to the common opti
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `settingsFile` | `yaml settings` | `None` | Structured configuration settings for ${stackMeta.displayName}. These values are serialized to YAML and provided to the container. <https://0xerr0r.github.io/blocky/latest/configuration/> |
+| `settingsFile` | `YAML 1.1 value` | `None` | Structured configuration settings for Blocky. These values are serialized to YAML and provided to the container. <https://0xerr0r.github.io/blocky/latest/configuration/> |
 

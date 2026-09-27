@@ -23,9 +23,11 @@ hmStacks.authelia = {
   sessionProvider = "memory";
   sessionSecret = config.sops.secrets."authelia/session_secret".path;
   settings = {
-    # settings
-  };
-  settingsFile = config.sops.secrets."authelia/settings_file".path;
+      # settings
+    };
+  settingsFile = {
+      # settings
+    };
   oidc = {
     enable = true;
     clientSecret = config.sops.secrets."authelia/oidc_client_secret".path;
@@ -41,12 +43,12 @@ The following options are specific to this stack (in addition to the common opti
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `encryptionKey` | `path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
-| `imageVersionRedisValkey` | `str` | `stackCommon.imageVersionRedisValkey` | The specific container image tag/version to deploy for redis. |
+| `imageVersionRedisValkey` | `str` | `"alpine3.23"` | The specific container image tag/version to deploy for redis. |
 | `jwtSecret` | `path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
-| `sessionProvider` | `enum ["memory" "redis"]` | `"memory"` | Session provider for Authelia (memory or redis) |
+| `sessionProvider` | `one of "memory", "redis"` | `"memory"` | Session provider for Authelia (memory or redis) |
 | `sessionSecret` | `path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
-| `settings` | `yaml settings` | `{}` | Structured configuration settings for Authelia. These values are merged and provided to the container via `settingsFile`. <https://github.com/authelia/authelia/blob/master/config.template.yml> |
-| `settingsFile` | `path` | `yaml.generate "configuration.yml" cfg.settings` | Generated configuration YAML file mounted into Authelia. |
+| `settings` | `YAML 1.1 value` | `{ }` | Structured configuration settings for Authelia. These values are merged and provided to the container via `settingsFile`. <https://github.com/authelia/authelia/blob/master/config.template.yml> |
+| `settingsFile` | `path` | `<derivation configuration.yml>` | Generated configuration YAML file mounted into Authelia. |
 
 ## OIDC SSO Integration
 
