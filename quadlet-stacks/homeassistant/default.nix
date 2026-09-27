@@ -1,4 +1,18 @@
 # Stack docs: <https://www.home-assistant.io/docs/>
+#
+# ### Custom Components Management:
+# - **HACS (`customComponents.hacs`)**: Bootstrapped declaratively by Nix if not already
+#   present in `custom_components/hacs`. Once installed, Nix leaves the directory untouched
+#   so HACS can self-update via the Home Assistant UI.
+#   Docs: <https://www.hacs.xyz/docs/use/download/download/#to-download-hacs-container>
+#
+# - **OIDC (`customComponents.oidc` / `hass-oidc-auth`)**: Strictly version-managed and pinned
+#   by Nix. Because authentication is required at boot, updating and rollbacks are kept declarative
+#   in Nix to avoid lockout risks.
+#   Integration: <https://github.com/christiaangoossens/hass-oidc-auth>
+#   Authelia Provider Docs: <https://github.com/christiaangoossens/hass-oidc-auth/blob/main/docs/provider-configurations/authelia.md>
+#   Configuration Docs: <https://github.com/christiaangoossens/hass-oidc-auth/blob/main/docs/configuration.md>
+#
 {
   config,
   lib,
@@ -15,10 +29,25 @@ with lib; let
   };
 
   cfg = config.hmStacks.${stack};
+  appCfg = config.virtualisation.quadlet.containers.${stack};
   configDir = "${stackCommon.stacksConfigDir}/${stack}";
 
   yaml = pkgs.formats.yaml {};
+
+  provisionHttpScript = pkgs.callPackage ./provision-http.nix {
+    inherit cfg configDir;
+  };
+
+  hasCustomComponents = cfg.customComponents.hacs.enable || cfg.customComponents.oidc.enable;
+
+  provisionCustomComponentsScript = pkgs.callPackage ./provision-custom-components.nix {
+    inherit cfg configDir;
+  };
 in {
+  imports = [
+    ./oidc.nix
+  ];
+
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
@@ -28,27 +57,31 @@ in {
       description = "The specific container image tag/version to deploy.";
     };
 
-    settingsFile = mkOption {
-      type = types.nullOr yaml.type;
-      default = null;
-      apply = settings:
-        if settings != null
-        then yaml.generate "configuration.yaml" settings
-        else null;
+    settings = mkOption {
+      inherit (yaml) type;
+      default = {};
       description = ''
         Structured configuration settings for ${stackMeta.displayName}.
-        These values are serialized to YAML and provided to the container as `configuration.yaml`.
-        If you want to configure settings entirely through the UI without a managed configuration file, set this option to `null`.
+        These values are merged and provided to the container via `settingsFile`.
 
         <https://www.home-assistant.io/docs/configuration/>
       '';
     };
 
-    settings = mkOption {
-      type = types.nullOr yaml.type;
-      default = null;
+    settingsFile = mkOption {
+      type = types.nullOr types.path;
+      default =
+        if cfg.settings != {}
+        then let
+          rawYaml = yaml.generate "raw-configuration.yaml" cfg.settings;
+        in
+          # Strip quotes around Home Assistant custom tags (!env_var, !secret) added by the YAML serializer
+          pkgs.runCommand "configuration.yaml" {} ''
+            sed "s|'!env_var \(.*\)'|!env_var \1|g; s|'!secret \(.*\)'|!secret \1|g" "${rawYaml}" > "$out"
+          ''
+        else null;
       description = ''
-        Alias for `settingsFile`.
+        Generated configuration YAML file mounted into Home Assistant as `configuration.yaml`.
       '';
     };
 
@@ -64,23 +97,47 @@ in {
       default = true;
       description = "Whether to enable the DHCP discovery watcher (grants the CAP_NET_RAW capability to allow discovery of new devices on the network).";
     };
+
+    trustedProxies = mkOption {
+      type = types.listOf types.str;
+      default = [
+        "192.0.2.1/32"
+      ];
+      description = "List of trusted reverse proxy IP addresses or subnets (in CIDR notation) to allow in Home Assistant's HTTP configuration (`.storage/http`).";
+    };
+
+    customComponents.hacs = {
+      enable = mkOption {
+        type = types.bool;
+        default = cfg.customComponents.hacs.version != null && cfg.customComponents.hacs.hash != null;
+        description = "Whether to install HACS (enabled automatically when version and hash are set).";
+      };
+
+      version = mkOption {
+        type = types.nullOr types.str;
+        default = null;
+        description = "HACS release version.";
+      };
+
+      hash = mkOption {
+        type = types.nullOr types.str;
+        default = null;
+        description = "SRI hash for HACS release zip.";
+      };
+    };
   };
 
   config = mkIf cfg.enable {
-    hmStacks.${stack}.settingsFile = mkDefault (
-      if cfg.settings != null
-      then cfg.settings
-      else
-        {
-          default_config = {};
-        }
-        // optionalAttrs cfg.enableDbusPatch {
-          dbus_userns_patch = {};
-        }
-        // optionalAttrs (!cfg.enableDhcpWatcher) {
-          dhcp = false;
-        }
-    );
+    hmStacks.${stack}.settings =
+      {
+        default_config = mkDefault {};
+      }
+      // optionalAttrs cfg.enableDbusPatch {
+        dbus_userns_patch = mkDefault {};
+      }
+      // optionalAttrs (!cfg.enableDhcpWatcher) {
+        dhcp = mkDefault false;
+      };
 
     virtualisation.quadlet.containers.${stack} = {
       meta =
@@ -89,13 +146,12 @@ in {
           icon = mkDefault "home-assistant";
           port = mkDefault "8123";
           subdomain = mkDefault "ha";
-          healthPath = mkDefault "/";
-          healthConditions = mkDefault [
-            "[STATUS] == 200"
-            "[BODY] == contains(Healthy)"
-            "[BODY] == contains(Connected)"
-          ];
+          healthPath = mkDefault "/static/icons/favicon.ico";
         };
+
+      serviceConfig.ExecStartPre =
+        (optional (cfg.trustedProxies != []) (getExe provisionHttpScript))
+        ++ (optional hasCustomComponents (getExe provisionCustomComponentsScript));
 
       stack-files =
         (optional (cfg.settingsFile != null) "${cfg.settingsFile}:${configDir}/configuration.yaml:0644")
@@ -105,6 +161,8 @@ in {
 
       containerConfig = {
         image = "ghcr.io/home-assistant/home-assistant:${cfg.imageVersion}";
+
+        publishPorts = ["${appCfg.meta.port}:${appCfg.meta.port}"];
 
         volumes = [
           "${configDir}:/config:rw"
@@ -117,7 +175,7 @@ in {
       };
 
       # Health check endpoint uses port 4357, not 8123
-      gatus-ext.baseUrl = mkDefault "http://${stack}:4357";
+      # gatus-ext.baseUrl = mkDefault "http://${stack}:4357";
     };
   };
 }

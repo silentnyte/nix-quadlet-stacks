@@ -50,6 +50,16 @@ in {
       clientSecretHash = dummySecretFile;
     };
 
+    homeassistant.customComponents.hacs = {
+      version = "2.0.5";
+      hash = "sha256-iMomioxH7Iydy+bzJDbZxt6BX31UkCvqhXrxYFQV8Gw=";
+    };
+
+    homeassistant.customComponents.oidc = {
+      version = "1.2.1";
+      hash = "sha256-zrOc7cRcME7v7dy4d+6kSyALdyKx+3LjetOc/cauN1c=";
+    };
+
     jellyfin.oidc = {
       clientSecret = dummySecretFile;
       clientSecretHash = dummySecretFile;

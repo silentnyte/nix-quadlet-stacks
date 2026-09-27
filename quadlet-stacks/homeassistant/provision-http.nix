@@ -1,0 +1,50 @@
+{
+  pkgs,
+  cfg,
+  configDir,
+}:
+pkgs.writeShellApplication {
+  name = "homeassistant-provision-http";
+  runtimeInputs = [
+    pkgs.coreutils
+    pkgs.jq
+    pkgs.diffutils
+  ];
+  text = ''
+    STORAGE_DIR="${configDir}/.storage"
+    HTTP_STORAGE="$STORAGE_DIR/http"
+
+    mkdir -p "$STORAGE_DIR"
+
+    PROXIES_JSON='${builtins.toJSON cfg.trustedProxies}'
+
+    if [ ! -f "$HTTP_STORAGE" ] || [ ! -s "$HTTP_STORAGE" ]; then
+      jq -n --argjson proxies "$PROXIES_JSON" '{
+        version: 1,
+        minor_version: 1,
+        key: "http",
+        data: {
+          use_x_forwarded_for: true,
+          trusted_proxies: $proxies
+        }
+      }' > "$HTTP_STORAGE"
+      chmod 644 "$HTTP_STORAGE"
+    else
+      TMP_FILE=$(mktemp "$STORAGE_DIR/http.tmp.XXXXXX")
+      if jq --argjson proxies "$PROXIES_JSON" '
+        .data = (.data // {}) |
+        .data.use_x_forwarded_for = true |
+        .data.trusted_proxies = ((.data.trusted_proxies // []) + ($proxies - (.data.trusted_proxies // [])))
+      ' "$HTTP_STORAGE" > "$TMP_FILE"; then
+        if ! cmp -s "$HTTP_STORAGE" "$TMP_FILE"; then
+          mv "$TMP_FILE" "$HTTP_STORAGE"
+          chmod 644 "$HTTP_STORAGE"
+        else
+          rm -f "$TMP_FILE"
+        fi
+      else
+        rm -f "$TMP_FILE"
+      fi
+    fi
+  '';
+}
