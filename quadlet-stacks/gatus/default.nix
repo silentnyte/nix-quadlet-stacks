@@ -29,7 +29,6 @@ in {
       inherit stack;
       targetLocation = "/var/run/docker.sock";
     })
-    ./gatus-ext.nix
   ];
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
