@@ -1,8 +1,25 @@
 # Paperless Stack
 
-Archives and indexes digital documents
+Document Management System
 
 **Official Documentation & Config Instructions**: <https://docs.paperless-ngx.com/>
+
+## Additional Instructions & Links
+
+### Initial Group Setup (Post-Deployment)
+
+On a fresh deployment, Paperless does not create user groups in Django by default.
+To allow non-admin SSO users in `paperless_user` to access the UI without a `403 Forbidden` error:
+
+1. Log into Paperless as an administrator (using the local admin credentials or an account in `paperless_admin`).
+2. Navigate to: **Manage -> Users & Groups -> Groups -> Add Group**.
+3. Set the Name to `paperless_user` (or the value configured in `hmStacks.paperless.oidc.groups.user`).
+4. Assign the standard user permissions:
+   - `documents`: Can view/add/change/delete document
+   - `documents`: Can view/add/change/delete tag, correspondent, document type, storage path
+   - `documents`: Can view/add/change/delete saved view & filter rule
+   - `documents`: Can view/add/change ui settings (**Required** for the web UI to load)
+5. Save the group. Incoming SSO users in `paperless_user` will now automatically sync to this group and inherit its permissions upon login.
 
 ## Overview
 
@@ -23,15 +40,23 @@ hmStacks.paperless = {
     enable = true;
   };
   dbPassword = config.sops.secrets."paperless/db_password".path;
+  enableTika = false;
+  extraEnv = {
+      # settings
+    };
+  filenameFormat = "{{created_year}}/{{correspondent}}/{{title}}";
   ftp = {
     enable = false;
     ftpPassword = config.sops.secrets."paperless/ftp_password".path;
     passivePorts = "40000-40009";
     port = "21";
+    publicIP = "value";
   };
   imageVersionFtp = "alpine3.23";
+  imageVersionGotenberg = "alpine3.23";
   imageVersionPostgres = "alpine3.23";
   imageVersionRedisValkey = "alpine3.23";
+  imageVersionTika = "alpine3.23";
   secretKey = config.sops.secrets."paperless/secret_key".path;
   oidc = {
     enable = true;
@@ -47,18 +72,24 @@ The following options are specific to this stack (in addition to the common opti
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `adminProvisioning.adminPassword` | `path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
+| `adminProvisioning.adminPassword` | `path` | `None` | Path to the file containing the admin user password. |
 | `adminProvisioning.adminUser` | `attribute set` | `{ email = "admin@example.com"; userName = "admin"; }` | The administrative user record for initial setup or authentication. |
-| `adminProvisioning.enable` | `bool` | `true` | Whether to automatically create an admin user on the first run |
-| `dbPassword` | `path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
+| `adminProvisioning.enable` | `bool` | `true` | Whether to automatically create an admin user on the first run. If set to false, an admin user can be manually created using the `createsuperuser` command. See <https://docs.paperless-ngx.com/administration/#create-superuser> |
+| `dbPassword` | `path` | `None` | Path to the file containing the database password for Paperless. |
+| `enableTika` | `bool` | `false` | Whether to enable Tika and Gotenberg to process Office and e-mail files with OCR. See <https://docs.paperless-ngx.com/configuration/#tika> |
+| `extraEnv` | `attrsOf str` | `{ }` | Extra environment variables to set for the Paperless container. See <https://docs.paperless-ngx.com/configuration> |
+| `filenameFormat` | `null or str` | `"{{created_year}}/{{correspondent}}/{{title}}"` | Format string for naming consumed files. See <https://docs.paperless-ngx.com/configuration/#PAPERLESS_FILENAME_FORMAT> |
 | `ftp.enable` | `bool` | `false` | Whether to enable FTP server. |
-| `ftp.ftpPassword` | `path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
+| `ftp.ftpPassword` | `path` | `None` | Path to the file containing the FTP password. |
 | `ftp.passivePorts` | `str` | `"40000-40009"` | The FTP passive ports range. |
 | `ftp.port` | `str` | `"21"` | The FTP port. |
+| `ftp.publicIP` | `null or str` | `null` | Public IP address for the FTP server (useful for passive mode NAT traversal). |
 | `imageVersionFtp` | `str` | `"latest"` | The specific container image tag/version to deploy for ftp server. |
+| `imageVersionGotenberg` | `str` | `"latest"` | The specific container image tag/version to deploy for Gotenberg. |
 | `imageVersionPostgres` | `str` | `"alpine3.23"` | The specific container image tag/version to deploy for postgres. |
 | `imageVersionRedisValkey` | `str` | `"alpine3.23"` | The specific container image tag/version to deploy for redis. |
-| `secretKey` | `path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
+| `imageVersionTika` | `str` | `"latest"` | The specific container image tag/version to deploy for Apache Tika. |
+| `secretKey` | `path` | `None` | Path to the file containing the Paperless secret key. See <https://docs.paperless-ngx.com/configuration/#PAPERLESS_SECRET_KEY> |
 
 ## OIDC SSO Integration
 

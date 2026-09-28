@@ -1,4 +1,19 @@
 # Stack docs: <https://docs.paperless-ngx.com/>
+#
+# ### Initial Group Setup (Post-Deployment)
+#
+# On a fresh deployment, Paperless does not create user groups in Django by default.
+# To allow non-admin SSO users in `paperless_user` to access the UI without a `403 Forbidden` error:
+#
+# 1. Log into Paperless as an administrator (using the local admin credentials or an account in `paperless_admin`).
+# 2. Navigate to: **Manage -> Users & Groups -> Groups -> Add Group**.
+# 3. Set the Name to `paperless_user` (or the value configured in `hmStacks.paperless.oidc.groups.user`).
+# 4. Assign the standard user permissions:
+#    - `documents`: Can view/add/change/delete document
+#    - `documents`: Can view/add/change/delete tag, correspondent, document type, storage path
+#    - `documents`: Can view/add/change/delete saved view & filter rule
+#    - `documents`: Can view/add/change ui settings (**Required** for the web UI to load)
+# 5. Save the group. Incoming SSO users in `paperless_user` will now automatically sync to this group and inherit its permissions upon login.
 {
   config,
   lib,
@@ -13,11 +28,15 @@ with lib; let
   stackRedis = "${stack}-redis";
   stackDb = "${stack}-db";
   stackFtp = "${stack}-ftp";
+  stackTika = "${stack}-tika";
+  stackGotenberg = "${stack}-gotenberg";
   stackMeta = {
     displayName = "Paperless";
-    group = "Web Apps";
-    description = "Archives and indexes digital documents";
+    group = "General";
+    description = "Document Management System";
   };
+
+  dbUser = "${stack}_db_user";
 
   cfg = config.hmStacks.${stack};
   appCfg = config.virtualisation.quadlet.containers.${stackMain};
@@ -53,17 +72,48 @@ in {
       description = "The specific container image tag/version to deploy for ftp server.";
     };
 
+    imageVersionTika = mkOption {
+      type = types.str;
+      default = "latest";
+      description = "The specific container image tag/version to deploy for Apache Tika.";
+    };
+
+    imageVersionGotenberg = mkOption {
+      type = types.str;
+      default = "latest";
+      description = "The specific container image tag/version to deploy for Gotenberg.";
+    };
+
+    enableTika = mkOption {
+      type = types.bool;
+      default = false;
+      description = ''
+        Whether to enable Tika and Gotenberg to process Office and e-mail files with OCR.
+
+        See <https://docs.paperless-ngx.com/configuration/#tika>
+      '';
+    };
+
     secretKey = mkOption {
       type = types.path;
       example = config.sops.secrets."${stack}/secret_key".path;
-      description = "Path to a sensitive file (e.g., API key or cert) to be mounted into the container.";
+      description = ''
+        Path to the file containing the Paperless secret key.
+
+        See <https://docs.paperless-ngx.com/configuration/#PAPERLESS_SECRET_KEY>
+      '';
     };
 
     adminProvisioning = {
       enable = mkOption {
         type = types.bool;
         default = true;
-        description = "Whether to automatically create an admin user on the first run";
+        description = ''
+          Whether to automatically create an admin user on the first run.
+          If set to false, an admin user can be manually created using the `createsuperuser` command.
+
+          See <https://docs.paperless-ngx.com/administration/#create-superuser>
+        '';
       };
       adminUser = mkOption {
         type = types.attrs;
@@ -73,14 +123,34 @@ in {
       adminPassword = mkOption {
         type = types.path;
         example = config.sops.secrets."${stack}/admin_password".path;
-        description = "Path to a sensitive file (e.g., API key or cert) to be mounted into the container.";
+        description = "Path to the file containing the admin user password.";
       };
+    };
+
+    filenameFormat = mkOption {
+      type = types.nullOr types.str;
+      default = "{{created_year}}/{{correspondent}}/{{title}}";
+      description = ''
+        Format string for naming consumed files.
+
+        See <https://docs.paperless-ngx.com/configuration/#PAPERLESS_FILENAME_FORMAT>
+      '';
+    };
+
+    extraEnv = mkOption {
+      type = types.attrsOf types.str;
+      default = {};
+      description = ''
+        Extra environment variables to set for the Paperless container.
+
+        See <https://docs.paperless-ngx.com/configuration>
+      '';
     };
 
     dbPassword = mkOption {
       type = types.path;
       example = config.sops.secrets."${stack}/db_password".path;
-      description = "Path to a sensitive file (e.g., API key or cert) to be mounted into the container.";
+      description = "Path to the file containing the database password for Paperless.";
     };
 
     ftp = {
@@ -88,7 +158,7 @@ in {
       ftpPassword = mkOption {
         type = types.path;
         example = config.sops.secrets."${stack}/ftp_password".path;
-        description = "Path to a sensitive file (e.g., API key or cert) to be mounted into the container.";
+        description = "Path to the file containing the FTP password.";
       };
       port = mkOption {
         type = types.str;
@@ -100,6 +170,11 @@ in {
         default = "40000-40009";
         description = "The FTP passive ports range.";
       };
+      publicIP = mkOption {
+        type = types.nullOr types.str;
+        default = null;
+        description = "Public IP address for the FTP server (useful for passive mode NAT traversal).";
+      };
     };
   };
 
@@ -109,12 +184,22 @@ in {
         podConfig = {
           userns = "keep-id";
 
+          addHosts =
+            [
+              "${stackMain}:127.0.0.1"
+              "${stackRedis}:127.0.0.1"
+              "${stackDb}:127.0.0.1"
+            ]
+            ++ optionals cfg.enableTika [
+              "${stackTika}:127.0.0.1"
+              "${stackGotenberg}:127.0.0.1"
+            ];
+
           volumes =
             [
               "${cfg.secretKey}:/run/secrets/secret_key:ro"
               "${cfg.dbPassword}:/run/secrets/db_password:ro"
             ]
-            ++ optional cfg.ftp.enable "${cfg.ftp.ftpPassword}:/run/secrets/ftp_password:ro"
             ++ optional cfg.adminProvisioning.enable "${cfg.adminProvisioning.adminPassword}:/run/secrets/admin_password:ro";
         };
       };
@@ -126,23 +211,41 @@ in {
               stackMeta
               // {
                 port = mkDefault "8000";
+                healthPath = mkDefault "/";
+                healthConditions = mkDefault ["[STATUS] == 200 || [STATUS] == 302"];
               };
 
             unitConfig = {
-              Requires = [
-                "${stackRedis}.service"
-                "${stackDb}.service"
-              ];
-              After = [
-                "${stackRedis}.service"
-                "${stackDb}.service"
-              ];
+              Requires =
+                [
+                  "${stackRedis}.service"
+                  "${stackDb}.service"
+                ]
+                ++ optionals cfg.enableTika [
+                  "${stackTika}.service"
+                  "${stackGotenberg}.service"
+                ];
+              After =
+                [
+                  "${stackRedis}.service"
+                  "${stackDb}.service"
+                ]
+                ++ optionals cfg.enableTika [
+                  "${stackTika}.service"
+                  "${stackGotenberg}.service"
+                ];
             };
+
+            # FIXME(paperless): widget authentication error
+            # homepage-ext = {
+            #   widget = mkDefault {
+            #     type = "paperlessngx";
+            #   };
+            # };
 
             containerConfig = {
               image = "ghcr.io/paperless-ngx/paperless-ngx:${cfg.imageVersion}";
               pod = "${stack}.pod";
-              # user = "1000:100";
 
               volumes = [
                 "${dataDir}/data:/usr/src/paperless/data:rw"
@@ -156,18 +259,28 @@ in {
                 {
                   PAPERLESS_REDIS = "redis://${stackRedis}:6379";
                   PAPERLESS_DBHOST = "${stackDb}";
-                  PAPERLESS_DBUSER = "${stack}_db_user";
+                  PAPERLESS_DBUSER = dbUser;
                   PAPERLESS_DBPASS_FILE = "/run/secrets/db_password";
                   PAPERLESS_SECRET_KEY_FILE = "/run/secrets/secret_key";
                   PAPERLESS_URL = appCfg.meta.externalUrl;
+                  PAPERLESS_TIME_ZONE = config.time.timeZone or "UTC";
                   USERMAP_UID = toString hmUser.uid;
                   USERMAP_GID = toString hmUser.gid;
+                }
+                // optionalAttrs (cfg.filenameFormat != null) {
+                  PAPERLESS_FILENAME_FORMAT = cfg.filenameFormat;
                 }
                 // optionalAttrs cfg.adminProvisioning.enable {
                   PAPERLESS_ADMIN_USER = cfg.adminProvisioning.adminUser.userName;
                   PAPERLESS_ADMIN_MAIL = cfg.adminProvisioning.adminUser.email;
                   PAPERLESS_ADMIN_PASSWORD_FILE = "/run/secrets/admin_password";
-                };
+                }
+                // optionalAttrs cfg.enableTika {
+                  PAPERLESS_TIKA_ENABLED = "1";
+                  PAPERLESS_TIKA_ENDPOINT = "http://${stackTika}:9998";
+                  PAPERLESS_TIKA_GOTENBERG_ENDPOINT = "http://${stackGotenberg}:3000";
+                }
+                // cfg.extraEnv;
             };
           };
 
@@ -202,9 +315,37 @@ in {
 
               environments = {
                 POSTGRES_DB = stack;
-                POSTGRES_USER = "${stack}_db_user";
+                POSTGRES_USER = dbUser;
                 POSTGRES_PASSWORD_FILE = "/run/secrets/db_password";
               };
+            };
+          };
+        }
+        // optionalAttrs cfg.enableTika {
+          ${stackTika} = {
+            meta = {
+              parent = stack;
+              displayName = "${stackMeta.displayName} Tika";
+              description = "Apache Tika for ${stackMeta.displayName}";
+            };
+
+            containerConfig = {
+              image = "docker.io/apache/tika:${cfg.imageVersionTika}";
+              pod = "${stack}.pod";
+            };
+          };
+
+          ${stackGotenberg} = {
+            meta = {
+              parent = stack;
+              displayName = "${stackMeta.displayName} Gotenberg";
+              description = "Gotenberg PDF converter for ${stackMeta.displayName}";
+            };
+
+            containerConfig = {
+              image = "docker.io/gotenberg/gotenberg:${cfg.imageVersionGotenberg}";
+              pod = "${stack}.pod";
+              exec = "gotenberg --chromium-disable-javascript=true --chromium-allow-list=file:///tmp/.*";
             };
           };
         }
@@ -216,26 +357,35 @@ in {
               description = "FTP server for ${stackMeta.displayName} consumption";
             };
 
+            stack-secrets = {
+              "ftp_password" = {
+                source = cfg.ftp.ftpPassword;
+                type = "env";
+                target = "FTP_PASS";
+              };
+            };
+
             containerConfig = {
               image = "docker.io/garethflowers/ftp-server:${cfg.imageVersionFtp}";
-              pod = "${stack}.pod";
 
               volumes = [
-                "${mediaDir}/consume:/home/${stack}_ftp_user:rw"
+                "${mediaDir}/consume:/root:rw"
               ];
-
-              secrets = [
-                "ftp_password,type=env,target=FTP_PASS"
-              ];
-
-              environments = {
-                FTP_USER = "${stack}_ftp_user";
-              };
 
               publishPorts = [
                 "${cfg.ftp.port}:21"
                 "${cfg.ftp.passivePorts}:${cfg.ftp.passivePorts}"
               ];
+
+              environments =
+                {
+                  FTP_USER = "root";
+                  UID = "0";
+                  GID = "0";
+                }
+                // optionalAttrs (cfg.ftp.publicIP != null) {
+                  PUBLIC_IP = cfg.ftp.publicIP;
+                };
             };
           };
         };
