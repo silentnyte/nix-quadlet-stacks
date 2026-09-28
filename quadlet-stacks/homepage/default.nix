@@ -156,6 +156,11 @@ in {
       containerConfig = {
         image = "ghcr.io/gethomepage/homepage:${cfg.imageVersion}";
 
+        healthStartPeriod = "90s";
+        healthInterval = "15s";
+        healthTimeout = "10s";
+        healthRetries = 3;
+
         # userns = "keep-id";
         # user = "1000:100";
 

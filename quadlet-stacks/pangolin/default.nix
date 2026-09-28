@@ -308,9 +308,10 @@ in {
             };
 
             healthCmd = "curl -f http://localhost:3001/api/v1/";
-            healthInterval = "3s";
-            healthTimeout = "3s";
-            healthRetries = 15;
+            healthStartPeriod = "90s";
+            healthInterval = "15s";
+            healthTimeout = "10s";
+            healthRetries = 3;
           };
 
           # traefik-ext handles the Next.js UI router (port 3002, !PathPrefix rule)

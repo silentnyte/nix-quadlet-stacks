@@ -180,10 +180,10 @@ in {
 
             notify = "healthy";
             healthCmd = "curl -s -f http://localhost:3000 || exit 1";
+            healthStartPeriod = "90s";
             healthInterval = "10s";
             healthTimeout = "10s";
-            healthRetries = 5;
-            healthStartPeriod = "5s";
+            healthRetries = 3;
             healthOnFailure = "kill";
 
             environments = mkMerge [
