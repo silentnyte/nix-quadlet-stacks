@@ -173,6 +173,12 @@ in {
       adminProvisioning.adminPassword = dummySecretFile;
     };
 
+    syncstorage-rs = {
+      masterSecret = dummySecretFile;
+      databaseUrl = dummySecretFile;
+      dbPassword = dummySecretFile;
+    };
+
     test = {
       dbPassword = dummySecretFile;
       secretEnv = "EDCBA";
