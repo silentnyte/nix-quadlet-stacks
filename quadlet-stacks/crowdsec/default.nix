@@ -304,7 +304,7 @@ in {
       stack-secrets = {
         "bouncer_key_traefik" = {source = cfg.traefikBouncer.key;};
       };
-      unitConfig = mkIf (!cfg.remoteAgent.enable) {
+      unitConfig = {
         Wants = ["wait-for-crowdsec.service"];
         After = ["wait-for-crowdsec.service"];
       };

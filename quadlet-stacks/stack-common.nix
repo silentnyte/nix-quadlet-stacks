@@ -252,8 +252,8 @@ in {
                 echo "Waiting for Auth URL $AUTH_URL to be reachable and ready..."
                 i=0
                 while [ $i -lt 60 ]; do
-                  if curl -skfL --max-time 5 "$AUTH_URL/.well-known/openid-configuration" >/dev/null 2>&1 \
-                     || curl -skfL --max-time 5 "$AUTH_URL/api/health" >/dev/null 2>&1; then
+                  if curl -skfL --connect-timeout 2 --max-time 3 "$AUTH_URL/api/health" >/dev/null 2>&1 \
+                     || curl -skfL --connect-timeout 2 --max-time 3 "$AUTH_URL/.well-known/openid-configuration" >/dev/null 2>&1; then
                     echo "Auth service is reachable and ready."
                     exit 0
                   fi
@@ -269,39 +269,74 @@ in {
           };
         };
 
-        systemd.user.services.wait-for-crowdsec = mkIf (
-          (config.hmStacks.crowdsec.enable or false)
-          && (config.hmStacks.crowdsec.traefikBouncer.enable or false)
-          && !(config.hmStacks.crowdsec.remoteAgent.enable or false)
-        ) {
-          Unit = {
-            Description = "Wait for CrowdSec Local API (LAPI) readiness";
-            After = ["crowdsec.service"];
-            Wants = ["crowdsec.service"];
-            PartOf = ["crowdsec.service"];
+        systemd.user.services.wait-for-crowdsec =
+          mkIf (
+            (config.hmStacks.crowdsec.enable or false)
+            && (
+              (config.hmStacks.crowdsec.traefikBouncer.enable or false)
+              || (config.hmStacks.crowdsec.remoteAgent.enable or false)
+            )
+          ) {
+            Unit = {
+              Description = "Wait for CrowdSec LAPI readiness";
+              After =
+                if config.hmStacks.crowdsec.remoteAgent.enable
+                then ["wait-for-dns.service"]
+                else ["crowdsec.service"];
+              Wants =
+                if config.hmStacks.crowdsec.remoteAgent.enable
+                then ["wait-for-dns.service"]
+                else ["crowdsec.service"];
+              PartOf = optional (!config.hmStacks.crowdsec.remoteAgent.enable) "crowdsec.service";
+            };
+            Service = {
+              Type = "oneshot";
+              RemainAfterExit = true;
+              ExecStart =
+                if config.hmStacks.crowdsec.remoteAgent.enable
+                then
+                  pkgs.writeShellScript "wait-for-crowdsec" ''
+                    export PATH=${makeBinPath [pkgs.curl pkgs.coreutils]}:$PATH
+                    LAPI_URL="${config.hmStacks.crowdsec.lapiScheme}://${config.hmStacks.crowdsec.lapiHost}"
+                    echo "Waiting for remote CrowdSec LAPI at $LAPI_URL to be reachable..."
+                    i=0
+                    while [ $i -lt 60 ]; do
+                      CODE=$(curl -skL --connect-timeout 2 --max-time 3 -o /dev/null -w "%{http_code}" "$LAPI_URL/health" 2>/dev/null || true)
+                      if [ "$CODE" = "200" ] || [ "$CODE" = "401" ] || [ "$CODE" = "403" ]; then
+                        echo "Remote CrowdSec LAPI is reachable (HTTP $CODE)."
+                        exit 0
+                      fi
+                      CODE=$(curl -skL --connect-timeout 2 --max-time 3 -o /dev/null -w "%{http_code}" "$LAPI_URL/v1/heartbeat" 2>/dev/null || true)
+                      if [ "$CODE" = "200" ] || [ "$CODE" = "401" ] || [ "$CODE" = "403" ]; then
+                        echo "Remote CrowdSec LAPI is reachable (HTTP $CODE)."
+                        exit 0
+                      fi
+                      i=$((i+1))
+                      echo "  attempt $i/60 — retrying in 2s..."
+                      sleep 2
+                    done
+                    echo "Error: Remote CrowdSec LAPI at $LAPI_URL did not become ready after 120 seconds." >&2
+                    exit 1
+                  ''
+                else
+                  pkgs.writeShellScript "wait-for-crowdsec" ''
+                    export PATH=${makeBinPath [pkgs.podman pkgs.coreutils]}:$PATH
+                    echo "Waiting for local CrowdSec LAPI to be reachable and ready..."
+                    i=0
+                    while [ $i -lt 60 ]; do
+                      if podman exec crowdsec wget -q -O /dev/null --tries=1 -T 2 http://127.0.0.1:8080/health 2>/dev/null; then
+                        echo "Local CrowdSec LAPI is reachable and ready."
+                        exit 0
+                      fi
+                      i=$((i + 1))
+                      echo "  attempt $i/60 — retrying in 2s..."
+                      sleep 2
+                    done
+                    echo "Error: Local CrowdSec LAPI did not become ready after 120 seconds." >&2
+                    exit 1
+                  '';
+            };
           };
-          Service = {
-            Type = "oneshot";
-            RemainAfterExit = true;
-            ExecStart = pkgs.writeShellScript "wait-for-crowdsec" ''
-              export PATH=${makeBinPath [pkgs.podman pkgs.coreutils]}:$PATH
-              echo "Waiting for CrowdSec LAPI to be reachable and ready..."
-              i=0
-              while [ $i -lt 60 ]; do
-                if podman exec crowdsec wget -q -O /dev/null http://127.0.0.1:8080/health 2>/dev/null \
-                   || podman exec crowdsec curl -sf -o /dev/null http://127.0.0.1:8080/health 2>/dev/null; then
-                  echo "CrowdSec LAPI is reachable and ready."
-                  exit 0
-                fi
-                i=$((i + 1))
-                echo "  attempt $i/60 — retrying in 2s..."
-                sleep 2
-              done
-              echo "Error: CrowdSec LAPI did not become ready after 120 seconds." >&2
-              exit 1
-            '';
-          };
-        };
       })
     ];
 }
