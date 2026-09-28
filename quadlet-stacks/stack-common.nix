@@ -268,6 +268,40 @@ in {
             '';
           };
         };
+
+        systemd.user.services.wait-for-crowdsec = mkIf (
+          (config.hmStacks.crowdsec.enable or false)
+          && (config.hmStacks.crowdsec.traefikBouncer.enable or false)
+          && !(config.hmStacks.crowdsec.remoteAgent.enable or false)
+        ) {
+          Unit = {
+            Description = "Wait for CrowdSec Local API (LAPI) readiness";
+            After = ["crowdsec.service"];
+            Wants = ["crowdsec.service"];
+            PartOf = ["crowdsec.service"];
+          };
+          Service = {
+            Type = "oneshot";
+            RemainAfterExit = true;
+            ExecStart = pkgs.writeShellScript "wait-for-crowdsec" ''
+              export PATH=${makeBinPath [pkgs.podman pkgs.coreutils]}:$PATH
+              echo "Waiting for CrowdSec LAPI to be reachable and ready..."
+              i=0
+              while [ $i -lt 60 ]; do
+                if podman exec crowdsec wget -q -O /dev/null http://127.0.0.1:8080/health 2>/dev/null \
+                   || podman exec crowdsec curl -sf -o /dev/null http://127.0.0.1:8080/health 2>/dev/null; then
+                  echo "CrowdSec LAPI is reachable and ready."
+                  exit 0
+                fi
+                i=$((i + 1))
+                echo "  attempt $i/60 — retrying in 2s..."
+                sleep 2
+              done
+              echo "Error: CrowdSec LAPI did not become ready after 120 seconds." >&2
+              exit 1
+            '';
+          };
+        };
       })
     ];
 }
