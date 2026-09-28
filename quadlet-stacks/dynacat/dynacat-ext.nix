@@ -50,10 +50,7 @@ with lib; let
     })
     (groupByCategory dynacatContainers);
 
-  dynacatContainerOptions = {
-    config,
-    ...
-  }: let
+  dynacatContainerOptions = {config, ...}: let
     resolvedParent =
       if config.meta.parent == null
       then null
