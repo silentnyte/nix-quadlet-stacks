@@ -212,7 +212,7 @@ in {
               // {
                 port = mkDefault "8000";
                 healthPath = mkDefault "/";
-                healthConditions = mkDefault ["[STATUS] == 200 || [STATUS] == 302"];
+                healthConditions = mkDefault ["[STATUS] == any(200, 302)"];
               };
 
             unitConfig = {
