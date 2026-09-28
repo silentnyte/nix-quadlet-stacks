@@ -22,7 +22,7 @@ with lib; let
     builtins.foldl' (
       acc: name: let
         value = attrs.${name}.dynacat-ext;
-        category = value.category;
+        inherit (value) category;
         containerAttrs =
           filterAttrs (_: v: v != null && v != "")
           (removeAttrs value ["enable"]);
@@ -41,7 +41,7 @@ with lib; let
     mapAttrsToList (category: containerAttrs: {
       type = "docker-containers";
       title = category;
-      category = category;
+      inherit category;
       sock-path = mkIf (cfg.useSocketProxy or false) systemConfig.hmStacks.docker-socket-proxy.address;
       containers = containerAttrs;
       running-only = false;
@@ -51,7 +51,6 @@ with lib; let
     (groupByCategory dynacatContainers);
 
   dynacatContainerOptions = {
-    name,
     config,
     ...
   }: let
@@ -139,7 +138,7 @@ in {
   };
 
   config = mkIf ((cfg.enable or false) && widgets != []) {
-    hmStacks.${stack}.settings.pages.home.columns.center = {
+    hmStacks.${stack}.systemPage.columns.center = {
       size = mkDefault "full";
       rank = mkDefault 1000;
       widgets = mkDefault widgets;

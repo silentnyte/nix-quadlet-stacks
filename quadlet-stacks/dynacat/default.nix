@@ -122,6 +122,86 @@ in {
       description = "Generated configuration YAML file for Dynacat.";
       default = yaml.generate "dynacat.yml" cfg.settings;
     };
+
+    systemPageName = mkOption {
+      type = types.str;
+      default = systemInfo.systemName;
+      description = "Name/tab title and filename for this system's Nix-managed container page.";
+    };
+
+    extraPages = mkOption {
+      type = types.listOf types.str;
+      default = [];
+      description = "List of extra page names to include in dynacat.yml (e.g. ['m1s', 'vps']).";
+    };
+
+    homeTemplate = mkOption {
+      type = types.lines;
+      default = ''
+        - name: Home
+          columns:
+            - size: small
+              widgets:
+                - type: search
+                - type: clock
+                  hour-format: 24h
+            - size: full
+              widgets:
+                - type: bookmarks
+                  groups:
+                    - title: Quick Links
+                      links:
+                        - title: Dynacat Docs
+                          url: https://dynacat.artur.zone
+      '';
+      description = "Initial seed template for pages/home.yml if the file does not already exist.";
+    };
+
+    systemPage = mkOption {
+      type = types.submodule {
+        freeformType = yaml.type;
+        options = {
+          name = mkOption {
+            type = types.str;
+            default = cfg.systemPageName;
+            description = "The name of the system page.";
+          };
+          columns = mkOption {
+            type = types.either (types.listOf types.attrs) (types.attrsOf (types.submodule {
+              freeformType = yaml.type;
+              options = {
+                size = mkOption {
+                  type = types.enum ["small" "full"];
+                  default = "full";
+                  description = "The size of the column.";
+                };
+                rank = mkOption {
+                  type = types.int;
+                  default = 1000;
+                  description = "The order of the column on the page.";
+                };
+              };
+            }));
+            apply = columns:
+              if builtins.isList columns
+              then columns
+              else
+                attrValues columns
+                |> sortOn (c: c.rank)
+                |> map (c: removeAttrs c ["rank"]);
+            description = "The columns to display on the system page.";
+          };
+        };
+      };
+      default = {};
+      description = "Structured configuration for the Nix-managed system page.";
+    };
+
+    systemPageFile = mkOption {
+      type = types.path;
+      description = "Generated YAML file for the Nix-managed system page.";
+      default = yaml.generate "${cfg.systemPageName}.yml" [cfg.systemPage];
+    };
   };
 
   config = mkIf cfg.enable {
@@ -142,22 +222,13 @@ in {
       theme = mkIf (cfg.userCss != "") {
         custom-css-file = mkDefault "/assets/user.css";
       };
-      pages.home = {
-        name = mkDefault "Home";
-        columns.main = mkDefault {
-          size = "small";
-          rank = mkDefault 500;
-          widgets = [
-            {
-              type = "search";
-            }
-            {
-              type = "clock";
-              hour-format = "24h";
-            }
-          ];
-        };
-      };
+      pages = mkDefault (
+        [
+          {"$include" = "pages/home.yml";}
+          {"$include" = "pages/${cfg.systemPageName}.yml";}
+        ]
+        ++ map (p: {"$include" = "pages/${p}.yml";}) cfg.extraPages
+      );
     };
 
     virtualisation.quadlet.containers.${stack} = {
@@ -168,9 +239,22 @@ in {
           healthPath = mkDefault "/api/healthz";
         };
 
+      serviceConfig.ExecStartPre = [
+        (getExe (pkgs.writeShellScriptBin "seed-dynacat-home" ''
+                    mkdir -p "${configDir}/pages"
+                    if [ ! -f "${configDir}/pages/home.yml" ] || ! grep -q 'size: full' "${configDir}/pages/home.yml"; then
+                      cat <<'EOF' > "${configDir}/pages/home.yml"
+          ${cfg.homeTemplate}
+          EOF
+                      chmod 0644 "${configDir}/pages/home.yml"
+                    fi
+        ''))
+      ];
+
       stack-files =
         [
           "${cfg.settingsFile}:${configDir}/dynacat.yml"
+          "${cfg.systemPageFile}:${configDir}/pages/${cfg.systemPageName}.yml"
         ]
         ++ optional (cfg.userCss != "") "${pkgs.writeText "user.css" cfg.userCss}:${dataDir}/assets/user.css";
 
