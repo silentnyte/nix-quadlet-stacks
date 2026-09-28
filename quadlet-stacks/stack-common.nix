@@ -236,7 +236,7 @@ in {
                 "wait-for-dns.service"
               ]
               ++ (optional config.hmStacks.authelia.enable "authelia-main.service");
-            PartOf = optional config.hmStacks.authelia.enable "authelia-main.service";
+            # PartOf = optional config.hmStacks.authelia.enable "authelia-main.service";
           };
           Service = {
             Type = "oneshot";

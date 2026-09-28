@@ -90,7 +90,7 @@ with lib; let
       # Auto-configuration when authelia-ext or stack OIDC is enabled
       (mkIf hasAuth {
         unitConfig.After = [autheliaTarget];
-        unitConfig.Requires = [autheliaTarget];
+        unitConfig.Wants = [autheliaTarget];
       })
     ];
   };
@@ -364,7 +364,7 @@ with lib; let
       # Auto-configuration when authelia-ext or stack OIDC is enabled
       (mkIf hasAuth {
         unitConfig.After = [autheliaTarget];
-        unitConfig.Requires = [autheliaTarget];
+        unitConfig.Wants = [autheliaTarget];
       })
 
       # Auto-configuration when container is in a pod
