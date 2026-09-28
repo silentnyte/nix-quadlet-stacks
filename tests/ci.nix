@@ -95,6 +95,10 @@ in {
       traefikBouncer.key = dummySecretFile;
     };
 
+    dynacat = {
+      authSecret = dummySecretFile;
+    };
+
     forgejo =
       {
         adminProvisioning.password = dummySecretFile;
