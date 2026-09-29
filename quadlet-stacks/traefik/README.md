@@ -20,17 +20,47 @@ hmStacks.traefik = {
   cfDnsApiToken = config.sops.secrets."traefik/cf_dns_api_token".path;
   domain = "value";
   dynamicConfig = {
-    # settings
+      # settings
+    };
+  dynamicConfigExport = {
+      # settings
+    };
+  edgeIngress = {
+    enable = false;
+    nodeAddresses = {
+        # settings
+      };
+    services = {
+      "entry-name" = {
+        mode = "blocked";
+        node = "value";
+        port = 443;
+        scheme = "https";
+        subdomain = "‹name›";
+      };
+    };
   };
   extraDynamicConfig = {
-    # settings
-  };
+      # settings
+    };
   internalAllowedRanges = [ ];
-  settingsDynamicFile = config.sops.secrets."traefik/settings_dynamic_file".path;
-  settingsTraefikFile = {
-    # settings
+  network = {
+    name = "traefik-proxy";
+    subnet = "10.42.1";
   };
-  subnet = "10.42.1";
+  remoteExport = {
+    enable = false;
+  };
+  settingsDynamicFile = {
+      # settings
+    };
+  settingsEdgeIngressFile = {
+      # settings
+    };
+  settingsTraefikFile = {
+      # settings
+    };
+  useSocketProxy = true;
 };
 ```
 
@@ -42,10 +72,24 @@ The following options are specific to this stack (in addition to the common opti
 | :--- | :--- | :--- | :--- |
 | `cfDnsApiToken` | `path` | `None` | Path to the Cloudflare DNS API token secret file (CF_DNS_API_TOKEN_FILE). |
 | `domain` | `str` | `None` | Base domain for Traefik. <https://doc.traefik.io/traefik/routing/entrypoints/> |
-| `dynamicConfig` | `yaml settings` | `None` | Dynamic configuration (raw attrset; used for build-time validation and file generation). <https://doc.traefik.io/traefik/reference/install-configuration/providers/docker/> |
-| `extraDynamicConfig` | `attrsOf anything` | `{}` | Extra dynamic configuration to merge cleanly with the default dynamicConfig. Useful for importing remote routes without wiping out natively defined middlewares. |
-| `internalAllowedRanges` | `listOf str` | `[ # "127.0.0.1/32" # "192.0.2.1/16" # Wireguard # "100.64.0.0/10" # Tailscale "172.16.0.0/12" "192.168.0.0/16" # "fd7a:115c:a1e0::/48" # Tailscale ]` | List of IP ranges allowed by the internal whitelist middleware (private-chain). |
-| `settingsDynamicFile` | `path` | `yaml.generate "dynamic.yml" (lib.recursiveUpdate cfg.dynamicConfig cfg.extraDynamicConfig)` | Generated dynamic configuration YAML file mounted into Traefik. Defaults to a file generated from `dynamicConfig`. Override with a raw file path to bypass Nix-based generation and validation. <https://doc.traefik.io/traefik/reference/routing-configuration/other-providers/file/> |
-| `settingsTraefikFile` | `yaml settings` | `None` | Structured configuration settings for ${stackMeta.displayName}. These values are serialized to YAML and provided to the container. <https://doc.traefik.io/traefik/reference/static-configuration/cli/> |
-| `subnet` | `str` | `"10.42.1"` | First 3 octets of the subnet for the podman traefik proxy network (e.g. '10.42.1'). |
+| `dynamicConfig` | `YAML 1.1 value` | `None` | Dynamic configuration (raw attrset; used for build-time validation and file generation). <https://doc.traefik.io/traefik/reference/install-configuration/providers/docker/> |
+| `dynamicConfigExport` | `attribute set` | `{ }` | Merged dynamic config from all traefik-ext enabled containers. |
+| `edgeIngress.enable` | `bool` | `false` | Whether to enable Edge Ingress routing for remote cluster services. |
+| `edgeIngress.nodeAddresses` | `attrsOf str` | `{ m1s = "100.64.0.1"; nixos-pveVM = "100.64.0.2"; vps = "100.64.0.3"; }` | Static IP addresses (e.g. Tailscale mesh IPs) for each cluster node. |
+| `edgeIngress.services` | `attrsOf submodule` | `{ }` | Declarative list of remote services and their ingress exposure modes. |
+| `edgeIngress.services.<name>.mode` | `one of "public", "private", "blocked"` | `"blocked"` | Access control mode: - "public": Exposed to WAN via public-chain (CrowdSec bouncer, rate limits, security headers). - "private": Restricted to VPN / LAN via private-chain (ipwhitelist-internal). - "blocked": Ingress disabled; no router or service generated on the edge proxy. |
+| `edgeIngress.services.<name>.node` | `str` | `None` | Target node where the service runs (must exist in nodeAddresses). |
+| `edgeIngress.services.<name>.port` | `port` | `443` | Remote port on the target node (default 443 for node-level Traefik). |
+| `edgeIngress.services.<name>.scheme` | `one of "https", "http"` | `"https"` | Protocol scheme to use when proxying to the remote node. |
+| `edgeIngress.services.<name>.subdomain` | `str` | `"‹name›"` | Subdomain prefix for this service (e.g. 'auth' -> 'auth.example.com'). |
+| `extraDynamicConfig` | `attrsOf anything` | `{ }` | Extra dynamic configuration to merge cleanly with the default dynamicConfig. Useful for importing remote routes without wiping out natively defined middlewares. |
+| `internalAllowedRanges` | `listOf str` | `[ "172.16.0.0/12" "192.168.0.0/16" ]` | List of IP ranges allowed by the internal whitelist middleware (private-chain). |
+| `network.name` | `str` | `"traefik-proxy"` | Network name for Podman bridge network. Will be used by the Traefik proxy |
+| `network.subnet` | `str` | `"10.42.1"` | First 3 octets of the subnet for the podman traefik proxy network (e.g. '10.42.1'). |
+| `remoteExport.enable` | `bool` | `false` | Whether to enable Export Traefik static configurations even if Traefik is not running locally.. |
+| `settingsDynamicFile` | `path` | `<derivation dynamic.yml>` | Generated dynamic configuration YAML file mounted into Traefik. Defaults to a file generated from `dynamicConfig`. Override with a raw file path to bypass Nix-based generation and validation. <https://doc.traefik.io/traefik/reference/routing-configuration/other-providers/file/> |
+| `settingsEdgeIngressFile` | `path` | `<derivation 10-edge-ingress.yml>` | Generated dynamic configuration YAML file for edge ingress routes. |
+| `settingsTraefikFile` | `YAML 1.1 value` | `None` | Structured configuration settings for Traefik. These values are serialized to YAML and provided to the container. <https://doc.traefik.io/traefik/reference/static-configuration/cli/> |
+| `socketHost` | `str` | `"tcp://docker-socket-proxy:2375" *(read-only)*` | Computed socket host for environment variables |
+| `useSocketProxy` | `bool` | `config.hmStacks.docker-socket-proxy.enable` | Whether to access the Podman socket through the read-only proxy for the traefik stack. Will be enabled by default if the 'docker-socket-proxy' stack is enabled. |
 

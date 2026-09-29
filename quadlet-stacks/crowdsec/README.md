@@ -47,6 +47,7 @@ hmStacks.crowdsec = {
   agentUsername = config.sops.secrets."crowdsec/agent_username".path;
   lapiHost = "crowdsec:8080";
   lapiScheme = "http";
+  noHubUpgrade = true;
   remoteAgent = {
     enable = false;
     lapiCertFile = config.sops.secrets."crowdsec/lapi_cert_file".path;
@@ -82,6 +83,7 @@ The following options are specific to this stack (in addition to the common opti
 | `agentUsername` | `path` | `None` | Agent username for API access |
 | `lapiHost` | `str` | `"crowdsec:8080"` | Host of the CrowdSec LAPI server. |
 | `lapiScheme` | `str` | `"http"` | Scheme of the CrowdSec LAPI server (http or https). |
+| `noHubUpgrade` | `bool` | `true` | Disable automatic CrowdSec Hub updates and upgrades on container start. Prevents long startup delays (~90s on slower/ARM devices) that cause Traefik to race ahead and fail bouncer healthchecks. Scheduled updates continue to run via the crowdsec-upgrade systemd timer. |
 | `remoteAgent.enable` | `bool` | `false` | Enable Remote Agent mode for CrowdSec. Disables local API. |
 | `remoteAgent.lapiCertFile` | `null or path` | `null` | Path to the LAPI certificate file for TLS authentication. |
 | `remoteAgent.lapiKeyFile` | `null or path` | `null` | Path to the LAPI key file for TLS authentication. |
