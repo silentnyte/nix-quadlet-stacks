@@ -96,16 +96,6 @@ in {
       description = "Agent password for API access";
     };
 
-    noHubUpgrade = mkOption {
-      type = types.bool;
-      default = true;
-      description = ''
-        Disable automatic CrowdSec Hub updates and upgrades on container start.
-        Prevents long startup delays (~90s on slower/ARM devices) that cause Traefik to race ahead and fail bouncer healthchecks.
-        Scheduled updates continue to run via the crowdsec-upgrade systemd timer.
-      '';
-    };
-
     settingsFile = mkOption {
       inherit (yaml) type;
       default = {};
@@ -398,11 +388,6 @@ in {
               # CAPI_WHITELISTS_PATH = ; # TODO(crowdsec): add whitelist for remote agents
               UID = toString hmUser.uid;
               GID = toString hmUser.gid;
-            }
-            // optionalAttrs cfg.noHubUpgrade {
-              # Skip Hub update/upgrade on container startup to prevent boot delay and race with Traefik.
-              # Hub updates are handled by the daily crowdsec-upgrade timer.
-              NO_HUB_UPGRADE = "true";
             }
             // optionalAttrs (cfg.traefikBouncer.enable && !cfg.remoteAgent.enable) {
               BOUNCER_KEY_TRAEFIK_FILE = "/run/secrets/bouncer_key_traefik";
