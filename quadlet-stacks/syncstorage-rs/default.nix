@@ -1,4 +1,12 @@
 # Stack docs: <https://mozilla-services.github.io/syncstorage-rs/>
+#
+# ### Enable Sync in Firefox:
+# - Go to about:config in Firefox
+# - Find the identity.sync.tokenserver.uri configuration
+# - Change the value to https://<appCfg.meta.externalUrl>/1.0/sync/1.5
+# - Restart Firefox
+# - Go to about:preferences#sync
+# - Create Mozilla account and login
 {
   config,
   lib,
