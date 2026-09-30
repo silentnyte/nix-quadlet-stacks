@@ -97,9 +97,16 @@ in {
 
   accessLog = {
     format = "json";
+    bufferingSize = 100;
+    filters = {
+      statusCodes = ["400-599"];
+      retryAttempts = true;
+      minDuration = "500ms";
+    };
   };
 
   log = {
-    level = "WARN";
+    format = "json";
+    level = "INFO";
   };
 }
