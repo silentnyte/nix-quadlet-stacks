@@ -307,9 +307,9 @@ in {
               "traefik.http.routers.pangolin-ws.middlewares" = "private-chain@file";
             };
 
-            healthCmd = "curl -f http://localhost:3001/api/v1/";
+            healthCmd = "curl -fsS http://localhost:3001/api/v1/";
             healthStartPeriod = "90s";
-            healthInterval = "15s";
+            healthInterval = "20s";
             healthTimeout = "10s";
             healthRetries = 3;
           };

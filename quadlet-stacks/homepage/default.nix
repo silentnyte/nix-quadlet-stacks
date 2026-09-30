@@ -157,7 +157,7 @@ in {
         image = "ghcr.io/gethomepage/homepage:${cfg.imageVersion}";
 
         healthStartPeriod = "90s";
-        healthInterval = "15s";
+        healthInterval = "20s";
         healthTimeout = "10s";
         healthRetries = 3;
 

@@ -179,9 +179,9 @@ in {
             ];
 
             notify = "healthy";
-            healthCmd = "curl -s -f http://localhost:3000 || exit 1";
+            healthCmd = "curl -fsS http://localhost:3000/api/healthz";
             healthStartPeriod = "90s";
-            healthInterval = "10s";
+            healthInterval = "20s";
             healthTimeout = "10s";
             healthRetries = 3;
             healthOnFailure = "kill";

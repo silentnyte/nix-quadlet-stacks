@@ -192,6 +192,10 @@ in {
           GF_AUTH_DISABLE_LOGIN_FORM = mkIf (!cfg.oidc.enable) "true";
           GF_PLUGINS_PREINSTALL_AUTO_UPDATE = "false";
           GF_INSTALL_PLUGINS = mkIf (cfg.plugins != []) (concatStringsSep "," cfg.plugins);
+          GF_ANALYTICS_REPORTING_ENABLED = "false";
+          GF_ANALYTICS_CHECK_FOR_UPDATES = "false";
+          GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES = "false";
+          GF_ANALYTICS_FEEDBACK_LINKS_ENABLED = "false";
         };
       };
     };

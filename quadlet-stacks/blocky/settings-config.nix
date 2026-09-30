@@ -105,4 +105,26 @@
     dns = 53;
     http = 4000;
   };
+
+  log = {
+    level = "info";
+    format = "text";
+    timestamp = true;
+    privacy = false;
+  };
+
+  queryLog = {
+    type = "csv";
+    target = "/config/logs"; # persistent across rebuilds/reboots
+    logRetentionDays = 14;
+    fields = [
+      "clientIP"
+      "question"
+      "responseReason"
+      "duration"
+    ];
+    ignore = {
+      sudn = true;
+    };
+  };
 }

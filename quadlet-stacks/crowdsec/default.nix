@@ -235,6 +235,9 @@ in {
 
     hmStacks.${stack} = {
       settingsFile = mkDefault {
+        common = {
+          log_level = "warn";
+        };
         db_config = {
           use_wal = true;
         };

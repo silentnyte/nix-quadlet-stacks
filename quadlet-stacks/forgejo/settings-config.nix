@@ -58,6 +58,7 @@
   log = {
     MODE = "console";
     LEVEL = "info";
+    ENABLE_ROUTER_LOG = "false";
     ROOT_PATH = "${cfg.giteaPath}/log";
   };
 

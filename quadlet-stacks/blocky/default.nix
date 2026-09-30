@@ -59,16 +59,14 @@ in {
   config = mkIf cfg.enable {
     hmStacks.${stack}.settingsFile = let
       defaultSettings = import ./settings-config.nix;
-    in {
-      upstreams = mkDefault defaultSettings.upstreams;
-      bootstrapDns = mkDefault defaultSettings.bootstrapDns;
-      blocking = mkDefault defaultSettings.blocking;
-      ports = mkDefault defaultSettings.ports;
-      customDNS.mapping = mkIf config.hmStacks.traefik.enable (mkDefault {
-        "${config.hmStacks.traefik.domain}" = hostIP;
-      });
-      prometheus.enable = mkIf appCfg.alloy-ext.metricsEnabled (mkDefault true);
-    };
+    in
+      (mapAttrs (_: mkDefault) defaultSettings)
+      // {
+        customDNS.mapping = mkIf config.hmStacks.traefik.enable (mkDefault {
+          "${config.hmStacks.traefik.domain}" = hostIP;
+        });
+        prometheus.enable = mkIf appCfg.alloy-ext.metricsEnabled (mkDefault true);
+      };
 
     # Inject CORS middleware into Traefik's dynamic config so the Grafana canvas
     # buttons (which run browser-side) can call the Blocky API cross-origin.
