@@ -43,9 +43,9 @@ in {
       description = "Path to a sensitive file (e.g., API key or cert) to be mounted into the container.";
     };
 
-    scrapeBlockyLogs = mkOption {
+    scrapeBlockyQueryLogs = mkOption {
       type = types.bool;
-      default = false;
+      default = config.hmStacks.blocky.enable or false;
       description = "Whether to mount and scrape Blocky CSV query logs.";
     };
 
@@ -82,8 +82,8 @@ in {
         message = "Alloy requires either loki, prometheus or openobserve url to be set.";
       }
       {
-        assertion = !cfg.scrapeBlockyLogs || (config.hmStacks.blocky.enable or false);
-        message = "hmStacks.alloy.scrapeBlockyLogs is enabled, but hmStacks.blocky.enable is false.";
+        assertion = !cfg.scrapeBlockyQueryLogs || (config.hmStacks.blocky.enable or false);
+        message = "hmStacks.alloy.scrapeBlockyQueryLogs is enabled, but hmStacks.blocky.enable is false.";
       }
     ];
 
@@ -119,7 +119,7 @@ in {
           # alertmanager is in a POD, so we depend on the POD service
           ++ (optional config.hmStacks.alertmanager.enable "alertmanager-pod.service")
           ++ (optional config.hmStacks.openobserve.enable "openobserve.service")
-          ++ (optional cfg.scrapeBlockyLogs "blocky.service")
+          ++ (optional cfg.scrapeBlockyQueryLogs "blocky.service")
         );
         After = concatStringsSep " " (
           (optional config.hmStacks.docker-socket-proxy.enable "docker-socket-proxy.service")
@@ -128,7 +128,7 @@ in {
           # alertmanager is in a POD, so we depend on the POD service
           ++ (optional config.hmStacks.alertmanager.enable "alertmanager-pod.service")
           ++ (optional config.hmStacks.openobserve.enable "openobserve.service")
-          ++ (optional cfg.scrapeBlockyLogs "blocky.service")
+          ++ (optional cfg.scrapeBlockyQueryLogs "blocky.service")
         );
       };
 
@@ -153,7 +153,7 @@ in {
             "/etc/machine-id:/etc/machine-id:ro" # Machine ID (Read-Only)
             # Socket mount is managed by mkSocketProxyOptionModule
           ]
-          ++ optional cfg.scrapeBlockyLogs "${stackCommon.stacksConfigDir}/blocky/logs:/var/log/blocky:ro";
+          ++ optional cfg.scrapeBlockyQueryLogs "${stackCommon.stacksConfigDir}/blocky/logs:/var/log/blocky:ro";
 
         environments = {
           OTEL_RESOURCE_ATTRIBUTES = "host.name=${systemInfo.hostName}";

@@ -27,7 +27,7 @@ in ''
         ]
     }
 
-    ${lib.optionalString cfg.scrapeBlockyLogs ''
+    ${lib.optionalString cfg.scrapeBlockyQueryLogs ''
       local.file_match "blocky_logs" {
           path_targets = [{
               __path__     = "/var/log/blocky/*.csv",
