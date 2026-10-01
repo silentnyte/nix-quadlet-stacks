@@ -1,5 +1,8 @@
 lib: appCfg: stackCommon: {
   auth_enabled = false;
+  analytics = {
+    reporting_enabled = false;
+  };
   server = {
     http_listen_port = lib.toInt appCfg.meta.port;
     grpc_listen_port = 9096;
@@ -39,8 +42,8 @@ lib: appCfg: stackCommon: {
       };
     };
   };
-  querier = {max_concurrent = 2048;};
-  query_scheduler = {max_outstanding_requests_per_tenant = 2048;};
+  querier = {max_concurrent = 16;};
+  query_scheduler = {max_outstanding_requests_per_tenant = 256;};
   schema_config = {
     configs = [
       {
