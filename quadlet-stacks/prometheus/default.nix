@@ -57,11 +57,28 @@ in {
     hmStacks.${stack} = {
       settingsFile = let
         defaultSettings = import ./settings-prometheus.nix;
-      in {
-        global = mkDefault defaultSettings.global;
-        scrape_configs = mkDefault defaultSettings.scrape_configs;
-      };
-      settingsRulesFile = mkDefault {};
+      in
+        {
+          global = mkDefault defaultSettings.global;
+          scrape_configs = mkDefault defaultSettings.scrape_configs;
+        }
+        // lib.optionalAttrs (stackCommon.alertmanagerUrl != null) {
+          rule_files = ["/etc/prometheus/rules.yml"];
+          alerting = {
+            alertmanagers = [
+              {
+                static_configs = [
+                  {
+                    targets = [
+                      (replaceStrings ["http://" "https://"] ["" ""] stackCommon.alertmanagerUrl)
+                    ];
+                  }
+                ];
+              }
+            ];
+          };
+        };
+      settingsRulesFile = mkDefault (import ./settings-rules.nix);
     };
 
     virtualisation.quadlet.containers.${stack} = {
