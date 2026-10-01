@@ -172,9 +172,9 @@ in {
         [
           "${cfg.settingsFile}:${configDir}/grafana.ini"
           "${cfg.settingsDatasourcesFile}:${configDir}/provisioning/datasources/datasources.yaml"
-          "${cfg.settingsAlertingFile}:${configDir}/provisioning/alerting/alerting.yaml"
           "${cfg.settingsPluginsFile}:${configDir}/provisioning/plugins/plugins.yaml"
         ]
+        ++ optional cfg.enableAlerting "${cfg.settingsAlertingFile}:${configDir}/provisioning/alerting/alerting.yaml"
         ++ optional (cfg.dashboards != {}) "${cfg.settingsDashboardProviderFile}:${configDir}/provisioning/dashboards/dashboard_provider.yaml"
         ++ (flatten (mapAttrsToList (
             stackName: dashboardList:

@@ -1,4 +1,10 @@
 lib: cfg: {
+  unified_alerting = {
+    enabled = cfg.enableAlerting;
+  };
+  alerting = {
+    enabled = cfg.enableAlerting;
+  };
   "auth.anonymous" = {
     enabled = lib.mkIf (!cfg.oidc.enable) "true";
     org_role = "Viewer"; # Anonymous admin access is deprecated in Grafana v9.4
