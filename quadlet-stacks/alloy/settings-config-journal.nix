@@ -30,7 +30,7 @@ in ''
     ${lib.optionalString cfg.scrapeBlockyQueryLogs ''
       local.file_match "blocky_logs" {
           path_targets = [{
-              __path__     = "/var/log/blocky/*.csv",
+              __path__     = "/var/log/blocky/*",
               service_name = "blocky",
               job          = "blocky-queries",
               instance     = "${systemInfo.hostName}",

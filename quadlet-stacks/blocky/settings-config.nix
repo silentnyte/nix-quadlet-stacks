@@ -84,6 +84,8 @@
     };
   };
 
+  # connectIPVersion = "v4";
+
   bootstrapDns = [
     "9.9.9.9"
     "1.1.1.1"
@@ -117,12 +119,6 @@
     type = "csv";
     target = "/config/logs"; # persistent across rebuilds/reboots
     logRetentionDays = 14;
-    fields = [
-      "clientIP"
-      "question"
-      "responseReason"
-      "duration"
-    ];
     ignore = {
       sudn = true;
     };

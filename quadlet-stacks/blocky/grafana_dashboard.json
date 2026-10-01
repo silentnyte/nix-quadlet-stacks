@@ -2243,7 +2243,7 @@
             "uid": "${DS_LOKI}"
           },
           "editorMode": "code",
-          "expr": "{job=\"blocky-queries\"} !~ \"^timestamp,\" | pattern `<timestamp>,<client_ip>,<question>,<reason>,<duration>`",
+          "expr": "{job=\"blocky-queries\"} | regexp `^(?P<time>[^\\t]+)\\t(?P<client_ip>[^\\t]+)\\t(?P<client_name>[^\\t]+)\\t(?P<duration>[^\\t]+)\\t(?P<reason>[^\\t]+)\\t(?P<question>[^\\t]+)\\t(?P<answer>[^\\t]*)\\t(?P<response_code>[^\\t]+)\\t(?P<response_type>[^\\t]+)\\t(?P<query_type>[^\\t]+)`",
           "queryType": "range",
           "refId": "A"
         }
@@ -2348,6 +2348,6 @@
   "timezone": "",
   "title": "Blocky",
   "uid": "blocky",
-  "version": 6,
+  "version": 8,
   "weekStart": ""
 }
