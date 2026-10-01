@@ -7,13 +7,6 @@
       "type": "datasource",
       "pluginId": "loki",
       "pluginName": "Loki"
-    },
-    {
-      "name": "VAR_ALLOY_EXCLUDE",
-      "type": "constant",
-      "label": "alloy_exclude",
-      "value": "pattern",
-      "description": "Pattern to exclude for alloy service, that will be defined dynamically in $service_name variable. To create exclude pattern for another services just create duplicate of this variable with name like \"${service_name}_exclude\". For example prometheus_exclude, blackbox_exclude, yourapp_exclude."
     }
   ],
   "__elements": {},
@@ -161,7 +154,7 @@
           },
           "direction": "backward",
           "editorMode": "code",
-          "expr": "sum(count_over_time(({level=~\"$level\", service_name=~\"$service_name\", instance=~\"$instance\"} |~ \"(?i)$searchable_pattern\" !~ \"(?i)$[[service_name]]_exclude\")[$__interval])) by (service_name)",
+          "expr": "sum(count_over_time(({level=~\"$level\", service_name=~\"$service_name\", instance=~\"$instance\"} |~ \"(?i)$searchable_pattern\")[$__interval])) by (service_name)",
           "legendFormat": "{{service_name}}",
           "queryType": "range",
           "refId": "A"
@@ -262,7 +255,7 @@
           },
           "direction": "backward",
           "editorMode": "code",
-          "expr": "sum(rate(({level=~\"$level\", instance=~\"$instance\", service_name=~\"$service_name\"} |~ \"(?i)$searchable_pattern\" !~ \"(?i)$[[service_name]]_exclude\")[30s])) by (service_name)",
+          "expr": "sum(rate(({level=~\"$level\", instance=~\"$instance\", service_name=~\"$service_name\"} |~ \"(?i)$searchable_pattern\")[30s])) by (service_name)",
           "hide": false,
           "legendFormat": "{{service_name}}",
           "queryType": "range",
@@ -282,8 +275,7 @@
       },
       "id": 21,
       "panels": [],
-      "repeat": "service_name",
-      "title": "$service_name",
+      "title": "Logs & Statistics ($service_name)",
       "type": "row"
     },
     {
@@ -317,13 +309,13 @@
           },
           "direction": "backward",
           "editorMode": "code",
-          "expr": "{level=~\"$level\", service_name=~\"$service_name\", instance=~\"$instance\"} |~ \"(?i)$searchable_pattern\" !~ \"(?i)$[[service_name]]_exclude\"",
+          "expr": "{level=~\"$level\", service_name=~\"$service_name\", instance=~\"$instance\"} |~ \"(?i)$searchable_pattern\"",
           "hide": false,
           "queryType": "range",
           "refId": "A"
         }
       ],
-      "title": "Live logs (exluded pattern of `${service_name}_exclude` variable, the same as in another pannels of service inside the raw)",
+      "title": "Live logs ($service_name)",
       "type": "logs"
     },
     {
@@ -399,7 +391,7 @@
           },
           "direction": "backward",
           "editorMode": "code",
-          "expr": "sum(count_over_time(({level=~\"$level\", instance=~\"$instance\", service_name=~\"$service_name\"} !~ \"(?i)$[[service_name]]_exclude\")[$__interval]))",
+          "expr": "sum(count_over_time(({level=~\"$level\", instance=~\"$instance\", service_name=~\"$service_name\"})[$__interval]))",
           "hide": false,
           "queryType": "range",
           "refId": "A"
@@ -503,7 +495,7 @@
           },
           "direction": "backward",
           "editorMode": "code",
-          "expr": "sum(count_over_time(({level=~\"$level\", service_name=~\"$service_name\", instance=~\"$instance\"} !~ \"(?i)$[[service_name]]_exclude\")[$__interval])) by (instance)",
+          "expr": "sum(count_over_time(({level=~\"$level\", service_name=~\"$service_name\", instance=~\"$instance\"})[$__interval])) by (instance)",
           "hide": false,
           "legendFormat": "{{instance}}",
           "queryType": "range",
@@ -608,7 +600,7 @@
           },
           "direction": "backward",
           "editorMode": "code",
-          "expr": "sum(count_over_time(({level=~\"$level\", service_name=~\"$service_name\", instance=~\"$instance\"} !~ \"(?i)$[[service_name]]_exclude\")[$__interval])) by (instance)",
+          "expr": "sum(count_over_time(({level=~\"$level\", service_name=~\"$service_name\", instance=~\"$instance\"})[$__interval])) by (instance)",
           "legendFormat": "{{service_name}}",
           "queryType": "range",
           "refId": "A"
@@ -690,7 +682,7 @@
           },
           "direction": "backward",
           "editorMode": "code",
-          "expr": "sum(count_over_time(({level=~\"$level\", instance=~\"$instance\", service_name=~\"$service_name\"} |~ \"(?i)$searchable_pattern\" !~ \"(?i)$[[service_name]]_exclude\")[$__interval]))",
+          "expr": "sum(count_over_time(({level=~\"$level\", instance=~\"$instance\", service_name=~\"$service_name\"} |~ \"(?i)$searchable_pattern\")[$__interval]))",
           "hide": false,
           "queryType": "range",
           "refId": "A"
@@ -794,7 +786,7 @@
           },
           "direction": "backward",
           "editorMode": "code",
-          "expr": "sum(count_over_time(({level=~\"$level\", service_name=~\"$service_name\", instance=~\"$instance\"} |~ \"(?i)$searchable_pattern\" !~ \"(?i)$[[service_name]]_exclude\")[$__interval])) by (instance)",
+          "expr": "sum(count_over_time(({level=~\"$level\", service_name=~\"$service_name\", instance=~\"$instance\"} |~ \"(?i)$searchable_pattern\")[$__interval])) by (instance)",
           "hide": false,
           "legendFormat": "{{instance}}",
           "queryType": "range",
@@ -899,7 +891,7 @@
           },
           "direction": "backward",
           "editorMode": "code",
-          "expr": "sum(count_over_time(({level=~\"$level\", service_name=~\"$service_name\", instance=~\"$instance\"} |~ \"(?i)$searchable_pattern\" !~ \"(?i)$[[service_name]]_exclude\")[$__interval])) by (instance)",
+          "expr": "sum(count_over_time(({level=~\"$level\", service_name=~\"$service_name\", instance=~\"$instance\"} |~ \"(?i)$searchable_pattern\")[$__interval])) by (instance)",
           "legendFormat": "{{service_name}}",
           "queryType": "range",
           "refId": "A"
@@ -981,7 +973,7 @@
           },
           "direction": "backward",
           "editorMode": "code",
-          "expr": "sum(count_over_time(({level=~\"$level\", instance=~\"$instance\", service_name=~\"$service_name\"} |~ \"(?i)$searchable_pattern\" !~ \"(?i)$[[service_name]]_exclude\")[$__interval])) * 100 / sum(count_over_time(({level=~\"$level\", instance=~\"$instance\", service_name=~\"$service_name\"} !~ \"(?i)$[[service_name]]_exclude\")[$__interval]))",
+          "expr": "sum(count_over_time(({level=~\"$level\", instance=~\"$instance\", service_name=~\"$service_name\"} |~ \"(?i)$searchable_pattern\")[$__interval])) * 100 / sum(count_over_time(({level=~\"$level\", instance=~\"$instance\", service_name=~\"$service_name\"})[$__interval]))",
           "hide": false,
           "queryType": "range",
           "refId": "A"
@@ -992,7 +984,7 @@
     }
   ],
   "preload": false,
-  "refresh": "auto",
+  "refresh": "",
   "schemaVersion": 42,
   "tags": [],
   "templating": {
@@ -1068,26 +1060,6 @@
         "regex": "",
         "type": "datasource",
         "hide": 2
-      },
-      {
-        "description": "Pattern to exclude for alloy service, that will be defined dynamically in $service_name variable. To create exclude pattern for another services just create duplicate of this variable with name like \"${service_name}_exclude\". For example prometheus_exclude, blackbox_exclude, yourapp_exclude. ",
-        "hide": 2,
-        "name": "alloy_exclude",
-        "query": "${VAR_ALLOY_EXCLUDE}",
-        "skipUrlSync": true,
-        "type": "constant",
-        "current": {
-          "value": "${VAR_ALLOY_EXCLUDE}",
-          "text": "${VAR_ALLOY_EXCLUDE}",
-          "selected": false
-        },
-        "options": [
-          {
-            "value": "${VAR_ALLOY_EXCLUDE}",
-            "text": "${VAR_ALLOY_EXCLUDE}",
-            "selected": false
-          }
-        ]
       }
     ]
   },
@@ -1111,7 +1083,7 @@
   "timezone": "",
   "title": "Logging Dashboard via Loki v3",
   "uid": "loki",
-  "version": 5,
+  "version": 8,
   "weekStart": "",
   "gnetId": 24574
 }
