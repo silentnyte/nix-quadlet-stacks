@@ -107,7 +107,7 @@
   };
 
   log = {
-    level = "info";
+    level = "warn";
     format = "text";
     timestamp = true;
     privacy = false;
