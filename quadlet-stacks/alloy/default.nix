@@ -43,6 +43,12 @@ in {
       description = "Path to a sensitive file (e.g., API key or cert) to be mounted into the container.";
     };
 
+    scrapeBlockyLogs = mkOption {
+      type = types.bool;
+      default = false;
+      description = "Whether to mount and scrape Blocky CSV query logs.";
+    };
+
     settingsFile = mkOption {
       type = types.lines;
       apply = pkgs.writeText "config.alloy";
@@ -74,6 +80,10 @@ in {
       {
         assertion = (stackCommon.lokiUrl != null) || (stackCommon.prometheusUrl != null) || (stackCommon.openobserveUrl != null);
         message = "Alloy requires either loki, prometheus or openobserve url to be set.";
+      }
+      {
+        assertion = !cfg.scrapeBlockyLogs || (config.hmStacks.blocky.enable or false);
+        message = "hmStacks.alloy.scrapeBlockyLogs is enabled, but hmStacks.blocky.enable is false.";
       }
     ];
 
@@ -109,6 +119,7 @@ in {
           # alertmanager is in a POD, so we depend on the POD service
           ++ (optional config.hmStacks.alertmanager.enable "alertmanager-pod.service")
           ++ (optional config.hmStacks.openobserve.enable "openobserve.service")
+          ++ (optional cfg.scrapeBlockyLogs "blocky.service")
         );
         After = concatStringsSep " " (
           (optional config.hmStacks.docker-socket-proxy.enable "docker-socket-proxy.service")
@@ -117,6 +128,7 @@ in {
           # alertmanager is in a POD, so we depend on the POD service
           ++ (optional config.hmStacks.alertmanager.enable "alertmanager-pod.service")
           ++ (optional config.hmStacks.openobserve.enable "openobserve.service")
+          ++ (optional cfg.scrapeBlockyLogs "blocky.service")
         );
       };
 
@@ -131,15 +143,17 @@ in {
       containerConfig = {
         image = "docker.io/grafana/alloy:${cfg.imageVersion}";
 
-        volumes = [
-          "${configDir}:/etc/alloy:rw"
-          "${dataDir}:/var/lib/alloy:rw"
-          # Mount journal for reading Podman container logs
-          "/var/log/journal:/var/log/journal:ro" # Persistent logs (Read-Only)
-          "/run/systemd/journal:/run/systemd/journal:ro" # Runtime logs/socket (Read-Only)
-          "/etc/machine-id:/etc/machine-id:ro" # Machine ID (Read-Only)
-          # Socket mount is managed by mkSocketProxyOptionModule
-        ];
+        volumes =
+          [
+            "${configDir}:/etc/alloy:rw"
+            "${dataDir}:/var/lib/alloy:rw"
+            # Mount journal for reading Podman container logs
+            "/var/log/journal:/var/log/journal:ro" # Persistent logs (Read-Only)
+            "/run/systemd/journal:/run/systemd/journal:ro" # Runtime logs/socket (Read-Only)
+            "/etc/machine-id:/etc/machine-id:ro" # Machine ID (Read-Only)
+            # Socket mount is managed by mkSocketProxyOptionModule
+          ]
+          ++ optional cfg.scrapeBlockyLogs "${stackCommon.stacksConfigDir}/blocky/logs:/var/log/blocky:ro";
 
         environments = {
           OTEL_RESOURCE_ATTRIBUTES = "host.name=${systemInfo.hostName}";
