@@ -19,6 +19,7 @@ hmStacks.grafana = {
   imageVersion = "x.y.z"; # Replace with desired version tag
   adminPassword = config.sops.secrets."grafana/admin_password".path;
   dashboards = [ ];
+  enableAlerting = false;
   plugins = [ ];
   settingsAlertingFile = {
       # settings
@@ -51,6 +52,7 @@ The following options are specific to this stack (in addition to the common opti
 | :--- | :--- | :--- | :--- |
 | `adminPassword` | `path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
 | `dashboards` | `attrsOf listOf path` | *Discovered from enabled stacks* | Attribute set of stack names to their dashboard JSON files |
+| `enableAlerting` | `bool` | `false` | Whether to enable Grafana alerting rules (warning: prone to alert fatigue). |
 | `plugins` | `listOf str` | `[ ]` | List of Grafana plugins to install via GF_INSTALL_PLUGINS environment variable. |
 | `settingsAlertingFile` | `YAML 1.1 value` | `{ apiVersion = 1; }` | Grafana alerting rules (alerting.yaml). <https://grafana.com/docs/grafana/latest/administration/provisioning/#alerting> |
 | `settingsDashboardProviderFile` | `YAML 1.1 value` | `None` | Grafana dashboard provider configuration. <https://grafana.com/docs/grafana/latest/administration/provisioning/#dashboards> |

@@ -85,6 +85,12 @@ in {
       default = {apiVersion = 1;};
     };
 
+    enableAlerting = mkOption {
+      type = types.bool;
+      default = false;
+      description = "Whether to enable Grafana alerting rules (warning: prone to alert fatigue).";
+    };
+
     settingsPluginsFile = mkOption {
       inherit (yaml) type;
       apply = yaml.generate "plugins.yaml";
@@ -143,7 +149,7 @@ in {
       );
       settingsDatasourcesFile = mkDefault (import ./settings-datasources.nix lib stackCommon);
       settingsDashboardProviderFile = mkDefault (import ./settings-dashboard-provider.nix "/var/lib/grafana/dashboards");
-      settingsAlertingFile = mkIf (stackCommon.alertmanagerUrl != null) (mkDefault (import ./settings-alerting.nix appCfg stackCommon));
+      settingsAlertingFile = mkIf (cfg.enableAlerting && stackCommon.alertmanagerUrl != null) (mkDefault (import ./settings-alerting.nix appCfg stackCommon));
     };
 
     virtualisation.quadlet.containers.${stack} = {
