@@ -111,6 +111,10 @@ in {
 
       containerConfig = {
         image = "ghcr.io/0xerr0r/blocky:${cfg.imageVersion}";
+
+        userns = "keep-id";
+        user = "1000:100";
+
         publishPorts = [
           "${hostIP}:53:53/udp"
           "${hostIP}:53:53/tcp"
