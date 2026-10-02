@@ -203,8 +203,6 @@ in {
         podConfig = {
           userns = "keep-id";
 
-          networks = ["${config.hmStacks.traefik.network.name}:ip=${config.hmStacks.traefik.network.subnet}.11"];
-
           # Since all containers run in the same pod (sharing the network namespace),
           # Podman doesn't register separate DNS records for each container name.
           # Map container hostnames to loopback so they can resolve and connect internally.
@@ -232,6 +230,7 @@ in {
           meta =
             stackMeta
             // {
+              ip = mkDefault "${config.hmStacks.traefik.network.subnet}.11";
               port = mkDefault "3002";
             };
 

@@ -50,6 +50,7 @@ in {
       meta =
         stackMeta
         // {
+          ip = mkDefault "${config.hmStacks.traefik.network.subnet}.22";
           icon = mkDefault "pangolin";
         };
 
@@ -71,21 +72,17 @@ in {
         };
       };
 
-      containerConfig =
-        {
-          image = "ghcr.io/fosrl/cli:${cfg.imageVersion}";
+      containerConfig = {
+        image = "ghcr.io/fosrl/cli:${cfg.imageVersion}";
 
-          addCapabilities = [
-            "NET_ADMIN"
-          ];
+        addCapabilities = [
+          "NET_ADMIN"
+        ];
 
-          devices = [
-            "/dev/net/tun:/dev/net/tun"
-          ];
-        }
-        // lib.optionalAttrs config.hmStacks.traefik.enable {
-          networks = ["${config.hmStacks.traefik.network.name}:ip=${config.hmStacks.traefik.network.subnet}.22"];
-        };
+        devices = [
+          "/dev/net/tun:/dev/net/tun"
+        ];
+      };
     };
   };
 }

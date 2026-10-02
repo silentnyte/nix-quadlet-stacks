@@ -142,8 +142,6 @@ in {
           userns = "keep-id";
 
           publishPorts = ["${cfg.sshPort}:2222"];
-
-          networks = ["${config.hmStacks.traefik.network.name}:ip=${config.hmStacks.traefik.network.subnet}.31"];
         };
       };
 
@@ -152,6 +150,7 @@ in {
           meta =
             stackMeta
             // {
+              ip = mkDefault "${config.hmStacks.traefik.network.subnet}.31";
               port = mkDefault "3000";
               subdomain = mkDefault "git";
               healthPath = mkDefault "/api/healthz";

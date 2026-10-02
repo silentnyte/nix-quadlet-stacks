@@ -63,6 +63,7 @@ in {
       meta =
         stackMeta
         // {
+          ip = mkDefault "${config.hmStacks.traefik.network.subnet}.13";
           port = mkDefault "3100";
           healthPath = mkDefault "/ready";
           metricsPort = mkDefault "3100";
@@ -77,24 +78,20 @@ in {
         "${cfg.settingsFile}:${configDir}/local-config.yaml"
       ];
 
-      containerConfig =
-        {
-          image = "docker.io/grafana/loki:${cfg.imageVersion}";
+      containerConfig = {
+        image = "docker.io/grafana/loki:${cfg.imageVersion}";
 
-          # Use keep-id to map host user (1000:100) to container user (1000:100)
-          userns = "keep-id";
-          user = "1000:100";
+        # Use keep-id to map host user (1000:100) to container user (1000:100)
+        userns = "keep-id";
+        user = "1000:100";
 
-          volumes = [
-            "${dataDir}:/loki:rw"
-            "${configDir}:/etc/loki:rw"
-          ];
+        volumes = [
+          "${dataDir}:/loki:rw"
+          "${configDir}:/etc/loki:rw"
+        ];
 
-          exec = "-config.file=/etc/loki/local-config.yaml";
-        }
-        // lib.optionalAttrs config.hmStacks.traefik.enable {
-          networks = ["${config.hmStacks.traefik.network.name}:ip=${config.hmStacks.traefik.network.subnet}.13"];
-        };
+        exec = "-config.file=/etc/loki/local-config.yaml";
+      };
 
       homepage-ext = {
         hideVisitURL = stackCommon.grafanaUrl == null;

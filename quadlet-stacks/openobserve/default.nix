@@ -127,6 +127,7 @@ in {
         meta =
           stackMeta
           // {
+            ip = mkDefault "${config.hmStacks.traefik.network.subnet}.15";
             port = mkDefault "5080";
             icon = mkDefault "open-observe";
             healthPath = mkDefault "/healthz";
@@ -160,53 +161,49 @@ in {
           })
         ];
 
-        containerConfig =
-          {
-            # image = "public.ecr.aws/zinclabs/openobserve:${cfg.imageVersion}"; # OSS verion
-            image = "public.ecr.aws/zinclabs/openobserve-enterprise:${cfg.imageVersion}"; # Enterprise verion
-            # userns = "keep-id";
-            # user = "1000:100";
+        containerConfig = {
+          # image = "public.ecr.aws/zinclabs/openobserve:${cfg.imageVersion}"; # OSS verion
+          image = "public.ecr.aws/zinclabs/openobserve-enterprise:${cfg.imageVersion}"; # Enterprise verion
+          # userns = "keep-id";
+          # user = "1000:100";
 
-            publishPorts = [
-              # Web UI and ingestion APIs (HTTP)
-              "${appCfg.meta.port}:5080"
-              # Syslog ingestion (UDP/TCP, optional)
-              "514:514/udp"
-              "514:514/tcp"
-            ];
+          publishPorts = [
+            # Web UI and ingestion APIs (HTTP)
+            "${appCfg.meta.port}:5080"
+            # Syslog ingestion (UDP/TCP, optional)
+            "514:514/udp"
+            "514:514/tcp"
+          ];
 
-            volumes = [
-              "${dataDir}:/data:rw"
-            ];
+          volumes = [
+            "${dataDir}:/data:rw"
+          ];
 
-            # <https://openobserve.ai/docs/environment-variables/>
-            environments = {
-              ZO_ROOT_USER_EMAIL = cfg.adminUser.email;
-              # ZO_ROOT_USER_PASSWORD is injected via stack-secrets (env type)
-              # ADMIN_PASSWORD_BASE64 is injected via stack-secrets (env type)
-              # NTFY_ADMIN_TOKEN is injected via stack-secrets (env type)
-              ZO_WEB_URL = appCfg.meta.externalUrl;
-              ZO_SSRF_ALLOW_LOOPBACK = "true";
-              ZO_USAGE_REPORTING_ENABLED = "false";
-              ZO_TELEMETRY = "false";
-              ZO_METRICS_REPORT_INTERVAL = "15s";
-              ZO_COMPACT_DATA_RETENTION_DAYS = "14";
-              # Limit MemTable size for ingester to 128MB
-              ZO_MAX_FILE_SIZE_IN_MEMORY = "128";
-              # Limit the threads num for compactor to 1
-              ZO_FILE_MOVE_THREAD_NUM = "1";
-              # Limit query cache for querier to 256MB
-              ZO_MEMORY_CACHE_MAX_SIZE = "256";
-              ZO_MEMORY_CACHE_ENABLED = "false";
-              # Limit query engine memory to 256MB
-              ZO_MEMORY_CACHE_DATAFUSION_MAX_SIZE = "256";
-              O2_AUDIT_ENABLED = "false";
-              RUST_LOG = "warn";
-            };
-          }
-          // lib.optionalAttrs config.hmStacks.traefik.enable {
-            networks = ["${config.hmStacks.traefik.network.name}:ip=${config.hmStacks.traefik.network.subnet}.15"];
+          # <https://openobserve.ai/docs/environment-variables/>
+          environments = {
+            ZO_ROOT_USER_EMAIL = cfg.adminUser.email;
+            # ZO_ROOT_USER_PASSWORD is injected via stack-secrets (env type)
+            # ADMIN_PASSWORD_BASE64 is injected via stack-secrets (env type)
+            # NTFY_ADMIN_TOKEN is injected via stack-secrets (env type)
+            ZO_WEB_URL = appCfg.meta.externalUrl;
+            ZO_SSRF_ALLOW_LOOPBACK = "true";
+            ZO_USAGE_REPORTING_ENABLED = "false";
+            ZO_TELEMETRY = "false";
+            ZO_METRICS_REPORT_INTERVAL = "15s";
+            ZO_COMPACT_DATA_RETENTION_DAYS = "14";
+            # Limit MemTable size for ingester to 128MB
+            ZO_MAX_FILE_SIZE_IN_MEMORY = "128";
+            # Limit the threads num for compactor to 1
+            ZO_FILE_MOVE_THREAD_NUM = "1";
+            # Limit query cache for querier to 256MB
+            ZO_MEMORY_CACHE_MAX_SIZE = "256";
+            ZO_MEMORY_CACHE_ENABLED = "false";
+            # Limit query engine memory to 256MB
+            ZO_MEMORY_CACHE_DATAFUSION_MAX_SIZE = "256";
+            O2_AUDIT_ENABLED = "false";
+            RUST_LOG = "warn";
           };
+        };
       };
 
       # Configuration provisioning container (oneshot)

@@ -63,8 +63,8 @@ in {
           scrape_configs = mkDefault defaultSettings.scrape_configs;
         }
         // lib.optionalAttrs (stackCommon.alertmanagerUrl != null) {
-          rule_files = ["/etc/prometheus/rules.yml"];
-          alerting = {
+          rule_files = mkDefault ["/etc/prometheus/rules.yml"];
+          alerting = mkDefault {
             alertmanagers = [
               {
                 static_configs = [
@@ -86,6 +86,7 @@ in {
         stackMeta
         // {
           port = mkDefault "9090";
+          ip = mkDefault "${config.hmStacks.traefik.network.subnet}.14";
           healthPath = mkDefault "/-/ready";
           healthConditions = [
             "[STATUS] == 200"
@@ -98,25 +99,21 @@ in {
         "${cfg.settingsRulesFile}:${configDir}/rules.yml"
       ];
 
-      containerConfig =
-        {
-          image = "docker.io/prom/prometheus:${cfg.imageVersion}";
+      containerConfig = {
+        image = "docker.io/prom/prometheus:${cfg.imageVersion}";
 
-          # Use keep-id to map host user (1000:100) to container user (1000:100)
-          userns = "keep-id";
-          user = "1000:100";
+        # Use keep-id to map host user (1000:100) to container user (1000:100)
+        userns = "keep-id";
+        user = "1000:100";
 
-          volumes = [
-            "${dataDir}:/prometheus:rw"
-            "${configDir}:/etc/prometheus:rw"
-          ];
+        volumes = [
+          "${dataDir}:/prometheus:rw"
+          "${configDir}:/etc/prometheus:rw"
+        ];
 
-          # web.enable-remote-write-receiver is needed for alloy or otelcol to send metrics to prometheus
-          exec = "--config.file=/etc/prometheus/prometheus.yml --web.enable-remote-write-receiver --storage.tsdb.retention.time=14d";
-        }
-        // lib.optionalAttrs config.hmStacks.traefik.enable {
-          networks = ["${config.hmStacks.traefik.network.name}:ip=${config.hmStacks.traefik.network.subnet}.14"];
-        };
+        # web.enable-remote-write-receiver is needed for alloy or otelcol to send metrics to prometheus
+        exec = "--config.file=/etc/prometheus/prometheus.yml --web.enable-remote-write-receiver --storage.tsdb.retention.time=14d";
+      };
     };
   };
 }

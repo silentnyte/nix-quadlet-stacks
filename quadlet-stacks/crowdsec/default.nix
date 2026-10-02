@@ -325,6 +325,7 @@ in {
       meta =
         stackMeta
         // {
+          ip = mkDefault "${config.hmStacks.traefik.network.subnet}.12";
           port = mkDefault "8080";
           subdomain = mkDefault "${stack}.${systemInfo.subdomain}";
           metricsPort = mkDefault "6060";
@@ -373,32 +374,30 @@ in {
         ]
         ++ (mapAttrsToList (acquisName: file: "${file}:${configDir}/acquis.d/${acquisName}.yaml") cfg.acquis.settingsAcquisFile);
 
-      containerConfig =
-        {
-          image = "docker.io/crowdsecurity/crowdsec:${cfg.imageVersion}";
+      containerConfig = {
+        image = "docker.io/crowdsecurity/crowdsec:${cfg.imageVersion}";
 
-          # userns = "keep-id";
+        # userns = "keep-id";
 
-          volumes = [
-            "${dataDir}:/var/lib/crowdsec/data:rw"
-            "${configDir}:/etc/crowdsec:rw"
-          ];
+        volumes = [
+          "${dataDir}:/var/lib/crowdsec/data:rw"
+          "${configDir}:/etc/crowdsec:rw"
+        ];
 
-          environments =
-            {
-              COLLECTIONS = builtins.concatStringsSep " " cfg.acquis.collections;
-              LOCAL_API_URL = mkDefault "http://0.0.0.0:8080/"; # Will be correctly overridden by remote-agent module if enabled
-              # CAPI_WHITELISTS_PATH = ; # TODO(crowdsec): add whitelist for remote agents
-              UID = toString hmUser.uid;
-              GID = toString hmUser.gid;
-            }
-            // optionalAttrs (cfg.traefikBouncer.enable && !cfg.remoteAgent.enable) {
-              BOUNCER_KEY_TRAEFIK_FILE = "/run/secrets/bouncer_key_traefik";
-            };
-        }
-        // lib.optionalAttrs config.hmStacks.traefik.enable {
-          networks = ["${config.hmStacks.traefik.network.name}:ip=${config.hmStacks.traefik.network.subnet}.12"] ++ (optional cfg.useSocketProxy "docker-socket-proxy");
-        };
+        environments =
+          {
+            COLLECTIONS = builtins.concatStringsSep " " cfg.acquis.collections;
+            LOCAL_API_URL = mkDefault "http://0.0.0.0:8080/"; # Will be correctly overridden by remote-agent module if enabled
+            # CAPI_WHITELISTS_PATH = ; # TODO(crowdsec): add whitelist for remote agents
+            UID = toString hmUser.uid;
+            GID = toString hmUser.gid;
+          }
+          // optionalAttrs (cfg.traefikBouncer.enable && !cfg.remoteAgent.enable) {
+            BOUNCER_KEY_TRAEFIK_FILE = "/run/secrets/bouncer_key_traefik";
+          };
+
+        networks = optional cfg.useSocketProxy "docker-socket-proxy";
+      };
 
       traefik-ext = {
         useBaseMiddleware = false;

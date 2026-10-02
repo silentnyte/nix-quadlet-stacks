@@ -1,3 +1,21 @@
+# ==============================================================================
+# STACK-DEFAULTS CONTRACT
+# ------------------------------------------------------------------------------
+# Input:  options.meta.* on virtualisation.quadlet.containers.<name>
+# Output: Baseline containerConfig / podConfig settings:
+#         - autoStart, serviceConfig.Restart, PATH injection
+#         - containerConfig.volumes: /etc/localtime & /etc/timezone mounts
+#         - containerConfig.environments.TZ
+#         - serviceConfig.ExecStartPre: auto-creates host volume mount dirs
+#         - containerConfig.networks: automatic traefik-proxy attachment
+#         - meta.ip -> containerConfig.networks = [ "<traefik>:ip=<ip>" ]
+#                     (parent pods automatically inherit meta.ip)
+#         - meta.port -> auto-enables traefik-ext & homepage-ext
+#         - meta.healthPath -> auto-enables gatus-ext
+#         - meta.metricsPort -> auto-enables alloy-ext
+#         - Assertions: enforces unique IP addresses across containers and pods
+# See ARCHITECTURE.md for complete mapping and mechanics.
+# ==============================================================================
 {
   lib,
   pkgs,
@@ -30,6 +48,26 @@ with lib; let
       )
       (map (v: head (splitString ":" v)) volumes));
 
+  # Get all containers belonging to a specific pod
+  getPodMemberContainers = containers: podName:
+    filter (
+      c:
+        (c.containerConfig ? pod)
+        && c.containerConfig.pod != null
+        && c.containerConfig.pod != ""
+        && (removeSuffix ".pod" c.containerConfig.pod == podName)
+    ) (attrValues containers);
+
+  # Extract effective IP for a pod from its member containers or direct podConfig
+  getPodEffectiveIp = containers: podName: defaultIp: let
+    membersWithIp = filter (c: (c.meta.ip or null) != null && c.meta.ip != "") (getPodMemberContainers containers podName);
+  in
+    if defaultIp != null && defaultIp != ""
+    then defaultIp
+    else if membersWithIp != []
+    then (head membersWithIp).meta.ip
+    else null;
+
   # Pod defaults submodule (extracted from inline definition)
   podDefaults = {
     name,
@@ -44,6 +82,8 @@ with lib; let
       && ((config.authelia-ext.enable or false) || (systemConfig.hmStacks.${stackName}.oidc.enable or false))
       && (systemConfig.hmStacks.common.authUrl != null);
     autheliaTarget = "wait-for-auth.service";
+
+    podIp = getPodEffectiveIp systemConfig.virtualisation.quadlet.containers stackName (config.podConfig.ip or null);
   in {
     config = mkMerge [
       {
@@ -60,7 +100,15 @@ with lib; let
         };
 
         podConfig = {
-          networks = mkIf (traefikConfig.enable or false) (mkDefault [traefikConfig.network.name]);
+          networks = mkIf (traefikConfig.enable or false) (
+            mkDefault [
+              (
+                if podIp != null
+                then "${traefikConfig.network.name}:ip=${podIp}"
+                else traefikConfig.network.name
+              )
+            ]
+          );
 
           # Podman provides host.containers.internal (169.254.1.2) as a stable
           # link-local address that containers CAN use to reach host services.
@@ -151,7 +199,13 @@ with lib; let
       port = mkOption {
         type = types.str;
         default = "";
-        description = "Primary listening port of the service. Setting this enables Traefik and Homepage by default.";
+        description = ''
+          Primary listening port of the service inside the container.
+          Setting this automatically:
+          - Enables traefik-ext (routes HTTPS traffic to this container port).
+          - Enables homepage-ext (creates a dashboard entry).
+          - Sets traefik-ext.port = meta.port.
+        '';
       };
 
       subdomain = mkOption {
@@ -183,12 +237,28 @@ with lib; let
         };
       };
 
+      ip = mkOption {
+        type = types.nullOr types.str;
+        default = null;
+        description = ''
+          Static IP address for the container on the Traefik proxy network.
+          Setting this automatically:
+          - Standalone containers: Injects `containerConfig.networks = [ "<traefik>:ip=<ip>" ]`.
+          - Pod containers: The parent pod automatically inherits this IP (`podConfig.networks`).
+          - Validated by global uniqueness assertion across all containers and pods.
+        '';
+      };
+
       # 3. Observability & Health
       healthPath = mkOption {
         type = types.str;
         default = "";
         example = "/api/health";
-        description = "Healthcheck path. When non-empty, gatus-ext is enabled automatically.";
+        description = ''
+          Healthcheck HTTP endpoint path.
+          When non-empty, automatically enables gatus-ext with baseUrl = meta.internalUrl
+          and default conditions (200 OK).
+        '';
       };
 
       healthConditions = mkOption {
@@ -200,7 +270,11 @@ with lib; let
       metricsPort = mkOption {
         type = types.str;
         default = "";
-        description = "Prometheus metrics port. When non-empty, alloy-ext is enabled automatically.";
+        description = ''
+          Prometheus metrics scrape port.
+          When non-empty, automatically enables alloy-ext to scrape
+          `<internalHost>:<metricsPort><metricsPath>`.
+        '';
       };
 
       metricsPath = mkOption {
@@ -327,7 +401,15 @@ with lib; let
 
         containerConfig = {
           autoUpdate = mkDefault "registry";
-          networks = mkIf ((traefikConfig.enable or false) && isNotPOD) (mkBefore [traefikConfig.network.name]);
+          networks = mkIf ((traefikConfig.enable or false) && isNotPOD) (
+            mkBefore [
+              (
+                if config.meta.ip != null
+                then "${traefikConfig.network.name}:ip=${config.meta.ip}"
+                else traefikConfig.network.name
+              )
+            ]
+          );
           addHosts = mkIf ((traefikConfig.enable or false) && isNotPOD) (
             mkBefore
             (optional hasAuthRouting "auth.${traefikConfig.domain}:169.254.1.2")
@@ -426,21 +508,59 @@ in {
 
   config = {
     assertions = let
-      # Get a list of all defined IPs across containers
-      containersWithIPs = lib.filterAttrs (_: v: v.containerConfig ? ip && v.containerConfig.ip != null && v.containerConfig.ip != "") config.virtualisation.quadlet.containers;
-      containerIps = lib.mapAttrsToList (_: v: v.containerConfig.ip) containersWithIPs;
+      # Find pods where more than one member container defines meta.ip
+      podsWithMultipleContainerIps = filter (
+        podName: let
+          membersWithIp = filter (c: (c.meta.ip or null) != null && c.meta.ip != "") (getPodMemberContainers config.virtualisation.quadlet.containers podName);
+        in
+          length membersWithIp > 1
+      ) (attrNames config.virtualisation.quadlet.pods);
 
-      # Get a list of all defined IPs across pods
-      podsWithIPs = lib.filterAttrs (_: v: v.podConfig ? ip && v.podConfig.ip != null && v.podConfig.ip != "") config.virtualisation.quadlet.pods;
-      podIps = lib.mapAttrsToList (_: v: v.podConfig.ip) podsWithIPs;
+      # Get a list of all defined IPs across standalone containers (not in a pod)
+      standaloneContainers =
+        filterAttrs (
+          _: c:
+            !(c.containerConfig ? pod) || c.containerConfig.pod == null || c.containerConfig.pod == ""
+        )
+        config.virtualisation.quadlet.containers;
 
-      allIps = containerIps ++ podIps;
-      uniqueIps = lib.unique allIps;
-      duplicates = lib.filter (ip: (builtins.length (lib.filter (i: i == ip) allIps)) > 1) uniqueIps;
+      containersWithIPs =
+        filterAttrs (
+          _: v:
+            (v.meta.ip or null) != null || (v.containerConfig ? ip && v.containerConfig.ip != null && v.containerConfig.ip != "")
+        )
+        standaloneContainers;
+
+      containerIps =
+        mapAttrsToList (
+          _: v:
+            if (v.meta.ip or null) != null
+            then v.meta.ip
+            else v.containerConfig.ip
+        )
+        containersWithIPs;
+
+      # Get effective IPs across pods (either via podConfig.ip or inherited from a member container's meta.ip)
+      podsWithIps =
+        mapAttrsToList (
+          podName: pod:
+            getPodEffectiveIp config.virtualisation.quadlet.containers podName (pod.podConfig.ip or null)
+        )
+        config.virtualisation.quadlet.pods;
+
+      validPodIps = filter (ip: ip != null && ip != "") podsWithIps;
+
+      allIps = containerIps ++ validPodIps;
+      uniqueIps = unique allIps;
+      duplicates = filter (ip: (builtins.length (filter (i: i == ip) allIps)) > 1) uniqueIps;
     in [
       {
+        assertion = podsWithMultipleContainerIps == [];
+        message = "Multiple containers in the same pod are attempting to set meta.ip for pod(s): ${concatStringsSep ", " podsWithMultipleContainerIps}. A pod can only have one static IP.";
+      }
+      {
         assertion = builtins.length allIps == builtins.length uniqueIps;
-        message = "Duplicate IP addresses found across virtualisation.quadlet containers and pods: ${builtins.concatStringsSep ", " duplicates}. Please ensure each container/pod has a unique IP address.";
+        message = "Duplicate IP addresses found across virtualisation.quadlet containers and pods: ${concatStringsSep ", " duplicates}. Please ensure each container/pod has a unique IP address.";
       }
     ];
   };

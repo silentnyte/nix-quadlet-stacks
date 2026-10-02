@@ -67,6 +67,7 @@ in {
       meta =
         stackMeta
         // {
+          ip = mkDefault "${config.hmStacks.traefik.network.subnet}.21";
           port = mkDefault "2112";
           metricsPort = mkDefault "2112";
           icon = mkDefault "pangolin";
@@ -92,25 +93,23 @@ in {
         };
       };
 
-      containerConfig =
-        {
-          image = "ghcr.io/fosrl/newt:${cfg.imageVersion}";
+      containerConfig = {
+        image = "ghcr.io/fosrl/newt:${cfg.imageVersion}";
 
-          # addCapabilities = [
-          #   "NET_ADMIN"
-          # ];
+        # addCapabilities = [
+        #   "NET_ADMIN"
+        # ];
 
-          # <https://docs.pangolin.net/manage/sites/configure-site>
-          environments = {
-            DOCKER_SOCKET = config.hmStacks.docker-socket-proxy.address;
-            NEWT_METRICS_PROMETHEUS_ENABLED = boolToString appCfg.alloy-ext.metricsEnabled;
-            NEWT_ADMIN_ADDR = ":${appCfg.meta.port}";
-            LOG_LEVEL = "INFO";
-          };
-        }
-        // lib.optionalAttrs config.hmStacks.traefik.enable {
-          networks = ["${config.hmStacks.traefik.network.name}:ip=${config.hmStacks.traefik.network.subnet}.21"] ++ (optional cfg.useSocketProxy "docker-socket-proxy");
+        # <https://docs.pangolin.net/manage/sites/configure-site>
+        environments = {
+          DOCKER_SOCKET = config.hmStacks.docker-socket-proxy.address;
+          NEWT_METRICS_PROMETHEUS_ENABLED = boolToString appCfg.alloy-ext.metricsEnabled;
+          NEWT_ADMIN_ADDR = ":${appCfg.meta.port}";
+          LOG_LEVEL = "INFO";
         };
+
+        networks = optional cfg.useSocketProxy "docker-socket-proxy";
+      };
 
       traefik-ext.enable = false;
 

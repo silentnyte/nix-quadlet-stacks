@@ -88,7 +88,11 @@ in {
 
   config = mkIf cfg.enable {
     virtualisation.quadlet.containers.${stack} = {
-      meta = stackMeta;
+      meta =
+        stackMeta
+        // {
+          ip = mkDefault ipAddress;
+        };
 
       serviceConfig.ExecStartPre = [
         (lib.getExe (utils.mkGomplateScript {
@@ -106,8 +110,6 @@ in {
         sysctl = {
           "net.ipv4.ip_forward" = "1";
         };
-
-        networks = ["${config.hmStacks.traefik.network.name}:ip=${ipAddress}"];
 
         publishPorts = optional (cfg.port != null) "${toString cfg.port}:${toString cfg.port}/udp";
 

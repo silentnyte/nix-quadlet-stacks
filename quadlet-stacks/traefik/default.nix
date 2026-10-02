@@ -193,6 +193,7 @@ in {
       meta =
         stackMeta
         // {
+          ip = mkIf (!(config.hmStacks.pangolin.enable or false)) (mkDefault "${cfg.network.subnet}.11");
           port = mkDefault "8082";
           subdomain = mkDefault "${stack}.${systemInfo.subdomain}";
           metricsPort = mkDefault "9100";
@@ -232,11 +233,11 @@ in {
         # userns = "keep-id";
         # user = "1000:100";
 
-        # When not in the pangolin pod (pangolin disabled), keep the normal network.
+        # When not in the pangolin pod (pangolin disabled), keep docker-socket-proxy.
         # TODO(pangolin): Can pangolin use docker-socket-proxy
         networks =
           mkIf (!(config.hmStacks.pangolin.enable or false))
-          (["${cfg.network.name}:ip=${cfg.network.subnet}.11"] ++ (optional cfg.useSocketProxy "docker-socket-proxy"));
+          (optional cfg.useSocketProxy "docker-socket-proxy");
 
         volumes = [
           # Socket mount is managed by mkSocketProxyOptionModule
