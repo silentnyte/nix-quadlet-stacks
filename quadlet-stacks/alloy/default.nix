@@ -21,13 +21,6 @@ with lib; let
   dataDir = "${stackCommon.stacksDataDir}/${stack}";
   configDir = "${stackCommon.stacksConfigDir}/${stack}";
 in {
-  imports = [
-    (import ../docker-socket-proxy/mkSocketProxyOptionModule.nix {
-      inherit stack;
-      targetLocation = "/run/podman/podman.sock";
-    })
-  ];
-
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
@@ -95,6 +88,7 @@ in {
       systemInfo
       loggingContainerRegex
       osConfig
+      appCfg
     );
 
     virtualisation.quadlet.containers.${stack} = {
@@ -109,7 +103,10 @@ in {
             "[BODY] == Alloy is ready."
           ];
           metricsPort = mkDefault "12345";
+          socketProxy = mkDefault true;
         };
+
+      socket-proxy-ext.targetLocation = "/run/podman/podman.sock";
 
       unitConfig = {
         Wants = concatStringsSep " " (
@@ -151,7 +148,7 @@ in {
             "/var/log/journal:/var/log/journal:ro" # Persistent logs (Read-Only)
             "/run/systemd/journal:/run/systemd/journal:ro" # Runtime logs/socket (Read-Only)
             "/etc/machine-id:/etc/machine-id:ro" # Machine ID (Read-Only)
-            # Socket mount is managed by mkSocketProxyOptionModule
+            # Socket mount is managed by socket-proxy-ext
           ]
           ++ optional cfg.scrapeBlockyQueryLogs "${stackCommon.stacksConfigDir}/blocky/logs:/var/log/blocky:ro";
 

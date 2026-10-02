@@ -17,12 +17,13 @@ in {
   imports =
     [
       ./stack-common.nix
-      ./stack-files.nix
       ./stack-defaults.nix
+      ./stack-files.nix
       ./stack-secrets.nix
       ./stack-sockets.nix
       ./alloy/alloy-ext.nix
       ./authelia/authelia-ext.nix
+      ./docker-socket-proxy/socket-proxy-ext.nix
       ./dynacat/dynacat-ext.nix
       ./gatus/gatus-ext.nix
       ./homepage/homepage-ext.nix

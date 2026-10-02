@@ -15,14 +15,6 @@ with lib; let
 
   cfg = config.hmStacks.${stack};
 in {
-  # FIXME(podman-exporter): Unable to use docker-socket-proxy due to permissions issues
-  # imports = [
-  #   (import ../docker-socket-proxy/mkSocketProxyOptionModule.nix {
-  #     stack = name;
-  #     targetLocation = "/run/podman/podman.sock";
-  #   })
-  # ];
-
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
@@ -58,11 +50,15 @@ in {
         stackMeta
         // {
           port = mkDefault "9882";
+          # FIXME(podman-exporter): Unable to use docker-socket-proxy due to permissions issues
+          # socketProxy = mkDefault true;
           metricsPort = mkDefault "9882";
           icon = mkDefault "podman";
           healthPath = mkDefault "/metrics";
           healthConditions = mkDefault ["[CONNECTED] == true"];
         };
+
+      # socket-proxy-ext.targetLocation = "/run/podman/podman.sock";
 
       containerConfig = {
         image = "quay.io/navidys/prometheus-podman-exporter:${cfg.imageVersion}";
@@ -73,7 +69,6 @@ in {
 
         volumes = [
           "${stackCommon.socketLocation}:/run/podman/podman.sock:ro"
-          # Socket mount is managed by mkSocketProxyOptionModule
         ];
 
         environments = {

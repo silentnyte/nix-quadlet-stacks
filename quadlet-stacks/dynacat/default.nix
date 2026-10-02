@@ -24,10 +24,6 @@ with lib; let
 in {
   imports = [
     ./oidc.nix
-    (import ../docker-socket-proxy/mkSocketProxyOptionModule.nix {
-      inherit stack;
-      targetLocation = "/var/run/docker.sock";
-    })
   ];
 
   options.hmStacks.${stack} = {
@@ -236,6 +232,7 @@ in {
         stackMeta
         // {
           port = mkDefault "8080";
+          socketProxy = mkDefault true;
           healthPath = mkDefault "/api/healthz";
         };
 

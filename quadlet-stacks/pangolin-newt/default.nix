@@ -16,12 +16,6 @@ with lib; let
   cfg = config.hmStacks.${stack};
   appCfg = config.virtualisation.quadlet.containers.${stack};
 in {
-  imports = [
-    (import ../docker-socket-proxy/mkSocketProxyOptionModule.nix {
-      inherit stack;
-      targetLocation = "/var/run/docker.sock";
-    })
-  ];
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
@@ -69,6 +63,7 @@ in {
         // {
           ip = mkDefault "${config.hmStacks.traefik.network.subnet}.21";
           port = mkDefault "2112";
+          socketProxy = mkDefault true;
           metricsPort = mkDefault "2112";
           icon = mkDefault "pangolin";
           healthPath = mkDefault "/";
@@ -102,13 +97,11 @@ in {
 
         # <https://docs.pangolin.net/manage/sites/configure-site>
         environments = {
-          DOCKER_SOCKET = config.hmStacks.docker-socket-proxy.address;
+          DOCKER_SOCKET = appCfg.socket-proxy-ext.socketHost;
           NEWT_METRICS_PROMETHEUS_ENABLED = boolToString appCfg.alloy-ext.metricsEnabled;
           NEWT_ADMIN_ADDR = ":${appCfg.meta.port}";
           LOG_LEVEL = "INFO";
         };
-
-        networks = optional cfg.useSocketProxy "docker-socket-proxy";
       };
 
       traefik-ext.enable = false;

@@ -49,12 +49,6 @@ with lib; let
       ) (filterAttrs (_n: c: c.gatus-ext.enable) containers)
     );
 in {
-  imports = [
-    (import ../docker-socket-proxy/mkSocketProxyOptionModule.nix {
-      inherit stack;
-      targetLocation = "/var/run/docker.sock";
-    })
-  ];
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
@@ -102,6 +96,7 @@ in {
         stackMeta
         // {
           port = mkDefault "8080";
+          socketProxy = mkDefault true;
           subdomain = mkDefault "${stack}.${systemInfo.subdomain}";
         };
 
@@ -126,7 +121,7 @@ in {
           "${pkgs.tzdata}/share/zoneinfo:/usr/share/zoneinfo:ro"
           "${dataDir}:/data:rw"
           "${configDir}:/config:rw"
-          # Socket mount is managed by mkSocketProxyOptionModule
+          # Socket mount is managed by socket-proxy-ext
         ];
 
         environments = {

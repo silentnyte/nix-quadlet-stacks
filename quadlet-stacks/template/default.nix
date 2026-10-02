@@ -31,12 +31,6 @@ in {
   imports = [
     # Uncomment when this stack needs SSO via Authelia:
     # ./oidc.nix
-
-    # Uncomment when this stack needs access to the Docker/Podman socket:
-    # (import ../docker-socket-proxy/mkSocketProxyOptionModule.nix {
-    #   inherit stack;
-    #   targetLocation = "/run/podman/podman.sock";
-    # })
   ];
 
   options.hmStacks.${stack} = {
@@ -118,10 +112,14 @@ in {
           # icon = "<icon-slug>"; # Defaults to stack name without extension
           # subdomain = stack; # Defaults to stack name
           # expose = false; # true for public internet, false for LAN/VPN
+          # socketProxy = true; # Uncomment if container needs Docker/Podman socket access
           healthPath = mkDefault "/health";
           # healthConditions = [ "[STATUS] == 200" ];
           # metricsPort = "9090"; # Uncomment if Prometheus metrics scraping is supported
         };
+
+      # Uncomment if container requires a custom socket path (defaults to /var/run/docker.sock):
+      # socket-proxy-ext.targetLocation = "/run/podman/podman.sock";
 
       unitConfig = {
         # Depend on another service (e.g., a database or auth provider)

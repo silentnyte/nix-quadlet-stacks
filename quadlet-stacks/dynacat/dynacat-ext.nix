@@ -56,7 +56,10 @@ with lib; let
       type = "docker-containers";
       title = category;
       inherit category;
-      sock-path = mkIf (cfg.useSocketProxy or false) systemConfig.hmStacks.docker-socket-proxy.address;
+      sock-path =
+        if systemConfig.virtualisation.quadlet.containers ? dynacat
+        then systemConfig.virtualisation.quadlet.containers.dynacat.socket-proxy-ext.socketHost
+        else systemConfig.hmStacks.docker-socket-proxy.address;
       containers = containerAttrs;
       running-only = false;
       hide-by-default = false;

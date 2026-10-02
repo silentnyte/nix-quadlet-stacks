@@ -26,10 +26,6 @@ with lib; let
   yaml = pkgs.formats.yaml {};
 in {
   imports = [
-    (import ../docker-socket-proxy/mkSocketProxyOptionModule.nix {
-      inherit stack;
-      targetLocation = "/var/run/docker.sock";
-    })
     ./remote-export.nix
     ./edge-ingress.nix
   ];
@@ -158,8 +154,8 @@ in {
         (import ./settings-traefik.nix lib cfg)
 
         # TODO(traefik): review socket activation and assigning a fixed docker ip https://github.com/eriksjolund/podman-traefik-socket-activation
-        (mkIf cfg.useSocketProxy {
-          providers.docker.endpoint = cfg.socketHost;
+        (mkIf appCfg.socket-proxy-ext.enable {
+          providers.docker.endpoint = appCfg.socket-proxy-ext.socketHost;
         })
 
         (mkIf appCfg.alloy-ext.metricsEnabled {
@@ -195,6 +191,7 @@ in {
         // {
           ip = mkIf (!(config.hmStacks.pangolin.enable or false)) (mkDefault "${cfg.network.subnet}.11");
           port = mkDefault "8082";
+          socketProxy = mkDefault true;
           subdomain = mkDefault "${stack}.${systemInfo.subdomain}";
           metricsPort = mkDefault "9100";
           healthPath = mkDefault "/api/overview";
@@ -233,14 +230,8 @@ in {
         # userns = "keep-id";
         # user = "1000:100";
 
-        # When not in the pangolin pod (pangolin disabled), keep docker-socket-proxy.
-        # TODO(pangolin): Can pangolin use docker-socket-proxy
-        networks =
-          mkIf (!(config.hmStacks.pangolin.enable or false))
-          (optional cfg.useSocketProxy "docker-socket-proxy");
-
         volumes = [
-          # Socket mount is managed by mkSocketProxyOptionModule
+          # Socket mount is managed by socket-proxy-ext
           "${configDir}:/etc/traefik:rw"
           "${dataDir}:/letsencrypt:rw"
           "${dataDir}/plugins-storage:/plugins-storage:rw"

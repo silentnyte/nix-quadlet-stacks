@@ -290,6 +290,17 @@ with lib; let
         description = "Enable centralized log scraping with Alloy/Loki for this container.";
       };
 
+      socketProxy = mkOption {
+        type = types.bool;
+        default = false;
+        description = ''
+          Whether this container requires access to the Docker/Podman socket.
+          When true, automatically enables `socket-proxy-ext`. If the `docker-socket-proxy` stack
+          is enabled, the container connects over the `docker-socket-proxy` network via TCP.
+          If disabled, the host Podman socket is mounted directly into the container.
+        '';
+      };
+
       # 4. Computed Canonical Addresses
       internalHost = mkOption {
         type = types.str;

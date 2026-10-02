@@ -20,13 +20,6 @@ with lib; let
 
   yaml = pkgs.formats.yaml {};
 in {
-  imports = [
-    (import ../docker-socket-proxy/mkSocketProxyOptionModule.nix {
-      inherit stack;
-      targetLocation = "/var/run/docker.sock";
-    })
-  ];
-
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
@@ -63,6 +56,7 @@ in {
       meta =
         stackMeta
         // {
+          socketProxy = mkDefault true;
           icon = mkDefault "opentelemetry";
         };
 

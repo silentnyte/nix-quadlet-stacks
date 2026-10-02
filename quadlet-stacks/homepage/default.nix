@@ -22,12 +22,6 @@ with lib; let
 
   yaml = pkgs.formats.yaml {};
 in {
-  imports = [
-    (import ../docker-socket-proxy/mkSocketProxyOptionModule.nix {
-      inherit stack;
-      targetLocation = "/var/run/docker.sock";
-    })
-  ];
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
@@ -113,7 +107,7 @@ in {
       ];
 
       settingsDockerFile = mkDefault (
-        if cfg.useSocketProxy
+        if appCfg.socket-proxy-ext.useProxy
         then {
           local = {
             host = "docker-socket-proxy";
@@ -122,7 +116,7 @@ in {
         }
         else {
           local = {
-            socket = "/var/run/docker.sock";
+            socket = appCfg.socket-proxy-ext.targetLocation;
           };
         }
       );
@@ -140,6 +134,7 @@ in {
         stackMeta
         // {
           port = mkDefault "3000";
+          socketProxy = mkDefault true;
           subdomain = mkDefault "home.${systemInfo.subdomain}";
           healthPath = mkDefault "/";
           healthConditions = mkDefault ["[STATUS] == 200"];
@@ -168,7 +163,7 @@ in {
           # FIXME(homepage): Warning: Could not chown /app/config; continuing anyway
           "${pkgs.tzdata}/share/zoneinfo:/usr/share/zoneinfo:ro"
           "${configDir}:/app/config:rw"
-          # Socket mount is managed by mkSocketProxyOptionModule
+          # Socket mount is managed by socket-proxy-ext
         ];
 
         environments = mkMerge [

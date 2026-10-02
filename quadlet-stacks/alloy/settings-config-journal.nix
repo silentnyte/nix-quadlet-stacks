@@ -1,5 +1,5 @@
 # config.alloy based journal log and metrics scraping
-lib: cfg: stackCommon: systemInfo: loggingContainerRegex: osConfig: let
+lib: cfg: stackCommon: systemInfo: loggingContainerRegex: osConfig: appCfg: let
   hasLoki = stackCommon.lokiUrl != null;
   hasPrometheus = stackCommon.prometheusUrl != null;
   hasOpenObserve = stackCommon.openobserveUrl != null;
@@ -180,7 +180,7 @@ in ''
     // ==========================================
 
     discovery.docker "containers" {
-        host = "${cfg.socketHost}"
+        host = "${appCfg.socket-proxy-ext.socketHost}"
     }
 
     discovery.relabel "container_metrics" {

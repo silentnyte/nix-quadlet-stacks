@@ -57,9 +57,6 @@ with lib; let
   };
 in {
   imports = [
-    (import ../docker-socket-proxy/mkSocketProxyOptionModule.nix {
-      inherit stack;
-    })
     ./remote-agent.nix
   ];
 
@@ -204,8 +201,8 @@ in {
           |> mapAttrs (
             _: settings:
               settings
-              // optionalAttrs (settings.source == "docker" && cfg.useSocketProxy) {
-                docker_host = cfg.socketHost;
+              // optionalAttrs (settings.source == "docker" && appCfg.socket-proxy-ext.enable) {
+                docker_host = appCfg.socket-proxy-ext.socketHost;
               }
           )
           |> mapAttrs (acquisName: settings: yaml.generate "${acquisName}-acquis.yaml" settings);
@@ -327,6 +324,7 @@ in {
         // {
           ip = mkDefault "${config.hmStacks.traefik.network.subnet}.12";
           port = mkDefault "8080";
+          socketProxy = mkDefault true;
           subdomain = mkDefault "${stack}.${systemInfo.subdomain}";
           metricsPort = mkDefault "6060";
           healthPath = mkDefault (
@@ -395,8 +393,6 @@ in {
           // optionalAttrs (cfg.traefikBouncer.enable && !cfg.remoteAgent.enable) {
             BOUNCER_KEY_TRAEFIK_FILE = "/run/secrets/bouncer_key_traefik";
           };
-
-        networks = optional cfg.useSocketProxy "docker-socket-proxy";
       };
 
       traefik-ext = {
