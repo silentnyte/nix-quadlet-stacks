@@ -26,7 +26,7 @@ with lib; let
   # Format helpers (only if generating config files)
   yaml = pkgs.formats.yaml {};
   # Utility library
-  # utils = pkgs.callPackage ../../lib/utils.nix {inherit config;};
+  # utils = pkgs.callPackage ../../lib {inherit config;};
 in {
   imports = [
     # Uncomment when this stack needs SSO via Authelia:

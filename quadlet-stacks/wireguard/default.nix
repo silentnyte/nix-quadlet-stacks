@@ -15,7 +15,7 @@ with lib; let
   ipAddress = "${config.hmStacks.traefik.network.subnet}.20";
 
   cfg = config.hmStacks.${stack};
-  utils = pkgs.callPackage ../../lib/utils.nix {inherit config;};
+  utils = pkgs.callPackage ../../lib {inherit config;};
 
   # The template for wg0.conf
   wgTemplate = pkgs.writeText "wg0.conf.tmpl" ''

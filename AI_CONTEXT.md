@@ -8,7 +8,7 @@ This repository contains **rootless Podman quadlet definitions** organized as Ho
 nix-quadlet-stacks/
 ├── flake.nix                    # Exports stackModules.default
 ├── lib/
-│   └── utils.nix                # Helper functions (mkPermissionCheckScript, mkGatusEndpoints, genSettingsFile, mkGomplateScript)
+│   └── default.nix              # Helper functions (mkPermissionCheckScript, mkGatusEndpoints, genSettingsFile, mkGomplateScript)
 └── quadlet-stacks/              # Root of all stack modules
     ├── default.nix              # Imports stack-common, stack-files, stack-defaults, stack-secrets, stack-sockets, per-stack *-ext.nix, and all subdirs
     ├── stack-common.nix         # Shared hmStacks.common options (dirs, socket, shared URLs, shared image versions)
@@ -310,9 +310,9 @@ See the `/create-stack` workflow in `.agents/workflows/create-stack.md`. The tem
 
 Use this when a stack needs to register itself as an OIDC client in Authelia.
 
-## `lib/utils.nix` Helpers
+## `lib/` (`lib/default.nix`) Helpers
 
-Available via `pkgs.callPackage ../../lib/utils.nix {inherit config;}`:
+Available via `pkgs.callPackage ../../lib {inherit config;}`:
 
 | Function | Purpose |
 |---|---|

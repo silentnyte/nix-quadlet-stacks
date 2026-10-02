@@ -25,7 +25,7 @@ with lib; let
   configDir = "${stackCommon.stacksConfigDir}/${stack}";
 
   json = pkgs.formats.json {};
-  utils = pkgs.callPackage ../../lib/utils.nix {inherit config;};
+  utils = pkgs.callPackage ../../lib {inherit config;};
 
   # Runtime path where the templated config.json will be written by ExecStartPre
   runtimeConfigDir = "/run/user/${toString hmUser.uid}/${stack}";

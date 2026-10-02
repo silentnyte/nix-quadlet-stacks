@@ -24,7 +24,7 @@ See the [nix-platform README](../README.md) for how this fits into the overall s
 nix-quadlet-stacks/
 ├── flake.nix                  # Exports stackModules.default
 ├── lib/
-│   └── utils.nix              # Common helper functions
+│   └── default.nix            # Common helper functions
 └── quadlet-stacks/            # Stack modules
     ├── default.nix            # Core module importing stack-*.nix and all stacks
     ├── stack-common.nix       # Global config options (directories, shared URLs)

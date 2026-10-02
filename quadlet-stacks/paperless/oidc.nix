@@ -13,7 +13,7 @@ with lib; let
   oidcCfg = config.hmStacks.authelia.oidc;
 
   json = pkgs.formats.json {};
-  utils = pkgs.callPackage ../../lib/utils.nix {inherit config;};
+  utils = pkgs.callPackage ../../lib {inherit config;};
 
   runtimeOidcConfigPath = "/run/user/${toString hmUser.uid}/${stack}/socialaccount_providers.json";
 
