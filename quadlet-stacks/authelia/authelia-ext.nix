@@ -1,3 +1,13 @@
+# ==============================================================================
+# AUTHELIA-EXT CONTRACT
+# ------------------------------------------------------------------------------
+# Input:  virtualisation.quadlet.containers.<name>.authelia-ext.enable = true
+#         (Explicit opt-in toggle; not auto-populated by `meta`)
+# Output: Injects Authelia forwardAuth into Traefik routing middleware:
+#         - traefik-ext.extraMiddleware = [ "authelia" ]
+#         Protects the container route behind Authelia SSO authentication.
+# See ARCHITECTURE.md for complete mapping and mechanics.
+# ==============================================================================
 {
   lib,
   config,
@@ -14,7 +24,10 @@ with lib; let
       enable = mkOption {
         type = types.bool;
         default = false;
-        description = "Enable Authelia ForwardAuth protection for this container";
+        description = ''
+          Enable Authelia ForwardAuth protection for this container.
+          When true, automatically appends "authelia" to traefik-ext.extraMiddleware.
+        '';
       };
     };
 

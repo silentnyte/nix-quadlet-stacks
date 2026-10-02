@@ -1,3 +1,15 @@
+# ==============================================================================
+# STACK-SECRETS CONTRACT
+# ------------------------------------------------------------------------------
+# Input:  virtualisation.quadlet.containers.<name>.stack-secrets = {
+#           "<secret_name>" = { source = <path>; type = "file" | "env"; ... };
+#         }
+# Output: Native Podman secrets configuration:
+#         - Pattern A (type = "file"): containerConfig.secrets = [ "name,target=/run/secrets/name" ]
+#         - Pattern B (type = "env"):  containerConfig.environments.<target> = "secret:name"
+#         - Pre-creation: ExecStartPre script runs `podman secret create` safely before boot.
+# See ARCHITECTURE.md for complete mapping and mechanics.
+# ==============================================================================
 {
   lib,
   pkgs,
@@ -53,7 +65,9 @@ with lib; {
               default = {};
               description = ''
                 Declarative definitions for Podman secrets that map natively to Quadlet.
-                The module will automatically handle secret creation via ExecStartPre.
+                - Pattern A (type="file"): Mounts to `/run/secrets/<name>` via Quadlet `Secret=`.
+                - Pattern B (type="env"): Injects via `Environment=<TARGET>=secret:<name>`.
+                Automatically creates secrets via `podman secret create` in ExecStartPre.
               '';
             };
           };

@@ -1,3 +1,18 @@
+# ==============================================================================
+# GATUS-EXT CONTRACT
+# ------------------------------------------------------------------------------
+# Input:  virtualisation.quadlet.containers.<name>.gatus-ext
+#         - meta.healthPath       -> triggers gatus-ext.enable (when != "") and sets endpoint
+#         - meta.internalUrl      -> sets gatus-ext.baseUrl
+#         - meta.healthConditions -> sets gatus-ext.conditions
+#         - meta.displayName     -> sets gatus-ext.displayName
+#         - meta.group           -> sets gatus-ext.group
+# Output: Generates dynamic HTTP health-check endpoints collected into Gatus:
+#         - Target: "${baseUrl}${endpoint}" (defaults to meta.internalUrl + meta.healthPath)
+#         - Conditions: evaluated expressions (e.g. "[STATUS] == 200")
+#         - Alerts: automatic ntfy notifications on failure / recovery
+# See ARCHITECTURE.md for complete mapping and mechanics.
+# ==============================================================================
 {
   lib,
   config,

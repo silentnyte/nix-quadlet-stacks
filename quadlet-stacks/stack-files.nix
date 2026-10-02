@@ -1,3 +1,13 @@
+# ==============================================================================
+# STACK-FILES CONTRACT
+# ------------------------------------------------------------------------------
+# Input:  virtualisation.quadlet.containers.<name>.stack-files = [ "src:dest[:mode]" ]
+# Output: Generates helper script `copy-configs-<name>`
+#         Injects `serviceConfig.ExecStartPre = [ copyScript ]`
+# Mechanics: Runs `${pkgs.coreutils}/bin/install -D -m <mode> <src> <dest>`
+#            before container boot to provide mutable/permission-safe configs.
+# See ARCHITECTURE.md for complete mapping and mechanics.
+# ==============================================================================
 {
   lib,
   pkgs,

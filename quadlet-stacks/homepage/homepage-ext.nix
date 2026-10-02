@@ -1,3 +1,20 @@
+# ==============================================================================
+# HOMEPAGE-EXT CONTRACT
+# ------------------------------------------------------------------------------
+# Input:  virtualisation.quadlet.containers.<name>.homepage-ext
+#         - meta.port         -> triggers homepage-ext.enable (when != "")
+#         - meta.group        -> sets homepage-ext.group
+#         - meta.displayName  -> sets homepage-ext.displayName
+#         - meta.icon         -> sets homepage-ext.icon
+#         - meta.description  -> sets homepage-ext.description
+#         - meta.externalUrl  -> sets homepage-ext.href
+#         - meta.internalUrl  -> sets homepage-ext.widget.url
+# Output: Injects Homepage service discovery labels into `containerConfig.labels`:
+#         - homepage.group, homepage.name, homepage.icon, homepage.description
+#         - homepage.href = meta.externalUrl
+#         - Optional widget configuration (widget.type, widget.url, widget.key)
+# See ARCHITECTURE.md for complete mapping and mechanics.
+# ==============================================================================
 {
   lib,
   config,

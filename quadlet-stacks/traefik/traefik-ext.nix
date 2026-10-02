@@ -1,3 +1,20 @@
+# ==============================================================================
+# TRAEFIK-EXT CONTRACT
+# ------------------------------------------------------------------------------
+# Input:  virtualisation.quadlet.containers.<name>.traefik-ext
+#         - meta.port         -> triggers traefik-ext.enable (when != "") and sets port
+#         - meta.subdomain    -> sets traefik-ext.subdomain
+#         - meta.expose       -> sets traefik-ext.expose (public vs private middleware chain)
+#         - meta.internalHost -> sets traefik-ext.internalHost (resolves pod hostname)
+# Output: Injects Traefik labels into `containerConfig.labels`:
+#         - traefik.enable = "true"
+#         - traefik.http.routers.<name>.rule = Host(...)
+#         - traefik.http.services.<name>.loadbalancer.server.port = <port>
+#         - traefik.http.routers.<name>.middlewares = <extraMiddleware> + <public|private-chain>
+#         - traefik.http.routers.<name>.entrypoints = "websecure,websecure-internal"
+#         - Optional: dynamicConfigExport for remote file providers
+# See ARCHITECTURE.md for complete mapping and mechanics.
+# ==============================================================================
 {
   lib,
   config,

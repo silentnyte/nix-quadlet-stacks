@@ -1,3 +1,17 @@
+# ==============================================================================
+# DYNACAT-EXT CONTRACT
+# ------------------------------------------------------------------------------
+# Input:  virtualisation.quadlet.containers.<name>.dynacat-ext
+#         - meta.group        -> dynacat-ext.category (or inherited from parent)
+#         - meta.displayName  -> dynacat-ext.name
+#         - meta.icon         -> dynacat-ext.icon
+#         - meta.description  -> dynacat-ext.description
+#         - meta.parent       -> dynacat-ext.parent
+#         - meta.externalUrl  -> dynacat-ext.url (when meta.port != "")
+# Output: Collects container metrics and status into Dynacat dashboard widgets
+#         grouped by category, connecting via docker-socket-proxy or local socket.
+# See ARCHITECTURE.md for complete mapping and mechanics.
+# ==============================================================================
 {
   config,
   lib,

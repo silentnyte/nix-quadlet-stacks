@@ -1,3 +1,17 @@
+# ==============================================================================
+# ALLOY-EXT CONTRACT
+# ------------------------------------------------------------------------------
+# Input:  virtualisation.quadlet.containers.<name>.alloy-ext
+#         - meta.metricsPort  -> sets alloy-ext.metricsPort (triggers metrics scraping)
+#         - meta.internalHost -> sets alloy-ext.metricsHost (resolves pod hostname)
+#         - meta.metricsPath  -> sets alloy-ext.metricsPath (scrape path)
+#         - meta.logging      -> sets alloy-ext.loggingEnable (journald log scraping)
+# Output: Injects discovery labels into `containerConfig.labels`:
+#         - alloy.metrics-target = "<metricsHost>:<metricsPort>"
+#         - alloy.metrics-path = "<metricsPath>"
+#         Controls centralized logging collection via journald/alloy.
+# See ARCHITECTURE.md for complete mapping and mechanics.
+# ==============================================================================
 {lib, ...}:
 with lib; let
   alloyContainerOptions = {config, ...}: {
@@ -6,7 +20,8 @@ with lib; let
         type = types.bool;
         default = false;
         description = ''
-          Enable Alloy log scraping for this container.
+          Enable centralized Alloy/Loki log scraping for this container.
+          When true, journald container logs are scraped and forwarded to Loki.
         '';
       };
 
@@ -15,8 +30,7 @@ with lib; let
         default = config.meta.metricsPort;
         description = ''
           Port where this container exposes Prometheus metrics.
-          Setting this enables socket-based discovery for this container.
-          Empty string disables metrics scraping via socket discovery.
+          When non-empty, emits `alloy.metrics-target` label for auto-discovery.
         '';
       };
 

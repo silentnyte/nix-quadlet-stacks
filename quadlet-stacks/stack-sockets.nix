@@ -1,3 +1,14 @@
+# ==============================================================================
+# STACK-SOCKETS CONTRACT
+# ------------------------------------------------------------------------------
+# Input:  virtualisation.quadlet.containers.<name>.stack-sockets = [
+#           { port = 80; fileDescriptorName = "web"; isUnix = false; }
+#         ]
+# Output: Generates companion systemd `.socket` units (e.g. `<name>-80.socket`)
+#         Injects socket dependencies (Requires/After) onto the container service
+#         Passes listening file descriptors to rootless containers without host root.
+# See ARCHITECTURE.md for complete mapping and mechanics.
+# ==============================================================================
 {
   lib,
   config,
