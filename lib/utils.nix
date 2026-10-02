@@ -42,33 +42,6 @@
   in
     pkgs.writeShellScript "check-permissions" checkCommands;
 
-  mkGatusEndpoints = containers: let
-    mkAlert = alert:
-      {inherit (alert) type;}
-      // lib.optionalAttrs (alert.description != "") {inherit (alert) description;}
-      // lib.optionalAttrs (alert.failureThreshold != null) {"failure-threshold" = alert.failureThreshold;}
-      // lib.optionalAttrs (alert.sendOnResolved != null) {"send-on-resolved" = alert.sendOnResolved;};
-
-    mkEndpoint = ext:
-      {
-        inherit (ext) url interval conditions;
-        name = ext.displayName;
-      }
-      // lib.optionalAttrs (ext.group != null) {inherit (ext) group;}
-      // lib.optionalAttrs (ext.alerts != []) {alerts = map mkAlert ext.alerts;}
-      // ext.extraConfig;
-  in
-    lib.concatLists (
-      lib.mapAttrsToList (
-        _cName: container: let
-          ext = container.gatus-ext;
-        in
-          if !ext.enable
-          then []
-          else [(mkEndpoint ext)] ++ (map mkEndpoint ext.extraEndpoints)
-      ) (lib.filterAttrs (_n: c: c.gatus-ext.enable) containers)
-    );
-
   # Render a template file by replacing {{key}} placeholders with values from an attrset
   # Example usage:
   #   genSettingsFile ./settings.yaml {

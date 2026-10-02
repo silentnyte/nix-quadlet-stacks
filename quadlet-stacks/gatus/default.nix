@@ -22,7 +22,32 @@ with lib; let
 
   yaml = pkgs.formats.yaml {};
 
-  utils = pkgs.callPackage ../../lib/utils.nix {inherit config;};
+  mkAlert = alert:
+    {inherit (alert) type;}
+    // optionalAttrs (alert.description != "") {inherit (alert) description;}
+    // optionalAttrs (alert.failureThreshold != null) {"failure-threshold" = alert.failureThreshold;}
+    // optionalAttrs (alert.sendOnResolved != null) {"send-on-resolved" = alert.sendOnResolved;};
+
+  mkEndpoint = ext:
+    {
+      inherit (ext) url interval conditions;
+      name = ext.displayName;
+    }
+    // optionalAttrs (ext.group != null) {inherit (ext) group;}
+    // optionalAttrs (ext.alerts != []) {alerts = map mkAlert ext.alerts;}
+    // ext.extraConfig;
+
+  mkGatusEndpoints = containers:
+    concatLists (
+      mapAttrsToList (
+        _cName: container: let
+          ext = container.gatus-ext;
+        in
+          if !ext.enable
+          then []
+          else [(mkEndpoint ext)] ++ (map mkEndpoint ext.extraEndpoints)
+      ) (filterAttrs (_n: c: c.gatus-ext.enable) containers)
+    );
 in {
   imports = [
     (import ../docker-socket-proxy/mkSocketProxyOptionModule.nix {
@@ -62,7 +87,7 @@ in {
   };
 
   config = mkIf cfg.enable (let
-    extEndpoints = utils.mkGatusEndpoints config.virtualisation.quadlet.containers;
+    extEndpoints = mkGatusEndpoints config.virtualisation.quadlet.containers;
   in {
     hmStacks.${stack}.settingsFile = mkDefault (let
       baseSettings = import ./settings-config.nix;
