@@ -50,7 +50,7 @@ in {
         stackMeta
         // {
           port = mkDefault "9882";
-          # FIXME(podman-exporter): Unable to use docker-socket-proxy due to permissions issues
+          # FIXME(podman-exporter): Unable to use socket-proxy due to permissions issues
           # socketProxy = mkDefault true;
           metricsPort = mkDefault "9882";
           icon = mkDefault "podman";
@@ -73,7 +73,7 @@ in {
 
         environments = {
           CONTAINER_HOST = "unix:///run/podman/podman.sock";
-          # CONTAINER_HOST = config.hmStacks.docker-socket-proxy.address;
+          # CONTAINER_HOST = config.hmStacks.socket-proxy.address;
           # FIXME(podman-exporter): Prevent "stat /.config: no such file or directory" error when using 'user = "1000"'
           HOME = "/tmp";
         };

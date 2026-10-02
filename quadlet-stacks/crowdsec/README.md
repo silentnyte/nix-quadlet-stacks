@@ -61,7 +61,6 @@ hmStacks.crowdsec = {
     key = config.sops.secrets."crowdsec/key".path;
     pluginVersion = "alpine3.23";
   };
-  useSocketProxy = true;
 };
 ```
 
@@ -86,10 +85,8 @@ The following options are specific to this stack (in addition to the common opti
 | `remoteAgent.lapiCertFile` | `null or path` | `null` | Path to the LAPI certificate file for TLS authentication. |
 | `remoteAgent.lapiKeyFile` | `null or path` | `null` | Path to the LAPI key file for TLS authentication. |
 | `settingsFile` | `YAML 1.1 value` | `{ }` | Structured configuration settings for CrowdSec. These values are serialized to YAML and provided to the container. <https://docs.crowdsec.net/docs/configuration/crowdsec_configuration/> |
-| `socketHost` | `str` | `"tcp://docker-socket-proxy:2375" *(read-only)*` | Computed socket host for environment variables |
 | `traefikBouncer.clientTrustedIPs` | `listOf str` | `[ "192.0.2.1/16" "172.16.0.0/12" "192.168.0.0/16" ]` | List of trusted IPs for Traefik bouncer. |
 | `traefikBouncer.enable` | `bool` | `true` | Enable CrowdSec bouncer for Traefik. This adds the CrowdSec bouncer plugin to Traefik and automatically adds it to the public middleware. Requires traefik to be enabled. |
 | `traefikBouncer.key` | `path` | `None` | Bouncer key for Traefik plugin. |
 | `traefikBouncer.pluginVersion` | `str` | `"v1.5.1"` | The specific container image tag/version to deploy for bouncer plugin. |
-| `useSocketProxy` | `bool` | `config.hmStacks.docker-socket-proxy.enable` | Whether to access the Podman socket through the read-only proxy for the crowdsec stack. Will be enabled by default if the 'docker-socket-proxy' stack is enabled. |
 

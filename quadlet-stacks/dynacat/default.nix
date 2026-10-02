@@ -236,6 +236,12 @@ in {
           healthPath = mkDefault "/api/healthz";
         };
 
+      socket-proxy-ext.permissions = {
+        GET = [
+          config.hmStacks.socket-proxy.sections.containers
+        ];
+      };
+
       serviceConfig.ExecStartPre = [
         (getExe (pkgs.writeShellScriptBin "seed-dynacat-home" ''
                     mkdir -p "${configDir}/pages"

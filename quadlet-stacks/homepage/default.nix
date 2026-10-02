@@ -5,7 +5,6 @@
   pkgs,
   stackCommon,
   systemInfo,
-  hmUser,
   ...
 }:
 with lib; let
@@ -110,8 +109,8 @@ in {
         if appCfg.socket-proxy-ext.useProxy
         then {
           local = {
-            host = "docker-socket-proxy";
-            port = config.virtualisation.quadlet.containers.docker-socket-proxy.meta.port;
+            host = "socket-proxy";
+            port = config.virtualisation.quadlet.containers.socket-proxy.meta.port;
           };
         }
         else {
@@ -139,6 +138,14 @@ in {
           healthPath = mkDefault "/";
           healthConditions = mkDefault ["[STATUS] == 200"];
         };
+
+      socket-proxy-ext.permissions = {
+        GET = [
+          config.hmStacks.socket-proxy.sections.containers
+          config.hmStacks.socket-proxy.sections.info
+          config.hmStacks.socket-proxy.sections.events
+        ];
+      };
 
       stack-files = [
         "${cfg.settingsBookmarksFile}:${configDir}/bookmarks.yaml"
@@ -168,8 +175,8 @@ in {
 
         environments = mkMerge [
           {
-            PUID = toString hmUser.uid;
-            PGID = toString hmUser.gid;
+            PUID = "0";
+            PGID = "0";
           }
           (mkIf config.hmStacks.traefik.enable {
             HOMEPAGE_ALLOWED_HOSTS = appCfg.meta.externalHost;

@@ -106,11 +106,17 @@ in {
           socketProxy = mkDefault true;
         };
 
-      socket-proxy-ext.targetLocation = "/run/podman/podman.sock";
+      socket-proxy-ext = {
+        targetLocation = "/run/podman/podman.sock";
+        permissions.GET = [
+          config.hmStacks.socket-proxy.sections.containers
+          config.hmStacks.socket-proxy.sections.networks
+        ];
+      };
 
       unitConfig = {
         Wants = concatStringsSep " " (
-          (optional config.hmStacks.docker-socket-proxy.enable "docker-socket-proxy.service")
+          (optional config.hmStacks.socket-proxy.enable "socket-proxy.service")
           ++ (optional config.hmStacks.loki.enable "loki.service")
           ++ (optional config.hmStacks.prometheus.enable "prometheus.service")
           # alertmanager is in a POD, so we depend on the POD service
@@ -119,7 +125,7 @@ in {
           ++ (optional cfg.scrapeBlockyQueryLogs "blocky.service")
         );
         After = concatStringsSep " " (
-          (optional config.hmStacks.docker-socket-proxy.enable "docker-socket-proxy.service")
+          (optional config.hmStacks.socket-proxy.enable "socket-proxy.service")
           ++ (optional config.hmStacks.loki.enable "loki.service")
           ++ (optional config.hmStacks.prometheus.enable "prometheus.service")
           # alertmanager is in a POD, so we depend on the POD service

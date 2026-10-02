@@ -48,7 +48,6 @@ hmStacks.dynacat = {
   };
   systemPageFile = config.sops.secrets."dynacat/system_page_file".path;
   systemPageName = "ci";
-  useSocketProxy = true;
   userCss = "";
   oidc = {
     enable = true;
@@ -70,13 +69,11 @@ The following options are specific to this stack (in addition to the common opti
 | `settings` | `submodule` | `{ }` | Structured configuration settings for Dynacat. These values are serialized to YAML and provided to the container as dynacat.yml. <https://dynacat.artur.zone/#configuration> |
 | `settings.pages` | `listOf submodule` | `{ }` | Pages configuration for Dynacat. |
 | `settingsFile` | `path` | `<derivation dynacat.yml>` | Generated configuration YAML file for Dynacat. |
-| `socketHost` | `str` | `"tcp://docker-socket-proxy:2375" *(read-only)*` | Computed socket host for environment variables |
 | `systemPage` | `submodule` | `{ }` | Structured configuration for the Nix-managed system page. |
 | `systemPage.columns` | `listOf submodule` | `None` | The columns to display on the system page. |
 | `systemPage.name` | `str` | `"ci"` | The name of the system page. |
 | `systemPageFile` | `path` | `<derivation ci.yml>` | Generated YAML file for the Nix-managed system page. |
 | `systemPageName` | `str` | `"ci"` | Name/tab title and filename for this system's Nix-managed container page. |
-| `useSocketProxy` | `bool` | `config.hmStacks.docker-socket-proxy.enable` | Whether to access the Podman socket through the read-only proxy for the dynacat stack. Will be enabled by default if the 'docker-socket-proxy' stack is enabled. |
 | `userCss` | `strs concatenated with "\n"` | `""` | Custom CSS to apply to Dynacat. |
 
 ## OIDC SSO Integration

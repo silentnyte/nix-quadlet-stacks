@@ -100,6 +100,12 @@ in {
           subdomain = mkDefault "${stack}.${systemInfo.subdomain}";
         };
 
+      socket-proxy-ext.permissions = {
+        GET = [
+          config.hmStacks.socket-proxy.sections.containers
+        ];
+      };
+
       stack-files = [
         "${cfg.settingsFile}:${configDir}/config.yaml"
       ];

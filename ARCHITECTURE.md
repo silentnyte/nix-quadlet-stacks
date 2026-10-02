@@ -62,7 +62,7 @@ All stacks define common service metadata under `meta.*`. These options cascade 
 | `meta.healthConditions` | `gatus-ext.nix` | Overrides default Gatus health evaluation conditions (e.g. `[ "[STATUS] == 200" "[BODY] == OK" ]`). |
 | `meta.metricsPort = "9090"` | `stack-defaults.nix`<br>`alloy-ext.nix` | Auto-enables metrics scraping: injects `alloy.metrics-target = "<internalHost>:9090"` and `alloy.metrics-path = meta.metricsPath` (default `/metrics`). |
 | `meta.logging = true` | `stack-defaults.nix`<br>`alloy-ext.nix` | Sets `alloy-ext.loggingEnable = true`, enabling centralized Alloy/Loki journald log collection for the container. |
-| `meta.socketProxy = true` | `stack-defaults.nix`<br>`socket-proxy-ext.nix` | Auto-enables `socket-proxy-ext.enable = true`. Injects `docker-socket-proxy` network or mounts host Docker/Podman socket directly. |
+| `meta.socketProxy = true` | `stack-defaults.nix`<br>`socket-proxy-ext.nix` | Auto-enables `socket-proxy-ext.enable = true`. Injects `socket-proxy` network or mounts host Docker/Podman socket directly. |
 
 ---
 
@@ -75,7 +75,7 @@ All stacks define common service metadata under `meta.*`. These options cascade 
 | `dynacat-ext.nix` | Auto: `meta.group`, `meta.displayName`, `meta.icon`, `meta.description`, `meta.parent`, `meta.externalUrl` | Groups containers by `category` and generates Dynacat Docker container monitoring widgets for dashboard tracking. |
 | `gatus-ext.nix` | Auto: `meta.healthPath`, `meta.internalUrl`, `meta.healthConditions`, `meta.displayName`, `meta.group` | Generates dynamic HTTP health-check endpoints collected into Gatus `config.yaml` with alerts and response conditions. |
 | `alloy-ext.nix` | Auto: `meta.metricsPort`, `meta.internalHost`, `meta.metricsPath`, `meta.logging` | Injects `alloy.metrics-target` and `alloy.metrics-path` labels for Prometheus scraping; enables journald log forwarding. |
-| `socket-proxy-ext.nix` | Auto: `meta.socketProxy` | When `useProxy` (`docker-socket-proxy.enable`), injects `docker-socket-proxy` network (standalone containers only) and sets `socketHost = "tcp://docker-socket-proxy:2375"`. When direct, mounts `targetLocation` (defaults to `/var/run/docker.sock`). |
+| `socket-proxy-ext.nix` | Auto: `meta.socketProxy` | When `useProxy` (`socket-proxy.enable`), injects `socket-proxy` network (standalone containers only) and sets `socketHost = "tcp://socket-proxy:2375"`. When direct, mounts `targetLocation` (defaults to `/var/run/docker.sock`). |
 | `authelia-ext.nix` | **Explicit opt-in**: `authelia-ext.enable = true` (No `meta` triggers) | Injects `"authelia"` into `traefik-ext.extraMiddleware`, placing the route behind Authelia ForwardAuth SSO. |
 
 ---
@@ -88,7 +88,7 @@ All stacks define common service metadata under `meta.*`. These options cascade 
 | `stack-files = [ "src:dest[:mode]" ]` | `stack-files.nix` | Copies immutable Nix store files to mutable target paths before start via `install -D -m <mode> <src> <dest>`. |
 | `stack-secrets."name" = { source = path; ... }` | `stack-secrets.nix` | **Pattern A (`type = "file"`)**: Native Quadlet `Secret=name` at `/run/secrets/name`.<br>**Pattern B (`type = "env"`)**: Native secret env `Environment=TARGET=secret:name`.<br>Pre-creates secrets in `ExecStartPre`. |
 | `stack-sockets = [ { port = 80; ... } ]` | `stack-sockets.nix` | Creates companion Systemd `.socket` units (e.g. `<unit>-80.socket`). Passes file descriptor to rootless container without host root privileges. |
-| `meta.socketProxy = true` | `socket-proxy-ext.nix` | Injects `containerConfig.networks = [ "docker-socket-proxy" ]` (standalone only) and sets `socketHost = "tcp://docker-socket-proxy:2375"`. When `false`, mounts host socket via `containerConfig.volumes`. |
+| `meta.socketProxy = true` | `socket-proxy-ext.nix` | Injects `containerConfig.networks = [ "socket-proxy" ]` (standalone only) and sets `socketHost = "tcp://socket-proxy:2375"`. When `false`, mounts host socket via `containerConfig.volumes`. |
 
 ---
 

@@ -1,4 +1,4 @@
-# Stack docs: <https://github.com/Tecnativa/docker-socket-proxy>
+# Stack docs: <https://github.com/wollomatic/socket-proxy>
 {
   config,
   lib,
@@ -7,11 +7,11 @@
   ...
 }:
 with lib; let
-  stack = "docker-socket-proxy";
+  stack = "socket-proxy";
   stackMeta = {
-    displayName = "Docker Socket Proxy";
+    displayName = "Socket Proxy";
     group = "Networking";
-    description = "Secures and proxies Docker socket access";
+    description = "Security proxy for the Docker/Podman Socket";
   };
 
   cfg = config.hmStacks.${stack};
@@ -22,22 +22,33 @@ in {
 
     imageVersion = mkOption {
       type = types.str;
-      default = "latest";
+      default = "1.13.1";
       description = "The specific container image tag/version to deploy.";
     };
 
     address = mkOption {
       type = types.str;
       default = "tcp://${stack}:${appCfg.meta.port}";
-      description = "The internal address of the Docker Socket Proxy service.";
+      description = "The internal address of the Socket Proxy service.";
       readOnly = true;
       visible = false;
+    };
+
+    sections = mkOption {
+      type = types.attrsOf types.str;
+      readOnly = true;
+      visible = false;
+      default = import ./sections.nix;
+      description = ''
+        Regex allowlists for Docker API sections, one per section.
+        See <https://github.com/wollomatic/socket-proxy/wiki/Docker-API-regex-pattern-index>
+      '';
     };
   };
 
   config = mkIf cfg.enable {
-    # Create a network for other containers to connect
-    virtualisation.quadlet.networks.docker-socket-proxy = {
+    # Create the bridge network for containers to connect
+    virtualisation.quadlet.networks.${stack} = {
       networkConfig = {
         driver = "bridge";
       };
@@ -49,7 +60,8 @@ in {
         // {
           port = mkDefault "2375";
           icon = mkDefault "haproxy";
-          healthConditions = mkDefault ["[CONNECTED] == true"];
+          healthPath = mkDefault "/_ping";
+          healthConditions = mkDefault ["[STATUS] == 200"];
         };
 
       unitConfig = {
@@ -62,10 +74,11 @@ in {
       };
 
       containerConfig = {
-        image = "ghcr.io/tecnativa/docker-socket-proxy:${cfg.imageVersion}";
+        image = "ghcr.io/wollomatic/socket-proxy:${cfg.imageVersion}";
 
-        # Connect to the socket-proxy network
-        networks = ["docker-socket-proxy"];
+        user = "0:0";
+
+        networks = [stack];
 
         volumes = [
           "${pkgs.tzdata}/share/zoneinfo:/usr/share/zoneinfo:ro"
@@ -73,28 +86,17 @@ in {
         ];
 
         environments = {
-          LOG_LEVEL = "notice";
-          # <https://github.com/Tecnativa/docker-socket-proxy?tab=readme-ov-file#grant-or-revoke-access-to-certain-api-sections>
-          # Enabled by default EVENTS, PING, VERSION
-          # Disabled by default AUTH, SECRETS, POST
-          CONFIGS = "1";
-          CONTAINERS = "1";
-          IMAGES = "1";
-          INFO = "1";
-          NETWORKS = "1";
-          SERVICES = "1";
-          TASKS = "1";
+          SP_PROXYCONTAINERNAME = stack;
+          SP_LISTENIP = "0.0.0.0";
+          SP_PROXYPORT = appCfg.meta.port;
+          SP_WATCHDOGINTERVAL = "300";
+          SP_STOPONWATCHDOG = "true";
         };
       };
 
       traefik-ext.enable = false;
 
       homepage-ext.hideVisitURL = true;
-
-      gatus-ext = {
-        enable = true;
-        baseUrl = cfg.address;
-      };
     };
   };
 }

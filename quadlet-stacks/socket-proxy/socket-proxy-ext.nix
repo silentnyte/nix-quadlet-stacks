@@ -5,13 +5,13 @@
 #         - meta.socketProxy -> triggers socket-proxy-ext.enable
 # Output: Configures secure Docker/Podman socket access for the container:
 #         - When useProxy = true:
-#           - Injects `containerConfig.networks = [ "docker-socket-proxy" ]` (standalone only)
-#           - Exposes read-only `socketHost = "tcp://docker-socket-proxy:2375"`
+#           - Injects `containerConfig.networks = [ "socket-proxy" ]` (standalone only)
+#           - Generates `socket-proxy.allow.<method>` labels for Wollomatic socket proxy
+#           - Exposes read-only `socketHost = "tcp://socket-proxy:2375"`
 #         - When useProxy = false:
 #           - Injects host socket mount into `containerConfig.volumes`:
 #             "${config.hmStacks.common.socketLocation}:${targetLocation}:ro"
 #           - Exposes read-only `socketHost = "unix://${targetLocation}"`
-# See ARCHITECTURE.md for complete mapping and mechanics.
 # ==============================================================================
 {
   config,
@@ -20,11 +20,40 @@
 }:
 with lib; let
   outerConfig = config;
-  socketProxyCfg = outerConfig.hmStacks.docker-socket-proxy or {};
+  socketProxyCfg = outerConfig.hmStacks.socket-proxy or {};
+  sections = outerConfig.hmStacks.socket-proxy.sections or (import ./sections.nix);
+
+  httpMethods = ["GET" "HEAD" "POST" "PUT" "DELETE"];
+
+  # First pattern per method is unnumbered, the rest are numbered with a dot (.1, .2, ...)
+  mkMethodLabels = method: patterns:
+    assert elem method httpMethods || throw "socket-proxy-ext.permissions: unknown HTTP method '${method}', expected one of ${concatStringsSep ", " httpMethods}";
+      imap1 (
+        idx: pattern: {
+          name = "socket-proxy.allow.${toLower method}${optionalString (idx > 1) ".${toString (idx - 1)}"}";
+          value = pattern;
+        }
+      )
+      patterns;
+
+  mkLabels = permissions:
+    listToAttrs (
+      concatLists (mapAttrsToList mkMethodLabels permissions)
+    );
 
   socketProxyContainerOptions = {config, ...}: let
     cfg = config.socket-proxy-ext;
     isNotPod = config.containerConfig.pod or null == null || config.containerConfig.pod == "";
+
+    basePermissions = {
+      GET = [sections.version sections.ping];
+      HEAD = [sections.ping];
+    };
+
+    mergedPermissions = zipAttrsWith (_name: values: unique (concatLists values)) [
+      basePermissions
+      cfg.permissions
+    ];
   in {
     options.socket-proxy-ext = {
       enable = mkOption {
@@ -40,8 +69,8 @@ with lib; let
         type = types.bool;
         default = socketProxyCfg.enable or false;
         description = ''
-          Whether to route socket requests through the docker-socket-proxy container.
-          Defaults to true when the docker-socket-proxy stack is enabled.
+          Whether to route socket requests through the socket-proxy container.
+          Defaults to true when the socket-proxy stack is enabled.
         '';
       };
 
@@ -58,10 +87,24 @@ with lib; let
         readOnly = true;
         default =
           if cfg.useProxy
-          then "tcp://docker-socket-proxy:2375"
+          then "tcp://socket-proxy:${toString (socketProxyCfg.port or 2375)}"
           else "unix://${cfg.targetLocation}";
         description = ''
           Computed socket host URL/path for environment variables and config files.
+        '';
+      };
+
+      permissions = mkOption {
+        type = types.attrsOf (types.listOf types.str);
+        default = {};
+        description = ''
+          Regex allowlists for socket-proxy access, one list per HTTP method.
+          Generates labels for wollomatic/socket-proxy, e.g. `socket-proxy.allow.get`.
+        '';
+        example = literalExpression ''
+          {
+            GET = [ config.hmStacks.socket-proxy.sections.containers ];
+          }
         '';
       };
     };
@@ -72,9 +115,18 @@ with lib; let
         "${outerConfig.hmStacks.common.socketLocation}:${cfg.targetLocation}:ro"
       ];
 
-      # Add to socket-proxy network when using proxy (standalone only)
+      # Add to socket-proxy network and generate labels when using proxy (standalone only)
       containerConfig.networks = mkIf (cfg.useProxy && isNotPod) [
-        "docker-socket-proxy"
+        "socket-proxy"
+      ];
+
+      containerConfig.labels = mkIf cfg.useProxy (mkLabels mergedPermissions);
+
+      unitConfig.Wants = mkIf cfg.useProxy [
+        "socket-proxy.service"
+      ];
+      unitConfig.After = mkIf cfg.useProxy [
+        "socket-proxy.service"
       ];
     };
   };
@@ -88,7 +140,7 @@ in {
         name: container:
           optional (container.socket-proxy-ext.enable && container.socket-proxy-ext.useProxy && !(socketProxyCfg.enable or false)) {
             assertion = false;
-            message = "Container '${name}' has socket-proxy-ext.useProxy enabled, but the 'docker-socket-proxy' stack is not enabled.";
+            message = "Container '${name}' has socket-proxy-ext.useProxy enabled, but the 'socket-proxy' stack is not enabled.";
           }
       )
       outerConfig.virtualisation.quadlet.containers);

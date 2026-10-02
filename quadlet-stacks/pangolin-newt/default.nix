@@ -70,6 +70,12 @@ in {
           healthConditions = mkDefault ["[CONNECTED] == true"];
         };
 
+      socket-proxy-ext.permissions = {
+        GET = [
+          config.hmStacks.socket-proxy.sections.containers
+        ];
+      };
+
       stack-secrets = {
         "pangolin_endpoint" = {
           source = cfg.pangolinEndpoint;

@@ -72,12 +72,18 @@ in {
         "${cfg.settingsFile}:${configDir}/config.yaml"
       ];
 
+      socket-proxy-ext.permissions = {
+        GET = [
+          config.hmStacks.socket-proxy.sections.containers
+        ];
+      };
+
       unitConfig = {
         Wants =
-          (optional config.hmStacks.docker-socket-proxy.enable "docker-socket-proxy.service")
+          (optional config.hmStacks.socket-proxy.enable "socket-proxy.service")
           ++ ["openobserve.service"];
         After =
-          (optional config.hmStacks.docker-socket-proxy.enable "docker-socket-proxy.service")
+          (optional config.hmStacks.socket-proxy.enable "socket-proxy.service")
           ++ ["openobserve.service"];
       };
 

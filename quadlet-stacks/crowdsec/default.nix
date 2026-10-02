@@ -342,11 +342,19 @@ in {
           );
         };
 
+      socket-proxy-ext.permissions = {
+        GET = [
+          config.hmStacks.socket-proxy.sections.containers
+          config.hmStacks.socket-proxy.sections.info
+          config.hmStacks.socket-proxy.sections.events
+        ];
+      };
+
       unitConfig = {
         Wants =
-          optional config.hmStacks.docker-socket-proxy.enable "docker-socket-proxy.service";
+          optional config.hmStacks.socket-proxy.enable "socket-proxy.service";
         After =
-          optional config.hmStacks.docker-socket-proxy.enable "docker-socket-proxy.service";
+          optional config.hmStacks.socket-proxy.enable "socket-proxy.service";
       };
 
       stack-secrets =

@@ -9,7 +9,7 @@
 #         - meta.parent       -> dynacat-ext.parent
 #         - meta.externalUrl  -> dynacat-ext.url (when meta.port != "")
 # Output: Collects container metrics and status into Dynacat dashboard widgets
-#         grouped by category, connecting via docker-socket-proxy or local socket.
+#         grouped by category, connecting via socket-proxy or local socket.
 # See ARCHITECTURE.md for complete mapping and mechanics.
 # ==============================================================================
 {
@@ -59,7 +59,7 @@ with lib; let
       sock-path =
         if systemConfig.virtualisation.quadlet.containers ? dynacat
         then systemConfig.virtualisation.quadlet.containers.dynacat.socket-proxy-ext.socketHost
-        else systemConfig.hmStacks.docker-socket-proxy.address;
+        else systemConfig.hmStacks.socket-proxy.address;
       containers = containerAttrs;
       running-only = false;
       hide-by-default = false;
