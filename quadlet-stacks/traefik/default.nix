@@ -59,6 +59,20 @@ in {
       example = "example.com";
     };
 
+    provider = mkOption {
+      type = types.enum [
+        "docker"
+        "file"
+      ];
+      default = "file";
+      description = ''
+        How services are registered in Traefik.
+        "file" (recommended): routes and services are generated directly into the dynamic config file.
+          This disables the Docker provider and Podman socket exposure.
+        "docker": routes are created via container labels (Docker provider via socket-proxy).
+      '';
+    };
+
     settingsTraefikFile = mkOption {
       inherit (yaml) type;
       apply = yaml.generate "traefik.yml";
@@ -95,7 +109,16 @@ in {
         Override with a raw file path to bypass Nix-based generation and validation.
         <https://doc.traefik.io/traefik/reference/routing-configuration/other-providers/file/>
       '';
-      default = yaml.generate "dynamic.yml" (lib.recursiveUpdate cfg.dynamicConfig cfg.extraDynamicConfig);
+      default = yaml.generate "dynamic.yml" (
+        lib.recursiveUpdate
+        cfg.dynamicConfig
+        (lib.recursiveUpdate (
+            if cfg.provider == "file"
+            then cfg.dynamicConfigExport
+            else {}
+          )
+          cfg.extraDynamicConfig)
+      );
     };
 
     grafanaDashboards = mkOption {
@@ -154,7 +177,7 @@ in {
         (import ./settings-traefik.nix lib cfg)
 
         # TODO(traefik): review socket activation and assigning a fixed docker ip https://github.com/eriksjolund/podman-traefik-socket-activation
-        (mkIf appCfg.socket-proxy-ext.enable {
+        (mkIf (cfg.provider == "docker" && appCfg.socket-proxy-ext.enable) {
           providers.docker.endpoint = appCfg.socket-proxy-ext.socketHost;
         })
 
@@ -168,7 +191,7 @@ in {
 
       # Set the dynamic configuration with a default
       dynamicConfig = mkDefault (import ./settings-dynamic.nix {
-        inherit lib cfg;
+        inherit lib cfg stack subdomain;
         inherit (config) hmStacks;
       });
     };
@@ -191,7 +214,7 @@ in {
         // {
           ip = mkIf (!(config.hmStacks.pangolin.enable or false)) (mkDefault "${cfg.network.subnet}.11");
           port = mkDefault "8082";
-          socketProxy = mkDefault true;
+          socketProxy = mkDefault (cfg.provider == "docker");
           subdomain = mkDefault "${stack}.${systemInfo.subdomain}";
           metricsPort = mkDefault "9100";
           healthPath = mkDefault "/api/overview";
@@ -239,25 +262,6 @@ in {
 
         environments = {
           CF_DNS_API_TOKEN_FILE = "/run/secrets/cf_dns_api_token";
-        };
-
-        labels = {
-          "traefik.enable" = "true";
-
-          # External dashboard (with private middleware for security)
-          "traefik.http.routers.dashboard.rule" = "Host(`${stack}.${subdomain}`)";
-          "traefik.http.routers.dashboard.service" = "api@internal";
-          "traefik.http.routers.dashboard.entrypoints" = "websecure";
-          "traefik.http.routers.dashboard.middlewares" = "private-chain@file";
-          "traefik.http.routers.dashboard.tls" = "true";
-          "traefik.http.routers.dashboard.tls.certresolver" = "letsencrypt";
-          "traefik.http.routers.dashboard.tls.domains[0].main" = "${cfg.domain}";
-          "traefik.http.routers.dashboard.tls.domains[0].sans" = "*.${cfg.domain}, *.${subdomain}";
-
-          # Internal dashboard (no middleware, for container-to-container access)
-          "traefik.http.routers.dashboard-internal.rule" = "Host(`${stack}`)";
-          "traefik.http.routers.dashboard-internal.service" = "api@internal";
-          "traefik.http.routers.dashboard-internal.entrypoints" = "api-internal";
         };
       };
 

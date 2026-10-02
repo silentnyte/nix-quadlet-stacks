@@ -48,6 +48,7 @@ hmStacks.traefik = {
     name = "traefik-proxy";
     subnet = "10.42.1";
   };
+  provider = "file";
   remoteExport = {
     enable = false;
   };
@@ -60,7 +61,6 @@ hmStacks.traefik = {
   settingsTraefikFile = {
       # settings
     };
-  useSocketProxy = true;
 };
 ```
 
@@ -86,10 +86,9 @@ The following options are specific to this stack (in addition to the common opti
 | `internalAllowedRanges` | `listOf str` | `[ "172.16.0.0/12" "192.168.0.0/16" ]` | List of IP ranges allowed by the internal whitelist middleware (private-chain). |
 | `network.name` | `str` | `"traefik-proxy"` | Network name for Podman bridge network. Will be used by the Traefik proxy |
 | `network.subnet` | `str` | `"10.42.1"` | First 3 octets of the subnet for the podman traefik proxy network (e.g. '10.42.1'). |
+| `provider` | `one of "docker", "file"` | `"file"` | How services are registered in Traefik. "file" (recommended): routes and services are generated directly into the dynamic config file. This disables the Docker provider and Podman socket exposure. "docker": routes are created via container labels (Docker provider via socket-proxy). |
 | `remoteExport.enable` | `bool` | `false` | Whether to enable Export Traefik static configurations even if Traefik is not running locally.. |
 | `settingsDynamicFile` | `path` | `<derivation dynamic.yml>` | Generated dynamic configuration YAML file mounted into Traefik. Defaults to a file generated from `dynamicConfig`. Override with a raw file path to bypass Nix-based generation and validation. <https://doc.traefik.io/traefik/reference/routing-configuration/other-providers/file/> |
 | `settingsEdgeIngressFile` | `path` | `<derivation 10-edge-ingress.yml>` | Generated dynamic configuration YAML file for edge ingress routes. |
 | `settingsTraefikFile` | `YAML 1.1 value` | `None` | Structured configuration settings for Traefik. These values are serialized to YAML and provided to the container. <https://doc.traefik.io/traefik/reference/static-configuration/cli/> |
-| `socketHost` | `str` | `"tcp://docker-socket-proxy:2375" *(read-only)*` | Computed socket host for environment variables |
-| `useSocketProxy` | `bool` | `config.hmStacks.docker-socket-proxy.enable` | Whether to access the Podman socket through the read-only proxy for the traefik stack. Will be enabled by default if the 'docker-socket-proxy' stack is enabled. |
 

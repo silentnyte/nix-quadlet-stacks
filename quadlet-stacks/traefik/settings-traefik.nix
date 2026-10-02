@@ -56,17 +56,20 @@ in {
     # insecure = true; # Enables API on port 8080 for internal network access
   };
 
-  providers = {
-    docker = {
-      exposedByDefault = false;
-      network = cfg.network.name;
-      defaultRule = "Host(`{{ coalesce (index .Labels \"com.docker.compose.service\") (normalize .Name) }}.${cfg.domain}`)";
+  providers =
+    {
+      file = {
+        directory = "/etc/traefik/conf.d";
+        watch = true;
+      };
+    }
+    // lib.optionalAttrs (cfg.provider == "docker") {
+      docker = {
+        exposedByDefault = false;
+        network = cfg.network.name;
+        defaultRule = "Host(`{{ coalesce (index .Labels \"com.docker.compose.service\") (normalize .Name) }}.${cfg.domain}`)";
+      };
     };
-    file = {
-      directory = "/etc/traefik/conf.d";
-      watch = true;
-    };
-  };
 
   certificatesResolvers = {
     letsencrypt = {

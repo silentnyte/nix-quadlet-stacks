@@ -1,6 +1,8 @@
 {
   lib,
   cfg,
+  stack,
+  subdomain ? null,
   ...
 }: {
   tls = {
@@ -20,6 +22,28 @@
   };
 
   http = {
+    routers = lib.optionalAttrs (subdomain != null) {
+      dashboard = {
+        rule = "Host(`${stack}.${subdomain}`)";
+        service = "api@internal";
+        entryPoints = ["websecure"];
+        middlewares = ["private-chain"];
+        tls = {
+          certResolver = "letsencrypt";
+          domains = [
+            {
+              main = cfg.domain;
+              sans = ["*.${cfg.domain}" "*.${subdomain}"];
+            }
+          ];
+        };
+      };
+      dashboard-internal = {
+        rule = "Host(`${stack}`) || PathPrefix(`/api`) || PathPrefix(`/dashboard`)";
+        service = "api@internal";
+        entryPoints = ["api-internal"];
+      };
+    };
     middlewares = {
       public-chain.chain.middlewares = lib.mkMerge [
         (lib.mkOrder 20 ["public-ratelimit"])
