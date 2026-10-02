@@ -124,7 +124,7 @@ in {
         type = types.attrsOf (
           types.submodule (
             {name, ...}: {
-              freeformType = customAttrsType;
+              freeformType = types.attrsOf customAttrsType;
               options = {
                 id = mkOption {
                   type = types.str;
@@ -187,7 +187,7 @@ in {
         type = types.attrsOf (
           types.submodule (
             {name, ...}: {
-              freeformType = customAttrsType;
+              freeformType = types.attrsOf customAttrsType;
               options = {
                 name = mkOption {
                   type = types.str;
