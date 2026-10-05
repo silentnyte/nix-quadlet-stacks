@@ -42,9 +42,11 @@ in {
       containerConfig = {
         image = "docker.n8n.io/n8nio/n8n:${cfg.imageVersion}";
 
+        userns = "keep-id";
+        user = "1000:100";
+
         volumes = [
-          # Chown host volume automatically (:U), since n8n runs as node (UID/GID 1000)
-          "${dataDir}:/home/node/.n8n:rw,U"
+          "${dataDir}:/home/node/.n8n:rw"
         ];
 
         environments = {

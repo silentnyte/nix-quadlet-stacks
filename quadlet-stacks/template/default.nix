@@ -144,8 +144,11 @@ in {
       containerConfig = {
         image = "docker.io/<org>/<image>:${cfg.imageVersion}";
 
-        # User namespace — use when mapping volumes owned by your user
-        # userns = "keep-id:uid=1000,gid=100";
+        # Container Permissions (see .agents/rules/container-permissions.md):
+        # - Default rootless (no userns): for images running as root internally (Traefik, Gatus) or S6/LSIO
+        # - Keep-id non-root: if image enforces a non-root user (Grafana, Prometheus, n8n), set BOTH:
+        # userns = "keep-id";
+        # user = "1000:100";
 
         volumes = [
           "${dataDir}:/data:rw"

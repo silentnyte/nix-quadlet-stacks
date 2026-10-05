@@ -395,8 +395,8 @@ in {
             COLLECTIONS = builtins.concatStringsSep " " cfg.acquis.collections;
             LOCAL_API_URL = mkDefault "http://0.0.0.0:8080/"; # Will be correctly overridden by remote-agent module if enabled
             # CAPI_WHITELISTS_PATH = ; # TODO(crowdsec): add whitelist for remote agents
-            UID = toString hmUser.uid;
-            GID = toString hmUser.gid;
+            # UID = toString hmUser.uid;
+            # GID = toString hmUser.gid;
           }
           // optionalAttrs (cfg.traefikBouncer.enable && !cfg.remoteAgent.enable) {
             BOUNCER_KEY_TRAEFIK_FILE = "/run/secrets/bouncer_key_traefik";

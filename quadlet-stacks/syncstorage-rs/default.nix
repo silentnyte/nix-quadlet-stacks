@@ -206,7 +206,7 @@ in {
             pod = "${stack}.pod";
 
             volumes = [
-              "${dataDir}/db:/var/lib/postgresql:rw"
+              "${dataDir}/db:/var/lib/postgresql:rw,U"
             ];
 
             environments =

@@ -138,7 +138,7 @@ in {
           containerConfig = {
             image = "ghcr.io/immich-app/immich-server:${cfg.imageVersion}";
             pod = "${stack}.pod";
-            # user = "1000:100";
+            user = "1000:100";
 
             volumes = [
               "${mediaDir}/upload:/usr/src/app/upload:rw"
@@ -170,7 +170,7 @@ in {
             pod = "${stack}.pod";
             exec = "valkey-server --bind 127.0.0.1";
             volumes = [
-              "${dataDir}/redis:/data:rw"
+              "${dataDir}/redis:/data:rw,U"
             ];
           };
         };
@@ -187,7 +187,7 @@ in {
             pod = "${stack}.pod";
 
             volumes = [
-              "${dataDir}/db:/var/lib/postgresql:rw"
+              "${dataDir}/db:/var/lib/postgresql:rw,U"
             ];
 
             environments = {

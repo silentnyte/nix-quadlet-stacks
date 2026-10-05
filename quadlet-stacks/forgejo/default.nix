@@ -169,7 +169,7 @@ in {
             image = "codeberg.org/forgejo/forgejo:${cfg.imageVersion}";
 
             pod = mkIf (cfg.dbType == "postgres") "${stack}.pod";
-            # userns = mkIf (cfg.dbType == "sqlite") "keep-id";
+            userns = mkIf (cfg.dbType == "sqlite") "keep-id";
             user = "1000:100";
 
             volumes = [
@@ -246,7 +246,7 @@ in {
             pod = "${stack}.pod";
 
             volumes = [
-              "${dataDir}/db:/var/lib/postgresql:rw"
+              "${dataDir}/db:/var/lib/postgresql:rw,U"
             ];
 
             environments = {

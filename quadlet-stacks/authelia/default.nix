@@ -212,7 +212,7 @@ in {
           containerConfig = {
             image = "ghcr.io/authelia/authelia:${cfg.imageVersion}";
             pod = "${stack}.pod";
-            # user = "1000:100";
+            user = "1000:100";
 
             volumes = [
               "${configDir}:/config:rw"
