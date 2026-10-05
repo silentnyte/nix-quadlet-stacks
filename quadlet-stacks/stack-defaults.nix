@@ -126,7 +126,7 @@ with lib; let
       # Runs on the pod's -pod.service so all member containers benefit.
       (mkIf (hostVolumeDirs != []) {
         serviceConfig.ExecStartPre = mkBefore [
-          "${pkgs.coreutils}/bin/mkdir -p ${escapeShellArgs hostVolumeDirs}"
+          "${pkgs.coreutils}/bin/mkdir -p -m 0755 ${escapeShellArgs hostVolumeDirs}"
         ];
       })
 
@@ -441,7 +441,7 @@ with lib; let
       # Uses mkBefore so any stack-level ExecStartPre entries run after the mkdir.
       (mkIf (hostVolumeDirs != []) {
         serviceConfig.ExecStartPre = mkBefore [
-          "${pkgs.coreutils}/bin/mkdir -p ${escapeShellArgs hostVolumeDirs}"
+          "${pkgs.coreutils}/bin/mkdir -p -m 0755 ${escapeShellArgs hostVolumeDirs}"
         ];
       })
 
