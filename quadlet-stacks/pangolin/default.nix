@@ -347,7 +347,7 @@ in {
             ];
 
             volumes = [
-              "${configDir}:/var/config:rw"
+              "${dataDir}/gerbil:/var/config:rw,U"
             ];
 
             exec = "--reachableAt=http://${stackGerbil}:3004 --generateAndSaveKeyTo=/var/config/key --remoteConfig=http://${stackMain}:3001/api/v1/gerbil/get-config --reportBandwidthTo=http://${stackMain}:3001/api/v1/gerbil/receive-bandwidth";
@@ -384,7 +384,7 @@ in {
         # access to the wg0 WireGuard interface.
         traefik.containerConfig = {
           pod = "${stack}.pod";
-          user = "0:0";
+          # user = "0:0";
           # environments = {
           #   LISTEN_FDS = "2";
           #   LISTEN_FDNAMES = "web:websecure";
