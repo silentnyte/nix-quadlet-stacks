@@ -181,7 +181,7 @@ in {
 
     test = {
       dbPassword = dummySecretFile;
-      secretEnv = "EDCBA";
+      secretEnv = "${pkgs.writeText "dummy-secret-env" "EDCBA"}";
     };
 
     traefik = {

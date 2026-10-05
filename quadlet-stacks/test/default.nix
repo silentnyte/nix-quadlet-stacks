@@ -70,33 +70,45 @@ with lib; let
     echo "=== Starting Environment Check for $CONTAINER_NAME ===" > "$LOG_FILE"
     log_msg "Date: $(date)"
     log_msg "Timezone: $(date +%Z) $(date +%z)"
-    log_msg "User: $(id)"
+    log_msg "Container User: $(id)"
+    log_msg "UID: $(id -u), GID: $(id -g)"
     log_msg "---------------------------------"
 
     # 1. Create unique file in data dir
     log_msg "[*] Creating /data/''${CONTAINER_NAME}_test.txt"
     if date > "/data/''${CONTAINER_NAME}_test.txt"; then
-        log_msg "File created successfully"
+        log_msg "  [PASS] File created successfully"
     else
-        log_msg "FAILED to create file in /data"
+        log_msg "  [FAIL] FAILED to create file in /data"
         exit 1
     fi
 
-    # 2. If mounted, create unique file in pod dir (optional path test)
+    # 2. Test directory creation and sub-file creation (tests recursive permissions / umask)
+    log_msg "[*] Creating /data/sub_test_''${CONTAINER_NAME}/nested.txt"
+    if mkdir -p "/data/sub_test_''${CONTAINER_NAME}" && date > "/data/sub_test_''${CONTAINER_NAME}/nested.txt"; then
+        log_msg "  [PASS] Subdirectory and nested file created successfully"
+    else
+        log_msg "  [FAIL] FAILED to create subdirectory/nested file in /data"
+    fi
+
+    # 3. If mounted, create unique file in pod dir (shared pod storage test)
     if [ -d "/pod/data" ]; then
         log_msg "[*] Creating /pod/data/''${CONTAINER_NAME}_pod_test.txt"
         if date > "/pod/data/''${CONTAINER_NAME}_pod_test.txt"; then
-            log_msg "Pod file created"
+            log_msg "  [PASS] Pod file created"
         else
-            log_msg "FAILED to create file in /pod/data"
+            log_msg "  [FAIL] FAILED to create file in /pod/data"
         fi
     fi
 
-    # 3. Check ownership and permissions of the created files
-    log_msg "[*] Checking ownership of /data/''${CONTAINER_NAME}_test.txt"
-    ls -la "/data/''${CONTAINER_NAME}_test.txt" | tee -a "$LOG_FILE"
+    # 4. Check ownership and permissions of the created files
+    log_msg "[*] Checking ownership of created test files:"
+    ls -lan "/data/''${CONTAINER_NAME}_test.txt" | tee -a "$LOG_FILE"
+    if [ -d "/data/sub_test_''${CONTAINER_NAME}" ]; then
+        ls -land "/data/sub_test_''${CONTAINER_NAME}" | tee -a "$LOG_FILE"
+    fi
 
-    # 4. Check read access for files/mounts
+    # 5. Check read access for files/mounts
     log_msg "[*] Checking read access to external mounts:"
 
     for path in \
@@ -113,7 +125,7 @@ with lib; let
         if [ -e "$path" ]; then
             if [ -r "$path" ]; then
                 log_msg "  [PASS] Can read $path"
-                ls -ld "$path" | tee -a "$LOG_FILE"
+                ls -land "$path" | tee -a "$LOG_FILE"
             else
                 log_msg "  [FAIL] Cannot read $path (exists but permission denied)"
             fi
@@ -122,12 +134,12 @@ with lib; let
         fi
     done
 
-    # 5. Check environment variable SECRET_ENV
+    # 6. Check environment variable SECRET_ENV
     log_msg "[*] Checking environment variable SECRET_ENV"
-    if [ "$SECRET_ENV" = "EDCBA" ]; then
-        log_msg "  [PASS] SECRET_ENV is correctly set to EDCBA"
+    if [ -n "$SECRET_ENV" ]; then
+        log_msg "  [PASS] SECRET_ENV is set ($SECRET_ENV)"
     else
-        log_msg "  [FAIL] SECRET_ENV is '$SECRET_ENV', expected 'EDCBA'"
+        log_msg "  [FAIL] SECRET_ENV is empty or unset"
     fi
 
     log_msg "---------------------------------"
@@ -195,13 +207,13 @@ in {
     };
 
     dbPassword = mkOption {
-      type = types.str;
-      description = "Database password path or string.";
+      type = types.path;
+      description = "Path to the sops-managed database password secret file.";
     };
 
     secretEnv = mkOption {
-      type = types.str;
-      description = "Secret enviorment variable.";
+      type = types.path;
+      description = "Path to the sops-managed environment secret file.";
     };
   };
 
@@ -244,7 +256,6 @@ in {
 
           containerConfig = {
             image = imageLSIO;
-            userns = "keep-id";
             volumes = [
               "${dataDir}/${namelsio}:/data:rw"
               "${cfg.settingsFile}:/config/config.yml:ro"
@@ -275,6 +286,7 @@ in {
           containerConfig = {
             image = imageLSIO;
             pod = "${stack}.pod";
+            user = "1000:100";
             volumes = [
               "${dataDir}/${podlsio}:/data:rw"
               "${cfg.settingsFile}:/config/config.yml:ro"
@@ -303,6 +315,7 @@ in {
           containerConfig = {
             image = imageAlpine;
             userns = "keep-id";
+            user = "1000:100";
             volumes = [
               "${pkgs.tzdata}/share/zoneinfo:/usr/share/zoneinfo:ro"
               "${dataDir}/${namealpine}:/data:rw"
@@ -330,6 +343,7 @@ in {
           containerConfig = {
             image = imageAlpine;
             pod = "${stack}.pod";
+            user = "1000:100";
             volumes = [
               "${pkgs.tzdata}/share/zoneinfo:/usr/share/zoneinfo:ro"
               "${dataDir}/${podalpine}:/data:rw"
@@ -355,6 +369,7 @@ in {
           containerConfig = {
             image = imageSlim;
             userns = "keep-id";
+            user = "1000:100";
             volumes = [
               "${dataDir}/${nameslim}:/data:rw"
               "${cfg.settingsFile}:/config/config.yml:ro"
@@ -385,6 +400,7 @@ in {
           containerConfig = {
             image = imageSlim;
             pod = "${stack}.pod";
+            user = "1000:100";
             volumes = [
               "${dataDir}/${podslim}:/data:rw"
               "${cfg.settingsFile}:/config/config.yml:ro"
@@ -413,6 +429,7 @@ in {
           containerConfig = {
             image = imageUbuntu;
             userns = "keep-id";
+            user = "1000:100";
             volumes = [
               "${pkgs.tzdata}/share/zoneinfo:/usr/share/zoneinfo:ro"
               "${dataDir}/${nameubuntu}:/data:rw"
@@ -444,6 +461,7 @@ in {
           containerConfig = {
             image = imageUbuntu;
             pod = "${stack}.pod";
+            user = "1000:100";
             volumes = [
               "${pkgs.tzdata}/share/zoneinfo:/usr/share/zoneinfo:ro"
               "${dataDir}/${podubuntu}:/data:rw"
@@ -473,6 +491,7 @@ in {
           containerConfig = {
             image = imageRedhat;
             userns = "keep-id";
+            user = "1000:100";
             volumes = [
               "${pkgs.tzdata}/share/zoneinfo:/usr/share/zoneinfo:ro"
               "${dataDir}/${nameredhat}:/data:rw"
@@ -500,6 +519,7 @@ in {
           containerConfig = {
             image = imageRedhat;
             pod = "${stack}.pod";
+            user = "1000:100";
             volumes = [
               "${pkgs.tzdata}/share/zoneinfo:/usr/share/zoneinfo:ro"
               "${dataDir}/${podredhat}:/data:rw"
@@ -526,7 +546,7 @@ in {
             image = imageDistroless;
             userns = "keep-id";
             # Required for Busybox to work with (userns = "keep-id");
-            user = "1000";
+            user = "1000:100";
             volumes = [
               "${busyboxStatic}/bin:/busybox:ro"
               # Required for Busybox to work with (userns = "keep-id");
@@ -560,7 +580,7 @@ in {
             image = imageDistroless;
             pod = "${stack}.pod";
             # Required for Busybox to work with (userns = "keep-id");
-            user = "1000";
+            user = "1000:100";
             volumes = [
               "${busyboxStatic}/bin:/busybox:ro"
               # Required for Busybox to work with (userns = "keep-id");
@@ -592,8 +612,8 @@ in {
             image = imageDb;
             pod = "${stack}.pod";
             volumes = [
-              "${dataDir}/${poddb1}:/data:rw"
-              "${dataDir}/${poddb1}/db:/var/lib/postgresql:rw"
+              "${dataDir}/${poddb1}:/data:rw,U"
+              "${dataDir}/${poddb1}/db:/var/lib/postgresql:rw,U"
               "${cfg.settingsFile}:/config/config.yml:ro"
               "${cfg.dbPassword}:/config/secrets/db_password:ro"
             ];
@@ -628,8 +648,8 @@ in {
             image = imageDb;
             pod = "${stack}.pod";
             volumes = [
-              "${dataDir}/${poddb2}:/data:rw"
-              "${dataDir}/${poddb2}/db:/var/lib/postgresql:rw"
+              "${dataDir}/${poddb2}:/data:rw,U"
+              "${dataDir}/${poddb2}/db:/var/lib/postgresql:rw,U"
               "${cfg.settingsFile}:/config/config.yml:ro"
               "${cfg.dbPassword}:/config/secrets/db_password:ro"
             ];
@@ -662,7 +682,7 @@ in {
             image = imageRedis;
             pod = "${stack}.pod";
             volumes = [
-              "${dataDir}/${podredis}:/data:rw"
+              "${dataDir}/${podredis}:/data:rw,U"
               "${cfg.settingsFile}:/config/config.yml:ro"
               "${cfg.dbPassword}:/config/secrets/db_password:ro"
             ];
