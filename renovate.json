@@ -1,0 +1,87 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "prHourlyLimit": 0,
+  "extends": ["config:recommended", "docker:enableMajor"],
+  "timezone": "America/New_York",
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["* 0-3 * * 0"],
+    "automergeType": "pr",
+    "automerge": true
+  },
+  "nix": {
+    "enabled": false
+  },
+  "platformAutomerge": true,
+  "packageRules": [
+    {
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "matchCurrentVersion": "!/^v?0\\./",
+      "automerge": true,
+      "automergeType": "pr"
+    },
+    {
+      "description": "Multi-Container Projects",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": [
+        "/immich-app/",
+        "/paperless-ngx/",
+        "/forgejo/",
+        "/authelia/",
+        "/openobserve/",
+        "/pangolin/"
+      ],
+      "groupName": "{{parentDir}}"
+    },
+    {
+      "description": "Disable Updates for Stateful Database Engines",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": [
+        "/postgres/",
+        "/pgvector/",
+        "/mysql/",
+        "/mariadb/",
+        "/pgvecto-rs/",
+        "/redis/",
+        "/valkey/",
+        "/meilisearch/"
+      ],
+      "enabled": false
+    },
+    {
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["/linuxserver/jellyfin/"],
+      "allowedVersions": "<1000"
+    },
+    {
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["/lldap/lldap/"],
+      "allowedVersions": "/^.+-alpine-rootless$/",
+      "automerge": false
+    },
+    {
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["/dexidp/dex/"],
+      "allowedVersions": "/^v?[0-9.]+-alpine$/"
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/.*\\.nix$/"],
+      "matchStrings": [
+        "#\\s*renovate:\\s*datasource=(?<datasource>[a-z-]+?)\\s+depName=(?<depName>[^\\s]+?)(?:\\s+versioning=(?<versioning>[^\\s]+?))?\\s*\\n\\s*(?:[a-zA-Z0-9_]+\\s*=\\s*mkOption\\s*\\{[^}]*?)?default\\s*=\\s*\"(?<currentValue>[^\"]+?)\";"
+      ]
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/.*\\.nix$/"],
+      "matchStrings": [
+        "(?:# renovate: (?:versioning=(?<versioning>[^\\s]+)\\s+)?(?:extractVersion=(?<extractVersion>[^\\s]+)\\s*)?)?image\\s*=\\s*\"(?<depName>[^:\"]+):(?<currentValue>[^\"\\s]+)\"\\s*;"
+      ],
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "{{#if versioning}}{{{versioning}}}{{else}}docker{{/if}}",
+      "extractVersionTemplate": "{{#if extractVersion}}{{{extractVersion}}}{{/if}}"
+    }
+  ]
+}
