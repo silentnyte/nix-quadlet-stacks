@@ -19,9 +19,10 @@ in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
+    # renovate: datasource=docker depName=ghcr.io/fosrl/newt
     imageVersion = mkOption {
       type = types.str;
-      default = "latest";
+      default = "1.18.1";
       description = "The specific container image tag/version to deploy.";
     };
 

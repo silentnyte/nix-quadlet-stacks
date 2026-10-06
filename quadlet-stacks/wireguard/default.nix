@@ -38,9 +38,10 @@ in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
+    # renovate: datasource=docker depName=docker.io/procustodibus/wireguard
     imageVersion = mkOption {
       type = types.str;
-      default = "latest";
+      default = "v1.0.20260223";
       description = "The specific container image tag/version to deploy.";
     };
 

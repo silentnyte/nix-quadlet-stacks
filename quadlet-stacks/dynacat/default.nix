@@ -29,6 +29,7 @@ in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
+    # renovate: datasource=docker depName=ghcr.io/panonim/dynacat
     imageVersion = mkOption {
       type = types.str;
       default = "3.0.0";

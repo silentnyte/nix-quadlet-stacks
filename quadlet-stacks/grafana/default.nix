@@ -28,9 +28,10 @@ in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
+    # renovate: datasource=docker depName=docker.io/grafana/grafana
     imageVersion = mkOption {
       type = types.str;
-      default = "latest";
+      default = "13.1.0";
       description = "The specific container image tag/version to deploy.";
     };
 

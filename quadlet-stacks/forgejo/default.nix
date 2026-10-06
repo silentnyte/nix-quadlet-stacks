@@ -38,9 +38,10 @@ in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
+    # renovate: datasource=docker depName=codeberg.org/forgejo/forgejo
     imageVersion = mkOption {
       type = types.str;
-      default = "stable";
+      default = "15.0.4-rootless";
       description = "The specific container image tag/version to deploy.";
     };
 

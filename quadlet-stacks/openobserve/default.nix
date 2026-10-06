@@ -24,9 +24,10 @@ in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
+    # renovate: datasource=docker depName=public.ecr.aws/zinclabs/openobserve
     imageVersion = mkOption {
       type = types.str;
-      default = "latest";
+      default = "v0.91.1";
       description = "The specific container image tag/version to deploy.";
     };
 
@@ -258,7 +259,7 @@ in {
             inherit (cfg) organization;
           };
         in {
-          image = "docker.io/alpine:latest";
+          image = "docker.io/library/alpine:${stackCommon.imageVersionAlpine}";
 
           # passthrough log driver avoids the default double-logging where both
           # conmon and the podman parent process forward container stdout to the journal

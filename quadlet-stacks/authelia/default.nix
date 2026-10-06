@@ -28,9 +28,10 @@ in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
+    # renovate: datasource=docker depName=ghcr.io/authelia/authelia
     imageVersion = mkOption {
       type = types.str;
-      default = "latest";
+      default = "4.39.28";
       description = "The specific container image tag/version to deploy.";
     };
 

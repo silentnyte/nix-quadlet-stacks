@@ -24,9 +24,10 @@ in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
+    # renovate: datasource=docker depName=docker.io/grafana/loki
     imageVersion = mkOption {
       type = types.str;
-      default = "latest";
+      default = "3.7.3";
       description = "The specific container image tag/version to deploy.";
     };
 

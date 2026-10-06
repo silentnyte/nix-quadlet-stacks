@@ -61,9 +61,10 @@ in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
+    # renovate: datasource=docker depName=ghcr.io/fosrl/pangolin
     imageVersion = mkOption {
       type = types.str;
-      default = "latest";
+      default = "postgresql-1.24.0";
       description = "The specific container image tag/version to deploy.";
     };
 
@@ -73,9 +74,10 @@ in {
       description = "The specific container image tag/version to deploy for database.";
     };
 
+    # renovate: datasource=docker depName=docker.io/fosrl/gerbil
     imageVersionGerbil = mkOption {
       type = types.str;
-      default = "latest";
+      default = "1.5.2";
       description = "The specific container image tag/version to deploy for gerbil.";
     };
 
@@ -144,10 +146,11 @@ in {
     };
 
     pangolinBadger = {
+      # renovate: datasource=github-releases depName=fosrl/badger
       pluginVersion = mkOption {
         type = types.str;
         default = "v1.2.0";
-        description = "The specific container image tag/version to deploy for bouncer plugin.";
+        description = "The specific Traefik badger plugin version to deploy.";
       };
     };
 

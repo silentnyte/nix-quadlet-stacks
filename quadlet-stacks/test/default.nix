@@ -10,13 +10,13 @@ with lib; let
 
   # Define base image tags
   imageLSIO = "lscr.io/linuxserver/baseimage-alpine:3.20";
-  imageAlpine = "docker.io/library/alpine:latest";
+  imageAlpine = "docker.io/library/alpine:${stackCommon.imageVersionAlpine}";
   imageSlim = "docker.io/library/debian:stable-slim";
-  imageUbuntu = "docker.io/library/ubuntu:latest";
+  imageUbuntu = "docker.io/library/ubuntu:24.04";
   imageRedhat = "registry.access.redhat.com/ubi9/ubi-minimal";
   imageDistroless = "gcr.io/distroless/static-debian12";
-  imageDb = "docker.io/postgres:18-alpine3.23";
-  imageRedis = "docker.io/valkey/valkey:8-alpine3.23";
+  imageDb = "docker.io/postgres:${stackCommon.imageVersionPostgres}";
+  imageRedis = "docker.io/valkey/valkey:${stackCommon.imageVersionRedisValkey}";
 
   # Apply naming format
   namelsio = "${stack}-lsio";

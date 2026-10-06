@@ -24,9 +24,10 @@ in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
+    # renovate: datasource=docker depName=docker.io/prom/prometheus
     imageVersion = mkOption {
       type = types.str;
-      default = "latest";
+      default = "v3.13.1";
       description = "The specific container image tag/version to deploy.";
     };
 

@@ -30,9 +30,10 @@ in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
+    # renovate: datasource=docker depName=ghcr.io/lldap/lldap
     imageVersion = mkOption {
       type = types.str;
-      default = "latest";
+      default = "2026-09-22-alpine-rootless";
       description = "The specific container image tag/version to deploy.";
     };
 

@@ -18,9 +18,10 @@ in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
+    # renovate: datasource=docker depName=quay.io/navidys/prometheus-podman-exporter
     imageVersion = mkOption {
       type = types.str;
-      default = "latest";
+      default = "v1.21.2";
       description = "The specific container image tag/version to deploy.";
     };
 

@@ -23,9 +23,10 @@ in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
+    # renovate: datasource=docker depName=docker.io/fatedier/frps
     imageVersion = mkOption {
       type = types.str;
-      default = "latest";
+      default = "v0.71.0";
       description = "The specific container image tag/version to deploy.";
     };
 

@@ -36,9 +36,10 @@ in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
+    # renovate: datasource=docker depName=ghcr.io/mozilla-services/syncstorage-rs/syncserver-postgres
     imageVersion = mkOption {
       type = types.str;
-      default = "latest";
+      default = "0.23.3";
       description = "The specific container image tag/version to deploy.";
     };
 

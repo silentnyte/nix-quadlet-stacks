@@ -46,15 +46,17 @@ in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
+    # renovate: datasource=docker depName=ghcr.io/immich-app/immich-server
     imageVersion = mkOption {
       type = types.str;
-      default = "latest";
+      default = "v3.2.4";
       description = "The specific container image tag/version to deploy.";
     };
 
+    # renovate: datasource=docker depName=ghcr.io/immich-app/postgres
     imageVersionDb = mkOption {
       type = types.str;
-      default = "latest";
+      default = "18-vectorchord1.1.1-pgvector0.8.5@sha256:e0b09660f2848fc32b5fa4a58936ddf1991efa7d03b9f043ff426a39f480ab47";
       description = "The specific container image tag/version to deploy for database.";
     };
 

@@ -23,9 +23,10 @@ in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
+    # renovate: datasource=docker depName=docker.io/otel/opentelemetry-collector-contrib
     imageVersion = mkOption {
       type = types.str;
-      default = "latest";
+      default = "0.121.0";
       description = "The specific container image tag/version to deploy.";
     };
 

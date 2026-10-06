@@ -51,9 +51,10 @@ in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
+    # renovate: datasource=docker depName=ghcr.io/home-assistant/home-assistant
     imageVersion = mkOption {
       type = types.str;
-      default = "stable";
+      default = "2026.9.4";
       description = "The specific container image tag/version to deploy.";
     };
 

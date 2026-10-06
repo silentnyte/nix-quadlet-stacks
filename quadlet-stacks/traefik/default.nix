@@ -32,9 +32,10 @@ in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
+    # renovate: datasource=docker depName=docker.io/library/traefik
     imageVersion = mkOption {
       type = types.str;
-      default = "latest";
+      default = "v3.7.13";
       description = "The specific container image tag/version to deploy.";
     };
 

@@ -25,9 +25,10 @@ in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
+    # renovate: datasource=docker depName=ghcr.io/0xerr0r/blocky
     imageVersion = mkOption {
       type = types.str;
-      default = "latest";
+      default = "v0.35.0";
       description = "The specific container image tag/version to deploy.";
     };
 

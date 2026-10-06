@@ -56,9 +56,10 @@ in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
+    # renovate: datasource=docker depName=ghcr.io/juanfont/headscale
     imageVersion = mkOption {
       type = types.str;
-      default = "latest";
+      default = "v0.29.3";
       description = "The specific container image tag/version to deploy.";
     };
 

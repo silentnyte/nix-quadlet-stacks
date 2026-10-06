@@ -20,9 +20,10 @@ in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
+    # renovate: datasource=docker depName=docker.n8n.io/n8nio/n8n
     imageVersion = mkOption {
       type = types.str;
-      default = "stable";
+      default = "2.42.3";
       description = "The specific container image tag/version to deploy.";
     };
   };

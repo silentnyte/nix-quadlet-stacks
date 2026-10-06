@@ -26,9 +26,10 @@ in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
+    # renovate: datasource=docker depName=docker.io/prom/alertmanager
     imageVersion = mkOption {
       type = types.str;
-      default = "latest";
+      default = "v0.34.1";
       description = "The specific container image tag/version to deploy.";
     };
 
@@ -50,9 +51,10 @@ in {
           default = stackCommon.ntfyUrl != null;
         };
 
+      # renovate: datasource=docker depName=ghcr.io/alexbakker/alertmanager-ntfy
       imageVersion = mkOption {
         type = types.str;
-        default = "latest";
+        default = "1.2.1";
         description = "The specific container image tag/version to deploy.";
       };
 

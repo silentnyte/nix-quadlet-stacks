@@ -20,9 +20,10 @@ in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
+    # renovate: datasource=docker depName=docker.io/foxcpp/maddy
     imageVersion = mkOption {
       type = types.str;
-      default = "latest";
+      default = "0.8.2";
       description = "The specific container image tag/version to deploy.";
     };
 

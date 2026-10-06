@@ -52,9 +52,10 @@ in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
+    # renovate: datasource=docker depName=docker.io/twinproduction/gatus
     imageVersion = mkOption {
       type = types.str;
-      default = "latest";
+      default = "v5.37.0";
       description = "The specific container image tag/version to deploy.";
     };
 

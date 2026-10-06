@@ -38,16 +38,25 @@ in {
       description = "Socket location for stacks";
     };
 
+    # renovate: datasource=docker depName=docker.io/postgres
     imageVersionPostgres = mkOption {
       type = types.str;
-      default = "alpine3.23";
+      default = "18-alpine3.23";
       description = "The PostgreSQL container image tag/version.";
     };
 
+    # renovate: datasource=docker depName=docker.io/valkey/valkey
     imageVersionRedisValkey = mkOption {
       type = types.str;
-      default = "alpine3.23";
+      default = "9-alpine3.23";
       description = "The specific container image tag/version to deploy for redis.";
+    };
+
+    # renovate: datasource=docker depName=docker.io/library/alpine
+    imageVersionAlpine = mkOption {
+      type = types.str;
+      default = "3.23";
+      description = "The specific container image tag/version to deploy for Alpine base.";
     };
 
     authUrl = mkOption {

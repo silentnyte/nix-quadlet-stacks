@@ -24,9 +24,10 @@ in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
+    # renovate: datasource=docker depName=ghcr.io/gethomepage/homepage
     imageVersion = mkOption {
       type = types.str;
-      default = "latest";
+      default = "v2.4.0";
       description = "The specific container image tag/version to deploy.";
     };
 

@@ -21,9 +21,10 @@ in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
+    # renovate: datasource=docker depName=docker.io/deluan/navidrome
     imageVersion = mkOption {
       type = types.str;
-      default = "latest";
+      default = "0.64.2";
       description = "The specific container image tag/version to deploy.";
     };
   };

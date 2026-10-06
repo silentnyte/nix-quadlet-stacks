@@ -43,9 +43,10 @@ in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
+    # renovate: datasource=docker depName=lscr.io/linuxserver/jellyfin
     imageVersion = mkOption {
       type = types.str;
-      default = "latest";
+      default = "10.11.11";
       description = "The specific container image tag/version to deploy.";
     };
   };

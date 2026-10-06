@@ -20,9 +20,10 @@ in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
+    # renovate: datasource=docker depName=ghcr.io/dani-garcia/vaultwarden
     imageVersion = mkOption {
       type = types.str;
-      default = "latest";
+      default = "1.37.3";
       description = "The specific container image tag/version to deploy.";
     };
 

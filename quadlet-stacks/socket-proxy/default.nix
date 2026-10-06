@@ -20,6 +20,7 @@ in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
+    # renovate: datasource=docker depName=ghcr.io/wollomatic/socket-proxy
     imageVersion = mkOption {
       type = types.str;
       default = "1.13.1";
