@@ -174,15 +174,14 @@ in {
           # Socket mount is managed by socket-proxy-ext
         ];
 
-        environments = mkMerge [
-          {
-            PUID = "0";
-            PGID = "0";
-          }
-          (mkIf config.hmStacks.traefik.enable {
-            HOMEPAGE_ALLOWED_HOSTS = appCfg.meta.externalHost;
-          })
-        ];
+        environments = {
+          PUID = "0";
+          PGID = "0";
+          HOMEPAGE_ALLOWED_HOSTS = lib.concatStringsSep "," [
+            appCfg.meta.externalHost
+            appCfg.meta.internalHost
+          ];
+        };
       };
 
       homepage-ext.enable = false;
