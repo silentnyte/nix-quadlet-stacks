@@ -20,7 +20,7 @@ in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
-    # renovate: datasource=docker depName=docker.n8n.io/n8nio/n8n
+    # renovate: datasource=docker depName=ghcr.io/n8n-io/n8n
     imageVersion = mkOption {
       type = types.str;
       default = "2.42.3";
@@ -41,7 +41,7 @@ in {
         };
 
       containerConfig = {
-        image = "docker.n8n.io/n8nio/n8n:${cfg.imageVersion}";
+        image = "ghcr.io/n8n-io/n8n:${cfg.imageVersion}";
 
         userns = "keep-id";
         user = "1000:100";

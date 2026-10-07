@@ -52,7 +52,7 @@ in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
-    # renovate: datasource=docker depName=docker.io/twinproduction/gatus
+    # renovate: datasource=docker depName=ghcr.io/twin/gatus
     imageVersion = mkOption {
       type = types.str;
       default = "v5.37.0";
@@ -120,7 +120,7 @@ in {
       };
 
       containerConfig = {
-        image = "docker.io/twinproduction/gatus:${cfg.imageVersion}";
+        image = "ghcr.io/twin/gatus:${cfg.imageVersion}";
         # userns = "keep-id";
         # user = "1000:100";
 

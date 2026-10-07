@@ -32,7 +32,7 @@ in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
-    # renovate: datasource=docker depName=docker.io/library/traefik
+    # renovate: datasource=docker depName=docker.io/traefik
     imageVersion = mkOption {
       type = types.str;
       default = "v3.7.13";
@@ -250,7 +250,7 @@ in {
       ];
 
       containerConfig = {
-        image = "docker.io/library/traefik:${cfg.imageVersion}";
+        image = "docker.io/traefik:${cfg.imageVersion}";
         # userns = "keep-id";
         # user = "1000:100";
 
