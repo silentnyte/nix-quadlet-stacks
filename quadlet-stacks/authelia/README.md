@@ -18,7 +18,7 @@ hmStacks.authelia = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
   encryptionKey = config.sops.secrets."authelia/encryption_key".path;
-  imageVersionRedisValkey = "alpine3.23";
+  imageVersionRedisValkey = "x.y.z"; # Replace with desired version tag
   jwtSecret = config.sops.secrets."authelia/jwt_secret".path;
   sessionProvider = "memory";
   sessionSecret = config.sops.secrets."authelia/session_secret".path;
@@ -43,7 +43,7 @@ The following options are specific to this stack (in addition to the common opti
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `encryptionKey` | `path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
-| `imageVersionRedisValkey` | `str` | `"alpine3.23"` | The specific container image tag/version to deploy for redis. |
+| `imageVersionRedisValkey` | `str` | - | The specific container image tag/version to deploy for redis. |
 | `jwtSecret` | `path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
 | `sessionProvider` | `one of "memory", "redis"` | `"memory"` | Session provider for Authelia (memory or redis) |
 | `sessionSecret` | `path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |

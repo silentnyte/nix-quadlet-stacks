@@ -32,7 +32,7 @@ hmStacks.syncstorage-rs = {
   fxaEmailDomain = "api.accounts.firefox.com";
   fxaOAuthServerUrl = "https://oauth.accounts.firefox.com";
   humanLogs = false;
-  imageVersionPostgres = "alpine3.23";
+  imageVersionPostgres = "x.y.z"; # Replace with desired version tag
   initNodeUrl = "https://fxsync.example.com";
   logLevel = "warn";
   masterSecret = config.sops.secrets."syncstorage-rs/master_secret".path;
@@ -54,7 +54,7 @@ The following options are specific to this stack (in addition to the common opti
 | `fxaEmailDomain` | `str` | `"api.accounts.firefox.com"` | The Firefox Accounts email domain for token validation. |
 | `fxaOAuthServerUrl` | `str` | `"https://oauth.accounts.firefox.com"` | The Firefox Accounts OAuth server URL. |
 | `humanLogs` | `bool` | `false` | Whether to emit human-readable logs instead of JSON. |
-| `imageVersionPostgres` | `str` | `"alpine3.23"` | The PostgreSQL container image tag/version. |
+| `imageVersionPostgres` | `str` | - | The PostgreSQL container image tag/version. |
 | `initNodeUrl` | `str` | `"https://fxsync.example.com"` | The public storage node URL where clients will access the sync server. |
 | `logLevel` | `str` | `"warn"` | Rust log level (e.g., info, debug, warn). |
 | `masterSecret` | `path` | `None` | Path to the sops-managed secret file containing the master secret used for cryptographic operations. |

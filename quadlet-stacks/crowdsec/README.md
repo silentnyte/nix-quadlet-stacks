@@ -59,7 +59,7 @@ hmStacks.crowdsec = {
     clientTrustedIPs = [ ];
     enable = true;
     key = config.sops.secrets."crowdsec/key".path;
-    pluginVersion = "alpine3.23";
+    pluginVersion = "x.y.z"; # Replace with desired version tag
   };
 };
 ```
@@ -88,5 +88,5 @@ The following options are specific to this stack (in addition to the common opti
 | `traefikBouncer.clientTrustedIPs` | `listOf str` | `[ "192.0.2.1/16" "172.16.0.0/12" "192.168.0.0/16" ]` | List of trusted IPs for Traefik bouncer. |
 | `traefikBouncer.enable` | `bool` | `true` | Enable CrowdSec bouncer for Traefik. This adds the CrowdSec bouncer plugin to Traefik and automatically adds it to the public middleware. Requires traefik to be enabled. |
 | `traefikBouncer.key` | `path` | `None` | Bouncer key for Traefik plugin. |
-| `traefikBouncer.pluginVersion` | `str` | `"v1.5.1"` | The specific container image tag/version to deploy for bouncer plugin. |
+| `traefikBouncer.pluginVersion` | `str` | - | The specific Traefik bouncer plugin version to deploy. |
 

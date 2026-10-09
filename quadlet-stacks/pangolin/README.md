@@ -61,10 +61,10 @@ hmStacks.pangolin = {
     };
   };
   gerbilBaseEndpoint = "pangolin.example.com";
-  imageVersionGerbil = "alpine3.23";
-  imageVersionPostgres = "alpine3.23";
+  imageVersionGerbil = "x.y.z"; # Replace with desired version tag
+  imageVersionPostgres = "x.y.z"; # Replace with desired version tag
   pangolinBadger = {
-    pluginVersion = "alpine3.23";
+    pluginVersion = "x.y.z"; # Replace with desired version tag
   };
   serverSecret = "value";
   settingsFile = {
@@ -93,9 +93,9 @@ The following options are specific to this stack (in addition to the common opti
 | `domains.*.certResolver` | `str` | `"letsencrypt"` | The certificate resolver to use. |
 | `domains.*.preferWildcardCert` | `bool` | `true` | Whether to prefer wildcard certificates. |
 | `gerbilBaseEndpoint` | `str` | `"pangolin.example.com"` | The base endpoint URL for Gerbil (e.g., pangolin.example.com). |
-| `imageVersionGerbil` | `str` | `"latest"` | The specific container image tag/version to deploy for gerbil. |
-| `imageVersionPostgres` | `str` | `"alpine3.23"` | The specific container image tag/version to deploy for database. |
-| `pangolinBadger.pluginVersion` | `str` | `"v1.2.0"` | The specific container image tag/version to deploy for bouncer plugin. |
+| `imageVersionGerbil` | `str` | - | The specific container image tag/version to deploy for gerbil. |
+| `imageVersionPostgres` | `str` | - | The specific container image tag/version to deploy for database. |
+| `pangolinBadger.pluginVersion` | `str` | - | The specific Traefik badger plugin version to deploy. |
 | `serverSecret` | `str` | `None` | The server secret for Pangolin. |
 | `settingsFile` | `YAML 1.1 value` | `None` | Structured configuration settings for Pangolin. These values are serialized to YAML and provided to the container. <https://docs.pangolin.net/self-host/advanced/config-file> |
 

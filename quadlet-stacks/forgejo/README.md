@@ -24,7 +24,7 @@ hmStacks.forgejo = {
   dbPassword = config.sops.secrets."forgejo/db_password".path;
   dbType = "postgres";
   giteaPath = "/var/lib/gitea";
-  imageVersionPostgres = "alpine3.23";
+  imageVersionPostgres = "x.y.z"; # Replace with desired version tag
   internalToken = config.sops.secrets."forgejo/internal_token".path;
   jwtSecret = config.sops.secrets."forgejo/jwt_secret".path;
   lfsJwtSecret = config.sops.secrets."forgejo/lfs_jwt_secret".path;
@@ -54,7 +54,7 @@ The following options are specific to this stack (in addition to the common opti
 | `dbPassword` | `null or path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
 | `dbType` | `one of "sqlite", "postgres"` | `"postgres"` | Type of the database to use. |
 | `giteaPath` | `str` | `"/var/lib/gitea"` | Path to gitea directory rootless = /var/lib/gitea standard = /data/gitea |
-| `imageVersionPostgres` | `str` | `"alpine3.23"` | The PostgreSQL container image tag/version. |
+| `imageVersionPostgres` | `str` | - | The PostgreSQL container image tag/version. |
 | `internalToken` | `path` | `None` | Path to a file containing the internal token. |
 | `jwtSecret` | `path` | `None` | Path to a file containing the OAuth2 jwt secret. |
 | `lfsJwtSecret` | `path` | `None` | Path to a file containing the LFS JWT secret. |

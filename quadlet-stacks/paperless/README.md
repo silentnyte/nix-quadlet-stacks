@@ -52,11 +52,11 @@ hmStacks.paperless = {
     port = "21";
     publicIP = "value";
   };
-  imageVersionFtp = "alpine3.23";
-  imageVersionGotenberg = "alpine3.23";
-  imageVersionPostgres = "alpine3.23";
-  imageVersionRedisValkey = "alpine3.23";
-  imageVersionTika = "alpine3.23";
+  imageVersionFtp = "x.y.z"; # Replace with desired version tag
+  imageVersionGotenberg = "x.y.z"; # Replace with desired version tag
+  imageVersionPostgres = "x.y.z"; # Replace with desired version tag
+  imageVersionRedisValkey = "x.y.z"; # Replace with desired version tag
+  imageVersionTika = "x.y.z"; # Replace with desired version tag
   secretKey = config.sops.secrets."paperless/secret_key".path;
   oidc = {
     enable = true;
@@ -84,11 +84,11 @@ The following options are specific to this stack (in addition to the common opti
 | `ftp.passivePorts` | `str` | `"40000-40009"` | The FTP passive ports range. |
 | `ftp.port` | `str` | `"21"` | The FTP port. |
 | `ftp.publicIP` | `null or str` | `null` | Public IP address for the FTP server (useful for passive mode NAT traversal). |
-| `imageVersionFtp` | `str` | `"latest"` | The specific container image tag/version to deploy for ftp server. |
-| `imageVersionGotenberg` | `str` | `"latest"` | The specific container image tag/version to deploy for Gotenberg. |
-| `imageVersionPostgres` | `str` | `"alpine3.23"` | The specific container image tag/version to deploy for postgres. |
-| `imageVersionRedisValkey` | `str` | `"alpine3.23"` | The specific container image tag/version to deploy for redis. |
-| `imageVersionTika` | `str` | `"latest"` | The specific container image tag/version to deploy for Apache Tika. |
+| `imageVersionFtp` | `str` | - | The specific container image tag/version to deploy for ftp server. |
+| `imageVersionGotenberg` | `str` | - | The specific container image tag/version to deploy for Gotenberg. |
+| `imageVersionPostgres` | `str` | - | The specific container image tag/version to deploy for postgres. |
+| `imageVersionRedisValkey` | `str` | - | The specific container image tag/version to deploy for redis. |
+| `imageVersionTika` | `str` | - | The specific container image tag/version to deploy for Apache Tika. |
 | `secretKey` | `path` | `None` | Path to the file containing the Paperless secret key. See <https://docs.paperless-ngx.com/configuration/#PAPERLESS_SECRET_KEY> |
 
 ## OIDC SSO Integration

@@ -36,12 +36,12 @@ hmStacks.homeassistant = {
     hacs = {
       enable = false;
       hash = "value";
-      version = "value";
+      version = "x.y.z"; # Replace with desired version tag
     };
     oidc = {
       enable = false;
       hash = "value";
-      version = "value";
+      version = "x.y.z"; # Replace with desired version tag
     };
   };
   enableDbusPatch = false;
@@ -69,10 +69,10 @@ The following options are specific to this stack (in addition to the common opti
 | :--- | :--- | :--- | :--- |
 | `customComponents.hacs.enable` | `bool` | `false` | Whether to install HACS (enabled automatically when version and hash are set). |
 | `customComponents.hacs.hash` | `null or str` | `null` | SRI hash for HACS release zip. |
-| `customComponents.hacs.version` | `null or str` | `null` | HACS release version. |
+| `customComponents.hacs.version` | `null or str` | - | HACS release version. |
 | `customComponents.oidc.enable` | `bool` | `false` | Whether to install hass-oidc-auth (enabled automatically when version and hash are set). |
 | `customComponents.oidc.hash` | `null or str` | `null` | SRI hash for hass-oidc-auth release zip. |
-| `customComponents.oidc.version` | `null or str` | `null` | hass-oidc-auth release version. |
+| `customComponents.oidc.version` | `null or str` | - | hass-oidc-auth release version. |
 | `enableDbusPatch` | `bool` | `false` | Whether to deploy the DBus user namespace patch for Bluetooth support in rootless containers. |
 | `enableDhcpWatcher` | `bool` | `true` | Whether to enable the DHCP discovery watcher (grants the CAP_NET_RAW capability to allow discovery of new devices on the network). |
 | `settings` | `YAML 1.1 value` | `{ }` | Structured configuration settings for Home Assistant. These values are merged and provided to the container via `settingsFile`. <https://www.home-assistant.io/docs/configuration/> |

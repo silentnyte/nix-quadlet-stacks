@@ -18,8 +18,8 @@ hmStacks.immich = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
   dbPassword = config.sops.secrets."immich/db_password".path;
-  imageVersionDb = "alpine3.23";
-  imageVersionRedisValkey = "alpine3.23";
+  imageVersionDb = "x.y.z"; # Replace with desired version tag
+  imageVersionRedisValkey = "x.y.z"; # Replace with desired version tag
   settings = {
       # settings
     };
@@ -38,8 +38,8 @@ The following options are specific to this stack (in addition to the common opti
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `dbPassword` | `path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
-| `imageVersionDb` | `str` | `"latest"` | The specific container image tag/version to deploy for database. |
-| `imageVersionRedisValkey` | `str` | `"alpine3.23"` | The specific container image tag/version to deploy for redis. |
+| `imageVersionDb` | `str` | - | The specific container image tag/version to deploy for database. |
+| `imageVersionRedisValkey` | `str` | - | The specific container image tag/version to deploy for redis. |
 | `settings` | `JSON value` | `{ }` | Structured configuration settings for Immich. These values are serialized to JSON and provided to the container. <https://docs.immich.app/install/config-file> |
 
 ## OIDC SSO Integration
