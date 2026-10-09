@@ -17,8 +17,8 @@ Add the following code snippet to your machine's configuration to enable and con
 hmStacks.test = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
-  dbPassword = "value";
-  secretEnv = "value";
+  dbPassword = config.sops.secrets."test/db_password".path;
+  secretEnv = config.sops.secrets."test/secret_env".path;
   settingsFile = {
       # settings
     };
@@ -31,7 +31,7 @@ The following options are specific to this stack (in addition to the common opti
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `dbPassword` | `str` | `None` | Database password path or string. |
-| `secretEnv` | `str` | `None` | Secret enviorment variable. |
+| `dbPassword` | `path` | `None` | Path to the sops-managed database password secret file. |
+| `secretEnv` | `path` | `None` | Path to the sops-managed environment secret file. |
 | `settingsFile` | `YAML 1.1 value` | `None` | Structured configuration settings for Test Stack. These values are serialized to YAML and provided to the container. <https://docs.pangolin.net/self-host/advanced/config-file> |
 
