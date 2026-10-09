@@ -106,6 +106,8 @@ in {
       containerConfig = {
         image = "docker.io/procustodibus/wireguard:${cfg.imageVersion}";
 
+        healthCmd = "wg show";
+
         addCapabilities = ["NET_ADMIN"];
 
         sysctl = {

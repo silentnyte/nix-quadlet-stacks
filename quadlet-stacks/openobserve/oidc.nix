@@ -196,6 +196,8 @@ in {
       containerConfig = {
         image = "docker.io/dexidp/dex:${cfg.oidc.imageVersionDex}";
 
+        healthCmd = null;
+
         volumes = [
           "${pkgs.tzdata}/share/zoneinfo:/usr/share/zoneinfo:ro"
           "${configDir}/dex:/etc/dex:rw"

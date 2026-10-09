@@ -213,7 +213,10 @@ in {
           containerConfig = {
             image = "ghcr.io/authelia/authelia:${cfg.imageVersion}";
             pod = "${stack}.pod";
+
             user = "1000:100";
+
+            healthCmd = "/app/healthcheck.sh";
 
             volumes = [
               "${configDir}:/config:rw"
@@ -239,6 +242,9 @@ in {
           containerConfig = {
             image = "docker.io/valkey/valkey:${cfg.imageVersionRedisValkey}";
             pod = "${stack}.pod";
+
+            healthCmd = "valkey-cli ping || exit 1";
+
             exec = "valkey-server --bind 127.0.0.1";
           };
         };

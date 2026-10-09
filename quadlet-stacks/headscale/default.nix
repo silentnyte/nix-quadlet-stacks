@@ -110,6 +110,8 @@ in {
       containerConfig = {
         image = "ghcr.io/juanfont/headscale:${cfg.imageVersion}";
 
+        healthCmd = null;
+
         exec = "serve";
 
         publishPorts = [

@@ -163,6 +163,8 @@ in {
       containerConfig = {
         image = "ghcr.io/home-assistant/home-assistant:${cfg.imageVersion}";
 
+        healthCmd = "curl -fsS -o /dev/null --max-time 3 http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
+
         publishPorts = ["${appCfg.meta.port}:${appCfg.meta.port}"];
 
         volumes = [

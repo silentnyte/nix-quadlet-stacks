@@ -177,6 +177,8 @@ in {
 
             pod = "${stack}.pod";
 
+            healthCmd = "curl -fsS -o /dev/null --max-time 3 http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
+
             volumes = mkIf (cfg.settingsFile != null) [
               "${configDir}:/app/config:ro"
             ];
@@ -205,6 +207,8 @@ in {
           containerConfig = {
             image = "docker.io/postgres:${cfg.imageVersionPostgres}";
             pod = "${stack}.pod";
+
+            healthCmd = "pg_isready -d ${stack} -U ${dbUser}";
 
             volumes = [
               "${dataDir}/db:/var/lib/postgresql:rw,U"

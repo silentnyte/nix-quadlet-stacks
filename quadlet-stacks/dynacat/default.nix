@@ -273,6 +273,8 @@ in {
       containerConfig = {
         image = "ghcr.io/panonim/dynacat:${cfg.imageVersion}";
 
+        healthCmd = "wget -q -O /dev/null -T 3 -t 1 http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
+
         volumes = [
           "${configDir}:/app/config:rw"
           "${dataDir}/assets:/app/assets:rw"

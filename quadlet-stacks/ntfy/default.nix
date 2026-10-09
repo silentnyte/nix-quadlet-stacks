@@ -117,8 +117,9 @@ in {
 
       containerConfig = {
         image = "docker.io/binwiederhier/ntfy:${cfg.imageVersion}";
-        # userns = "keep-id";
-        # user = "1000:100";
+
+        healthCmd = "wget -q -O /dev/null -T 3 -t 1 http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
+
         exec = "serve";
 
         volumes =

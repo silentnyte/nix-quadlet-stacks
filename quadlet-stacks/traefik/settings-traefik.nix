@@ -96,7 +96,8 @@ in {
   #   };
   # };
 
-  # ping.entryPoint = "web";
+  # Enable ping endpoint for internal healthchecks
+  ping = {};
 
   accessLog = {
     format = "json";

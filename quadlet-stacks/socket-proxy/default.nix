@@ -79,6 +79,8 @@ in {
 
         user = "0:0";
 
+        # healthCmd = "./healthcheck";
+
         networks = [stack];
 
         volumes = [
@@ -92,6 +94,7 @@ in {
           SP_PROXYPORT = appCfg.meta.port;
           SP_WATCHDOGINTERVAL = "300";
           SP_STOPONWATCHDOG = "true";
+          # SP_ALLOWHEALTHCHECK = "true";
         };
       };
 

@@ -131,8 +131,11 @@ in {
 
       containerConfig = {
         image = "ghcr.io/lldap/lldap:${cfg.imageVersion}";
+
         userns = "keep-id";
         user = "1000:100";
+
+        healthCmd = "/app/lldap healthcheck --config-file /data/lldap_config.toml";
 
         volumes = [
           "${dataDir}:/data:rw"

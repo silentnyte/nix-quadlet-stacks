@@ -20,7 +20,7 @@ in {
     # renovate: datasource=docker depName=ghcr.io/fosrl/cli
     imageVersion = mkOption {
       type = types.str;
-      default = "1.18.1";
+      default = "0.18.1";
       description = "The specific container image tag/version to deploy.";
     };
 
@@ -75,6 +75,8 @@ in {
 
       containerConfig = {
         image = "ghcr.io/fosrl/cli:${cfg.imageVersion}";
+
+        healthCmd = "pangolin-cli version";
 
         addCapabilities = [
           "NET_ADMIN"

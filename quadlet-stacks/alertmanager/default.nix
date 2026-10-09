@@ -169,6 +169,8 @@ in {
 
             user = "1000:100";
 
+            healthCmd = "wget -q -O /dev/null -T 3 -t 1 http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
+
             volumes = [
               "${configDir}/alertmanager:/config:rw"
               "${dataDir}:/data:rw"
@@ -199,6 +201,8 @@ in {
           containerConfig = {
             image = "ghcr.io/alexbakker/alertmanager-ntfy:${cfg.ntfy.imageVersion}";
             pod = "${stack}.pod";
+
+            healthCmd = null;
 
             volumes = [
               "${pkgs.tzdata}/share/zoneinfo:/usr/share/zoneinfo:ro"

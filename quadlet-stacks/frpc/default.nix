@@ -133,6 +133,8 @@ in {
       containerConfig = {
         image = "docker.io/fatedier/frpc:${cfg.imageVersion}";
 
+        healthCmd = "frpc --version";
+
         networks = optional config.hmStacks.traefik.enable config.hmStacks.traefik.network.name;
 
         exec = "-c /etc/frp/frpc.toml";

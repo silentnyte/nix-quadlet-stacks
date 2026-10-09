@@ -18,6 +18,8 @@ with lib; let
     description = "Git Server";
   };
 
+  dbUser = "${stack}_db_user";
+
   cfg = config.hmStacks.${stack};
   appCfg = config.virtualisation.quadlet.containers.${stackMain};
   dataDir = "${stackCommon.stacksDataDir}/${stack}";
@@ -170,21 +172,16 @@ in {
             image = "codeberg.org/forgejo/forgejo:${cfg.imageVersion}";
 
             pod = mkIf (cfg.dbType == "postgres") "${stack}.pod";
+
             userns = mkIf (cfg.dbType == "sqlite") "keep-id";
             user = "1000:100";
+
+            healthCmd = "curl -fsS -o /dev/null --max-time 3 http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
 
             volumes = [
               "${pkgs.tzdata}/share/zoneinfo:/usr/share/zoneinfo:ro"
               "${dataDir}:${cfg.giteaPath}:rw"
             ];
-
-            notify = "healthy";
-            healthCmd = "curl -fsS http://localhost:3000/api/healthz";
-            healthStartPeriod = "90s";
-            healthInterval = "20s";
-            healthTimeout = "10s";
-            healthRetries = 3;
-            healthOnFailure = "kill";
 
             environments = mkMerge [
               {
@@ -199,7 +196,7 @@ in {
                 FORGEJO__database__DB_TYPE = "postgres";
                 FORGEJO__database__HOST = "localhost:5432";
                 FORGEJO__database__NAME = stack;
-                FORGEJO__database__USER = "${stack}_db_user";
+                FORGEJO__database__USER = "${dbUser}";
                 FORGEJO__database__PASSWD_FILE = "/run/secrets/db_password";
               })
               (mkIf (cfg.dbType == "sqlite") {
@@ -246,13 +243,15 @@ in {
             image = "docker.io/postgres:${cfg.imageVersionPostgres}";
             pod = "${stack}.pod";
 
+            healthCmd = "pg_isready -d ${stack} -U ${dbUser}";
+
             volumes = [
               "${dataDir}/db:/var/lib/postgresql:rw,U"
             ];
 
             environments = {
               POSTGRES_DB = stack;
-              POSTGRES_USER = "${stack}_db_user";
+              POSTGRES_USER = "${dbUser}";
               POSTGRES_PASSWORD_FILE = "/run/secrets/db_password";
             };
           };

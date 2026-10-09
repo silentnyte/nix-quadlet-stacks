@@ -106,6 +106,8 @@ in {
       containerConfig = {
         image = "docker.io/foxcpp/maddy:${cfg.imageVersion}";
 
+        healthCmd = "maddy version";
+
         inherit (cfg) publishPorts;
 
         volumes = [

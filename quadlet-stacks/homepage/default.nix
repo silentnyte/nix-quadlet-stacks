@@ -159,13 +159,7 @@ in {
       containerConfig = {
         image = "ghcr.io/gethomepage/homepage:${cfg.imageVersion}";
 
-        healthStartPeriod = "90s";
-        healthInterval = "20s";
-        healthTimeout = "10s";
-        healthRetries = 3;
-
-        # userns = "keep-id";
-        # user = "1000:100";
+        healthCmd = "wget -q -O /dev/null -T 3 -t 1 http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
 
         volumes = [
           # FIXME(homepage): Warning: Could not chown /app/config; continuing anyway

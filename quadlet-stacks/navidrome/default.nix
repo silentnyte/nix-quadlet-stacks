@@ -41,8 +41,7 @@ in {
       containerConfig = {
         image = "docker.io/deluan/navidrome:${cfg.imageVersion}";
 
-        # userns = "keep-id";
-        # user = "1000:100";
+        healthCmd = "curl -fsS -o /dev/null --max-time 3 http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
 
         volumes = [
           "${dataDir}/data:/data:rw"

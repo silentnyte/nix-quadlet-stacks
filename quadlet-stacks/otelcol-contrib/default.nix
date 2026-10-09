@@ -91,6 +91,8 @@ in {
       containerConfig = {
         image = "docker.io/otel/opentelemetry-collector-contrib:${cfg.imageVersion}";
 
+        healthCmd = null;
+
         volumes = [
           "${configDir}:/etc/otelcol-contrib:rw"
           "/var/log/journal:/var/log/journal:ro" # Persistent logs (Read-Only)

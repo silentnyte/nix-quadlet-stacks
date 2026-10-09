@@ -84,7 +84,7 @@
     };
   };
 
-  # connectIPVersion = "v4";
+  connectIPVersion = "v4";
 
   bootstrapDns = [
     "9.9.9.9"

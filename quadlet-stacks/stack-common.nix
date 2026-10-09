@@ -328,21 +328,12 @@ in {
                     exit 1
                   ''
                 else
+                  # Local CrowdSec container is configured with Notify=healthy in Quadlet,
+                  # so systemd only marks crowdsec.service active once its health check succeeds.
+                  # Since this unit has After = ["crowdsec.service"], local CrowdSec is already healthy.
                   pkgs.writeShellScript "wait-for-crowdsec" ''
-                    export PATH=${makeBinPath [pkgs.podman pkgs.coreutils]}:$PATH
-                    echo "Waiting for local CrowdSec LAPI to be reachable and ready..."
-                    i=0
-                    while [ $i -lt 60 ]; do
-                      if podman exec crowdsec wget -q -O /dev/null --tries=1 -T 2 http://127.0.0.1:8080/health 2>/dev/null; then
-                        echo "Local CrowdSec LAPI is reachable and ready."
-                        exit 0
-                      fi
-                      i=$((i + 1))
-                      echo "  attempt $i/60 — retrying in 2s..."
-                      sleep 2
-                    done
-                    echo "Error: Local CrowdSec LAPI did not become ready after 120 seconds." >&2
-                    exit 1
+                    echo "Local CrowdSec LAPI is healthy (guaranteed by systemd dependency on crowdsec.service with Notify=healthy)."
+                    exit 0
                   '';
             };
           };

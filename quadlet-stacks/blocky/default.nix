@@ -116,6 +116,10 @@ in {
         userns = "keep-id";
         user = "1000:100";
 
+        # blocky does not contain dig. This can only be called externally
+        # dig @127.0.0.1 -p 53 healthcheck.blocky +short +tries=1
+        healthCmd = null;
+
         publishPorts = [
           "${hostIP}:53:53/udp"
           "${hostIP}:53:53/tcp"

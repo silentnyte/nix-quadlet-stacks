@@ -86,6 +86,8 @@ in {
         userns = "keep-id";
         user = "1000:100";
 
+        healthCmd = null;
+
         volumes = [
           "${dataDir}:/loki:rw"
           "${configDir}:/etc/loki:rw"

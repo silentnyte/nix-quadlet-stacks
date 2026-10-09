@@ -189,6 +189,8 @@ in {
         userns = "keep-id";
         user = "1000:100";
 
+        healthCmd = "curl -fsS -o /dev/null --max-time 3 http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
+
         volumes = [
           "${dataDir}:/var/lib/grafana:rw"
           "${configDir}:/etc/grafana:rw"

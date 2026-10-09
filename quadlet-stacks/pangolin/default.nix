@@ -49,6 +49,8 @@ with lib; let
     description = "Secure identity-based remote access powered by WireGuard";
   };
 
+  dbUser = "${stack}_db_user";
+
   cfg = config.hmStacks.${stack};
   appCfg = config.virtualisation.quadlet.containers.${stackMain};
   dataDir = "${stackCommon.stacksDataDir}/${stack}";
@@ -235,6 +237,7 @@ in {
             // {
               ip = mkDefault "${config.hmStacks.traefik.network.subnet}.11";
               port = mkDefault "3002";
+              healthPath = mkDefault "/";
             };
 
           serviceConfig = {
@@ -283,6 +286,8 @@ in {
             image = "ghcr.io/fosrl/pangolin:${cfg.imageVersion}";
             pod = "${stack}.pod";
 
+            healthCmd = "curl -fsS -o /dev/null --max-time 3 http://127.0.0.1:3001/api/v1/";
+
             volumes = [
               "${configDir}:/app/config:rw"
               "${dataDir}/next-cache:/app/.next/cache:rw"
@@ -308,12 +313,6 @@ in {
               "traefik.http.routers.pangolin-ws.service" = "pangolin-api-svc";
               "traefik.http.routers.pangolin-ws.middlewares" = "private-chain@file";
             };
-
-            healthCmd = "curl -fsS http://localhost:3001/api/v1/";
-            healthStartPeriod = "90s";
-            healthInterval = "20s";
-            healthTimeout = "10s";
-            healthRetries = 3;
           };
 
           # traefik-ext handles the Next.js UI router (port 3002, !PathPrefix rule)
@@ -344,6 +343,8 @@ in {
 
             user = "0:0";
 
+            healthCmd = "wget -q -O /dev/null -T 3 -t 1 http://127.0.0.1:3004/";
+
             addCapabilities = [
               "NET_ADMIN"
               "SYS_MODULE"
@@ -371,13 +372,15 @@ in {
             image = "docker.io/postgres:${cfg.imageVersionPostgres}";
             pod = "${stack}.pod";
 
+            healthCmd = "pg_isready -d ${stack} -U ${dbUser}";
+
             volumes = [
               "${dataDir}/db:/var/lib/postgresql:rw,U"
             ];
 
             environments = {
               POSTGRES_DB = stack;
-              POSTGRES_USER = "${stack}_db_user";
+              POSTGRES_USER = "${dbUser}";
               POSTGRES_PASSWORD_FILE = "/run/secrets/db_password";
             };
           };

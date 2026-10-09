@@ -251,8 +251,8 @@ in {
 
       containerConfig = {
         image = "docker.io/traefik:${cfg.imageVersion}";
-        # userns = "keep-id";
-        # user = "1000:100";
+
+        healthCmd = "traefik healthcheck --ping";
 
         volumes = [
           # Socket mount is managed by socket-proxy-ext

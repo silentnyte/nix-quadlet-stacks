@@ -19,7 +19,10 @@ with lib; let
     description = "Manages, organizes, and backs up photos";
   };
 
+  dbUser = "${stack}_db_user";
+
   cfg = config.hmStacks.${stack};
+  appCfg = config.virtualisation.quadlet.containers.${stackMain};
   dataDir = "${stackCommon.stacksDataDir}/${stack}";
   mediaDir = "${stackCommon.stacksMediaDir}/${stack}";
   configDir = "${stackCommon.stacksConfigDir}/${stack}";
@@ -140,7 +143,10 @@ in {
           containerConfig = {
             image = "ghcr.io/immich-app/immich-server:${cfg.imageVersion}";
             pod = "${stack}.pod";
+
             user = "1000:100";
+
+            healthCmd = "curl -fsS -o /dev/null --max-time 3 http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
 
             volumes = [
               "${mediaDir}/upload:/usr/src/app/upload:rw"
@@ -149,7 +155,7 @@ in {
 
             environments = {
               DB_HOSTNAME = stackDb;
-              DB_USERNAME = "${stack}_db_user";
+              DB_USERNAME = "${dbUser}";
               DB_DATABASE_NAME = stack;
               REDIS_HOSTNAME = stackRedis;
               NODE_ENV = "production";
@@ -170,7 +176,11 @@ in {
           containerConfig = {
             image = "docker.io/valkey/valkey:${cfg.imageVersionRedisValkey}";
             pod = "${stack}.pod";
+
+            healthCmd = "valkey-cli ping || exit 1";
+
             exec = "valkey-server --bind 127.0.0.1";
+
             volumes = [
               "${dataDir}/redis:/data:rw,U"
             ];
@@ -188,13 +198,15 @@ in {
             image = "ghcr.io/immich-app/postgres:${cfg.imageVersionDb}";
             pod = "${stack}.pod";
 
+            healthCmd = "pg_isready -d ${stack} -U ${dbUser}";
+
             volumes = [
               "${dataDir}/db:/var/lib/postgresql:rw,U"
             ];
 
             environments = {
               POSTGRES_DB = stack;
-              POSTGRES_USER = "${stack}_db_user";
+              POSTGRES_USER = "${dbUser}";
               POSTGRES_PASSWORD_FILE = "/run/secrets/db_password";
             };
           };
@@ -210,6 +222,9 @@ in {
           containerConfig = {
             image = "ghcr.io/immich-app/immich-machine-learning:${cfg.imageVersion}";
             pod = "${stack}.pod";
+
+            # healthCmd = "python3 -c \"import urllib.request as u; u.urlopen('http://127.0.0.1:3003/ping', timeout=3)\"";
+            healthCmd = null;
 
             volumes = [
               "${dataDir}/model-cache:/cache:rw"

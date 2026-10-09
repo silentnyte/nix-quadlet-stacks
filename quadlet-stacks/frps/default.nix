@@ -285,6 +285,8 @@ in {
         {
           image = "docker.io/fatedier/frps:${cfg.imageVersion}";
 
+          healthCmd = "frps --version";
+
           exec = "-c /etc/frp/frps.toml";
 
           volumes = [

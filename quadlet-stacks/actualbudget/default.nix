@@ -83,6 +83,8 @@ in {
       containerConfig = {
         image = "ghcr.io/actualbudget/actual-server:${cfg.imageVersion}";
 
+        healthCmd = "node src/scripts/health-check.js";
+
         volumes = [
           "${dataDir}:/data:rw"
         ];

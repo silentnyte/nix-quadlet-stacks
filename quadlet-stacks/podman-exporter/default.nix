@@ -14,6 +14,7 @@ with lib; let
   };
 
   cfg = config.hmStacks.${stack};
+  appCfg = config.virtualisation.quadlet.containers.${stack};
 in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
@@ -67,6 +68,8 @@ in {
         # Use keep-id to map host user (1000:100) to container user (1000:100)
         userns = "keep-id";
         user = "1000:100";
+
+        healthCmd = "wget -q -O /dev/null -T 3 -t 1 http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
 
         volumes = [
           "${stackCommon.socketLocation}:/run/podman/podman.sock:ro"

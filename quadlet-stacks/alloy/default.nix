@@ -147,6 +147,8 @@ in {
       containerConfig = {
         image = "docker.io/grafana/alloy:${cfg.imageVersion}";
 
+        healthCmd = null;
+
         volumes =
           [
             "${configDir}:/etc/alloy:rw"

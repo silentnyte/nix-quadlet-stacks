@@ -504,6 +504,19 @@ with lib; let
           metricsPath = mkOptionDefault config.meta.metricsPath;
         };
       })
+
+      # Health check defaults: when healthCmd is configured,
+      # apply recommended global baseline timing, kill policy, and systemd readiness notification.
+      (mkIf (config.containerConfig.healthCmd != null && config.containerConfig.healthCmd != "") {
+        containerConfig = {
+          healthStartPeriod = mkDefault "90s";
+          healthInterval = mkDefault "20s";
+          healthTimeout = mkDefault "10s";
+          healthRetries = mkDefault 3;
+          healthOnFailure = mkDefault "kill";
+          notify = mkDefault "healthy";
+        };
+      })
     ];
   };
 in {

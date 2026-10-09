@@ -74,8 +74,8 @@ in {
 
       containerConfig = {
         image = "ghcr.io/dani-garcia/vaultwarden:${cfg.imageVersion}";
-        # userns = "keep-id";
-        # user = "1000:100";
+
+        healthCmd = "/healthcheck.sh";
 
         volumes = [
           "${dataDir}:/data:rw"

@@ -165,8 +165,8 @@ in {
         containerConfig = {
           # image = "public.ecr.aws/zinclabs/openobserve:${cfg.imageVersion}"; # OSS verion
           image = "public.ecr.aws/zinclabs/openobserve-enterprise:${cfg.imageVersion}"; # Enterprise verion
-          # userns = "keep-id";
-          # user = "1000:100";
+
+          healthCmd = null;
 
           publishPorts = [
             # Web UI and ingestion APIs (HTTP)

@@ -251,6 +251,8 @@ in {
               image = "ghcr.io/paperless-ngx/paperless-ngx:${cfg.imageVersion}";
               pod = "${stack}.pod";
 
+              healthCmd = "curl -fsS -o /dev/null --max-time 3 http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
+
               volumes = [
                 "${dataDir}/data:/usr/src/paperless/data:rw"
                 "${mediaDir}/media:/usr/src/paperless/media:rw"
@@ -298,6 +300,9 @@ in {
             containerConfig = {
               image = "docker.io/valkey/valkey:${cfg.imageVersionRedisValkey}";
               pod = "${stack}.pod";
+
+              healthCmd = "valkey-cli ping || exit 1";
+
               exec = "valkey-server --bind 127.0.0.1";
             };
           };
@@ -312,6 +317,8 @@ in {
             containerConfig = {
               image = "docker.io/postgres:${cfg.imageVersionPostgres}";
               pod = "${stack}.pod";
+
+              healthCmd = "pg_isready -d ${stack} -U ${dbUser}";
 
               volumes = [
                 "${dataDir}/db:/var/lib/postgresql:rw,U"
@@ -336,6 +343,8 @@ in {
             containerConfig = {
               image = "docker.io/apache/tika:${cfg.imageVersionTika}";
               pod = "${stack}.pod";
+
+              healthCmd = null;
             };
           };
 
@@ -349,6 +358,9 @@ in {
             containerConfig = {
               image = "docker.io/gotenberg/gotenberg:${cfg.imageVersionGotenberg}";
               pod = "${stack}.pod";
+
+              healthCmd = "curl -fsS -o /dev/null --max-time 3 http://127.0.0.1:3000/health";
+
               exec = "gotenberg --chromium-disable-javascript=true --chromium-allow-list=file:///tmp/.*";
             };
           };
@@ -371,6 +383,8 @@ in {
 
             containerConfig = {
               image = "docker.io/garethflowers/ftp-server:${cfg.imageVersionFtp}";
+
+              healthCmd = null;
 
               volumes = [
                 "${mediaDir}/consume:/root:rw"

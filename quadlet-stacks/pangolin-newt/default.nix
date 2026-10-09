@@ -98,6 +98,8 @@ in {
       containerConfig = {
         image = "ghcr.io/fosrl/newt:${cfg.imageVersion}";
 
+        healthCmd = "wget -q -O /dev/null -T 3 -t 1 http://127.0.0.1:${appCfg.meta.metricsPort}/metrics";
+
         # addCapabilities = [
         #   "NET_ADMIN"
         # ];

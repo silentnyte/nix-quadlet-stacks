@@ -16,7 +16,6 @@
   pkgs,
   systemInfo,
   stackCommon,
-  hmUser,
   ...
 }:
 with lib; let
@@ -385,7 +384,10 @@ in {
       containerConfig = {
         image = "docker.io/crowdsecurity/crowdsec:${cfg.imageVersion}";
 
-        # userns = "keep-id";
+        healthCmd =
+          if cfg.remoteAgent.enable
+          then null
+          else "cscli lapi status";
 
         volumes = [
           "${dataDir}:/var/lib/crowdsec/data:rw"

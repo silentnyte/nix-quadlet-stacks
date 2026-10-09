@@ -121,8 +121,8 @@ in {
 
       containerConfig = {
         image = "ghcr.io/twin/gatus:${cfg.imageVersion}";
-        # userns = "keep-id";
-        # user = "1000:100";
+
+        healthCmd = null;
 
         volumes = [
           "${pkgs.tzdata}/share/zoneinfo:/usr/share/zoneinfo:ro"
