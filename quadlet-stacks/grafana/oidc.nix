@@ -76,7 +76,9 @@ in {
           "${appCfg.meta.externalUrl}/login/generic_oauth"
         ];
         scopes = ["openid" "profile" "email" "groups"];
-        access_token_signed_response_alg = "RS256";
+        # Disabled: Grafana does not validate the access token as a JWT, so the default opaque token is fine.
+        # Re-enabling RS256 requires `audience` to be set (RFC9068 check, Authelia v4.39+).
+        # access_token_signed_response_alg = "RS256";
         userinfo_signed_response_alg = "none";
         claims_policy = stack;
       };
