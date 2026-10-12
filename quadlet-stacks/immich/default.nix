@@ -22,7 +22,7 @@ with lib; let
   dbUser = "${stack}_db_user";
 
   cfg = config.hmStacks.${stack};
-  appCfg = config.virtualisation.quadlet.containers.${stackMain};
+  # appCfg = config.virtualisation.quadlet.containers.${stackMain};
   dataDir = "${stackCommon.stacksDataDir}/${stack}";
   mediaDir = "${stackCommon.stacksMediaDir}/${stack}";
   configDir = "${stackCommon.stacksConfigDir}/${stack}";
