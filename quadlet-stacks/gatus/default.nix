@@ -79,6 +79,15 @@ in {
       example = config.sops.secrets."ntfy/ntfy_admin_token".path;
       description = "Path to the ntfy admin token secret file (NTFY_ADMIN_TOKEN).";
     };
+
+    extraEndpoints = mkOption {
+      type = types.listOf types.attrs;
+      default = [];
+      description = ''
+        List of additional Gatus endpoint definitions to monitor directly.
+        <https://gatus.io/docs/endpoints>
+      '';
+    };
   };
 
   config = mkIf cfg.enable (let
@@ -89,7 +98,10 @@ in {
     in
       baseSettings
       // {
-        endpoints = (baseSettings.endpoints or []) ++ extEndpoints;
+        endpoints =
+          (baseSettings.endpoints or [])
+          ++ extEndpoints
+          ++ (map (ep: {interval = "60s";} // ep) cfg.extraEndpoints);
       });
 
     virtualisation.quadlet.containers.${stack} = {
