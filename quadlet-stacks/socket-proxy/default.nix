@@ -61,8 +61,8 @@ in {
         // {
           port = mkDefault "2375";
           icon = mkDefault "haproxy";
-          healthPath = mkDefault "/_ping";
-          healthConditions = mkDefault ["[STATUS] == 200"];
+          # healthPath = mkDefault "/_ping";
+          # healthConditions = mkDefault ["[STATUS] == 200"];
         };
 
       unitConfig = {
@@ -74,12 +74,15 @@ in {
         ];
       };
 
+      healthCheck.enable = mkDefault false;
+
       containerConfig = {
         image = "ghcr.io/wollomatic/socket-proxy:${cfg.imageVersion}";
 
         user = "0:0";
 
-        # healthCmd = "./healthcheck";
+        healthCmd = mkIf appCfg.healthCheck.enable "./healthcheck";
+        healthInterval = mkIf appCfg.healthCheck.enable "60s";
 
         networks = [stack];
 
@@ -94,7 +97,7 @@ in {
           SP_PROXYPORT = appCfg.meta.port;
           SP_WATCHDOGINTERVAL = "300";
           SP_STOPONWATCHDOG = "true";
-          # SP_ALLOWHEALTHCHECK = "true";
+          SP_ALLOWHEALTHCHECK = mkIf appCfg.healthCheck.enable "true";
         };
       };
 
