@@ -118,6 +118,7 @@ in {
 
         # blocky does not contain dig. This can only be called externally
         # dig @127.0.0.1 -p 53 healthcheck.blocky +short +tries=1
+        # Dockerfile HEALTHCHECK "/app/blocky healthcheck"
         healthCmd = null;
 
         publishPorts = [

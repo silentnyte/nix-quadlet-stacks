@@ -387,8 +387,8 @@ in {
         # cscli lapi status generates increased log spam
         healthCmd =
           if cfg.remoteAgent.enable
-          then "wget -q -O /dev/null -T 3 -t 1 http://127.0.0.1:${appCfg.meta.metricsPort}/metrics"
-          else "wget -q -O /dev/null -T 3 -t 1 http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
+          then "wget -q -O /dev/null -T 3 -t 1 -Y off -nv http://127.0.0.1:${appCfg.meta.metricsPort}/metrics"
+          else "wget -q -O /dev/null -T 3 -t 1 -Y off -nv http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
         healthStartupRetries = 20;
 
         volumes = [

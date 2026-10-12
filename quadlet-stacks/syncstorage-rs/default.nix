@@ -142,7 +142,6 @@ in {
               subdomain = mkDefault "fxsync";
               icon = mkDefault "firefox";
               healthPath = mkDefault "/__heartbeat__";
-              healthConditions = mkDefault ["[STATUS] == 200"];
             };
 
           unitConfig = {
@@ -177,7 +176,7 @@ in {
 
             pod = "${stack}.pod";
 
-            healthCmd = "curl -fs -o /dev/null --max-time 3 http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
+            healthCmd = "curl -fsS -o /dev/null --connect-timeout 2 --max-time 3 --noproxy '*' http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
 
             volumes = mkIf (cfg.settingsFile != null) [
               "${configDir}:/app/config:ro"

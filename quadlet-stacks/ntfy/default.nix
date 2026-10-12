@@ -118,7 +118,7 @@ in {
       containerConfig = {
         image = "docker.io/binwiederhier/ntfy:${cfg.imageVersion}";
 
-        healthCmd = "wget -q -O /dev/null -T 3 -t 1 http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
+        healthCmd = "wget -q -O /dev/null -T 3 -t 1 -Y off -nv http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
 
         exec = "serve";
 
@@ -143,6 +143,7 @@ in {
           # NTFY_AUTH_TOKENS is set via stack-secrets (NTFY_AUTH_TOKENS)
           # NTFY_MESSAGE_SIZE_LIMIT = "65536"; # Increase from 4KB to 64KB for log alerts
           NTFY_ENABLE_METRICS = boolToString appCfg.alloy-ext.metricsEnabled;
+          NTFY_LOG_LEVEL = "warn";
         };
       };
     };

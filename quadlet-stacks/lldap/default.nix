@@ -135,6 +135,8 @@ in {
         userns = "keep-id";
         user = "1000:100";
 
+        # Dockerfile HEALTHCHECK "/app/lldap healthcheck --config-file /data/lldap_config.toml"
+        # healthStartupCmd = "wget -q -O /dev/null -T 3 -t 1 -Y off -nv http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
         healthCmd = "/app/lldap healthcheck --config-file /data/lldap_config.toml";
 
         volumes = [

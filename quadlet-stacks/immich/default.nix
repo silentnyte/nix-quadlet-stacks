@@ -146,8 +146,10 @@ in {
 
             user = "1000:100";
 
-            healthCmd = "curl -fs -o /dev/null --max-time 3 http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
+            # Dockerfile HEALTHCHECK "immich-healthcheck"
+            # healthStartupCmd = "curl -fsS -o /dev/null --connect-timeout 2 --max-time 3 --noproxy '*' http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
             healthStartupRetries = 30;
+            healthCmd = "immich-healthcheck";
 
             volumes = [
               "${mediaDir}/upload:/usr/src/app/upload:rw"
@@ -200,6 +202,7 @@ in {
             image = "ghcr.io/immich-app/postgres:${cfg.imageVersionDb}";
             pod = "${stack}.pod";
 
+            # Dockerfile HEALTHCHECK "/usr/local/bin/healthcheck.sh"
             healthCmd = "pg_isready -d ${stack} -U ${dbUser}";
             healthInterval = "20s";
 
@@ -226,8 +229,8 @@ in {
             image = "ghcr.io/immich-app/immich-machine-learning:${cfg.imageVersion}";
             pod = "${stack}.pod";
 
-            # healthCmd = "python3 -c \"import urllib.request as u; u.urlopen('http://127.0.0.1:3003/ping', timeout=3)\"";
-            healthCmd = null;
+            # Dockerfile HEALTHCHECK "python3 healthcheck.py"
+            healthCmd = "python3 healthcheck.py";
 
             volumes = [
               "${dataDir}/model-cache:/cache:rw"

@@ -176,7 +176,7 @@ in {
             userns = mkIf (cfg.dbType == "sqlite") "keep-id";
             user = "1000:100";
 
-            healthCmd = "curl -fs -o /dev/null --max-time 3 http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
+            healthCmd = "curl -fsS -o /dev/null --connect-timeout 2 --max-time 3 --noproxy '*' http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
 
             volumes = [
               "${pkgs.tzdata}/share/zoneinfo:/usr/share/zoneinfo:ro"

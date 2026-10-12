@@ -216,6 +216,9 @@ in {
 
             user = "1000:100";
 
+            # TODO(healthStartupCmd): not able to set to healthCmd. healthStartupCmd timer is never created or started.
+            # Dockerfile HEALTHCHECK "/app/healthcheck.sh"
+            healthStartupCmd = "wget -q -O /dev/null -T 3 -t 1 -Y off -nv http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
             healthCmd = "/app/healthcheck.sh";
 
             volumes = [

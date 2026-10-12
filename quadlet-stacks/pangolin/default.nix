@@ -282,7 +282,7 @@ in {
             image = "ghcr.io/fosrl/pangolin:${cfg.imageVersion}";
             pod = "${stack}.pod";
 
-            healthCmd = "curl -fs -o /dev/null --max-time 3 http://127.0.0.1:3001/api/v1/";
+            healthCmd = "curl -fsS -o /dev/null --connect-timeout 2 --max-time 3 --noproxy '*' http://127.0.0.1:3001/api/v1/";
 
             volumes = [
               "${configDir}:/app/config:rw"
@@ -336,7 +336,7 @@ in {
 
             user = "0:0";
 
-            healthCmd = "wget -q -O /dev/null -T 3 -t 1 http://127.0.0.1:3004/";
+            healthCmd = "wget -q -O /dev/null -T 3 -t 1 -Y off -nv http://127.0.0.1:3004/";
             healthInterval = "20s";
 
             addCapabilities = [

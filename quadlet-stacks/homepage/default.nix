@@ -136,8 +136,7 @@ in {
           port = mkDefault "3000";
           socketProxy = mkDefault true;
           subdomain = mkDefault "home.${systemInfo.subdomain}";
-          healthPath = mkDefault "/";
-          healthConditions = mkDefault ["[STATUS] == 200"];
+          healthPath = mkDefault "/api/healthcheck";
         };
 
       socket-proxy-ext.permissions = {
@@ -159,7 +158,8 @@ in {
       containerConfig = {
         image = "ghcr.io/gethomepage/homepage:${cfg.imageVersion}";
 
-        healthCmd = "wget -q -O /dev/null -T 3 -t 1 http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
+        # Dockerfile HEALTHCHECK "wget --no-verbose --tries=1 --spider -Y off http://127.0.0.1:$PORT/api/healthcheck || exit 1"
+        healthCmd = "wget -q -O /dev/null -T 3 -t 1 -Y off -nv http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
         healthStartupRetries = 20;
 
         volumes = [

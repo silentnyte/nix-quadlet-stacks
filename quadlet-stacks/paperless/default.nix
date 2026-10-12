@@ -251,7 +251,8 @@ in {
               image = "ghcr.io/paperless-ngx/paperless-ngx:${cfg.imageVersion}";
               pod = "${stack}.pod";
 
-              healthCmd = "curl -fs -o /dev/null --max-time 3 http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
+              # Dockerfile HEALTHCHECK "curl -fs -S -L --max-time 2 http://localhost:8000"
+              healthCmd = "curl -fsS -o /dev/null --connect-timeout 2 --max-time 3 --noproxy '*' http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
 
               volumes = [
                 "${dataDir}/data:/usr/src/paperless/data:rw"
@@ -361,7 +362,7 @@ in {
               image = "docker.io/gotenberg/gotenberg:${cfg.imageVersionGotenberg}";
               pod = "${stack}.pod";
 
-              healthCmd = "curl -fs -o /dev/null --max-time 3 http://127.0.0.1:3000/health";
+              healthCmd = "curl -fsS -o /dev/null --connect-timeout 2 --max-time 3 --noproxy '*' http://127.0.0.1:3000/health";
               healthInterval = "60s";
 
               exec = "gotenberg --chromium-disable-javascript=true --chromium-allow-list=file:///tmp/.*";
@@ -387,7 +388,8 @@ in {
             containerConfig = {
               image = "docker.io/garethflowers/ftp-server:${cfg.imageVersionFtp}";
 
-              healthCmd = null;
+              # Dockerfile HEALTHCHECK "HEALTHCHECK &{["CMD-SHELL" "netstat -lnt | grep :21 || exit 1"]"
+              healthCmd = "nc -z -w 3 127.0.0.1 21";
 
               volumes = [
                 "${mediaDir}/consume:/root:rw"

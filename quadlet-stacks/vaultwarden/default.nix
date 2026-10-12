@@ -75,6 +75,8 @@ in {
       containerConfig = {
         image = "ghcr.io/dani-garcia/vaultwarden:${cfg.imageVersion}";
 
+        # Dockerfile HEALTHCHECK "/healthcheck.sh"
+        # healthStartupCmd = "curl -fsS -o /dev/null --connect-timeout 2 --max-time 3 --noproxy '*'S -o /dev/null --connect-timeout 2 --max-time 3 --noproxy '*' http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
         healthCmd = "/healthcheck.sh";
 
         volumes = [
