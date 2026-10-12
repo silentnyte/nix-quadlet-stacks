@@ -1,10 +1,10 @@
 {
   global = {
     # <https://www.robustperception.io/what-range-should-i-use-with-rate/>
-    # Some graphs use rate[1m], so default to 15s scrape interval.
-    scrape_interval = "15s";
+    # Some graphs use rate[1m], so default to 20s scrape interval.
+    scrape_interval = "20s";
     scrape_timeout = "10s";
-    evaluation_interval = "15s";
+    evaluation_interval = "20s";
   };
   scrape_configs = [
     # {
