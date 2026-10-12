@@ -176,7 +176,7 @@ in {
             userns = mkIf (cfg.dbType == "sqlite") "keep-id";
             user = "1000:100";
 
-            healthCmd = "curl -fsS -o /dev/null --max-time 3 http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
+            healthCmd = "curl -fs -o /dev/null --max-time 3 http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
 
             volumes = [
               "${pkgs.tzdata}/share/zoneinfo:/usr/share/zoneinfo:ro"
@@ -244,6 +244,7 @@ in {
             pod = "${stack}.pod";
 
             healthCmd = "pg_isready -d ${stack} -U ${dbUser}";
+            healthInterval = "20s";
 
             volumes = [
               "${dataDir}/db:/var/lib/postgresql:rw,U"

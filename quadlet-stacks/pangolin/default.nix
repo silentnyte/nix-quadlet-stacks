@@ -240,10 +240,6 @@ in {
               healthPath = mkDefault "/";
             };
 
-          serviceConfig = {
-            TimeoutStartSec = "300";
-          };
-
           unitConfig = {
             Requires = ["${stackDb}.service"];
             After = ["${stackDb}.service"];
@@ -286,7 +282,7 @@ in {
             image = "ghcr.io/fosrl/pangolin:${cfg.imageVersion}";
             pod = "${stack}.pod";
 
-            healthCmd = "curl -fsS -o /dev/null --max-time 3 http://127.0.0.1:3001/api/v1/";
+            healthCmd = "curl -fs -o /dev/null --max-time 3 http://127.0.0.1:3001/api/v1/";
 
             volumes = [
               "${configDir}:/app/config:rw"
@@ -329,9 +325,6 @@ in {
             description = "${stackMeta.displayName} control plane agent";
           };
 
-          serviceConfig = {
-            TimeoutStartSec = "300";
-          };
           unitConfig = {
             Requires = ["${stackMain}.service"];
             After = ["${stackMain}.service"];
@@ -344,6 +337,7 @@ in {
             user = "0:0";
 
             healthCmd = "wget -q -O /dev/null -T 3 -t 1 http://127.0.0.1:3004/";
+            healthInterval = "20s";
 
             addCapabilities = [
               "NET_ADMIN"
@@ -365,14 +359,12 @@ in {
             description = "PostgreSQL database for ${stackMeta.displayName}";
           };
 
-          serviceConfig = {
-            TimeoutStartSec = "300";
-          };
           containerConfig = {
             image = "docker.io/postgres:${cfg.imageVersionPostgres}";
             pod = "${stack}.pod";
 
             healthCmd = "pg_isready -d ${stack} -U ${dbUser}";
+            healthInterval = "20s";
 
             volumes = [
               "${dataDir}/db:/var/lib/postgresql:rw,U"

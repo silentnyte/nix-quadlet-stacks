@@ -160,6 +160,7 @@ in {
         image = "ghcr.io/gethomepage/homepage:${cfg.imageVersion}";
 
         healthCmd = "wget -q -O /dev/null -T 3 -t 1 http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
+        healthStartupRetries = 20;
 
         volumes = [
           # FIXME(homepage): Warning: Could not chown /app/config; continuing anyway
@@ -173,7 +174,7 @@ in {
           PGID = "0";
           HOMEPAGE_ALLOWED_HOSTS = lib.concatStringsSep "," [
             appCfg.meta.externalHost
-            appCfg.meta.internalHost
+            "${appCfg.meta.internalHost}:${appCfg.meta.port}"
           ];
         };
       };

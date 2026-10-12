@@ -152,8 +152,9 @@ in {
 
         # Set to the appropriate health check command
         # healthCmd = "wget -q -O /dev/null -T 3 -t 1 http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
-        # healthCmd = "curl -fsS -o /dev/null --max-time 3 http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
+        # healthCmd = "curl -fs -o /dev/null --max-time 3 http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
         # healthCmd = null;
+        # healthInterval = "60s";
 
         volumes = [
           "${dataDir}:/data:rw"

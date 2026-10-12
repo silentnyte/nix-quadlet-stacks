@@ -63,7 +63,7 @@ in {
       containerConfig = {
         image = "lscr.io/linuxserver/jellyfin:${cfg.imageVersion}";
 
-        healthCmd = "curl -fsS -o /dev/null --max-time 3 http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
+        healthCmd = "curl -fs -o /dev/null --max-time 3 http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
 
         # devices = ["/dev/dri:/dev/dri"];
 

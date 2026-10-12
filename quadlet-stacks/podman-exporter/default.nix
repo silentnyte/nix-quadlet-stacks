@@ -56,8 +56,8 @@ in {
           # socketProxy = mkDefault true;
           metricsPort = mkDefault "9882";
           icon = mkDefault "podman";
-          healthPath = mkDefault "/metrics";
-          healthConditions = mkDefault ["[CONNECTED] == true"];
+          # healthPath = mkDefault "/metrics";
+          # healthConditions = mkDefault ["[CONNECTED] == true"];
         };
 
       # socket-proxy-ext.targetLocation = "/run/podman/podman.sock";
@@ -69,7 +69,8 @@ in {
         userns = "keep-id";
         user = "1000:100";
 
-        healthCmd = "wget -q -O /dev/null -T 3 -t 1 http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
+        healthCmd = "wget -q -O /dev/null -T 3 -t 1 http://127.0.0.1:${appCfg.meta.metricsPort}/metrics";
+        healthInterval = "60s";
 
         volumes = [
           "${stackCommon.socketLocation}:/run/podman/podman.sock:ro"

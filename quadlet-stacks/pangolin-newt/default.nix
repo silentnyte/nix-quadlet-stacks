@@ -67,8 +67,8 @@ in {
           socketProxy = mkDefault true;
           metricsPort = mkDefault "2112";
           icon = mkDefault "pangolin";
-          healthPath = mkDefault "/";
-          healthConditions = mkDefault ["[CONNECTED] == true"];
+          # healthPath = mkDefault "/";
+          # healthConditions = mkDefault ["[CONNECTED] == true"];
         };
 
       socket-proxy-ext.permissions = {
@@ -99,6 +99,7 @@ in {
         image = "ghcr.io/fosrl/newt:${cfg.imageVersion}";
 
         healthCmd = "wget -q -O /dev/null -T 3 -t 1 http://127.0.0.1:${appCfg.meta.metricsPort}/metrics";
+        healthInterval = "60s";
 
         # addCapabilities = [
         #   "NET_ADMIN"

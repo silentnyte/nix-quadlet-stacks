@@ -107,6 +107,7 @@ in {
         image = "docker.io/procustodibus/wireguard:${cfg.imageVersion}";
 
         healthCmd = "wg show";
+        healthInterval = "60s";
 
         addCapabilities = ["NET_ADMIN"];
 

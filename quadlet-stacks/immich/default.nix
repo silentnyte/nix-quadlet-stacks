@@ -146,7 +146,8 @@ in {
 
             user = "1000:100";
 
-            healthCmd = "curl -fsS -o /dev/null --max-time 3 http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
+            healthCmd = "curl -fs -o /dev/null --max-time 3 http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
+            healthStartupRetries = 30;
 
             volumes = [
               "${mediaDir}/upload:/usr/src/app/upload:rw"
@@ -178,6 +179,7 @@ in {
             pod = "${stack}.pod";
 
             healthCmd = "valkey-cli ping || exit 1";
+            healthInterval = "20s";
 
             exec = "valkey-server --bind 127.0.0.1";
 
@@ -199,6 +201,7 @@ in {
             pod = "${stack}.pod";
 
             healthCmd = "pg_isready -d ${stack} -U ${dbUser}";
+            healthInterval = "20s";
 
             volumes = [
               "${dataDir}/db:/var/lib/postgresql:rw,U"

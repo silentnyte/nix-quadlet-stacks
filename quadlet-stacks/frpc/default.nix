@@ -134,6 +134,7 @@ in {
         image = "docker.io/fatedier/frpc:${cfg.imageVersion}";
 
         healthCmd = "frpc --version";
+        healthInterval = "60s";
 
         networks = optional config.hmStacks.traefik.enable config.hmStacks.traefik.network.name;
 

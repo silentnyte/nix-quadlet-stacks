@@ -101,6 +101,20 @@ in {
       description = "Grafana URL";
     };
 
+    healthCheck = {
+      enable = mkOption {
+        type = types.bool;
+        default = true;
+        description = "Global toggle for Quadlet container health checks across all stacks.";
+      };
+
+      interval = mkOption {
+        type = types.str;
+        default = "20m";
+        description = "Default interval for continuous container health checks.";
+      };
+    };
+
     smtp = {
       host = mkOption {
         type = types.nullOr types.str;

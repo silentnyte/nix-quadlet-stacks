@@ -34,6 +34,16 @@ with lib; let
     then osConfig.time.timeZone
     else "UTC";
 
+  # Safely parse systemd/podman duration strings ("10s", "2m", int) to seconds
+  parseDurationSec = d:
+    if isInt d
+    then d
+    else if isString d && hasSuffix "s" d
+    then toInt (removeSuffix "s" d)
+    else if isString d && hasSuffix "m" d
+    then (toInt (removeSuffix "m" d)) * 60
+    else 0;
+
   # Shared helper: given a list of "host:container[:opts]" volume strings,
   # return the unique set of host-side paths that need to be created as directories.
   # Filters out read-only system mounts (/run, /etc, /nix) and named volumes.
@@ -162,6 +172,22 @@ with lib; let
       && ((config.authelia-ext.enable or false) || (systemConfig.hmStacks.${stackName}.oidc.enable or false))
       && (systemConfig.hmStacks.common.authUrl != null);
     autheliaTarget = "wait-for-auth.service";
+
+    # Dynamically compute health check startup budget
+    retries = defaultTo 0 (config.containerConfig.healthStartupRetries or null);
+    intervalSec = parseDurationSec (defaultTo "0s" (config.containerConfig.healthStartupInterval or null));
+    startupWindowSec =
+      if retries > 0 && intervalSec > 0
+      then retries * intervalSec
+      else 60;
+
+    startLimitBurst = 5;
+    restartSec = parseDurationSec (config.serviceConfig.RestartSec or "5s");
+
+    # burst * (startupWindow + restartSec) + 20% margin, never below 180s
+    calcIntervalSec = max 180 (
+      startLimitBurst * (startupWindowSec + restartSec) * 12 / 10
+    );
   in {
     options.meta = {
       # 1. Identity & Presentation
@@ -385,6 +411,14 @@ with lib; let
       description = "List of databases associated with this container to be backed up before snapshots run. Set to [] to disable.";
     };
 
+    options.healthCheck = {
+      enable = mkOption {
+        type = types.bool;
+        default = systemConfig.hmStacks.common.healthCheck.enable;
+        description = "Enable Quadlet container health checks for this container.";
+      };
+    };
+
     config = mkMerge [
       {
         alloy-ext.loggingEnable = mkDefault (config.meta.logging && (systemConfig.hmStacks.alloy.enable or false));
@@ -393,6 +427,9 @@ with lib; let
 
         unitConfig = {
           After = ["sops-nix.service"];
+
+          StartLimitBurst = mkDefault startLimitBurst;
+          StartLimitIntervalSec = mkDefault (toString calcIntervalSec);
         };
 
         # Service settings: inject PATH with wrappers for rootless podman newuidmap support.
@@ -402,11 +439,11 @@ with lib; let
             Environment = [
               "PATH=/run/wrappers/bin:/run/current-system/sw/bin:/usr/bin:/bin"
             ];
+
+            TimeoutStartSec = mkDefault (max 300 (startupWindowSec + 180));
           }
           // optionalAttrs isNotPOD {
             Restart = mkDefault "on-failure"; # always on-failure on-abnormal
-            StartLimitBurst = mkDefault 5;
-            StartLimitInterval = mkDefault "180s";
             RestartSec = mkDefault "5s";
           };
 
@@ -467,54 +504,29 @@ with lib; let
         unitConfig.PartOf = mkDefault podServiceName;
       })
 
-      # Convention over configuration: auto-wire extensions from meta at priority 1500
-      # This allows stack modules to use mkDefault (priority 1000) and users to use direct assignments (priority 100).
-      (mkIf (config.meta.port != "") {
-        traefik-ext = {
-          enable = mkOptionDefault true;
-          port = mkOptionDefault config.meta.port;
-          subdomain = mkOptionDefault config.meta.subdomain;
-          expose = mkOptionDefault config.meta.expose;
-        };
-
-        homepage-ext = {
-          enable = mkOptionDefault true;
-          displayName = mkOptionDefault config.meta.displayName;
-          group = mkOptionDefault config.meta.group;
-          description = mkOptionDefault config.meta.description;
-          icon = mkOptionDefault config.meta.icon;
-          href = mkOptionDefault config.meta.externalUrl;
-        };
-      })
-
-      (mkIf (config.meta.healthPath != "") {
-        gatus-ext = {
-          enable = mkOptionDefault true;
-          displayName = mkOptionDefault config.meta.displayName;
-          group = mkOptionDefault config.meta.group;
-          endpoint = mkOptionDefault config.meta.healthPath;
-          baseUrl = mkOptionDefault config.meta.internalUrl;
-          conditions = mkOptionDefault config.meta.healthConditions;
-        };
-      })
-
-      (mkIf (config.meta.metricsPort != "") {
-        alloy-ext = {
-          metricsPort = mkOptionDefault config.meta.metricsPort;
-          metricsPath = mkOptionDefault config.meta.metricsPath;
-        };
-      })
-
-      # Health check defaults: when healthCmd is configured,
-      # apply recommended global baseline timing, kill policy, and systemd readiness notification.
-      (mkIf (config.containerConfig.healthCmd != null && config.containerConfig.healthCmd != "") {
+      # Health check defaults: when enabled and healthCmd is configured,
+      # apply recommended baseline timing, kill policy, and systemd readiness notification.
+      (mkIf (config.healthCheck.enable && config.containerConfig.healthCmd != null && config.containerConfig.healthCmd != "") {
         containerConfig = {
-          healthStartPeriod = mkDefault "90s";
-          healthInterval = mkDefault "20s";
-          healthTimeout = mkDefault "10s";
+          healthStartupCmd = mkDefault config.containerConfig.healthCmd;
+          healthStartupInterval = mkDefault "5s";
+          healthStartupRetries = mkDefault 12; # 5s * 12 = 60s window
+          healthStartupTimeout = mkDefault "5s";
+
+          healthInterval = mkDefault systemConfig.hmStacks.common.healthCheck.interval;
           healthRetries = mkDefault 3;
+          healthTimeout = mkDefault "10s";
           healthOnFailure = mkDefault "kill";
           notify = mkDefault "healthy";
+        };
+      })
+
+      # When disabled, strip healthCmd and healthStartupCmd so Quadlet does not emit HealthCmd
+      (mkIf (!config.healthCheck.enable) {
+        containerConfig = {
+          healthCmd = mkForce null;
+          healthStartupCmd = mkForce null;
+          notify = mkForce null;
         };
       })
     ];

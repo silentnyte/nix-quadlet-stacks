@@ -251,7 +251,7 @@ in {
               image = "ghcr.io/paperless-ngx/paperless-ngx:${cfg.imageVersion}";
               pod = "${stack}.pod";
 
-              healthCmd = "curl -fsS -o /dev/null --max-time 3 http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
+              healthCmd = "curl -fs -o /dev/null --max-time 3 http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
 
               volumes = [
                 "${dataDir}/data:/usr/src/paperless/data:rw"
@@ -302,6 +302,7 @@ in {
               pod = "${stack}.pod";
 
               healthCmd = "valkey-cli ping || exit 1";
+              healthInterval = "20s";
 
               exec = "valkey-server --bind 127.0.0.1";
             };
@@ -319,6 +320,7 @@ in {
               pod = "${stack}.pod";
 
               healthCmd = "pg_isready -d ${stack} -U ${dbUser}";
+              healthInterval = "20s";
 
               volumes = [
                 "${dataDir}/db:/var/lib/postgresql:rw,U"
@@ -359,7 +361,8 @@ in {
               image = "docker.io/gotenberg/gotenberg:${cfg.imageVersionGotenberg}";
               pod = "${stack}.pod";
 
-              healthCmd = "curl -fsS -o /dev/null --max-time 3 http://127.0.0.1:3000/health";
+              healthCmd = "curl -fs -o /dev/null --max-time 3 http://127.0.0.1:3000/health";
+              healthInterval = "60s";
 
               exec = "gotenberg --chromium-disable-javascript=true --chromium-allow-list=file:///tmp/.*";
             };

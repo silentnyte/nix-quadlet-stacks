@@ -244,6 +244,7 @@ in {
             pod = "${stack}.pod";
 
             healthCmd = "valkey-cli ping || exit 1";
+            healthInterval = "20s";
 
             exec = "valkey-server --bind 127.0.0.1";
           };

@@ -77,6 +77,7 @@ in {
         image = "ghcr.io/fosrl/cli:${cfg.imageVersion}";
 
         healthCmd = "pangolin-cli version";
+        healthInterval = "60s";
 
         addCapabilities = [
           "NET_ADMIN"

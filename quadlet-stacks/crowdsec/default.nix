@@ -330,12 +330,12 @@ in {
           metricsPort = mkDefault "6060";
           healthPath = mkDefault (
             if cfg.remoteAgent.enable
-            then "/metrics"
+            then ""
             else "/health"
           );
           healthConditions = mkDefault (
             if cfg.remoteAgent.enable
-            then ["[STATUS] == 200"]
+            then ""
             else [
               "[STATUS] == 200"
               "[BODY].status == up"
@@ -384,10 +384,12 @@ in {
       containerConfig = {
         image = "docker.io/crowdsecurity/crowdsec:${cfg.imageVersion}";
 
+        # cscli lapi status generates increased log spam
         healthCmd =
           if cfg.remoteAgent.enable
-          then null
-          else "cscli lapi status";
+          then "wget -q -O /dev/null -T 3 -t 1 http://127.0.0.1:${appCfg.meta.metricsPort}/metrics"
+          else "wget -q -O /dev/null -T 3 -t 1 http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
+        healthStartupRetries = 20;
 
         volumes = [
           "${dataDir}:/var/lib/crowdsec/data:rw"
