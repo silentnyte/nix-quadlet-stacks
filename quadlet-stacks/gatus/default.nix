@@ -141,7 +141,7 @@ in {
         image = "ghcr.io/twin/gatus:${cfg.imageVersion}";
 
         # Dockerfile HEALTHCHECK `wget --no-verbose --tries=1 --spider -Y off http://127.0.0.1:$PORT/api/healthcheck || exit 1`
-        healthCmd = "wget -q -O /dev/null -T 3 -t 1 -Y off -nv http://127.0.0.1:${appCfg.meta.port}/api/healthcheck";
+        healthCmd = null;
 
         volumes = [
           "${pkgs.tzdata}/share/zoneinfo:/usr/share/zoneinfo:ro"
