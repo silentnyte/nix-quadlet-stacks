@@ -310,6 +310,8 @@ in {
           };
 
           ${stackDb} = {
+            backup-ext.type = "postgres";
+
             meta = {
               parent = stack;
               displayName = "${stackMeta.displayName} Database";

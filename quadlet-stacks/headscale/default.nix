@@ -93,6 +93,11 @@ in {
     });
 
     virtualisation.quadlet.containers.${stack} = {
+      backup-ext = {
+        type = "sqlite";
+        paths = ["${dataDir}/db.sqlite"];
+      };
+
       meta =
         stackMeta
         // {

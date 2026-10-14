@@ -233,6 +233,8 @@ in {
         };
 
         ${stackDb} = mkIf (cfg.dbType == "postgres") {
+          backup-ext.type = "postgres";
+
           meta = {
             parent = stack;
             displayName = "${stackMeta.displayName} Database";

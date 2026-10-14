@@ -38,6 +38,11 @@ in {
 
   config = mkIf cfg.enable {
     virtualisation.quadlet.containers.${stack} = {
+      backup-ext = {
+        type = "sqlite";
+        paths = ["${dataDir}/db.sqlite3"];
+      };
+
       meta =
         stackMeta
         // {

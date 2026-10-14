@@ -99,6 +99,11 @@ in {
     hmStacks.${stack}.settingsFile = mkDefault (import ./settings-config.nix cfg);
 
     virtualisation.quadlet.containers.${stack} = {
+      backup-ext = {
+        type = "sqlite";
+        paths = ["${dataDir}/users.db"];
+      };
+
       meta =
         stackMeta
         // {

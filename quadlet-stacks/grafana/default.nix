@@ -154,6 +154,12 @@ in {
     };
 
     virtualisation.quadlet.containers.${stack} = {
+      # Dashboards, datasources, and alerting are 100% declarative in Nix
+      # backup-ext = {
+      #   type = "sqlite";
+      #   paths = ["${dataDir}/grafana.db"];
+      # };
+
       meta =
         stackMeta
         // {

@@ -197,6 +197,9 @@ in {
         };
 
         ${stackDb} = {
+          # Client-replicated: all connected Firefox browsers maintain local copy and re-sync
+          # backup-ext.type = "postgres";
+
           meta = {
             parent = stack;
             displayName = "${stackMeta.displayName} Database";

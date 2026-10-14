@@ -162,6 +162,11 @@ in {
 
       containers = {
         ${stackMain} = {
+          backup-ext = {
+            type = "sqlite";
+            paths = ["${dataDir}/db.sqlite3"];
+          };
+
           meta =
             stackMeta
             // {

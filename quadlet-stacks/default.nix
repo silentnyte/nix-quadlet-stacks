@@ -23,6 +23,7 @@ in {
       ./stack-sockets.nix
       ./alloy/alloy-ext.nix
       ./authelia/authelia-ext.nix
+      ./backup-ext.nix
       ./dynacat/dynacat-ext.nix
       ./gatus/gatus-ext.nix
       ./homepage/homepage-ext.nix
