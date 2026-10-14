@@ -84,6 +84,7 @@ in {
 
       containerConfig.environments = {
         SSO_ENABLED = "true";
+        # SSO_ONLY = "true";
         SSO_SIGNUPS_MATCH_EMAIL = "true";
         SSO_ALLOW_UNKNOWN_EMAIL_VERIFICATION = "false";
         SSO_AUTHORITY = stackCommon.authUrl;
