@@ -18,7 +18,7 @@ hmStacks.traefik = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
   cfDnsApiToken = config.sops.secrets."traefik/cf_dns_api_token".path;
-  domain = "value";
+  domain = "example.com";
   dynamicConfig = {
       # settings
     };
@@ -46,7 +46,7 @@ hmStacks.traefik = {
   internalAllowedRanges = [ ];
   network = {
     name = "traefik-proxy";
-    subnet = "10.42.1";
+    subnet = "10.0.1";
   };
   provider = "file";
   remoteExport = {
@@ -71,7 +71,7 @@ The following options are specific to this stack (in addition to the common opti
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `cfDnsApiToken` | `path` | `None` | Path to the Cloudflare DNS API token secret file (CF_DNS_API_TOKEN_FILE). |
-| `domain` | `str` | `None` | Base domain for Traefik. <https://doc.traefik.io/traefik/routing/entrypoints/> |
+| `domain` | `str` | `"example.com"` | Base domain for Traefik. <https://doc.traefik.io/traefik/routing/entrypoints/> |
 | `dynamicConfig` | `YAML 1.1 value` | `None` | Dynamic configuration (raw attrset; used for build-time validation and file generation). <https://doc.traefik.io/traefik/reference/install-configuration/providers/docker/> |
 | `dynamicConfigExport` | `attribute set` | `{ }` | Merged dynamic config from all traefik-ext enabled containers. |
 | `edgeIngress.enable` | `bool` | `false` | Whether to enable Edge Ingress routing for remote cluster services. |
@@ -83,9 +83,9 @@ The following options are specific to this stack (in addition to the common opti
 | `edgeIngress.services.<name>.scheme` | `one of "https", "http"` | `"https"` | Protocol scheme to use when proxying to the remote node. |
 | `edgeIngress.services.<name>.subdomain` | `str` | `"‹name›"` | Subdomain prefix for this service (e.g. 'auth' -> 'auth.example.com'). |
 | `extraDynamicConfig` | `attrsOf anything` | `{ }` | Extra dynamic configuration to merge cleanly with the default dynamicConfig. Useful for importing remote routes without wiping out natively defined middlewares. |
-| `internalAllowedRanges` | `listOf str` | `[ "172.16.0.0/12" "192.168.0.0/16" ]` | List of IP ranges allowed by the internal whitelist middleware (private-chain). |
+| `internalAllowedRanges` | `listOf str` | `[ "127.0.0.1/32" "::1/128" "172.16.0.0/12" "10.0.1.0/24" "10.0.10.0/24" "fd00:ci:10::/64" "10.0.100.0/24" "fd00:ci:100::/64" "100.64.0.0/10" "fd7a:115c:a1e0::/48" ]` | List of IP ranges allowed by the internal whitelist middleware (private-chain). |
 | `network.name` | `str` | `"traefik-proxy"` | Network name for Podman bridge network. Will be used by the Traefik proxy |
-| `network.subnet` | `str` | `"10.42.1"` | First 3 octets of the subnet for the podman traefik proxy network (e.g. '10.42.1'). |
+| `network.subnet` | `str` | `"10.0.1"` | First 3 octets of the subnet for the podman traefik proxy network (e.g. '10.42.1'). |
 | `provider` | `one of "docker", "file"` | `"file"` | How services are registered in Traefik. "file" (recommended): routes and services are generated directly into the dynamic config file. This disables the Docker provider and Podman socket exposure. "docker": routes are created via container labels (Docker provider via socket-proxy). |
 | `remoteExport.enable` | `bool` | `false` | Whether to enable Export Traefik static configurations even if Traefik is not running locally.. |
 | `settingsDynamicFile` | `path` | `<derivation dynamic.yml>` | Generated dynamic configuration YAML file mounted into Traefik. Defaults to a file generated from `dynamicConfig`. Override with a raw file path to bypass Nix-based generation and validation. <https://doc.traefik.io/traefik/reference/routing-configuration/other-providers/file/> |

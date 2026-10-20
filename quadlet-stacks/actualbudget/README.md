@@ -26,7 +26,7 @@ hmStacks.actualbudget = {
   settingsFile = {
       # settings
     };
-  trustedProxies = "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,127.0.0.1";
+  trustedProxies = [ ];
   uploadFileSizeLimitMB = 20;
   oidc = {
     enable = true;
@@ -43,7 +43,7 @@ The following options are specific to this stack (in addition to the common opti
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `settingsFile` | `null or JSON value` | `null` | Optional structured JSON configuration settings for Actual Budget. If provided, the file will be copied to the data directory via stack-files. |
-| `trustedProxies` | `str` | `"10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,127.0.0.1"` | Comma-separated list of IP addresses or CIDR blocks for trusted reverse proxies. |
+| `trustedProxies` | `listOf str` | `[ "127.0.0.1" "10.0.1.11" ]` | List of IP addresses or CIDR blocks for trusted reverse proxies. |
 | `uploadFileSizeLimitMB` | `signed integer` | `20` | Maximum size in megabytes for sync file uploads. |
 
 ## OIDC SSO Integration

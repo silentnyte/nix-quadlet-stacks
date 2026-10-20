@@ -44,6 +44,6 @@ The following options are specific to this stack (in addition to the common opti
 | `peers.*.persistentKeepalive` | `null or signed integer` | `null` |  |
 | `peers.*.publicKey` | `str` | `None` |  |
 | `privateKeyFile` | `path` | `None` | Path to the sops-managed secret file containing the WireGuard private key. |
-| `routes` | `listOf str` | `[ ]` | List of remote destination subnets to route through this WireGuard container (e.g. ['192.0.2.1/24']). These will be added as static routes to the Podman bridge network. |
+| `routes` | `listOf str` | `[ ]` | List of remote destination subnets to route through this WireGuard container (e.g. ['10.0.100.0/24']). These will be added as static routes to the Podman bridge network. |
 | `wgAddress` | `str` | `None` | The WireGuard interface IP address (e.g. 192.0.2.1/32). |
 
