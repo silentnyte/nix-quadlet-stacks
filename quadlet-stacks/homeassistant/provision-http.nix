@@ -32,9 +32,19 @@ pkgs.writeShellApplication {
     else
       TMP_FILE=$(mktemp "$STORAGE_DIR/http.tmp.XXXXXX")
       if jq --argjson proxies "$PROXIES_JSON" '
-        .data = (.data // {}) |
-        .data.use_x_forwarded_for = true |
-        .data.trusted_proxies = ((.data.trusted_proxies // []) + ($proxies - (.data.trusted_proxies // [])))
+        if .data.stable != null then
+          .data.stable.use_x_forwarded_for = true |
+          .data.stable.trusted_proxies = ((.data.stable.trusted_proxies // []) + ($proxies - (.data.stable.trusted_proxies // []))) |
+          (if .data.pending != null and (.data.pending | type == "object") then
+            .data.pending.use_x_forwarded_for = true |
+            .data.pending.trusted_proxies = ((.data.pending.trusted_proxies // []) + ($proxies - (.data.pending.trusted_proxies // [])))
+          else . end) |
+          del(.data.use_x_forwarded_for, .data.trusted_proxies)
+        else
+          .data = (.data // {}) |
+          .data.use_x_forwarded_for = true |
+          .data.trusted_proxies = ((.data.trusted_proxies // []) + ($proxies - (.data.trusted_proxies // [])))
+        end
       ' "$HTTP_STORAGE" > "$TMP_FILE"; then
         if ! cmp -s "$HTTP_STORAGE" "$TMP_FILE"; then
           mv "$TMP_FILE" "$HTTP_STORAGE"
