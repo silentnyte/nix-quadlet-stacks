@@ -83,7 +83,7 @@ in {
     routes = mkOption {
       type = types.listOf types.str;
       default = [];
-      description = "List of remote destination subnets to route through this WireGuard container (e.g. ['192.0.2.1/24']). These will be added as static routes to the Podman bridge network.";
+      description = "List of remote destination subnets to route through this WireGuard container (e.g. ['10.0.100.0/24']). These will be added as static routes to the Podman bridge network.";
     };
   };
 

@@ -93,7 +93,7 @@ in {
       example = {
         traefik-https = {
           type = "tcp";
-          localIP = "192.0.2.1";
+          localIP = "10.0.100.1";
           localPort = 443;
           remotePort = 443;
           transport.proxyProtocolVersion = "v2";
