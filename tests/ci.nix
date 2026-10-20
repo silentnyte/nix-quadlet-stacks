@@ -33,9 +33,13 @@ in {
     systemInfo = {
       systemName = "ci";
       hostName = "ci";
+      hostIP = "127.0.0.1";
+      containerSubnet = "10.0.1";
       subdomain = "ci";
       domain = "example.com";
-      hostIP = "127.0.0.1";
+      ipv4Prefix = "10.0";
+      ulaPrefix = "fd00:ci";
+      wgSubnet = "10.0.100";
       persistStateDir = "/tmp/persist/state";
       persistStorageDir = "/tmp/persist/storage";
       persistMediaDir = "/tmp/persist/media";
