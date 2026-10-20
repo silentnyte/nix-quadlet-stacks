@@ -6,6 +6,7 @@
   config,
   lib,
   pkgs,
+  systemInfo,
   stackCommon,
   ...
 }:
@@ -42,9 +43,12 @@ in {
     };
 
     trustedProxies = mkOption {
-      type = types.str;
-      default = "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,127.0.0.1";
-      description = "Comma-separated list of IP addresses or CIDR blocks for trusted reverse proxies.";
+      type = types.listOf types.str;
+      default = [
+        "127.0.0.1"
+        "${systemInfo.containerSubnet}.11"
+      ];
+      description = "List of IP addresses or CIDR blocks for trusted reverse proxies.";
     };
 
     settingsFile = mkOption {
@@ -101,7 +105,7 @@ in {
           ACTUAL_DATA_DIR = "/data";
           ACTUAL_PORT = appCfg.meta.port;
           ACTUAL_UPLOAD_FILE_SYNC_SIZE_LIMIT_MB = toString cfg.uploadFileSizeLimitMB;
-          ACTUAL_TRUSTED_PROXIES = cfg.trustedProxies;
+          ACTUAL_TRUSTED_PROXIES = concatStringsSep "," cfg.trustedProxies;
         };
       };
     };

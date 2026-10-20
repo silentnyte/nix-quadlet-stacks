@@ -143,7 +143,15 @@ in {
 
       clientTrustedIPs = mkOption {
         type = types.listOf types.str;
-        default = ["192.0.2.1/16" "172.16.0.0/12" "192.168.0.0/16"];
+        default = [
+          "127.0.0.1/32"
+          "::1/128"
+          "172.16.0.0/12"
+          "${systemInfo.ipv4Prefix}.0.0/16"
+          "${systemInfo.ulaPrefix}::/48"
+          # "100.64.0.0/10" # Tailscale
+          # "fd7a:115c:a1e0::/48" # Tailscale
+        ];
         description = "List of trusted IPs for Traefik bouncer.";
       };
     };

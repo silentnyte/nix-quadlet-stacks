@@ -53,6 +53,7 @@ in {
 
     domain = mkOption {
       type = types.str;
+      default = systemInfo.domain;
       description = ''
         Base domain for Traefik.
         <https://doc.traefik.io/traefik/routing/entrypoints/>
@@ -140,12 +141,16 @@ in {
     internalAllowedRanges = mkOption {
       type = types.listOf types.str;
       default = [
-        # "127.0.0.1/32"
-        # "192.0.2.1/16"   # Wireguard
-        # "100.64.0.0/10"  # Tailscale
-        "172.16.0.0/12"
-        "192.168.0.0/16"
-        # "fd7a:115c:a1e0::/48"  # Tailscale
+        "127.0.0.1/32"
+        "::1/128"
+        "172.16.0.0/12" # Local container bridge fallback
+        "${systemInfo.containerSubnet}.0/24" # Local container subnet
+        "${systemInfo.ipv4Prefix}.10.0/24" # Internal LAN
+        "${systemInfo.ulaPrefix}:10::/64" # Internal LAN ULA IPv6
+        "${systemInfo.wgSubnet}.0/24" # Wireguard
+        "${systemInfo.ulaPrefix}:100::/64" # Wireguard ULA IPv6
+        "100.64.0.0/10" # Tailscale
+        "fd7a:115c:a1e0::/48" # Tailscale
       ];
       description = "List of IP ranges allowed by the internal whitelist middleware (private-chain).";
     };
@@ -158,7 +163,7 @@ in {
       };
       subnet = mkOption {
         type = types.str;
-        default = "10.42.1";
+        default = systemInfo.containerSubnet;
         description = "First 3 octets of the subnet for the podman traefik proxy network (e.g. '10.42.1').";
       };
     };

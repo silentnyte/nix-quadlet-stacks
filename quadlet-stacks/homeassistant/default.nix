@@ -17,6 +17,7 @@
   config,
   lib,
   pkgs,
+  systemInfo,
   stackCommon,
   ...
 }:
@@ -102,7 +103,10 @@ in {
     trustedProxies = mkOption {
       type = types.listOf types.str;
       default = [
-        "192.0.2.1/32"
+        "127.0.0.1/32"
+        "::1/128"
+        "${systemInfo.hostIP}/32"
+        "${systemInfo.containerSubnet}.11/32"
       ];
       description = "List of trusted reverse proxy IP addresses or subnets (in CIDR notation) to allow in Home Assistant's HTTP configuration (`.storage/http`).";
     };
