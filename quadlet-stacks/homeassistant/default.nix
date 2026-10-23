@@ -94,12 +94,6 @@ in {
       description = "Whether to deploy the DBus user namespace patch for Bluetooth support in rootless containers.";
     };
 
-    enableDhcpWatcher = mkOption {
-      type = types.bool;
-      default = true;
-      description = "Whether to enable the DHCP discovery watcher (grants the CAP_NET_RAW capability to allow discovery of new devices on the network).";
-    };
-
     trustedProxies = mkOption {
       type = types.listOf types.str;
       default = [
@@ -136,12 +130,10 @@ in {
     hmStacks.${stack}.settings =
       {
         default_config = mkDefault {};
+        dhcp = mkDefault false;
       }
       // optionalAttrs cfg.enableDbusPatch {
         dbus_userns_patch = mkDefault {};
-      }
-      // optionalAttrs (!cfg.enableDhcpWatcher) {
-        dhcp = mkDefault false;
       };
 
     virtualisation.quadlet.containers.${stack} = {
@@ -179,7 +171,10 @@ in {
 
         addGroups = ["keep-groups"];
 
-        addCapabilities = optionals cfg.enableDhcpWatcher ["CAP_NET_RAW"];
+        addCapabilities = [
+          "CAP_NET_ADMIN"
+          "CAP_NET_RAW"
+        ];
       };
 
       # Health check endpoint uses port 4357, not 8123
