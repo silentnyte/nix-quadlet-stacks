@@ -121,10 +121,15 @@ in {
         # Dockerfile HEALTHCHECK "/app/blocky healthcheck"
         healthCmd = null;
 
-        publishPorts = [
-          "${hostIP}:53:53/udp"
-          "${hostIP}:53:53/tcp"
-        ];
+        publishPorts =
+          [
+            "${hostIP}:53:53/udp"
+            "${hostIP}:53:53/tcp"
+          ]
+          ++ lib.optional ((systemInfo.hostIPv6 or null) != null && systemInfo.hostIPv6 != "")
+          "[${systemInfo.hostIPv6}]:53:53/udp"
+          ++ lib.optional ((systemInfo.hostIPv6 or null) != null && systemInfo.hostIPv6 != "")
+          "[${systemInfo.hostIPv6}]:53:53/tcp";
 
         volumes = [
           "${pkgs.tzdata}/share/zoneinfo:/usr/share/zoneinfo:ro"
