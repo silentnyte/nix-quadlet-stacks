@@ -1,7 +1,16 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "commitMessageExtra": "from {{currentValue}} to {{newValue}}",
   "prHourlyLimit": 0,
   "prConcurrentLimit": 0,
+  "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "labels": [
+      "security"
+    ],
+    "commitMessageSuffix": "[SECURITY]"
+  },
   "extends": [
     "config:recommended",
     "docker:enableMajor"
@@ -31,40 +40,44 @@
       "automergeType": "pr"
     },
     {
-      "description": "Group all non-major updates",
+      "description": "Flag major updates",
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "labels": [
+        "major"
+      ],
+      "groupName": "Major"
+    },
+    {
+      "description": "Flag minor, patch, and digest updates",
       "matchUpdateTypes": [
         "minor",
         "patch",
         "digest"
       ],
-      "groupName": "All non-major dependencies",
-      "groupSlug": "all-non-major"
-    },
-    {
-      "description": "Group all major updates",
-      "matchUpdateTypes": [
-        "major"
+      "labels": [
+        "minor-patch"
       ],
-      "groupName": "All major dependencies",
-      "groupSlug": "all-major"
+      "groupName": "Minor-patch"
     },
     {
-      "description": "Multi-Container Stack",
+      "description": "Group each stack",
       "matchFileNames": [
-        "quadlet-stacks/immich/**",
-        "quadlet-stacks/paperless/**",
-        "quadlet-stacks/openobserve/**",
-        "quadlet-stacks/pangolin/**",
-        "quadlet-stacks/crowdsec/**",
-        "quadlet-stacks/alertmanager/**",
-        "quadlet-stacks/forgejo/**",
-        "quadlet-stacks/syncstorage-rs/**",
-        "quadlet-stacks/authelia/**"
+        "quadlet-stacks/*/**"
       ],
       "groupName": "{{parentDir}}"
     },
     {
-      "description": "Disable Updates for Stateful Database Engines",
+      "description": "Isolate security updates into standalone PRs",
+      "matchUpdateTypes": [
+        "security"
+      ],
+      "groupName": null,
+      "automerge": false
+    },
+    {
+      "description": "Track database updates on dashboard without generating PRs",
       "matchDatasources": [
         "docker"
       ],
@@ -78,7 +91,7 @@
         "/valkey/",
         "/meilisearch/"
       ],
-      "enabled": false
+      "dependencyDashboardApproval": true
     },
     {
       "matchDatasources": [
