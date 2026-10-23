@@ -38,12 +38,25 @@ in {
         description = "LLDAP group allowed to authenticate. If null, all authenticated Authelia users can connect.";
       };
     };
+
+    onlyStartIfOidcIsAvailable = mkOption {
+      type = types.bool;
+      default = false;
+      description = "Whether Headscale must strictly require OIDC readiness before starting. When true, systemd waits for Authelia to become reachable.";
+    };
   };
 
   config = mkIf (cfg.enable && cfg.oidc.enable) {
-    virtualisation.quadlet.containers.${stack}.stack-secrets = {
-      "headscale_oidc_client_secret" = {
-        source = cfg.oidc.clientSecret;
+    virtualisation.quadlet.containers.${stack} = {
+      stack-secrets = {
+        "headscale_oidc_client_secret" = {
+          source = cfg.oidc.clientSecret;
+        };
+      };
+
+      unitConfig = mkIf cfg.oidc.onlyStartIfOidcIsAvailable {
+        Wants = ["wait-for-auth.service"];
+        After = ["wait-for-auth.service"];
       };
     };
 
