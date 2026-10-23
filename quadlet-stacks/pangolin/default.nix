@@ -151,7 +151,7 @@ in {
       # renovate: datasource=github-releases depName=fosrl/badger
       pluginVersion = mkOption {
         type = types.str;
-        default = "v1.2.0";
+        default = "v1.8.0";
         description = "The specific Traefik badger plugin version to deploy.";
       };
     };
