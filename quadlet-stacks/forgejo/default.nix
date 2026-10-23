@@ -43,7 +43,7 @@ in {
     # renovate: datasource=docker depName=codeberg.org/forgejo/forgejo
     imageVersion = mkOption {
       type = types.str;
-      default = "15.0.4-rootless";
+      default = "15.0.10-rootless";
       description = "The specific container image tag/version to deploy.";
     };
 
