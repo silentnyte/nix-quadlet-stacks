@@ -87,13 +87,6 @@ in {
       '';
     };
 
-    # FIXME(homeassistant): Dbus patch is not working
-    enableDbusPatch = mkOption {
-      type = types.bool;
-      default = false;
-      description = "Whether to deploy the DBus user namespace patch for Bluetooth support in rootless containers.";
-    };
-
     trustedProxies = mkOption {
       type = types.listOf types.str;
       default = [
@@ -127,14 +120,30 @@ in {
   };
 
   config = mkIf cfg.enable {
-    hmStacks.${stack}.settings =
-      {
-        default_config = mkDefault {};
-        dhcp = mkDefault false;
-      }
-      // optionalAttrs cfg.enableDbusPatch {
-        dbus_userns_patch = mkDefault {};
-      };
+    # <https://www.home-assistant.io/integrations/default_config/>
+    hmStacks.${stack}.settings = mkDefault {
+      # default_config = {};
+      assist_pipeline = {};
+      # bluetooth = {};
+      cloud = {};
+      conversation = {};
+      # dhcp = {};
+      energy = {};
+      go2rtc = {};
+      history = {};
+      homeassistant_alerts = {};
+      logbook = {};
+      media_source = {};
+      mobile_app = {};
+      my = {};
+      ssdp = {};
+      stream = {};
+      sun = {};
+      usage_prediction = {};
+      usb = {};
+      webhook = {};
+      zeroconf = {};
+    };
 
     virtualisation.quadlet.containers.${stack} = {
       meta =
@@ -151,8 +160,7 @@ in {
         ++ (optional hasCustomComponents (getExe provisionCustomComponentsScript));
 
       stack-files =
-        (optional (cfg.settingsFile != null) "${cfg.settingsFile}:${configDir}/configuration.yaml:0644")
-        ++ (optionals cfg.enableDbusPatch (import ./settings-dbus-patch.nix {inherit pkgs configDir;}));
+        optional (cfg.settingsFile != null) "${cfg.settingsFile}:${configDir}/configuration.yaml:0644";
 
       unitConfig.After = ["traefik.service"];
 
@@ -166,15 +174,9 @@ in {
 
         volumes = [
           "${configDir}:/config:rw"
-          "/run/dbus:/run/dbus:ro"
         ];
 
         addGroups = ["keep-groups"];
-
-        addCapabilities = [
-          "CAP_NET_ADMIN"
-          "CAP_NET_RAW"
-        ];
       };
 
       # Health check endpoint uses port 4357, not 8123

@@ -44,7 +44,6 @@ hmStacks.homeassistant = {
       version = "x.y.z"; # Replace with desired version tag
     };
   };
-  enableDbusPatch = false;
   settings = {
       # settings
     };
@@ -72,7 +71,6 @@ The following options are specific to this stack (in addition to the common opti
 | `customComponents.oidc.enable` | `bool` | `false` | Whether to install hass-oidc-auth (enabled automatically when version and hash are set). |
 | `customComponents.oidc.hash` | `null or str` | `null` | SRI hash for hass-oidc-auth release zip. |
 | `customComponents.oidc.version` | `null or str` | - | hass-oidc-auth release version. |
-| `enableDbusPatch` | `bool` | `false` | Whether to deploy the DBus user namespace patch for Bluetooth support in rootless containers. |
 | `settings` | `YAML 1.1 value` | `{ }` | Structured configuration settings for Home Assistant. These values are merged and provided to the container via `settingsFile`. <https://www.home-assistant.io/docs/configuration/> |
 | `settingsFile` | `null or path` | `<derivation configuration.yaml>` | Generated configuration YAML file mounted into Home Assistant as `configuration.yaml`. |
 | `trustedProxies` | `listOf str` | `[ "127.0.0.1/32" "::1/128" "127.0.0.1/32" "10.0.1.11/32" ]` | List of trusted reverse proxy IP addresses or subnets (in CIDR notation) to allow in Home Assistant's HTTP configuration (`.storage/http`). |
