@@ -24,6 +24,10 @@ with lib; let
   url = "https://${stack}.${subdomain}";
 
   yaml = pkgs.formats.yaml {};
+
+  provisionLogrotateScript = pkgs.callPackage ./provision-logrotate.nix {
+    inherit dataDir;
+  };
 in {
   imports = [
     ./remote-export.nix
@@ -202,16 +206,38 @@ in {
       });
     };
 
+    systemd.user = {
+      timers."traefik-logrotate" = {
+        Timer = {
+          OnCalendar = "daily";
+          Persistent = true;
+        };
+        Install.WantedBy = ["timers.target"];
+      };
+      services."traefik-logrotate" = {
+        Service = {
+          Type = "oneshot";
+          ExecStart = getExe provisionLogrotateScript;
+        };
+      };
+    };
+
     hmStacks.crowdsec.acquis = mkIf config.hmStacks.crowdsec.acquis.enable {
       settingsAcquisFile.traefik = {
-        source = "docker";
-        container_name = [stack];
+        source = "file";
+        filenames = ["/var/log/traefik/access.log"];
         labels = {
           type = "traefik";
         };
       };
 
       collections = ["crowdsecurity/traefik"];
+    };
+
+    virtualisation.quadlet.containers.crowdsec = mkIf ((config.hmStacks.crowdsec.enable or false) && (config.hmStacks.crowdsec.acquis.enable or false)) {
+      containerConfig.volumes = [
+        "${dataDir}/logs:/var/log/traefik:ro"
+      ];
     };
 
     virtualisation.quadlet.containers.${stack} = {
@@ -264,6 +290,7 @@ in {
           "${configDir}:/etc/traefik:rw"
           "${dataDir}:/letsencrypt:rw"
           "${dataDir}/plugins-storage:/plugins-storage:rw"
+          "${dataDir}/logs:/var/log/traefik:rw"
         ];
 
         environments = {

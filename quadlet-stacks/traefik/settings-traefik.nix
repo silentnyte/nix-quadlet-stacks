@@ -100,12 +100,19 @@ in {
   ping = {};
 
   accessLog = {
+    filePath = "/var/log/traefik/access.log";
     format = "json";
     bufferingSize = 100;
+
     filters = {
-      statusCodes = ["400-599"];
-      retryAttempts = true;
-      minDuration = "500ms";
+      statusCodes = ["200-599"];
+    };
+
+    fields = {
+      defaultMode = "keep";
+      headers = {
+        defaultMode = "keep";
+      };
     };
   };
 
