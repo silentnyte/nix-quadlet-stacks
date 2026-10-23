@@ -1,11 +1,17 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "prHourlyLimit": 0,
-  "extends": ["config:recommended", "docker:enableMajor"],
+  "prConcurrentLimit": 0,
+  "extends": [
+    "config:recommended",
+    "docker:enableMajor"
+  ],
   "timezone": "America/New_York",
   "lockFileMaintenance": {
     "enabled": true,
-    "schedule": ["* 0-3 * * 0"],
+    "schedule": [
+      "* 0-3 * * 0"
+    ],
     "automergeType": "pr",
     "automerge": true
   },
@@ -15,27 +21,53 @@
   "platformAutomerge": true,
   "packageRules": [
     {
-      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest"
+      ],
       "matchCurrentVersion": "!/^v?0\\./",
       "automerge": true,
       "automergeType": "pr"
     },
     {
-      "description": "Multi-Container Projects",
-      "matchDatasources": ["docker"],
-      "matchPackageNames": [
-        "/immich-app/",
-        "/paperless-ngx/",
-        "/forgejo/",
-        "/authelia/",
-        "/openobserve/",
-        "/pangolin/"
+      "description": "Group all non-major updates",
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest"
+      ],
+      "groupName": "All non-major dependencies",
+      "groupSlug": "all-non-major"
+    },
+    {
+      "description": "Group all major updates",
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "groupName": "All major dependencies",
+      "groupSlug": "all-major"
+    },
+    {
+      "description": "Multi-Container Stack",
+      "matchFileNames": [
+        "quadlet-stacks/immich/**",
+        "quadlet-stacks/paperless/**",
+        "quadlet-stacks/openobserve/**",
+        "quadlet-stacks/pangolin/**",
+        "quadlet-stacks/crowdsec/**",
+        "quadlet-stacks/alertmanager/**",
+        "quadlet-stacks/forgejo/**",
+        "quadlet-stacks/syncstorage-rs/**",
+        "quadlet-stacks/authelia/**"
       ],
       "groupName": "{{parentDir}}"
     },
     {
       "description": "Disable Updates for Stateful Database Engines",
-      "matchDatasources": ["docker"],
+      "matchDatasources": [
+        "docker"
+      ],
       "matchPackageNames": [
         "/postgres/",
         "/pgvector/",
@@ -49,33 +81,49 @@
       "enabled": false
     },
     {
-      "matchDatasources": ["docker"],
-      "matchPackageNames": ["/linuxserver/jellyfin/"],
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "/linuxserver/jellyfin/"
+      ],
       "allowedVersions": "<1000"
     },
     {
-      "matchDatasources": ["docker"],
-      "matchPackageNames": ["/lldap/lldap/"],
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "/lldap/lldap/"
+      ],
       "allowedVersions": "/^.+-alpine-rootless$/",
       "automerge": false
     },
     {
-      "matchDatasources": ["docker"],
-      "matchPackageNames": ["/dexidp/dex/"],
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "/dexidp/dex/"
+      ],
       "allowedVersions": "/^v?[0-9.]+-alpine$/"
     }
   ],
   "customManagers": [
     {
       "customType": "regex",
-      "managerFilePatterns": ["/.*\\.nix$/"],
+      "managerFilePatterns": [
+        "/.*\\.nix$/"
+      ],
       "matchStrings": [
         "#\\s*renovate:\\s*datasource=(?<datasource>[a-z-]+?)\\s+depName=(?<depName>[^\\s]+?)(?:\\s+versioning=(?<versioning>[^\\s]+?))?\\s*\\n\\s*(?:[a-zA-Z0-9_]+\\s*=\\s*mkOption\\s*\\{[^}]*?)?default\\s*=\\s*\"(?<currentValue>[^\"]+?)\";"
       ]
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["/.*\\.nix$/"],
+      "managerFilePatterns": [
+        "/.*\\.nix$/"
+      ],
       "matchStrings": [
         "(?:# renovate: (?:versioning=(?<versioning>[^\\s]+)\\s+)?(?:extractVersion=(?<extractVersion>[^\\s]+)\\s*)?)?image\\s*=\\s*\"(?<depName>[^:\"]+):(?<currentValue>[^\"\\s]+)\"\\s*;"
       ],
