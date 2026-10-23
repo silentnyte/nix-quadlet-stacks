@@ -149,8 +149,8 @@ in {
           "172.16.0.0/12"
           "${systemInfo.ipv4Prefix}.0.0/16"
           "${systemInfo.ulaPrefix}::/48"
-          # "100.64.0.0/10" # Tailscale
-          # "fd7a:115c:a1e0::/48" # Tailscale
+          "100.64.0.0/10" # Tailscale
+          "fd7a:115c:a1e0::/48" # Tailscale
         ];
         description = "List of trusted IPs for Traefik bouncer.";
       };
