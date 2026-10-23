@@ -49,18 +49,19 @@
   dns = {
     magic_dns = true;
     base_domain = cfg.baseDomain;
+    # Keep each node's own resolvers (blocky on m1s/pveVM, public DNS on the VPS).
+    # MagicDNS then only answers the tailnet base domain (split DNS) instead of
+    # becoming the `~.` default route for every query.
+    override_local_dns = false;
     nameservers = {
-      global = [
-        "1.1.1.1"
-        "8.8.8.8"
-      ];
+      global = [];
     };
   };
 }
 // lib.optionalAttrs (cfg ? oidc && cfg.oidc.enable) {
   oidc =
     {
-      only_start_if_oidc_is_available = false;
+      only_start_if_oidc_is_available = cfg.oidc.onlyStartIfOidcIsAvailable;
       issuer = stackCommon.authUrl;
       client_id = "headscale";
       client_secret_path = "/run/secrets/headscale_oidc_client_secret";
