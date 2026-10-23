@@ -266,6 +266,7 @@ in {
                 {
                   PAPERLESS_REDIS = "redis://${stackRedis}:6379";
                   PAPERLESS_DBHOST = "${stackDb}";
+                  PAPERLESS_DBNAME = stack;
                   PAPERLESS_DBUSER = dbUser;
                   PAPERLESS_DBPASS_FILE = "/run/secrets/db_password";
                   PAPERLESS_SECRET_KEY_FILE = "/run/secrets/secret_key";
