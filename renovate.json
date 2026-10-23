@@ -69,14 +69,6 @@
       "groupName": "{{parentDir}}"
     },
     {
-      "description": "Isolate security updates into standalone PRs",
-      "matchUpdateTypes": [
-        "security"
-      ],
-      "groupName": null,
-      "automerge": false
-    },
-    {
       "description": "Track database updates on dashboard without generating PRs",
       "matchDatasources": [
         "docker"
