@@ -22,7 +22,7 @@
       "* 0-3 * * 0"
     ],
     "automergeType": "pr",
-    "automerge": true
+    "automerge": false
   },
   "nix": {
     "enabled": false
@@ -36,7 +36,7 @@
         "digest"
       ],
       "matchCurrentVersion": "!/^v?0\\./",
-      "automerge": true,
+      "automerge": false,
       "automergeType": "pr"
     },
     {
