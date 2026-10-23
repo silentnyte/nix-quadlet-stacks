@@ -19,6 +19,7 @@ hmStacks.alloy = {
   imageVersion = "x.y.z"; # Replace with desired version tag
   openobserveToken = config.sops.secrets."alloy/openobserve_token".path;
   scrapeBlockyQueryLogs = true;
+  scrapeTraefikAccessLogs = true;
   settingsFile = {
       # settings
     };
@@ -33,5 +34,6 @@ The following options are specific to this stack (in addition to the common opti
 | :--- | :--- | :--- | :--- |
 | `openobserveToken` | `path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
 | `scrapeBlockyQueryLogs` | `bool` | `true` | Whether to mount and scrape Blocky CSV query logs. |
+| `scrapeTraefikAccessLogs` | `bool` | `true` | Whether to mount and scrape Traefik JSON access logs. |
 | `settingsFile` | `strs concatenated with "\n"` | `None` | Structured configuration settings for Alloy. These values are serialized and provided to the container. <https://grafana.com/docs/alloy/latest/configure/> |
 

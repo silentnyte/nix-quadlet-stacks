@@ -43,6 +43,12 @@ in {
       description = "Whether to mount and scrape Blocky CSV query logs.";
     };
 
+    scrapeTraefikAccessLogs = mkOption {
+      type = types.bool;
+      default = config.hmStacks.traefik.enable or false;
+      description = "Whether to mount and scrape Traefik JSON access logs.";
+    };
+
     settingsFile = mkOption {
       type = types.lines;
       apply = pkgs.writeText "config.alloy";
@@ -78,6 +84,10 @@ in {
       {
         assertion = !cfg.scrapeBlockyQueryLogs || (config.hmStacks.blocky.enable or false);
         message = "hmStacks.alloy.scrapeBlockyQueryLogs is enabled, but hmStacks.blocky.enable is false.";
+      }
+      {
+        assertion = !cfg.scrapeTraefikAccessLogs || (config.hmStacks.traefik.enable or false);
+        message = "hmStacks.alloy.scrapeTraefikAccessLogs is enabled, but hmStacks.traefik.enable is false.";
       }
     ];
 
@@ -124,6 +134,7 @@ in {
           ++ (optional config.hmStacks.alertmanager.enable "alertmanager-pod.service")
           ++ (optional config.hmStacks.openobserve.enable "openobserve.service")
           ++ (optional cfg.scrapeBlockyQueryLogs "blocky.service")
+          ++ (optional cfg.scrapeTraefikAccessLogs "traefik.service")
         );
         After = concatStringsSep " " (
           (optional config.hmStacks.socket-proxy.enable "socket-proxy.service")
@@ -133,6 +144,7 @@ in {
           ++ (optional config.hmStacks.alertmanager.enable "alertmanager-pod.service")
           ++ (optional config.hmStacks.openobserve.enable "openobserve.service")
           ++ (optional cfg.scrapeBlockyQueryLogs "blocky.service")
+          ++ (optional cfg.scrapeTraefikAccessLogs "traefik.service")
         );
       };
 
@@ -159,7 +171,8 @@ in {
             "/etc/machine-id:/etc/machine-id:ro" # Machine ID (Read-Only)
             # Socket mount is managed by socket-proxy-ext
           ]
-          ++ optional cfg.scrapeBlockyQueryLogs "${stackCommon.stacksConfigDir}/blocky/logs:/var/log/blocky:ro";
+          ++ optional cfg.scrapeBlockyQueryLogs "${stackCommon.stacksConfigDir}/blocky/logs:/var/log/blocky:ro"
+          ++ optional cfg.scrapeTraefikAccessLogs "${stackCommon.stacksDataDir}/traefik/logs:/var/log/traefik:ro";
 
         environments = {
           OTEL_RESOURCE_ATTRIBUTES = "host.name=${systemInfo.hostName}";

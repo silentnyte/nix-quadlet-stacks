@@ -46,6 +46,25 @@ in ''
       }
     ''}
 
+    ${lib.optionalString cfg.scrapeTraefikAccessLogs ''
+      local.file_match "traefik_access_logs" {
+          path_targets = [{
+              __path__     = "/var/log/traefik/access.log",
+              service_name = "traefik",
+              job          = "traefik-access",
+              instance     = "${systemInfo.hostName}",
+          }]
+      }
+
+      loki.source.file "traefik_access_logs" {
+          targets    = local.file_match.traefik_access_logs.targets
+          forward_to = [
+              ${lib.optionalString hasLoki "loki.write.local_loki.receiver,"}
+              ${lib.optionalString hasOpenObserve "otelcol.receiver.loki.logs.receiver,"}
+          ]
+      }
+    ''}
+
     loki.relabel "journal_relabel" {
         forward_to = []
 
