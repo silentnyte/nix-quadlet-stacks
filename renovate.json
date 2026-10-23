@@ -40,6 +40,12 @@
       "automergeType": "pr"
     },
     {
+      "matchDatasources": [
+        "docker"
+      ],
+      "commitMessageExtra": "from {{currentValue}} to {{newValue}}"
+    },
+    {
       "description": "Flag major updates",
       "matchUpdateTypes": [
         "major"
