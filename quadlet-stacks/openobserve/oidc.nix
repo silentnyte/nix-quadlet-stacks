@@ -29,7 +29,7 @@ in {
     # renovate: datasource=docker depName=docker.io/dexidp/dex
     imageVersionDex = mkOption {
       type = types.str;
-      default = "v2.45.1-alpine";
+      default = "v2.46.1-alpine";
       description = "The specific container image tag/version to deploy for Dex.";
     };
 
