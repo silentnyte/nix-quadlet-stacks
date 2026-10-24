@@ -53,7 +53,8 @@
       "labels": [
         "major"
       ],
-      "groupName": "Major"
+      "groupName": "Major",
+      "dependencyDashboardApproval": true
     },
     {
       "description": "Flag minor, patch, and digest updates",
@@ -72,7 +73,8 @@
       "matchFileNames": [
         "quadlet-stacks/*/**"
       ],
-      "groupName": "{{parentDir}}"
+      "groupName": "{{parentDir}}",
+      "dependencyDashboardApproval": true
     },
     {
       "description": "Track database updates on dashboard without generating PRs",
@@ -88,6 +90,9 @@
         "/redis/",
         "/valkey/",
         "/meilisearch/"
+      ],
+      "excludePackageNames": [
+        "/syncserver-postgres/"
       ],
       "dependencyDashboardApproval": true
     },
