@@ -51,7 +51,7 @@ in {
     # renovate: datasource=docker depName=ghcr.io/paperless-ngx/paperless-ngx
     imageVersion = mkOption {
       type = types.str;
-      default = "3.2.1";
+      default = "3.3.4";
       description = "The specific container image tag/version to deploy.";
     };
 
@@ -77,14 +77,14 @@ in {
     # renovate: datasource=docker depName=docker.io/apache/tika
     imageVersionTika = mkOption {
       type = types.str;
-      default = "3.3.1.0";
+      default = "3.3.3.0";
       description = "The specific container image tag/version to deploy for Apache Tika.";
     };
 
     # renovate: datasource=docker depName=docker.io/gotenberg/gotenberg
     imageVersionGotenberg = mkOption {
       type = types.str;
-      default = "8.37.0";
+      default = "8.38.1";
       description = "The specific container image tag/version to deploy for Gotenberg.";
     };
 
