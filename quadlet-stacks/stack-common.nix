@@ -55,7 +55,7 @@ in {
     # renovate: datasource=docker depName=docker.io/library/alpine
     imageVersionAlpine = mkOption {
       type = types.str;
-      default = "3.23";
+      default = "3.24";
       description = "The specific container image tag/version to deploy for Alpine base.";
     };
 

@@ -23,7 +23,7 @@ in {
     # renovate: datasource=docker depName=ghcr.io/n8n-io/n8n
     imageVersion = mkOption {
       type = types.str;
-      default = "2.42.3";
+      default = "2.45.3";
       description = "The specific container image tag/version to deploy.";
     };
   };

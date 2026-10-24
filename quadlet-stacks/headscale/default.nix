@@ -59,7 +59,7 @@ in {
     # renovate: datasource=docker depName=ghcr.io/juanfont/headscale
     imageVersion = mkOption {
       type = types.str;
-      default = "v0.29.3";
+      default = "v0.29.5";
       description = "The specific container image tag/version to deploy.";
     };
 
