@@ -29,7 +29,7 @@ in {
     # renovate: datasource=docker depName=docker.io/fatedier/frpc
     imageVersion = mkOption {
       type = types.str;
-      default = "v0.71.0";
+      default = "v0.71.1";
       description = "The specific container image tag/version to deploy.";
     };
 
