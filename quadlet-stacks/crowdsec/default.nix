@@ -131,7 +131,7 @@ in {
       # renovate: datasource=github-releases depName=maxlerebourg/crowdsec-bouncer-traefik-plugin
       pluginVersion = mkOption {
         type = types.str;
-        default = "v1.5.1";
+        default = "v1.8.1";
         description = "The specific Traefik bouncer plugin version to deploy.";
       };
 
