@@ -39,7 +39,7 @@ in {
     # renovate: datasource=docker depName=ghcr.io/mozilla-services/syncstorage-rs/syncserver-postgres
     imageVersion = mkOption {
       type = types.str;
-      default = "0.23.3";
+      default = "0.24.0";
       description = "The specific container image tag/version to deploy.";
     };
 
