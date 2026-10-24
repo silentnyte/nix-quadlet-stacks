@@ -98,10 +98,8 @@
         "/pgvecto-rs/",
         "/redis/",
         "/valkey/",
-        "/meilisearch/"
-      ],
-      "excludePackageNames": [
-        "/syncserver-postgres/"
+        "/meilisearch/",
+        "!/syncserver-postgres/"
       ],
       "dependencyDashboardApproval": true
     },
