@@ -36,7 +36,8 @@
         "patch",
         "digest"
       ],
-      "matchCurrentVersion": "!/^v?0\\./",
+      // Uncomment to prevent automerging pre-1.0 dependencies (where minor versions can have breaking changes):
+      // "matchCurrentVersion": "!/^v?0\\./",
       "automergeType": "pr",
       "automerge": true,
       "ignoreTests": true
