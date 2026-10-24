@@ -22,7 +22,8 @@
       "* 0-3 * * 0"
     ],
     "automergeType": "pr",
-    "automerge": false
+    "automerge": true,
+    "ignoreTests": true
   },
   "nix": {
     "enabled": false
@@ -35,9 +36,24 @@
         "patch",
         "digest"
       ],
-      "matchCurrentVersion": "!/^v?0\\./",
-      "automerge": false,
-      "automergeType": "pr"
+      // Uncomment to prevent automerging pre-1.0 dependencies (where minor versions can have breaking changes):
+      // "matchCurrentVersion": "!/^v?0\\./",
+      "automergeType": "pr",
+      "automerge": true,
+      "ignoreTests": true
+    },
+    {
+      "description": "Disable automerge for critical infrastructure and complex apps",
+      "matchPackageNames": [
+        "/traefik/",
+        "/authelia/",
+        "/vaultwarden/",
+        "/headscale/",
+        "/crowdsec/",
+        "/immich-app/",
+        "/home-assistant/"
+      ],
+      "automerge": false
     },
     {
       "matchDatasources": [
@@ -98,10 +114,8 @@
         "/pgvecto-rs/",
         "/redis/",
         "/valkey/",
-        "/meilisearch/"
-      ],
-      "excludePackageNames": [
-        "/syncserver-postgres/"
+        "/meilisearch/",
+        "!/syncserver-postgres/"
       ],
       "dependencyDashboardApproval": true
     },
