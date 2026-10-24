@@ -55,7 +55,7 @@ in {
     # renovate: datasource=docker depName=ghcr.io/home-assistant/home-assistant
     imageVersion = mkOption {
       type = types.str;
-      default = "2026.9.4";
+      default = "2026.10.3";
       description = "The specific container image tag/version to deploy.";
     };
 
