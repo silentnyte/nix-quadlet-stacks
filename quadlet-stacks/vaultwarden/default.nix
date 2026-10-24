@@ -23,7 +23,7 @@ in {
     # renovate: datasource=docker depName=ghcr.io/dani-garcia/vaultwarden
     imageVersion = mkOption {
       type = types.str;
-      default = "1.37.3";
+      default = "1.37.4";
       description = "The specific container image tag/version to deploy.";
     };
 
