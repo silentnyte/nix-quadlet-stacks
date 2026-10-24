@@ -14,9 +14,9 @@ concurrency:
 jobs:
   lint-and-format:
     name: Lint & Format Check
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: DeterminateSystems/nix-installer-action@main
       - uses: DeterminateSystems/magic-nix-cache-action@main
       - name: Check Formatting (alejandra)
@@ -28,9 +28,9 @@ jobs:
 
   check-flake:
     name: Flake Check
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: DeterminateSystems/nix-installer-action@main
       - uses: DeterminateSystems/magic-nix-cache-action@main
       - name: Flake Check
@@ -38,9 +38,9 @@ jobs:
 
   evaluate-config:
     name: Evaluate CI Configuration (Dummy Secrets)
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: DeterminateSystems/nix-installer-action@main
       - uses: DeterminateSystems/magic-nix-cache-action@main
       - name: Evaluate Activation Package Dry-Run
