@@ -22,7 +22,7 @@
       "* 0-3 * * 0"
     ],
     "automergeType": "pr",
-    "automerge": false
+    "automerge": true
   },
   "nix": {
     "enabled": false
@@ -36,8 +36,21 @@
         "digest"
       ],
       "matchCurrentVersion": "!/^v?0\\./",
-      "automerge": false,
-      "automergeType": "pr"
+      "automergeType": "pr",
+      "automerge": true
+    },
+    {
+      "description": "Disable automerge for critical infrastructure and complex apps",
+      "matchPackageNames": [
+        "/traefik/",
+        "/authelia/",
+        "/vaultwarden/",
+        "/headscale/",
+        "/crowdsec/",
+        "/immich-app/",
+        "/home-assistant/"
+      ],
+      "automerge": false
     },
     {
       "matchDatasources": [
