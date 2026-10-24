@@ -149,8 +149,9 @@ in {
           "172.16.0.0/12"
           "${systemInfo.ipv4Prefix}.0.0/16"
           "${systemInfo.ulaPrefix}::/48"
-          "100.64.0.0/10" # Tailscale
-          "fd7a:115c:a1e0::/48" # Tailscale
+          # Tailscale should be covered by forwardedHeadersTrustedIPs
+          # "100.64.0.0/10" # Tailscale
+          # "fd7a:115c:a1e0::/48" # Tailscale
         ];
         description = "List of trusted IPs for Traefik bouncer.";
       };
@@ -272,31 +273,32 @@ in {
     # Configure Traefik dynamic config
     hmStacks.traefik = mkIf cfg.traefikBouncer.enable {
       dynamicConfig = mkDefault {
-        http.middlewares.crowdsec-bouncer.plugin.crowdsec-bouncer = {
-          enabled = true;
-          logLevel = "INFO";
-          updateIntervalSeconds = 60;
-          updateMaxFailure = 0;
-          defaultDecisionSeconds = 60;
-          httpTimeoutSeconds = 10;
-          crowdsecMode = "stream"; # In live mode every uncached request calls CrowdSec LAPI container
-          crowdsecAppsecEnabled = false;
-          crowdsecAppsecHost = "${stack}:7422";
-          crowdsecAppsecPath = "/";
-          crowdsecAppsecFailureBlock = true;
-          crowdsecAppsecUnreachableBlock = true;
-          crowdsecAppsecBodyLimit = 10485760;
-          crowdsecLapiKeyFile = "/run/secrets/bouncer_key_traefik";
-          crowdsecLapiScheme = cfg.lapiScheme;
-          crowdsecLapiHost = cfg.lapiHost;
-          crowdsecLapiPath = "/";
-          # TODO(crowdsec): Add Lapi TLS key
-          crowdsecLapiTLSInsecureVerify = true;
-          clientTrustedIPs = cfg.traefikBouncer.clientTrustedIPs;
-        }
-        // optionalAttrs (cfg.traefikBouncer.forwardedHeadersTrustedIPs != []) {
-          forwardedHeadersTrustedIPs = cfg.traefikBouncer.forwardedHeadersTrustedIPs;
-        };
+        http.middlewares.crowdsec-bouncer.plugin.crowdsec-bouncer =
+          {
+            enabled = true;
+            logLevel = "INFO";
+            updateIntervalSeconds = 60;
+            updateMaxFailure = 0;
+            defaultDecisionSeconds = 60;
+            httpTimeoutSeconds = 10;
+            crowdsecMode = "stream"; # In live mode every uncached request calls CrowdSec LAPI container
+            crowdsecAppsecEnabled = false;
+            crowdsecAppsecHost = "${stack}:7422";
+            crowdsecAppsecPath = "/";
+            crowdsecAppsecFailureBlock = true;
+            crowdsecAppsecUnreachableBlock = true;
+            crowdsecAppsecBodyLimit = 10485760;
+            crowdsecLapiKeyFile = "/run/secrets/bouncer_key_traefik";
+            crowdsecLapiScheme = cfg.lapiScheme;
+            crowdsecLapiHost = cfg.lapiHost;
+            crowdsecLapiPath = "/";
+            # TODO(crowdsec): Add Lapi TLS key
+            crowdsecLapiTLSInsecureVerify = true;
+            clientTrustedIPs = cfg.traefikBouncer.clientTrustedIPs;
+          }
+          // optionalAttrs (cfg.traefikBouncer.forwardedHeadersTrustedIPs != []) {
+            forwardedHeadersTrustedIPs = cfg.traefikBouncer.forwardedHeadersTrustedIPs;
+          };
         http.middlewares.public-chain.chain.middlewares = mkOrder 10 ["crowdsec-bouncer"];
         http.middlewares.private-chain.chain.middlewares = mkOrder 10 ["crowdsec-bouncer"];
       };
