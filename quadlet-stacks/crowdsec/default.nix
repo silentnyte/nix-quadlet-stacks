@@ -154,6 +154,15 @@ in {
         ];
         description = "List of trusted IPs for Traefik bouncer.";
       };
+
+      forwardedHeadersTrustedIPs = mkOption {
+        type = types.listOf types.str;
+        default =
+          if (config.hmStacks.traefik.trustedProxies or null) != null
+          then config.hmStacks.traefik.trustedProxies
+          else [];
+        description = "List of upstream proxy CIDRs trusted to supply X-Forwarded-For headers to the CrowdSec bouncer. Defaults to hmStacks.traefik.trustedProxies.";
+      };
     };
 
     acquis = {
@@ -284,6 +293,9 @@ in {
           # TODO(crowdsec): Add Lapi TLS key
           crowdsecLapiTLSInsecureVerify = true;
           clientTrustedIPs = cfg.traefikBouncer.clientTrustedIPs;
+        }
+        // optionalAttrs (cfg.traefikBouncer.forwardedHeadersTrustedIPs != []) {
+          forwardedHeadersTrustedIPs = cfg.traefikBouncer.forwardedHeadersTrustedIPs;
         };
         http.middlewares.public-chain.chain.middlewares = mkOrder 10 ["crowdsec-bouncer"];
         http.middlewares.private-chain.chain.middlewares = mkOrder 10 ["crowdsec-bouncer"];

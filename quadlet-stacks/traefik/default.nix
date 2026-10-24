@@ -159,6 +159,15 @@ in {
       description = "List of IP ranges allowed by the internal whitelist middleware (private-chain).";
     };
 
+    trustedProxies = mkOption {
+      type = types.nullOr (types.listOf types.str);
+      default = systemInfo.trustedProxies or null;
+      description = ''
+        List of trusted upstream proxy CIDRs for X-Forwarded-* headers.
+        If null, forwarded headers trust is disabled on entrypoints.
+      '';
+    };
+
     network = {
       name = lib.options.mkOption {
         type = lib.types.str;

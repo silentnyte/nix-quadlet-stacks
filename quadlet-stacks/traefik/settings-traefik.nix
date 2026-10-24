@@ -1,31 +1,39 @@
 lib: cfg: let
-  mkRedirect = to: {
-    address = ":80";
-    http = {
-      redirections = {
-        entryPoint = {
-          inherit to;
-          scheme = "https";
+  mkRedirect = to:
+    {
+      address = ":80";
+      http = {
+        redirections = {
+          entryPoint = {
+            inherit to;
+            scheme = "https";
+          };
         };
       };
+    }
+    // lib.optionalAttrs (cfg.trustedProxies != null) {
+      forwardedHeaders.trustedIPs = cfg.trustedProxies;
     };
-  };
-  websecure = {
-    asDefault = true;
-    address = ":443";
-    http = {
-      tls = {
-        certResolver = "letsencrypt";
-        domains = [
-          {
-            main = cfg.domain;
-            sans = ["*.${cfg.domain}"];
-          }
-        ];
+  websecure =
+    {
+      asDefault = true;
+      address = ":443";
+      http = {
+        tls = {
+          certResolver = "letsencrypt";
+          domains = [
+            {
+              main = cfg.domain;
+              sans = ["*.${cfg.domain}"];
+            }
+          ];
+        };
       };
+      transport.respondingTimeouts.readTimeout = "30m";
+    }
+    // lib.optionalAttrs (cfg.trustedProxies != null) {
+      forwardedHeaders.trustedIPs = cfg.trustedProxies;
     };
-    transport.respondingTimeouts.readTimeout = "30m";
-  };
 in {
   entryPoints = {
     # External entrypoints (socket activated)

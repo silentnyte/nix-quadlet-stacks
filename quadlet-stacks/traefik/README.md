@@ -61,6 +61,7 @@ hmStacks.traefik = {
   settingsTraefikFile = {
       # settings
     };
+  trustedProxies = [ ];
 };
 ```
 
@@ -91,4 +92,5 @@ The following options are specific to this stack (in addition to the common opti
 | `settingsDynamicFile` | `path` | `<derivation dynamic.yml>` | Generated dynamic configuration YAML file mounted into Traefik. Defaults to a file generated from `dynamicConfig`. Override with a raw file path to bypass Nix-based generation and validation. <https://doc.traefik.io/traefik/reference/routing-configuration/other-providers/file/> |
 | `settingsEdgeIngressFile` | `path` | `<derivation 10-edge-ingress.yml>` | Generated dynamic configuration YAML file for edge ingress routes. |
 | `settingsTraefikFile` | `YAML 1.1 value` | `None` | Structured configuration settings for Traefik. These values are serialized to YAML and provided to the container. <https://doc.traefik.io/traefik/reference/static-configuration/cli/> |
+| `trustedProxies` | `null or (listOf str)` | `null` | List of trusted upstream proxy CIDRs for X-Forwarded-* headers. If null, forwarded headers trust is disabled on entrypoints. |
 
