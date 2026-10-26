@@ -378,39 +378,6 @@ with lib; let
       };
     };
 
-    options.backupDatabases = mkOption {
-      type = types.listOf (types.submodule {
-        options = {
-          type = mkOption {
-            type = types.enum ["postgresql" "sqlite" "mysql" "mariadb" "custom"];
-            description = "Engine type of the database.";
-          };
-          name = mkOption {
-            type = types.str;
-            default = name;
-            description = "Name of the database or app target.";
-          };
-          user = mkOption {
-            type = types.nullOr types.str;
-            default = null;
-            description = "Database user for postgres/mysql dumps.";
-          };
-          path = mkOption {
-            type = types.nullOr types.str;
-            default = null;
-            description = "Path to database file inside container (for SQLite).";
-          };
-          customCommand = mkOption {
-            type = types.nullOr types.str;
-            default = null;
-            description = "Custom dump command to execute inside container if type is custom.";
-          };
-        };
-      });
-      default = [];
-      description = "List of databases associated with this container to be backed up before snapshots run. Set to [] to disable.";
-    };
-
     options.healthCheck = {
       enable = mkOption {
         type = types.bool;
