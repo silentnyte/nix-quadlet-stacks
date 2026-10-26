@@ -45,6 +45,11 @@ hmStacks.crowdsec = {
   };
   agentPassword = config.sops.secrets."crowdsec/agent_password".path;
   agentUsername = config.sops.secrets."crowdsec/agent_username".path;
+  firewallBouncer = {
+    enable = false;
+    filters = [ ];
+    key = config.sops.secrets."crowdsec/key".path;
+  };
   lapiHost = "crowdsec:8080";
   lapiScheme = "http";
   remoteAgent = {
@@ -62,6 +67,7 @@ hmStacks.crowdsec = {
     key = config.sops.secrets."crowdsec/key".path;
     pluginVersion = "x.y.z"; # Replace with desired version tag
   };
+  whitelistCIDRs = [ ];
 };
 ```
 
@@ -80,6 +86,9 @@ The following options are specific to this stack (in addition to the common opti
 | `acquis.settingsAcquisFile.<name>.source` | `str` | `None` | Which type of datasource to use |
 | `agentPassword` | `path` | `None` | Agent password for API access |
 | `agentUsername` | `path` | `None` | Agent username for API access |
+| `firewallBouncer.enable` | `bool` | `false` | Enable CrowdSec bouncer for host firewall (nftables). This auto-registers the bouncer key in CrowdSec and publishes LAPI on 127.0.0.1 for the host service. |
+| `firewallBouncer.filters` | `listOf str` | `[ "_SYSTEMD_UNIT=sshd.service" ]` | Systemd journal filters for log acquisition. |
+| `firewallBouncer.key` | `path` | `None` | Bouncer key for host firewall bouncer. |
 | `lapiHost` | `str` | `"crowdsec:8080"` | Host of the CrowdSec LAPI server. |
 | `lapiScheme` | `str` | `"http"` | Scheme of the CrowdSec LAPI server (http or https). |
 | `remoteAgent.enable` | `bool` | `false` | Enable Remote Agent mode for CrowdSec. Disables local API. |
@@ -91,4 +100,5 @@ The following options are specific to this stack (in addition to the common opti
 | `traefikBouncer.forwardedHeadersTrustedIPs` | `listOf str` | `[ ]` | List of upstream proxy CIDRs trusted to supply X-Forwarded-For headers to the CrowdSec bouncer. Defaults to hmStacks.traefik.trustedProxies. |
 | `traefikBouncer.key` | `path` | `None` | Bouncer key for Traefik plugin. |
 | `traefikBouncer.pluginVersion` | `str` | - | The specific Traefik bouncer plugin version to deploy. |
+| `whitelistCIDRs` | `listOf str` | `[ "127.0.0.1/32" "::1/128" "100.64.0.0/10" "fd7a:115c:a1e0::/48" "10.0.0.0/16" "fd00:ci::/48" ]` | List of CIDRs to whitelist in CrowdSec parser. |
 

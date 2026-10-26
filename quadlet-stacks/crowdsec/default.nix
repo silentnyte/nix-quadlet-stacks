@@ -32,6 +32,15 @@ with lib; let
   configDir = "${stackCommon.stacksConfigDir}/${stack}";
 
   yaml = pkgs.formats.yaml {};
+
+  whitelistParserFile = yaml.generate "00-whitelist-admin.yaml" {
+    name = "custom/whitelist-admin";
+    description = "Whitelist admin and tailnet IPs";
+    whitelist = {
+      reason = "Admin and tailnet IPs";
+      cidr = cfg.whitelistCIDRs;
+    };
+  };
 in {
   imports = [
     ./remote-agent.nix
@@ -58,6 +67,19 @@ in {
       type = types.str;
       default = "http";
       description = "Scheme of the CrowdSec LAPI server (http or https).";
+    };
+
+    whitelistCIDRs = mkOption {
+      type = types.listOf types.str;
+      default = [
+        "127.0.0.1/32"
+        "::1/128"
+        "100.64.0.0/10"
+        "fd7a:115c:a1e0::/48"
+        "${systemInfo.ipv4Prefix}.0.0/16"
+        "${systemInfo.ulaPrefix}::/48"
+      ];
+      description = "List of CIDRs to whitelist in CrowdSec parser.";
     };
 
     agentUsername = mkOption {
@@ -145,6 +167,29 @@ in {
       };
     };
 
+    firewallBouncer = {
+      enable = mkOption {
+        type = types.bool;
+        default = false;
+        description = ''
+          Enable CrowdSec bouncer for host firewall (nftables).
+          This auto-registers the bouncer key in CrowdSec and publishes LAPI on 127.0.0.1 for the host service.
+        '';
+      };
+
+      key = mkOption {
+        type = types.path;
+        example = config.sops.secrets."${stack}/bouncer_key_firewall".path;
+        description = "Bouncer key for host firewall bouncer.";
+      };
+
+      filters = mkOption {
+        type = types.listOf types.str;
+        default = ["_SYSTEMD_UNIT=sshd.service"];
+        description = "Systemd journal filters for log acquisition.";
+      };
+    };
+
     acquis = {
       enable = mkOption {
         type = types.bool;
@@ -153,6 +198,7 @@ in {
           Enable CrowdSec acquis log collection.
         '';
       };
+
       settingsAcquisFile = mkOption {
         type = types.attrsOf (
           types.submodule {
@@ -246,7 +292,21 @@ in {
           listen_port = toInt appCfg.meta.metricsPort;
         };
       };
-      acquis.collections = ["crowdsecurity/http-cve" "crowdsecurity/whitelist-good-actors"];
+      acquis = {
+        collections =
+          ["crowdsecurity/http-cve" "crowdsecurity/whitelist-good-actors"]
+          ++ optional cfg.firewallBouncer.enable "crowdsecurity/sshd"
+          ++ optional cfg.firewallBouncer.enable "crowdsecurity/linux";
+        settingsAcquisFile = mkIf cfg.firewallBouncer.enable {
+          journal = {
+            source = "journalctl";
+            journalctl_filter = cfg.firewallBouncer.filters;
+            labels = {
+              type = "syslog";
+            };
+          };
+        };
+      };
     };
 
     # Configure Traefik dynamic config
@@ -375,16 +435,22 @@ in {
         }
         // optionalAttrs (cfg.traefikBouncer.enable && !cfg.remoteAgent.enable) {
           "bouncer_key_traefik" = {source = cfg.traefikBouncer.key;};
+        }
+        // optionalAttrs (cfg.firewallBouncer.enable && !cfg.remoteAgent.enable) {
+          "bouncer_key_firewall" = {source = cfg.firewallBouncer.key;};
         };
 
       stack-files =
         [
           "${cfg.settingsFile}:${configDir}/config.yaml.local"
         ]
+        ++ optional (cfg.whitelistCIDRs != []) "${whitelistParserFile}:${configDir}/parsers/s02-enrich/00-whitelist-admin.yaml"
         ++ (mapAttrsToList (acquisName: file: "${file}:${configDir}/acquis.d/${acquisName}.yaml") cfg.acquis.settingsAcquisFile);
 
       containerConfig = {
         image = "docker.io/crowdsecurity/crowdsec:${cfg.imageVersion}";
+
+        publishPorts = optional cfg.firewallBouncer.enable "127.0.0.1:${appCfg.meta.port}:${appCfg.meta.port}";
 
         # cscli lapi status generates increased log spam
         healthCmd =
@@ -393,10 +459,15 @@ in {
           else "wget -q -O /dev/null -T 3 -t 1 -Y off -nv http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
         healthStartupRetries = 20;
 
-        volumes = [
-          "${dataDir}:/var/lib/crowdsec/data:rw"
-          "${configDir}:/etc/crowdsec:rw"
-        ];
+        volumes =
+          [
+            "${dataDir}:/var/lib/crowdsec/data:rw"
+            "${configDir}:/etc/crowdsec:rw"
+          ]
+          ++ optionals cfg.firewallBouncer.enable [
+            "/var/log/journal:/var/log/journal:ro"
+            "/etc/machine-id:/etc/machine-id:ro"
+          ];
 
         environments =
           {
