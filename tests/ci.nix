@@ -58,6 +58,28 @@ in {
       time.timeZone = "UTC";
       nsModules.nsNodeExporter.enable = false;
     };
+    systemsConfig = {
+      ci = {
+        hostName = "ci";
+        hostIP = "127.0.0.1";
+        tsIP = "100.64.0.1";
+      };
+      vps = {
+        hostName = "vps";
+        hostIP = "192.0.2.1";
+        tsIP = "100.64.0.2";
+      };
+      m1s = {
+        hostName = "m1s";
+        hostIP = "192.0.2.2";
+        tsIP = "100.64.0.3";
+      };
+      nixos-pveVM = {
+        hostName = "nixos-pveVM";
+        hostIP = "192.0.2.3";
+        tsIP = "100.64.0.4";
+      };
+    };
   };
 
   # Enable quadlet autoEscape
