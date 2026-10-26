@@ -32,7 +32,7 @@
   pkgs,
   systemInfo,
   stackCommon,
-  systemsConfig,
+  systemsConfig ? {},
   ...
 }:
 with lib; let

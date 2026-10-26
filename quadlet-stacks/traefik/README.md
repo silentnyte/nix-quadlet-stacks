@@ -76,7 +76,7 @@ The following options are specific to this stack (in addition to the common opti
 | `dynamicConfig` | `YAML 1.1 value` | `None` | Dynamic configuration (raw attrset; used for build-time validation and file generation). <https://doc.traefik.io/traefik/reference/install-configuration/providers/docker/> |
 | `dynamicConfigExport` | `attribute set` | `{ }` | Merged dynamic config from all traefik-ext enabled containers. |
 | `edgeIngress.enable` | `bool` | `false` | Whether to enable Edge Ingress routing for remote cluster services. |
-| `edgeIngress.nodeAddresses` | `attrsOf str` | `{ m1s = "100.64.0.1"; nixos-pveVM = "100.64.0.2"; vps = "100.64.0.3"; }` | Static IP addresses (e.g. Tailscale mesh IPs) for each cluster node. |
+| `edgeIngress.nodeAddresses` | `attrsOf str` | `{ }` | Static IP addresses (e.g. Tailscale mesh IPs) for each cluster node. |
 | `edgeIngress.services` | `attrsOf submodule` | `{ }` | Declarative list of remote services and their ingress exposure modes. |
 | `edgeIngress.services.<name>.mode` | `one of "public", "private", "blocked"` | `"blocked"` | Access control mode: - "public": Exposed to WAN via public-chain (CrowdSec bouncer, rate limits, security headers). - "private": Restricted to VPN / LAN via private-chain (ipwhitelist-internal). - "blocked": Ingress disabled; no router or service generated on the edge proxy. |
 | `edgeIngress.services.<name>.node` | `str` | `None` | Target node where the service runs (must exist in nodeAddresses). |

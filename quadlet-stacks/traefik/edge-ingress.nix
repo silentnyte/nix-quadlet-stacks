@@ -3,7 +3,6 @@
   lib,
   pkgs,
   stackCommon,
-  systemsConfig,
   ...
 }:
 with lib; let
@@ -19,10 +18,11 @@ in {
 
       nodeAddresses = mkOption {
         type = types.attrsOf types.str;
-        default = {
-          vps = systemsConfig.vps.tsIP;
-          m1s = systemsConfig.m1s.tsIP;
-          nixos-pveVM = systemsConfig.nixos-pveVM.tsIP;
+        default = {};
+        example = {
+          vps = "100.64.0.1";
+          m1s = "100.64.0.2";
+          nixos-pveVM = "100.64.0.3";
         };
         description = "Static IP addresses (e.g. Tailscale mesh IPs) for each cluster node.";
       };

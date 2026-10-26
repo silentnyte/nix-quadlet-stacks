@@ -1,4 +1,4 @@
-{...}: {
+_: {
   groups = {
     "group:admin" = ["admin@" "vops@"];
   };
