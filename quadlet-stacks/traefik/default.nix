@@ -24,14 +24,11 @@ with lib; let
   url = "https://${stack}.${subdomain}";
 
   yaml = pkgs.formats.yaml {};
-
-  provisionLogrotateScript = pkgs.callPackage ./provision-logrotate.nix {
-    inherit dataDir;
-  };
 in {
   imports = [
     ./remote-export.nix
     ./edge-ingress.nix
+    ./service-log-rotate.nix
   ];
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
@@ -213,22 +210,6 @@ in {
         inherit lib cfg stack subdomain;
         inherit (config) hmStacks;
       });
-    };
-
-    systemd.user = {
-      timers."traefik-logrotate" = {
-        Timer = {
-          OnCalendar = "daily";
-          Persistent = true;
-        };
-        Install.WantedBy = ["timers.target"];
-      };
-      services."traefik-logrotate" = {
-        Service = {
-          Type = "oneshot";
-          ExecStart = getExe provisionLogrotateScript;
-        };
-      };
     };
 
     hmStacks.crowdsec.acquis = mkIf config.hmStacks.crowdsec.acquis.enable {

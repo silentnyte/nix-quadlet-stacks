@@ -32,31 +32,10 @@ with lib; let
   configDir = "${stackCommon.stacksConfigDir}/${stack}";
 
   yaml = pkgs.formats.yaml {};
-
-  # TODO(crowdsec): Is there a cleaner way to do the hub update?
-  timer = {
-    Timer = {
-      OnCalendar = "01:30";
-      Persistent = true;
-    };
-    Install = {
-      WantedBy = ["timers.target"];
-    };
-  };
-
-  provisionHubUpdateScript = pkgs.callPackage ./provision-hub-update.nix {
-    inherit stack;
-  };
-
-  job = {
-    Service = {
-      Type = "oneshot";
-      ExecStart = getExe provisionHubUpdateScript;
-    };
-  };
 in {
   imports = [
     ./remote-agent.nix
+    ./service-upgrade.nix
   ];
 
   options.hmStacks.${stack} = {
@@ -334,11 +313,6 @@ in {
         HOMEPAGE_FILE_AGENT_USERNAME = "/run/secrets/agent_username";
         HOMEPAGE_FILE_AGENT_PASSWORD = "/run/secrets/agent_password";
       };
-    };
-
-    systemd.user = {
-      timers."crowdsec-upgrade" = timer;
-      services."crowdsec-upgrade" = job;
     };
 
     virtualisation.quadlet.containers.${stack} = {
