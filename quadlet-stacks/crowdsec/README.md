@@ -86,7 +86,7 @@ The following options are specific to this stack (in addition to the common opti
 | `remoteAgent.lapiCertFile` | `null or path` | `null` | Path to the LAPI certificate file for TLS authentication. |
 | `remoteAgent.lapiKeyFile` | `null or path` | `null` | Path to the LAPI key file for TLS authentication. |
 | `settingsFile` | `YAML 1.1 value` | `{ }` | Structured configuration settings for CrowdSec. These values are serialized to YAML and provided to the container. <https://docs.crowdsec.net/docs/configuration/crowdsec_configuration/> |
-| `traefikBouncer.clientTrustedIPs` | `listOf str` | `[ "127.0.0.1/32" "::1/128" "172.16.0.0/12" "10.0.0.0/16" "fd00:ci::/48" "100.64.0.0/10" "fd7a:115c:a1e0::/48" ]` | List of trusted IPs for Traefik bouncer. |
+| `traefikBouncer.clientTrustedIPs` | `listOf str` | `[ "127.0.0.1/32" "::1/128" "172.16.0.0/12" "10.0.0.0/16" "fd00:ci::/48" ]` | List of trusted IPs for Traefik bouncer. |
 | `traefikBouncer.enable` | `bool` | `true` | Enable CrowdSec bouncer for Traefik. This adds the CrowdSec bouncer plugin to Traefik and automatically adds it to the public middleware. Requires traefik to be enabled. |
 | `traefikBouncer.forwardedHeadersTrustedIPs` | `listOf str` | `[ ]` | List of upstream proxy CIDRs trusted to supply X-Forwarded-For headers to the CrowdSec bouncer. Defaults to hmStacks.traefik.trustedProxies. |
 | `traefikBouncer.key` | `path` | `None` | Bouncer key for Traefik plugin. |
