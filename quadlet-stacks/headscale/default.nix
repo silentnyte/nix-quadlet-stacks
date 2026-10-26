@@ -32,6 +32,7 @@
   pkgs,
   systemInfo,
   stackCommon,
+  systemsConfig,
   ...
 }:
 with lib; let
@@ -48,9 +49,11 @@ with lib; let
   configDir = "${stackCommon.stacksConfigDir}/${stack}";
 
   yaml = pkgs.formats.yaml {};
+  json = pkgs.formats.json {};
 in {
   imports = [
     ./oidc.nix
+    ./service-oidc-watchdog.nix
   ];
 
   options.hmStacks.${stack} = {
@@ -74,6 +77,8 @@ in {
       default = "ts.${systemInfo.domain}";
       description = "Base domain used for MagicDNS.";
     };
+
+    acl.enable = mkEnableOption "Headscale ACL packet filtering policy";
 
     settingsFile = mkOption {
       inherit (yaml) type;
@@ -108,9 +113,11 @@ in {
           healthPath = mkDefault "/health";
         };
 
-      stack-files = [
-        "${cfg.settingsFile}:${configDir}/config.yaml"
-      ];
+      stack-files =
+        [
+          "${cfg.settingsFile}:${configDir}/config.yaml"
+        ]
+        ++ optional cfg.acl.enable "${json.generate "acl.json" (import ./settings-acl.nix {inherit systemsConfig;})}:${configDir}/acl.json";
 
       containerConfig = {
         image = "ghcr.io/juanfont/headscale:${cfg.imageVersion}";

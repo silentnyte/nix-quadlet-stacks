@@ -75,3 +75,9 @@
       allowed_groups = [cfg.oidc.groups.user];
     };
 }
+// lib.optionalAttrs (cfg ? acl && cfg.acl.enable) {
+  policy = {
+    mode = "file";
+    path = "/etc/headscale/acl.json";
+  };
+}
