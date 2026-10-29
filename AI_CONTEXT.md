@@ -302,7 +302,7 @@ configDir = "${stackCommon.stacksConfigDir}/${stack}";
 
 ## Creating a New Stack
 
-See the `/create-stack` workflow in `.agents/workflows/create-stack.md`. The template below covers the full feature surface:
+See the `/create-stack` skill in `.agents/skills/create-stack/SKILL.md`. The template below covers the full feature surface:
 
 ### Stack Template (`quadlet-stacks/template/default.nix`)
 
@@ -325,12 +325,12 @@ Available via `pkgs.callPackage ../../lib {inherit config;}`:
 
 1. **Namespace**: Always use `hmStacks.<stack-name>` for options.
 2. **No `name` shadowing**: Use `stack = "<name>";` local variable, not the module's implicit `name` argument.
-3. **Rootless**: Use `userns = "keep-id"` in `containerConfig` or `podConfig` when mapping volumes owned by the user.
+3. **Rootless Permissions**: Follow `.agents/rules/container-permissions.md`: leave `userns` unset for root/S6 images; set both `userns = "keep-id"` and `user = "1000:100"` for non-root images; use `:rw,U` on database/cache volume mounts in `keep-id` pods.
 4. **Secrets stay in the hub**: Never reference sops secret paths inside this repo. They are passed in by `nix-system-config/systems/<host>/stacks-<user>.nix`.
 5. **No boilerplate**: Do NOT set `autoStart`, `serviceConfig.Restart*`, `containerConfig.autoUpdate`, `containerConfig.networks`, or `/etc/localtime`/`/etc/timezone` — `stack-defaults.nix` handles all of these.
 6. **Canonical URLs via meta**: Always derive external and internal URLs via `appCfg.meta.externalUrl` and `appCfg.meta.internalUrl` (legacy: `appCfg.traefik-ext.url`), never hardcode domain strings.
 7. **Auto-Discovery**: `quadlet-stacks/default.nix` uses `lib.myLib.readSubdirs` — do not manually register new stacks.
-8. **Git-track**: Remind that files must be `git add`-ed before `nixos-rebuild` will find them. Never offer to `git add` or `git commit` automatically.
+8. **Git-track**: Stage new files with `git add` so Nix flake tools can see them, but never run `git commit` or `git push`.
 9. **No 'File' Suffix**: Do NOT append `File` to the end of secret option names. (e.g. use `password`, not `passwordFile`).
 10. **Template Compliance**: OIDC groups must use the `groups = { admin = ...; user = ...; }` structure. Admin users must be referenced from `cfg.adminUser` (provided by `systemInfo.adminUser`), not custom provisioning options.
 11. **`settingsFile` is a Nix attrset**: Declare with `type = <fmt>.type` and `apply = <fmt>.generate "filename"`. Set defaults with `mkDefault { ... }` in the config block. Use the result via `stack-files`.
