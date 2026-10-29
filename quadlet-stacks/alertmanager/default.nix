@@ -117,7 +117,7 @@ in {
         ntfy = {
           baseurl = stackCommon.ntfyUrl;
           notification = {
-            topic = mkDefault "alertmanager";
+            topic = mkDefault "alerts-alertmanager";
             priority = mkDefault "default";
             templates = {
               title = mkDefault ''{{ if eq .Status "resolved" }}Resolved: {{ end }}{{ index .Annotations "summary" }}'';

@@ -162,6 +162,7 @@ in {
 
     ntfy = dummySecrets [
       "ntfyAdminToken"
+      "ntfyAlertToken"
       "ntfyAuthTokens"
       "ntfyAuthUsers"
     ];

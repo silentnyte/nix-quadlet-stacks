@@ -70,14 +70,14 @@ in {
       '';
     };
 
-    ntfyAdminToken = mkOption {
+    ntfyAlertToken = mkOption {
       type = types.nullOr types.path;
       default =
         if config.hmStacks.ntfy.enable or false
-        then config.hmStacks.ntfy.ntfyAdminToken
+        then config.hmStacks.ntfy.ntfyAlertToken
         else null;
-      example = config.sops.secrets."ntfy/ntfy_admin_token".path;
-      description = "Path to the ntfy admin token secret file (NTFY_ADMIN_TOKEN).";
+      example = config.sops.secrets."ntfy/ntfy_alert_token".path;
+      description = "Path to the ntfy admin token secret file (NTFY_ALERT_TOKEN).";
     };
 
     extraEndpoints = mkOption {
@@ -129,11 +129,11 @@ in {
         "${cfg.settingsFile}:${configDir}/config.yaml"
       ];
 
-      stack-secrets = mkIf (stackCommon.ntfyUrl != null && cfg.ntfyAdminToken != null) {
-        "ntfy_admin_token" = {
-          source = cfg.ntfyAdminToken;
+      stack-secrets = mkIf (stackCommon.ntfyUrl != null && cfg.ntfyAlertToken != null) {
+        "ntfy_alert_token" = {
+          source = cfg.ntfyAlertToken;
           type = "env";
-          target = "NTFY_ADMIN_TOKEN";
+          target = "NTFY_ALERT_TOKEN";
         };
       };
 

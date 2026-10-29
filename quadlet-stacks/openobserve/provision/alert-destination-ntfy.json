@@ -1,10 +1,10 @@
 {
   "name": "ntfy-alert-destination",
-  "url": "${NTFY_URL}/openobserve-alerts",
+  "url": "${NTFY_URL}/alerts-openobserve",
   "method": "post",
   "skip_tls_verify": false,
   "headers": {
-    "Authorization": "Bearer ${NTFY_ADMIN_TOKEN}",
+    "Authorization": "Bearer ${NTFY_ALERT_TOKEN}",
     "Priority": "4",
     "Tags": "warning"
   },

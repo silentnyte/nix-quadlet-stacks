@@ -1,7 +1,7 @@
 {
   groups = [
     {
-      name = "host-resource-alerts";
+      name = "alerts-host-resources";
       rules = [
         {
           alert = "HostDown";
