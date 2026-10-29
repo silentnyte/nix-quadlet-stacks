@@ -34,15 +34,31 @@ with lib; let
     then osConfig.time.timeZone
     else "UTC";
 
-  # Safely parse systemd/podman duration strings ("10s", "2m", int) to seconds
+  # Safely parse systemd/podman duration strings ("10s", "2m", "2min", "1m30s", "500ms", "1h", "30", int) to seconds.
+  # Uses regex matching before `toInt` so compound or millisecond strings never cause Nix evaluation errors.
   parseDurationSec = d:
     if isInt d
     then d
-    else if isString d && hasSuffix "s" d
-    then toInt (removeSuffix "s" d)
-    else if isString d && hasSuffix "m" d
-    then (toInt (removeSuffix "m" d)) * 60
-    else 0;
+    else if !isString d
+    then 0
+    else let
+      msMatch = builtins.match "^([0-9]+)ms$" d;
+      secMatch = builtins.match "^([0-9]+)s?$" d;
+      minMatch = builtins.match "^([0-9]+)(m|min)$" d;
+      hourMatch = builtins.match "^([0-9]+)h$" d;
+      minSecMatch = builtins.match "^([0-9]+)(m|min)[[:space:]]*([0-9]+)s$" d;
+    in
+      if msMatch != null
+      then ((toInt (head msMatch)) + 999) / 1000
+      else if secMatch != null
+      then toInt (head secMatch)
+      else if minMatch != null
+      then (toInt (head minMatch)) * 60
+      else if hourMatch != null
+      then (toInt (head hourMatch)) * 3600
+      else if minSecMatch != null
+      then (toInt (elemAt minSecMatch 0)) * 60 + (toInt (elemAt minSecMatch 2))
+      else 0;
 
   # Shared helper: given a list of "host:container[:opts]" volume strings,
   # return the unique set of host-side paths that need to be created as directories.
@@ -110,6 +126,9 @@ with lib; let
         };
 
         podConfig = {
+          # Multi-container stacks (Immich, Paperless, Forgejo, Authelia) intentionally run inside a Podman pod
+          # attached to traefik-proxy so member containers share `userns = "keep-id"`, shared secret mounts,
+          # atomic systemd pod lifecycle, and low-latency loopback (127.0.0.1) IPC.
           networks = mkIf (traefikConfig.enable or false) (
             mkDefault [
               (
@@ -173,7 +192,14 @@ with lib; let
       && (systemConfig.hmStacks.common.authUrl != null);
     autheliaTarget = "wait-for-auth.service";
 
-    # Dynamically compute health check startup budget
+    # Dynamically compute health check startup budget and systemd crash-loop window.
+    # Why dynamic instead of static (e.g. StartLimitIntervalSec = 300):
+    # - With `healthOnFailure = "kill"`, each failed startup attempt takes `startupWindowSec + restartSec`
+    #   (e.g. 65s default, 155s for Immich). A static 300s window is shorter than 5 slow failure cycles
+    #   (5 * 65s = 325s), causing attempts to age out of the sliding window before `StartLimitBurst = 5`
+    #   can ever trip (resulting in infinite crash-loops).
+    # - `TimeoutStartSec` adds 180s to `startupWindowSec` to accommodate `autoUpdate = "registry"`
+    #   image pulls during `ExecStart` before the healthcheck window begins.
     retries = defaultTo 0 (config.containerConfig.healthStartupRetries or null);
     intervalSec = parseDurationSec (defaultTo "0s" (config.containerConfig.healthStartupInterval or null));
     startupWindowSec =
@@ -182,7 +208,7 @@ with lib; let
       else 60;
 
     startLimitBurst = 5;
-    restartSec = parseDurationSec (config.serviceConfig.RestartSec or "5s");
+    restartSec = parseDurationSec (defaultTo "5s" (config.serviceConfig.RestartSec or null));
 
     # burst * (startupWindow + restartSec) + 20% margin, never below 180s
     calcIntervalSec = max 180 (
@@ -416,6 +442,14 @@ with lib; let
 
         containerConfig = {
           autoUpdate = mkDefault "registry";
+          # Why `mkBefore` (priority 100) and not `mkDefault` (priority 1000):
+          # - In Nix, `types.listOf types.str` only concatenates definitions at the same priority.
+          #   Using `mkDefault` causes normal-priority definitions in `socket-proxy-ext.nix` (`["socket-proxy"]`)
+          #   or stack-level `addHosts` (`openobserve`, `alloy`) to overwrite `traefik-proxy` / `auth.<domain>`
+          #   instead of merging with them. `mkBefore` keeps priority 100 while ensuring `traefik-proxy` is primary.
+          # - Why not gated strictly on `config.traefik-ext.enable`: infrastructure containers with
+          #   `traefik-ext.enable = false` (`traefik` itself with `meta.ip`, `podman-exporter` scraped on
+          #   `meta.metricsPort`, `wireguard` static routing) still require attachment to `traefik-proxy`.
           networks = mkIf ((traefikConfig.enable or false) && isNotPOD) (
             mkBefore [
               (
