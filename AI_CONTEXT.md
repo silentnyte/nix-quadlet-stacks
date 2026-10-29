@@ -10,7 +10,7 @@ nix-quadlet-stacks/
 ├── lib/
 │   └── default.nix              # Helper functions (mkPermissionCheckScript, mkGatusEndpoints, genSettingsFile, mkGomplateScript)
 └── quadlet-stacks/              # Root of all stack modules
-    ├── default.nix              # Imports stack-common, stack-files, stack-defaults, stack-secrets, stack-sockets, per-stack *-ext.nix, and all subdirs
+    ├── default.nix              # Explicit imports for stack-common, stack-files, stack-defaults, stack-secrets, stack-sockets, per-stack *-ext.nix, and all active stacks
     ├── stack-common.nix         # Shared hmStacks.common options (dirs, socket, shared URLs, shared image versions)
     ├── stack-defaults.nix       # Common baseline settings (autoStart, restarts, networks, stackMeta options, IP assertion)
     ├── stack-files.nix          # Declarative config-file copy support (stack-files option)
