@@ -24,8 +24,8 @@
     ./crowdsec
     ./dynacat
     ./forgejo
-    ./frpc
-    ./frps
+    ./frpc # NOTE: Unused stack
+    ./frps # NOTE: Unused stack
     ./gatus
     ./grafana
     ./headscale
@@ -35,23 +35,24 @@
     ./jellyfin
     ./lldap
     ./loki
-    ./maddy
+    ./maddy # NOTE: Unused stack
     ./n8n
-    ./navidrome
+    ./navidrome # NOTE: Unused stack
     ./ntfy
-    ./openobserve
-    ./otelcol-contrib
-    ./pangolin
-    ./pangolin-cli
-    ./pangolin-newt
+    ./openobserve # NOTE: Unused stack
+    ./otelcol-contrib # NOTE: Unused stack
+    ./pangolin # NOTE: Unused stack
+    ./pangolin-cli # NOTE: Unused stack
+    ./pangolin-newt # NOTE: Unused stack
     ./paperless
     ./podman-exporter
     ./prometheus
     ./socket-proxy
     ./syncstorage-rs
-    ./test
+    ./template # NOTE: Unused stack
+    ./test # NOTE: Unused stack
     ./traefik
     ./vaultwarden
-    ./wireguard
+    ./wireguard # NOTE: Unused stack
   ];
 }
