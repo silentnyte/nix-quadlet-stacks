@@ -64,6 +64,32 @@ in {
         default = {};
         description = "Declarative list of remote services and their ingress exposure modes.";
       };
+
+      caCertificates = mkOption {
+        type = types.listOf types.path;
+        default = [];
+        description = "List of internal CA certificate files to mount into Traefik and trust for upstream TLS verification.";
+      };
+
+      proxyAuth = {
+        enable = mkOption {
+          type = types.bool;
+          default = false;
+          description = "Enable HMAC-authenticated reverse proxy headers on outbound edge ingress requests.";
+        };
+
+        headerName = mkOption {
+          type = types.str;
+          default = "X-Proxy-Signature";
+          description = "HTTP header name for HMAC reverse proxy authentication.";
+        };
+
+        secret = mkOption {
+          type = types.nullOr types.str;
+          default = null;
+          description = "HMAC secret or static authentication token value to inject in proxy headers.";
+        };
+      };
     };
 
     settingsEdgeIngressFile = mkOption {
@@ -85,8 +111,10 @@ in {
       })
       activeEdgeServices;
 
-    virtualisation.quadlet.containers.${stack}.stack-files = [
-      "${cfg.settingsEdgeIngressFile}:${configDir}/conf.d/10-edge-ingress.yml"
-    ];
+    virtualisation.quadlet.containers.${stack}.stack-files =
+      [
+        "${cfg.settingsEdgeIngressFile}:${configDir}/conf.d/10-edge-ingress.yml"
+      ]
+      ++ (map (p: "${p}:${configDir}/certs/${baseNameOf p}") cfg.edgeIngress.caCertificates);
   };
 }

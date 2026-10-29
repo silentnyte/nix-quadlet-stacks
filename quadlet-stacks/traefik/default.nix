@@ -165,6 +165,26 @@ in {
       '';
     };
 
+    proxyValidation = {
+      enable = mkOption {
+        type = types.bool;
+        default = false;
+        description = "Require HMAC/proxy secret header for proxied requests.";
+      };
+
+      headerName = mkOption {
+        type = types.str;
+        default = "X-Proxy-Signature";
+        description = "Header name for HMAC/proxy secret validation.";
+      };
+
+      secret = mkOption {
+        type = types.nullOr types.str;
+        default = null;
+        description = "Expected HMAC secret or authentication token value.";
+      };
+    };
+
     network = {
       name = lib.options.mkOption {
         type = lib.types.str;

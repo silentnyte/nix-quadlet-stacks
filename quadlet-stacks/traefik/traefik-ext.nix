@@ -218,6 +218,11 @@ with lib; let
         else "${m}@file")
       allMiddleware);
       entryPointsString = builtins.concatStringsSep "," cfg.entryPoints;
+
+      effectiveRule =
+        if (traefikCfg.proxyValidation.enable or false) && (traefikCfg.proxyValidation.secret or null != null)
+        then "${cfg.rule} && (Header(`${traefikCfg.proxyValidation.headerName}`, `${traefikCfg.proxyValidation.secret}`) || ClientIP(${concatMapStringsSep ", " (c: "`${c}`") traefikCfg.internalAllowedRanges}))"
+        else cfg.rule;
     in
       mkIf enableTraefik {
         # Automatically generate Traefik labels
@@ -226,7 +231,7 @@ with lib; let
             "traefik.enable" = "true";
 
             # Router configuration
-            "traefik.http.routers.${cfg.serviceName}.rule" = cfg.rule;
+            "traefik.http.routers.${cfg.serviceName}.rule" = effectiveRule;
             "traefik.http.routers.${cfg.serviceName}.service" = cfg.serviceName;
             "traefik.http.routers.${cfg.serviceName}.middlewares" = middlewareString;
             "traefik.http.routers.${cfg.serviceName}.entrypoints" = entryPointsString;
@@ -245,7 +250,7 @@ with lib; let
           http =
             {
               routers."${cfg.serviceName}" = {
-                inherit (cfg) rule;
+                rule = effectiveRule;
                 service = cfg.serviceName;
                 middlewares = allMiddleware;
                 inherit (cfg) entryPoints;
