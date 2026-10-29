@@ -295,6 +295,8 @@ in {
           ];
         }
         // optionalAttrs cfg.useHostNetwork {
+          # `mkForce` is required because `stack-defaults.nix` uses `mkBefore` (priority 100) for bridge network merging,
+          # and Podman prohibits combining `"host"` networking with bridge networks.
           networks = mkForce ["host"];
         }
         // optionalAttrs (!cfg.useHostNetwork && cfg.publishPorts != []) {
