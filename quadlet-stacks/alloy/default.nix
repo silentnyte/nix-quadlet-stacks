@@ -32,7 +32,8 @@ in {
     };
 
     openobserveToken = mkOption {
-      type = types.path;
+      type = types.nullOr types.path;
+      default = null;
       example = config.sops.secrets."${stack}/openobserve_token".path;
       description = "Path to a sensitive file (e.g., API key or cert) to be mounted into the container.";
     };
@@ -78,8 +79,8 @@ in {
   in {
     assertions = [
       {
-        assertion = (stackCommon.lokiUrl != null) || (stackCommon.prometheusUrl != null) || (stackCommon.openobserveUrl != null);
-        message = "Alloy requires either loki, prometheus or openobserve url to be set.";
+        assertion = (stackCommon.lokiUrl != null) || (stackCommon.prometheusUrl != null) || (stackCommon.openobserveUrl != null && cfg.openobserveToken != null);
+        message = "Alloy requires either loki, prometheus or openobserve url (with openobserveToken) to be set.";
       }
       {
         assertion = !cfg.scrapeBlockyQueryLogs || (config.hmStacks.blocky.enable or false);
@@ -148,7 +149,7 @@ in {
         );
       };
 
-      stack-secrets = {
+      stack-secrets = mkIf (cfg.openobserveToken != null) {
         "openobserve_token" = {source = cfg.openobserveToken;};
       };
 

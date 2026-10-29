@@ -2,7 +2,7 @@
 lib: cfg: stackCommon: systemInfo: loggingContainerRegex: osConfig: appCfg: let
   hasLoki = stackCommon.lokiUrl != null;
   hasPrometheus = stackCommon.prometheusUrl != null;
-  hasOpenObserve = stackCommon.openobserveUrl != null;
+  hasOpenObserve = stackCommon.openobserveUrl != null && cfg.openobserveToken != null;
 
   hasLogSink = hasLoki || hasOpenObserve;
   hasMetricSink = hasPrometheus || hasOpenObserve;
