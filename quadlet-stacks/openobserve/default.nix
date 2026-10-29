@@ -153,11 +153,11 @@ in {
               target = "ADMIN_PASSWORD_BASE64";
             };
           }
-          (mkIf (stackCommon.ntfyUrl != null && config.hmStacks.ntfy.ntfyAdminToken or null != null) {
-            "ntfy_admin_token" = {
-              source = config.hmStacks.ntfy.ntfyAdminToken;
+          (mkIf (stackCommon.ntfyUrl != null && config.hmStacks.ntfy.ntfyAlertToken or null != null) {
+            "ntfy_alert_token" = {
+              source = config.hmStacks.ntfy.ntfyAlertToken;
               type = "env";
-              target = "NTFY_ADMIN_TOKEN";
+              target = "NTFY_ALERT_TOKEN";
             };
           })
         ];
@@ -185,7 +185,7 @@ in {
             ZO_ROOT_USER_EMAIL = cfg.adminUser.email;
             # ZO_ROOT_USER_PASSWORD is injected via stack-secrets (env type)
             # ADMIN_PASSWORD_BASE64 is injected via stack-secrets (env type)
-            # NTFY_ADMIN_TOKEN is injected via stack-secrets (env type)
+            # NTFY_ALERT_TOKEN is injected via stack-secrets (env type)
             ZO_WEB_URL = appCfg.meta.externalUrl;
             ZO_SSRF_ALLOW_LOOPBACK = "true";
             ZO_USAGE_REPORTING_ENABLED = "false";
@@ -240,11 +240,11 @@ in {
               target = "ADMIN_PASSWORD_BASE64";
             };
           }
-          (mkIf (stackCommon.ntfyUrl != null && config.hmStacks.ntfy.ntfyAdminToken or null != null) {
-            "ntfy_admin_token" = {
-              source = config.hmStacks.ntfy.ntfyAdminToken;
+          (mkIf (stackCommon.ntfyUrl != null && config.hmStacks.ntfy.ntfyAlertToken or null != null) {
+            "ntfy_alert_token" = {
+              source = config.hmStacks.ntfy.ntfyAlertToken;
               type = "env";
-              target = "NTFY_ADMIN_TOKEN";
+              target = "NTFY_ALERT_TOKEN";
             };
           })
         ];

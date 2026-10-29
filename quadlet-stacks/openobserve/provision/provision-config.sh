@@ -405,7 +405,7 @@ import_alert_destination() {
 
     # Validate JSON and substitute valid env vars
     local clean_file="/tmp/dest_${dest_filename}.json"
-    if ! envsubst '$NTFY_ADMIN_TOKEN $NTFY_URL' < "$dest_file" | jq . > "$clean_file"; then
+    if ! envsubst '$NTFY_ALERT_TOKEN $NTFY_URL' < "$dest_file" | jq . > "$clean_file"; then
         log_error "Invalid JSON in $dest_file"
         return 1
     fi

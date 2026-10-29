@@ -7,8 +7,8 @@
   alerting = {
     ntfy = {
       url = "$NTFY_URL";
-      token = "$NTFY_ADMIN_TOKEN";
-      topic = "gatus";
+      token = "$NTFY_ALERT_TOKEN";
+      topic = "alerts-gatus";
       priority = 2;
       "default-alert" = {
         "failure-threshold" = 1;

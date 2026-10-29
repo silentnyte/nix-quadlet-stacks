@@ -37,6 +37,12 @@ in {
       description = "Path to the ntfy admin token secret file (NTFY_ADMIN_TOKEN).";
     };
 
+    ntfyAlertToken = mkOption {
+      type = types.path;
+      example = config.sops.secrets."${stack}/ntfy_alert_token".path;
+      description = "Path to the ntfy alert token secret file (NTFY_ALERT_TOKEN).";
+    };
+
     ntfyAuthTokens = mkOption {
       type = types.path;
       example = config.sops.secrets."${stack}/ntfy_auth_tokens".path;
@@ -145,7 +151,8 @@ in {
           NTFY_CACHE_FILE = "/var/lib/ntfy/cache.db";
           # NTFY_UPSTREAM_BASE_URL = "https://ntfy.sh";
           # NTFY_AUTH_USERS is set via stack-secrets (NTFY_AUTH_USERS)
-          NTFY_AUTH_ACCESS = "*:up*:write-only";
+          # Required for UnifiedPush "*:up*:write-only"
+          NTFY_AUTH_ACCESS = "*:up*:write-only,alert-user:alerts*:write-only";
           # NTFY_AUTH_TOKENS is set via stack-secrets (NTFY_AUTH_TOKENS)
           # NTFY_MESSAGE_SIZE_LIMIT = "65536"; # Increase from 4KB to 64KB for log alerts
           NTFY_ENABLE_METRICS = boolToString appCfg.alloy-ext.metricsEnabled;

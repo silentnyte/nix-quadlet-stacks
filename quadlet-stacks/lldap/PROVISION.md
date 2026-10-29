@@ -91,31 +91,21 @@ hmStacks.lldap = {
 
 `usersInfo` is the full user registry passed in as `specialArgs`. Only users that have an `ldap` attribute are provisioned.
 
-### Pattern: `modules.sops.extraSopsFiles` for Multi-User Passwords
+### Pattern: `modules.sops.sopsFiles` for Multi-User Passwords
 
-Each LDAP user's password is stored in a **separate per-user sops file** (`secrets-<username>.yaml`) rather than the main `secrets.yaml`. This keeps the main secrets file small and avoids re-encrypting it when a user's password changes.
+LDAP user passwords are stored in `nix-private/secrets/secrets-passwords.yaml` under `users/<username>/password` (and `services/<name>/password`).
 
-The `modules.sops` hub module automatically loads:
-- `.secrets/secrets.yaml` (always — the default file)
-- `.secrets/systems/secrets-<host>.yaml` (if it exists)
-- `.secrets/home/secrets-<username>.yaml` (if it exists, for the running user)
-
-For **other users' password files** (not the current runner), you must load them explicitly via `modules.sops.extraSopsFiles`:
+The `modules.sops` hub module in `nix-system-config` automatically loads:
+- `nix-private/secrets/secrets-common.yaml` (always — the default file)
+- `nix-private/secrets/systems/secrets-<host>.yaml` (if it exists)
+- Any additional role secret files listed in `modules.sops.sopsFiles` in the host's `configuration.nix`:
 
 ```nix
-# stacks-vops.nix
-modules.sops.extraSopsFiles = let
-  # Load LDAP user password files for every user OTHER than the current runner
-  extraLdapUsers =
-    lib.filterAttrs (
-      name: u:
-        builtins.hasAttr "ldap" u
-        && lib.hasPrefix "users/" u.ldap.password_secret_key
-        && name != hmUser.userName
-    )
-    usersInfo;
-in
-  lib.mapAttrsToList (name: _: ../../.secrets/home/secrets-${name}.yaml) extraLdapUsers;
+# systems/<host>/configuration.nix
+modules.sops.sopsFiles = [
+  "secrets-auth.yaml"
+  "secrets-passwords.yaml"
+];
 ```
 
 This makes `config.sops.secrets."users/<name>/password".path` available for each user, which is then passed into `bootstrap.users.<name>.password_file`.
