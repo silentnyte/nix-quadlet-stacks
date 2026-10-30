@@ -1,10 +1,8 @@
 # nix-quadlet-stacks
 
-Home Manager modules for Podman container stacks using [quadlet-nix](https://github.com/SEIAROTg/quadlet-nix).
+Reusable rootless Podman container stack definitions using [quadlet-nix](https://github.com/SEIAROTg/quadlet-nix) within the `nix-platform` ecosystem. Stacks are packaged as Home Manager modules under the `hmStacks.*` namespace.
 
-This repository contains reusable rootless Podman container stack definitions organized as Home Manager modules. Each stack is encapsulated in its own directory within `quadlet-stacks/`.
-
-See the [nix-platform README](../README.md) for how this fits into the overall system.
+See the [nix-platform README](../README.md) for overall architecture and [.agents/rules/container-permissions.md](../.agents/rules/container-permissions.md) for container user-namespace rules.
 
 ---
 
@@ -12,94 +10,104 @@ See the [nix-platform README](../README.md) for how this fits into the overall s
 
 - **Depends on**:
   - `nixpkgs` (stable NixOS 25.11 channel).
-  - [quadlet-nix](https://github.com/SEIAROTg/quadlet-nix) (provides the core Home Manager quadlet generator).
+  - [quadlet-nix](https://github.com/SEIAROTg/quadlet-nix) (Home Manager quadlet generator).
 - **Depended on by**:
-  - [nix-system-config](../nix-system-config/README.md) consumes this repository as a flake input (`nix-quadlet-stacks`), importing `stackModules.default` to configure container services on target hosts.
+  - [nix-system-config](../nix-system-config/README.md) imports this repository as a flake input (`inputs.nix-quadlet-stacks.stackModules.default`), enabling stacks on target hosts via `stacks-<user>.nix`.
 
 ---
 
-## Directory Structure
+## Architecture & Framework Modules
+
+Container definitions are enriched by a core framework located in `quadlet-stacks/`:
 
 ```text
-nix-quadlet-stacks/
-├── flake.nix                  # Exports stackModules.default
-├── lib/
-│   └── default.nix            # Common helper functions
-└── quadlet-stacks/            # Stack modules
-    ├── default.nix            # Core module importing stack-*.nix and all stacks
-    ├── stack-common.nix       # Global config options (directories, shared URLs)
-    ├── stack-defaults.nix     # Boilerplate settings (restart, networks, TZ, meta schema)
-    ├── stack-files.nix        # Declarative config-file copy support (stack-files option)
-    ├── stack-secrets.nix      # Podman secrets mapping (stack-secrets option)
-    ├── stack-sockets.nix      # Systemd user sockets (stack-sockets option)
-    ├── template/              # Boilerplate reference module
-    │   ├── default.nix
-    │   └── oidc.nix
-    ├── <stack-name>/          # Active stack modules (immich, forgejo, etc.)
-    └── ...
+quadlet-stacks/
+├── default.nix            # Explicit static imports manifest
+├── stack-common.nix       # Global paths (stacksDataDir, stacksMediaDir)
+├── stack-defaults.nix     # Universal defaults (systemd restart limits, networks, timezone, meta schema)
+├── stack-files.nix        # Declarative configuration file staging (stack-files option)
+├── stack-secrets.nix      # Native Podman secrets binding from SOPS paths (stack-secrets option)
+├── stack-sockets.nix      # Systemd user socket activation support
+└── template/              # Reference implementation scaffold (default.nix, oidc.nix)
 ```
 
----
+### Standard Stack Extensions
+Cross-cutting concerns are factored into reusable container extension attributes:
+- **`traefik-ext`**: Automatic reverse-proxy routing, TLS certificates, middleware chains, and entrypoint binding.
+- **`homepage-ext`**: Dynamic card registration in the central Homepage dashboard.
+- **`gatus-ext`**: Automated HTTP/TCP uptime and health check probe definition.
+- **`authelia-ext`**: Forward-authentication middleware and OIDC client provisioning.
+- **`alloy-ext`**: Standardized container log scraping and metrics forwarding.
+- **`backup-ext`**: Native in-container database dumps and backup staging.
+- **`socket-proxy-ext`**: Least-privilege Podman socket proxy attachment.
 
-## Unified Metadata Architecture (`options.meta`)
-
-All quadlet stacks share a standardized metadata schema declared via `stack-defaults.nix`. This metadata drives unified integrations across the platform:
-
-```nix
-options.meta = {
-  displayName = mkOption { type = types.str; description = "Human-friendly service title."; };
-  description = mkOption { type = types.str; description = "Short service summary."; };
-  group       = mkOption { type = types.str; description = "Logical category (e.g. Media, Network, Observability)."; };
-  icon        = mkOption { type = types.str; description = "Dashboard icon slug/name."; };
-  externalHost = mkOption { type = types.nullOr types.str; description = "Explicit external routing FQDN."; };
-};
-```
-
-This ensures that dashboard cards (Homepage/Glance), monitoring targets (Gatus), ingress routing (Traefik), and metrics collection remain consistently named and classified across the cluster.
+For architecture details, permission archetypes, and OIDC recipes, see the [Template Stack README](quadlet-stacks/template/README.md).
 
 ---
 
 ## Available Stacks
 
-| Stack Name | Module Path | Description |
+| Stack Name | Module Path | Purpose & Description |
 | :--- | :--- | :--- |
-| **Alertmanager** | `alertmanager` | Handles and routes alerts |
-| **Alloy** | `alloy` | Collects, processes, and routes telemetry data |
-| **Authelia** | `authelia` | Provides Single Sign-On and user authentication |
-| **Blocky** | `blocky` | Proxies DNS requests and blocks ads |
-| **CrowdSec** | `crowdsec` | Provides collaborative threat prevention and IP blocking |
-| **Docker Socket Proxy** | `docker-socket-proxy` | Secures and proxies Docker socket access |
-| **Forgejo** | `forgejo` | Hosts Git repositories |
-| **FRP Client** | `frpc` | Fast reverse proxy client to expose internal services |
-| **FRP Server** | `frps` | Fast reverse proxy server |
-| **Gatus** | `gatus` | Monitors service health and uptime dynamically |
-| **Grafana** | `grafana` | Visualizes metrics, logs, and traces interactively |
-| **Headscale** | `headscale` | Self-hosted, open-source Tailscale control server |
-| **Home Assistant** | `homeassistant` | Controls and automates smart home devices |
-| **Homepage** | `homepage` | Hosts a customizable application dashboard |
-| **Immich** | `immich` | Manages, organizes, and backs up photos |
-| **Jellyfin** | `jellyfin` | Media system for managing and streaming movies, shows, and music |
-| **LLDAP** | `lldap` | Provides lightweight LDAP user directory services |
-| **Loki** | `loki` | Aggregates and queries system application logs |
-| **Maddy** | `maddy` | All-in-one composable mail server |
-| **n8n** | `n8n` | Automates workflows using a visual editor |
-| **Navidrome** | `navidrome` | Streams music from your personal audio collection |
-| **Ntfy** | `ntfy` | Sends push notifications to mobile and web |
-| **OpenObserve** | `openobserve` | Stores, visualizes and analyzes telemetry data |
-| **OTel Collector** | `otelcol-contrib` | Collects and routes telemetry data |
-| **Pangolin** | `pangolin` | Secure identity-based remote access powered by WireGuard |
-| **Pangolin CLI** | `pangolin-cli` | CLI management utility for Pangolin |
-| **Pangolin Newt** | `pangolin-newt` | Lightweight client-side agent for Pangolin |
-| **Paperless** | `paperless` | Archives and indexes digital documents |
-| **Podman Exporter** | `podman-exporter` | Exports Podman container metrics |
-| **Prometheus** | `prometheus` | Collects and stores time-series monitoring metrics |
-| **Test** | `test` | Multi-baseimage integration test suite |
-| **Traefik** | `traefik` | Routes and load-balances HTTP networking traffic |
-| **Vaultwarden** | `vaultwarden` | Manages and secures user passwords |
-| **WireGuard** | `wireguard` | Fast, modern WireGuard VPN server container |
+| **Actual Budget** | `actualbudget` | Local-first personal finance and envelope budgeting system. |
+| **Alertmanager** | `alertmanager` | Alert routing, deduplication, and notification dispatcher. |
+| **Alloy** | `alloy` | Telemetry collector for logs, traces, and Prometheus metrics. |
+| **Authelia** | `authelia` | Identity provider, Single Sign-On (SSO), and 2FA authentication server. |
+| **Blocky** | `blocky` | Fast DNS proxy with ad-blocking and custom domain resolution. |
+| **CrowdSec** | `crowdsec` | Collaborative intrusion detection and IP reputation bouncer. |
+| **Dynacat** | `dynacat` | Dynamic internal DNS record and service catalog updater. |
+| **Forgejo** | `forgejo` | Self-hosted lightweight Git repository hosting service. |
+| **Gatus** | `gatus` | Automated service health and uptime monitoring dashboard. |
+| **Grafana** | `grafana` | Interactive visualization platform for metrics, logs, and telemetry. |
+| **Headscale** | `headscale` | Self-hosted, open-source Tailscale control plane server. |
+| **Home Assistant** | `homeassistant` | Smart home automation controller and IoT hub. |
+| **Homepage** | `homepage` | Highly configurable application startpage and cluster dashboard. |
+| **Immich** | `immich` | High-performance self-hosted photo and video management solution. |
+| **Jellyfin** | `jellyfin` | Multi-user media server for streaming video, music, and live TV. |
+| **LLDAP** | `lldap` | Lightweight, simplified LDAP directory server for user management. |
+| **Loki** | `loki` | Horizontal-scaling, multi-tenant log aggregation engine. |
+| **n8n** | `n8n` | Visual workflow automation and node-based integration platform. |
+| **Ntfy** | `ntfy` | Push-notification service via simple HTTP-based pub-sub. |
+| **Paperless** | `paperless` | Document management system with OCR, tagging, and indexing. |
+| **Podman Exporter**| `podman-exporter` | Exports rootless container runtime metrics to Prometheus. |
+| **Prometheus** | `prometheus` | Time-series database and alerting monitoring system. |
+| **Socket Proxy** | `socket-proxy` | Security firewall proxy restricting Podman/Docker API socket endpoints. |
+| **Syncstorage-rs** | `syncstorage-rs` | Rust implementation of the Mozilla Firefox Sync server. |
+| **Traefik** | `traefik` | Cloud-native edge HTTP reverse proxy and ingress load balancer. |
+| **Vaultwarden** | `vaultwarden` | Lightweight Bitwarden-compatible password manager server. |
+
+### Dormant & Retired Stacks
+- `frpc` / `frps`: Fast Reverse Proxy client/server (retired in favor of WireGuard/Tailscale).
+- `maddy`: All-in-one composable mail server.
+- `navidrome`: Subsonic-compatible music streaming server.
+- `openobserve`: Cloud-native observability platform.
+- `otelcol-contrib`: OpenTelemetry collector distribution.
+- `pangolin` / `pangolin-cli` / `pangolin-newt`: Identity-based overlay network tunnel.
+- `wireguard`: Containerized WireGuard VPN (replaced by host-native WireGuard/Headscale).
+- `test`: Container testing harness.
+
+---
 
 ## Usage
 
-These modules are intended to be imported via `nix-system-config` or any configuration using Home Manager. 
+Stacks are declared and enabled on a host within `nix-system-config/systems/<host>/stacks-<user>.nix`:
 
-For a detailed explanation of common configurations, directory permissions, native secrets handling, config file generation, and OIDC support, see the [Template Module README](quadlet-stacks/template/README.md).
+```nix
+{
+  hmStacks.vaultwarden = {
+    enable       = true;
+    imageVersion = "1.33.2";
+    adminToken   = config.sops.secrets."vaultwarden/admin_token".path;
+  };
+}
+```
+
+---
+
+## Documentation Policy
+
+Individual stack `README.md` files are generated automatically. **Never manually edit stack READMEs**. Run the documenter tool when adding or modifying options:
+```fish
+python3 /persist/storage/nix-platform/.agents/skills/nix-platform-documenter/scripts/generate_readmes.py quadlet-stacks [stack_name ...]
+```
+For complete documentation rules, see [.agents/rules/documentation.md](../.agents/rules/documentation.md).
