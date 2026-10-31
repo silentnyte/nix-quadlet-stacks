@@ -456,7 +456,9 @@ in {
         healthCmd =
           if cfg.remoteAgent.enable
           then "wget -q -O /dev/null -T 3 -t 1 -Y off -nv http://127.0.0.1:${appCfg.meta.metricsPort}/metrics"
-          else "wget -q -O /dev/null -T 3 -t 1 -Y off -nv http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
+          # debian image does not include wget
+          # else "wget -q -O /dev/null -T 3 -t 1 -Y off -nv http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
+          else "cscli lapi status";
         healthStartupRetries = 20;
 
         volumes =
@@ -469,6 +471,9 @@ in {
             "/etc/machine-id:/etc/machine-id:ro"
           ];
 
+        # Preserve host vops's supplementary systemd-journal group to read 0640 /var/log/journal
+        addGroups = optional cfg.firewallBouncer.enable "keep-groups";
+
         environments =
           {
             COLLECTIONS = builtins.concatStringsSep " " cfg.acquis.collections;
@@ -479,6 +484,9 @@ in {
           }
           // optionalAttrs (cfg.traefikBouncer.enable && !cfg.remoteAgent.enable) {
             BOUNCER_KEY_TRAEFIK_FILE = "/run/secrets/bouncer_key_traefik";
+          }
+          // optionalAttrs (cfg.firewallBouncer.enable && !cfg.remoteAgent.enable) {
+            BOUNCER_KEY_FIREWALL_FILE = "/run/secrets/bouncer_key_firewall";
           };
       };
 

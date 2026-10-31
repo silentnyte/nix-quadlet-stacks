@@ -175,6 +175,9 @@ in {
           ++ optional cfg.scrapeBlockyQueryLogs "${stackCommon.stacksConfigDir}/blocky/logs:/var/log/blocky:ro"
           ++ optional cfg.scrapeTraefikAccessLogs "${stackCommon.stacksDataDir}/traefik/logs:/var/log/traefik:ro";
 
+        # Preserve host vops's supplementary systemd-journal group to read 0640 /var/log/journal
+        addGroups = ["keep-groups"];
+
         environments = {
           OTEL_RESOURCE_ATTRIBUTES = "host.name=${systemInfo.hostName}";
           JOURNAL_MAX_PRIORITY = "6";
