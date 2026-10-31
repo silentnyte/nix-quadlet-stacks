@@ -119,7 +119,14 @@ in {
     fields = {
       defaultMode = "keep";
       headers = {
-        defaultMode = "keep";
+        defaultMode = "drop";
+        names = {
+          "User-Agent" = "keep";
+          "X-Forwarded-Proto" = "keep";
+          "Authorization" = "redact";
+          "Cookie" = "redact";
+          "Set-Cookie" = "redact";
+        };
       };
     };
   };
