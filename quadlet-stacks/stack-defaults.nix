@@ -192,6 +192,8 @@ with lib; let
       && (systemConfig.hmStacks.common.authUrl != null);
     autheliaTarget = "wait-for-auth.service";
 
+    isEdgePublic = (traefikConfig.edgeIngress.services.${stackName}.mode or "") == "public";
+
     # Dynamically compute health check startup budget and systemd crash-loop window.
     # Why dynamic instead of static (e.g. StartLimitIntervalSec = 300):
     # - With `healthOnFailure = "kill"`, each failed startup attempt takes `startupWindowSec + restartSec`
@@ -268,7 +270,7 @@ with lib; let
 
       expose = mkOption {
         type = types.bool;
-        default = false;
+        default = isEdgePublic;
         description = "Whether service is public internet (true) or private LAN/VPN only (false).";
       };
 

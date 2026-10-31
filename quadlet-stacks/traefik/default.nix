@@ -150,8 +150,8 @@ in {
         "${systemInfo.ulaPrefix}:10::/64" # Internal LAN ULA IPv6
         "${systemInfo.wgSubnet}.0/24" # Wireguard
         "${systemInfo.ulaPrefix}:100::/64" # Wireguard ULA IPv6
-        "100.64.0.0/10" # Tailscale
-        "fd7a:115c:a1e0::/48" # Tailscale
+        # "100.64.0.0/10" # Tailscale
+        # "fd7a:115c:a1e0::/48" # Tailscale
       ];
       description = "List of IP ranges allowed by the internal whitelist middleware (private-chain).";
     };
