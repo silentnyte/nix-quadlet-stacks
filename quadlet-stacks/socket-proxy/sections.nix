@@ -21,7 +21,8 @@ in {
 
   events = section "events";
 
-  containers = section "containers";
+  containers = "${apiVersion}/${libpod}containers/((json|[a-zA-Z0-9_.-]+/(json|stats|top|logs))([?][[:graph:]]+)?)$";
+  containersUnrestricted = section "containers";
   images = section "images";
   build = section "build";
   commit = section "commit";
