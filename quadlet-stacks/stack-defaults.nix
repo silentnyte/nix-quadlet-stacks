@@ -444,6 +444,12 @@ with lib; let
 
         containerConfig = {
           autoUpdate = mkDefault "registry";
+          # NOTE: Do NOT set `runInit = true` here by default.
+          # Images with internal process supervisors (e.g., s6-overlay in paperless, linuxserver/*, home-assistant)
+          # require running as PID 1. Injecting Podman's catatonit/tini sub-init breaks them with:
+          # `s6-overlay-suexec: fatal: can only run as pid 1`.
+          # Enable `runInit = true;` individually on containers that lack built-in PID 1 signal/zombie reaping.
+          #
           # Why `mkBefore` (priority 100) and not `mkDefault` (priority 1000):
           # - In Nix, `types.listOf types.str` only concatenates definitions at the same priority.
           #   Using `mkDefault` causes normal-priority definitions in `socket-proxy-ext.nix` (`["socket-proxy"]`)

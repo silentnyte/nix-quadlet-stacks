@@ -167,6 +167,9 @@ in {
       containerConfig = {
         image = "ghcr.io/home-assistant/home-assistant:${cfg.imageVersion}";
 
+        # home-assistant uses s6-overlay, which must run as PID 1
+        runInit = false;
+
         healthCmd = "curl -fsS -o /dev/null --connect-timeout 2 --max-time 3 --noproxy '*' http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
         healthStartupRetries = 25;
 

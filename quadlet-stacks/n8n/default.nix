@@ -45,6 +45,9 @@ in {
       containerConfig = {
         image = "ghcr.io/n8n-io/n8n:${cfg.imageVersion}";
 
+        # Reap orphaned child processes from workflow command execution and forward signals cleanly
+        runInit = true;
+
         userns = "keep-id";
         user = "1000:100";
 

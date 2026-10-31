@@ -251,6 +251,9 @@ in {
               image = "ghcr.io/paperless-ngx/paperless-ngx:${cfg.imageVersion}";
               pod = "${stack}.pod";
 
+              # s6-overlay requires running as PID 1; Podman runInit/catatonit breaks s6-overlay-suexec
+              runInit = false;
+
               # Dockerfile HEALTHCHECK "curl -fs -S -L --max-time 2 http://localhost:8000"
               healthCmd = "curl -fsS -o /dev/null --connect-timeout 2 --max-time 3 --noproxy '*' http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
 
