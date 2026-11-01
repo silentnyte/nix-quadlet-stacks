@@ -59,6 +59,11 @@ in {
                 - "blocked": Ingress disabled; no router or service generated on the edge proxy.
               '';
             };
+            extraRule = mkOption {
+              type = types.nullOr types.str;
+              default = null;
+              description = "Additional router rule condition appended with && (e.g. 'PathPrefix(`/loki/api/v1/push`) || Path(`/ready`)').";
+            };
           };
         }));
         default = {};
@@ -85,9 +90,9 @@ in {
         };
 
         secret = mkOption {
-          type = types.nullOr types.str;
+          type = types.nullOr types.path;
           default = null;
-          description = "HMAC secret or static authentication token value to inject in proxy headers.";
+          description = "Path to the sops-managed dynamic config file defining edge-proxy-auth middleware.";
         };
       };
     };
@@ -105,16 +110,24 @@ in {
 
   config = mkIf (cfg.enable && cfg.edgeIngress.enable) {
     assertions =
-      mapAttrsToList (name: svc: {
-        assertion = hasAttr svc.node cfg.edgeIngress.nodeAddresses;
-        message = "Edge ingress service '${name}' specifies node '${svc.node}', but it does not exist in 'hmStacks.traefik.edgeIngress.nodeAddresses'.";
-      })
-      activeEdgeServices;
+      [
+        {
+          assertion = !cfg.edgeIngress.proxyAuth.enable || cfg.edgeIngress.proxyAuth.secret != null;
+          message = "The option 'hmStacks.traefik.edgeIngress.proxyAuth.secret' must be specified when 'hmStacks.traefik.edgeIngress.proxyAuth.enable' is true.";
+        }
+      ]
+      ++ (mapAttrsToList (name: svc: {
+          assertion = hasAttr svc.node cfg.edgeIngress.nodeAddresses;
+          message = "Edge ingress service '${name}' specifies node '${svc.node}', but it does not exist in 'hmStacks.traefik.edgeIngress.nodeAddresses'.";
+        })
+        activeEdgeServices);
 
     virtualisation.quadlet.containers.${stack}.stack-files =
       [
         "${cfg.settingsEdgeIngressFile}:${configDir}/conf.d/10-edge-ingress.yml"
       ]
-      ++ (map (p: "${p}:${configDir}/certs/${baseNameOf p}") cfg.edgeIngress.caCertificates);
+      ++ (map (p: "${p}:${configDir}/certs/${baseNameOf p}") cfg.edgeIngress.caCertificates)
+      ++ (optional (cfg.edgeIngress.proxyAuth.enable && cfg.edgeIngress.proxyAuth.secret != null)
+        "${toString cfg.edgeIngress.proxyAuth.secret}:${configDir}/conf.d/15-proxy-auth.yml:0400");
   };
 }

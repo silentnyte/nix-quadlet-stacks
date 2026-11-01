@@ -29,10 +29,11 @@ hmStacks.traefik = {
     proxyAuth = {
       enable = false;
       headerName = "X-Proxy-Signature";
-      secret = "value";
+      secret = config.sops.secrets."traefik/secret".path;
     };
     services = {
       "entry-name" = {
+        extraRule = "value";
         mode = "blocked";
         node = "value";
         port = 443;
@@ -86,8 +87,9 @@ hmStacks.traefik = {
 | `edgeIngress.nodeAddresses` | `attrsOf str` | `{ }` | Static IP addresses (e.g. Tailscale mesh IPs) for each cluster node. |
 | `edgeIngress.proxyAuth.enable` | `bool` | `false` | Enable HMAC-authenticated reverse proxy headers on outbound edge ingress requests. |
 | `edgeIngress.proxyAuth.headerName` | `str` | `"X-Proxy-Signature"` | HTTP header name for HMAC reverse proxy authentication. |
-| `edgeIngress.proxyAuth.secret` | `null or str` | `null` | HMAC secret or static authentication token value to inject in proxy headers. |
+| `edgeIngress.proxyAuth.secret` | `null or path` | `null` | Path to the sops-managed dynamic config file defining edge-proxy-auth middleware. |
 | `edgeIngress.services` | `attrsOf submodule` | `{ }` | Declarative list of remote services and their ingress exposure modes. |
+| `edgeIngress.services.<name>.extraRule` | `null or str` | `null` | Additional router rule condition appended with && (e.g. 'PathPrefix(`/loki/api/v1/push`) \|\| Path(`/ready`)'). |
 | `edgeIngress.services.<name>.mode` | `one of "public", "private", "blocked"` | `"blocked"` | Access control mode: - "public": Exposed to WAN via public-chain (CrowdSec bouncer, rate limits, security headers). - "private": Restricted to VPN / LAN via private-chain (ipwhitelist-internal). - "blocked": Ingress disabled; no router or service generated on the edge proxy. |
 | `edgeIngress.services.<name>.node` | `str` | `None` | Target node where the service runs (must exist in nodeAddresses). |
 | `edgeIngress.services.<name>.port` | `port` | `443` | Remote port on the target node (default 443 for node-level Traefik). |
