@@ -10,14 +10,9 @@ Configuration docs: <https://actualbudget.org/docs/config/>
 Authelia OIDC docs: <https://www.authelia.com/integration/openid-connect/clients/actual-budget/>
 Actual Budget OAuth docs: <https://actualbudget.org/docs/config/oauth-auth/>
 
-## Overview
+## Example Configuration
 
-This stack is configured using `hmStacks.actualbudget` in your host's configurations.
-For common configurations (directories, proxy, dashboard integration), see the [template stack README](../template/README.md).
-
-## Example Hub-Side Configuration (`systems/<host>/stacks-vops.nix`)
-
-Add the following code snippet to your machine's configuration to enable and configure the stack:
+*File: `systems/<host>/stacks-vops.nix`*
 
 ```nix
 hmStacks.actualbudget = {
@@ -38,7 +33,7 @@ hmStacks.actualbudget = {
 
 ## Configuration Options
 
-The following options are specific to this stack (in addition to the common options defined in the template):
+> Common stack options (storage paths, proxy, metrics) are documented in the [template stack README](../template/README.md).
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

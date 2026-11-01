@@ -21,14 +21,9 @@ To allow non-admin SSO users in `paperless_user` to access the UI without a `403
    - `documents`: Can view/add/change ui settings (**Required** for the web UI to load)
 5. Save the group. Incoming SSO users in `paperless_user` will now automatically sync to this group and inherit its permissions upon login.
 
-## Overview
+## Example Configuration
 
-This stack is configured using `hmStacks.paperless` in your host's configurations.
-For common configurations (directories, proxy, dashboard integration), see the [template stack README](../template/README.md).
-
-## Example Hub-Side Configuration (`systems/<host>/stacks-vops.nix`)
-
-Add the following code snippet to your machine's configuration to enable and configure the stack:
+*File: `systems/<host>/stacks-vops.nix`*
 
 ```nix
 hmStacks.paperless = {
@@ -68,7 +63,7 @@ hmStacks.paperless = {
 
 ## Configuration Options
 
-The following options are specific to this stack (in addition to the common options defined in the template):
+> Common stack options (storage paths, proxy, metrics) are documented in the [template stack README](../template/README.md).
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

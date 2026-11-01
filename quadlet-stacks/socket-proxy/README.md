@@ -4,14 +4,9 @@ Security proxy for the Docker/Podman Socket
 
 **Official Documentation & Config Instructions**: <https://github.com/wollomatic/socket-proxy>
 
-## Overview
+## Example Configuration
 
-This stack is configured using `hmStacks.socket-proxy` in your host's configurations.
-For common configurations (directories, proxy, dashboard integration), see the [template stack README](../template/README.md).
-
-## Example Hub-Side Configuration (`systems/<host>/stacks-vops.nix`)
-
-Add the following code snippet to your machine's configuration to enable and configure the stack:
+*File: `systems/<host>/stacks-vops.nix`*
 
 ```nix
 hmStacks.socket-proxy = {
@@ -19,4 +14,8 @@ hmStacks.socket-proxy = {
   imageVersion = "x.y.z"; # Replace with desired version tag
 };
 ```
+
+## Configuration Options
+
+> Common stack options (storage paths, proxy, metrics) are documented in the [template stack README](../template/README.md).
 

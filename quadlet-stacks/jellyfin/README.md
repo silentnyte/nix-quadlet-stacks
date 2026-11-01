@@ -2,6 +2,9 @@
 
 Media Server
 
+> [!IMPORTANT]
+> Always restart the container after enabling a new plugin.
+
 **Official Documentation & Config Instructions**: <https://docs.linuxserver.io/images/docker-jellyfin/>
 
 ## Additional Instructions & Links
@@ -23,17 +26,9 @@ You can install plugins using these resources:
   - [IAmParadox27/jellyfin-plugin-file-transformation](https://github.com/IAmParadox27/jellyfin-plugin-file-transformation)
   - [IAmParadox27/jellyfin-plugin-pages](https://github.com/IAmParadox27/jellyfin-plugin-pages)
 
-> [!IMPORTANT]
-> Always restart the container after enabling a new plugin.
+## Example Configuration
 
-## Overview
-
-This stack is configured using `hmStacks.jellyfin` in your host's configurations.
-For common configurations (directories, proxy, dashboard integration), see the [template stack README](../template/README.md).
-
-## Example Hub-Side Configuration (`systems/<host>/stacks-vops.nix`)
-
-Add the following code snippet to your machine's configuration to enable and configure the stack:
+*File: `systems/<host>/stacks-vops.nix`*
 
 ```nix
 hmStacks.jellyfin = {
@@ -46,6 +41,10 @@ hmStacks.jellyfin = {
   };
 };
 ```
+
+## Configuration Options
+
+> Common stack options (storage paths, proxy, metrics) are documented in the [template stack README](../template/README.md).
 
 ## OIDC SSO Integration
 

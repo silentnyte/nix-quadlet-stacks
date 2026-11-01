@@ -4,14 +4,9 @@ Routes and load-balances HTTP networking traffic
 
 **Official Documentation & Config Instructions**: <https://doc.traefik.io/traefik/>
 
-## Overview
+## Example Configuration
 
-This stack is configured using `hmStacks.traefik` in your host's configurations.
-For common configurations (directories, proxy, dashboard integration), see the [template stack README](../template/README.md).
-
-## Example Hub-Side Configuration (`systems/<host>/stacks-vops.nix`)
-
-Add the following code snippet to your machine's configuration to enable and configure the stack:
+*File: `systems/<host>/stacks-vops.nix`*
 
 ```nix
 hmStacks.traefik = {
@@ -78,7 +73,7 @@ hmStacks.traefik = {
 
 ## Configuration Options
 
-The following options are specific to this stack (in addition to the common options defined in the template):
+> Common stack options (storage paths, proxy, metrics) are documented in the [template stack README](../template/README.md).
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -99,7 +94,7 @@ The following options are specific to this stack (in addition to the common opti
 | `edgeIngress.services.<name>.scheme` | `one of "https", "http"` | `"https"` | Protocol scheme to use when proxying to the remote node. |
 | `edgeIngress.services.<name>.subdomain` | `str` | `"‹name›"` | Subdomain prefix for this service (e.g. 'auth' -> 'auth.example.com'). |
 | `extraDynamicConfig` | `attrsOf anything` | `{ }` | Extra dynamic configuration to merge cleanly with the default dynamicConfig. Useful for importing remote routes without wiping out natively defined middlewares. |
-| `internalAllowedRanges` | `listOf str` | `[ "127.0.0.1/32" "::1/128" "172.16.0.0/12" "10.0.1.0/24" "10.0.10.0/24" "fd00:ci:10::/64" "10.0.100.0/24" "fd00:ci:100::/64" "100.64.0.0/10" "fd7a:115c:a1e0::/48" ]` | List of IP ranges allowed by the internal whitelist middleware (private-chain). |
+| `internalAllowedRanges` | `listOf str` | `[ "127.0.0.1/32" "::1/128" "172.16.0.0/12" "10.0.1.0/24" "10.0.10.0/24" "fd00:ci:10::/64" "10.0.100.0/24" "fd00:ci:100::/64" ]` | List of IP ranges allowed by the internal whitelist middleware (private-chain). |
 | `network.name` | `str` | `"traefik-proxy"` | Network name for Podman bridge network. Will be used by the Traefik proxy |
 | `network.subnet` | `str` | `"10.0.1"` | First 3 octets of the subnet for the podman traefik proxy network (e.g. '10.42.1'). |
 | `provider` | `one of "docker", "file"` | `"file"` | How services are registered in Traefik. "file" (recommended): routes and services are generated directly into the dynamic config file. This disables the Docker provider and Podman socket exposure. "docker": routes are created via container labels (Docker provider via socket-proxy). |

@@ -33,14 +33,9 @@ sudo tailscale up --login-server https://hs.<domain> --authkey <preauthkey>
 podman exec -it headscale headscale nodes list
 ```
 
-## Overview
+## Example Configuration
 
-This stack is configured using `hmStacks.headscale` in your host's configurations.
-For common configurations (directories, proxy, dashboard integration), see the [template stack README](../template/README.md).
-
-## Example Hub-Side Configuration (`systems/<host>/stacks-vops.nix`)
-
-Add the following code snippet to your machine's configuration to enable and configure the stack:
+*File: `systems/<host>/stacks-vops.nix`*
 
 ```nix
 hmStacks.headscale = {
@@ -64,7 +59,7 @@ hmStacks.headscale = {
 
 ## Configuration Options
 
-The following options are specific to this stack (in addition to the common options defined in the template):
+> Common stack options (storage paths, proxy, metrics) are documented in the [template stack README](../template/README.md).
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
