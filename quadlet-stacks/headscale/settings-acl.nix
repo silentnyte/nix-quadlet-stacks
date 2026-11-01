@@ -11,10 +11,10 @@ _: {
   };
 
   acls = [
-    # Edge ingress can only route HTTPS traffic to internal application servers
+    # Edge ingress and internal servers can route HTTPS traffic to application servers
     {
       action = "accept";
-      src = ["tag:edge"];
+      src = ["tag:edge" "tag:server"];
       dst = ["tag:server:443"];
     }
 
@@ -38,7 +38,7 @@ _: {
     # Human admins retain unrestricted access across all devices
     {
       action = "accept";
-      src = ["group:admin" "autogroup:member"];
+      src = ["group:admin"];
       dst = ["*:*"];
     }
   ];
