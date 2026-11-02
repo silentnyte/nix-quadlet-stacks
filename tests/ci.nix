@@ -27,6 +27,12 @@ in {
     }
   ];
 
+  home = {
+    username = "ci";
+    homeDirectory = "/home/ci";
+    stateVersion = "25.11";
+  };
+
   # Context normally passed from nix-system-config
   _module.args = {
     inherit dummySecretFile;

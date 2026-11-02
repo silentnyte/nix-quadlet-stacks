@@ -34,13 +34,6 @@
       modules = [
         quadlet-nix.homeManagerModules.quadlet
         self.stackModules.default
-        {
-          home = {
-            username = "ci";
-            homeDirectory = "/home/ci";
-            stateVersion = "25.11";
-          };
-        }
         ./tests/ci.nix
       ];
     };
@@ -50,13 +43,6 @@
       modules = [
         quadlet-nix.homeManagerModules.quadlet
         self.stackModules.default
-        {
-          home = {
-            username = "ci";
-            homeDirectory = "/home/ci";
-            stateVersion = "25.11";
-          };
-        }
         ./tests/ci-oidc.nix
       ];
     };
