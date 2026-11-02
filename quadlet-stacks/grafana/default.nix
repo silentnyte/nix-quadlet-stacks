@@ -31,7 +31,7 @@ in {
     # renovate: datasource=docker depName=docker.io/grafana/grafana
     imageVersion = mkOption {
       type = types.str;
-      default = "13.2.4";
+      default = "13.3.0";
       description = "The specific container image tag/version to deploy.";
     };
 
