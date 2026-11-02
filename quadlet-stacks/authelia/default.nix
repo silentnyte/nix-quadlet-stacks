@@ -119,7 +119,7 @@ in {
             ];
             # FIXME(authelia): authelia.forwardAuth.max setting breaks traefik
             # maxBodySize = mkDefault 10485760;
-            # maxResponseBodySize = mkDefault 10485760;
+            maxResponseBodySize = mkDefault 8192;
           };
 
           # forwardAuth middleware for headless clients like Subsonic
@@ -127,6 +127,7 @@ in {
             address = "${appCfg.meta.internalUrl}/api/authz/forward-auth?auth=basic";
             trustForwardHeader = true;
             authResponseHeaders = ["Remote-User"];
+            maxResponseBodySize = mkDefault 8192;
           };
         };
       }
