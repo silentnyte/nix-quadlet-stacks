@@ -56,7 +56,7 @@ in {
       };
     };
     hmUser = {
-      username = "ci";
+      userName = "ci";
       uid = 1000;
       gid = 1000;
     };
