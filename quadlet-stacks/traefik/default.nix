@@ -218,7 +218,10 @@ in {
         })
 
         (mkIf appCfg.alloy-ext.metricsEnabled {
-          entryPoints.metrics.address = ":${appCfg.meta.metricsPort}";
+          entryPoints.metrics = {
+            address = ":${appCfg.meta.metricsPort}";
+            http.aliasHeadersStrategy = "delete";
+          };
           metrics.prometheus = {
             entryPoint = "metrics";
           };

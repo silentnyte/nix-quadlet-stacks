@@ -3,6 +3,7 @@ lib: cfg: let
     {
       address = ":80";
       http = {
+        aliasHeadersStrategy = "delete";
         redirections = {
           entryPoint = {
             inherit to;
@@ -19,6 +20,7 @@ lib: cfg: let
       asDefault = true;
       address = ":443";
       http = {
+        aliasHeadersStrategy = "delete";
         tls = {
           certResolver = "letsencrypt";
           domains = [
@@ -51,6 +53,12 @@ in {
     # API entrypoint for internal access (no TLS, no redirect)
     api-internal = {
       address = ":8082";
+      http.aliasHeadersStrategy = "delete";
+    };
+
+    # Traefik internal/diagnostic entrypoint
+    traefik = {
+      http.aliasHeadersStrategy = "delete";
     };
   };
 
