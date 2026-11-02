@@ -398,7 +398,8 @@ in {
               image = "docker.io/garethflowers/ftp-server:${cfg.imageVersionFtp}";
 
               # Dockerfile HEALTHCHECK "HEALTHCHECK &{["CMD-SHELL" "netstat -lnt | grep :21 || exit 1"]"
-              healthCmd = "nc -z -w 3 127.0.0.1 21";
+              # This healthCmd generates log spam
+              healthCmd = "echo QUIT | nc -w 3 127.0.0.1 21 | grep -q '^220'";
 
               volumes = [
                 "${mediaDir}/consume:/root:rw"
