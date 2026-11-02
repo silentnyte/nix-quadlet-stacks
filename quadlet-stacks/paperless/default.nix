@@ -37,6 +37,7 @@ with lib; let
   };
 
   dbUser = "${stack}_db_user";
+  ftpUser = "${stack}_ftp_user";
 
   cfg = config.hmStacks.${stack};
   appCfg = config.virtualisation.quadlet.containers.${stackMain};
@@ -176,7 +177,7 @@ in {
       };
       publicIP = mkOption {
         type = types.nullOr types.str;
-        default = null;
+        default = systemInfo.hostIP;
         description = "Public IP address for the FTP server (useful for passive mode NAT traversal).";
       };
     };
@@ -386,6 +387,10 @@ in {
               description = "FTP server for ${stackMeta.displayName} consumption";
             };
 
+            # unitConfig = {
+            #   After = ["${stack}-pod.service"];
+            # };
+
             stack-secrets = {
               "ftp_password" = {
                 source = cfg.ftp.ftpPassword;
@@ -397,12 +402,19 @@ in {
             containerConfig = {
               image = "docker.io/garethflowers/ftp-server:${cfg.imageVersionFtp}";
 
+              userns = "keep-id";
+              user = "0:0";
+
+              podmanArgs = [
+                "--passwd-entry=${ftpUser}:x:${toString hmUser.uid}:${toString hmUser.gid}::/home/${ftpUser}:/bin/sh"
+              ];
+
               # Dockerfile HEALTHCHECK "HEALTHCHECK &{["CMD-SHELL" "netstat -lnt | grep :21 || exit 1"]"
               # This healthCmd generates log spam
               healthCmd = "echo QUIT | nc -w 3 127.0.0.1 21 | grep -q '^220'";
 
               volumes = [
-                "${mediaDir}/consume:/root:rw"
+                "${mediaDir}/consume:/home/${ftpUser}:rw"
               ];
 
               publishPorts = [
@@ -412,9 +424,9 @@ in {
 
               environments =
                 {
-                  FTP_USER = "root";
-                  UID = "0";
-                  GID = "0";
+                  FTP_USER = ftpUser;
+                  UID = toString hmUser.uid;
+                  GID = toString hmUser.gid;
                 }
                 // optionalAttrs (cfg.ftp.publicIP != null) {
                   PUBLIC_IP = cfg.ftp.publicIP;
