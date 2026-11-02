@@ -53,7 +53,7 @@ in {
     # renovate: datasource=docker depName=docker.io/crowdsecurity/crowdsec
     imageVersion = mkOption {
       type = types.str;
-      default = "v1.8.1";
+      default = "v1.8.2";
       description = "The specific container image tag/version to deploy.";
     };
 
