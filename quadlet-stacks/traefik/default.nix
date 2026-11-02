@@ -36,7 +36,7 @@ in {
     # renovate: datasource=docker depName=docker.io/traefik
     imageVersion = mkOption {
       type = types.str;
-      default = "v3.7.16";
+      default = "v3.7.17";
       description = "The specific container image tag/version to deploy.";
     };
 
