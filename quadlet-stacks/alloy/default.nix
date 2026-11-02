@@ -27,7 +27,7 @@ in {
     # renovate: datasource=docker depName=docker.io/grafana/alloy
     imageVersion = mkOption {
       type = types.str;
-      default = "v1.21.2";
+      default = "v1.21.3";
       description = "The specific container image tag/version to deploy.";
     };
 
