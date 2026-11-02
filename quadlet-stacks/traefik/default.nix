@@ -308,6 +308,8 @@ in {
 
         environments = {
           CF_DNS_API_TOKEN_FILE = "/run/secrets/cf_dns_api_token";
+          CLOUDFLARE_PROPAGATION_TIMEOUT = "300";
+          CLOUDFLARE_POLLING_INTERVAL = "10";
         };
       };
 

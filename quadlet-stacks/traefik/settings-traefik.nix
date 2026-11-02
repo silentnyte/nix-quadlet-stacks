@@ -94,6 +94,9 @@ in {
         storage = "/letsencrypt/acme.json";
         dnsChallenge = {
           provider = lib.mkDefault "cloudflare";
+          propagation = {
+            delayBeforeChecks = lib.mkDefault "60s";
+          };
           resolvers = [
             "1.1.1.1:53"
             "8.8.8.8:53"
