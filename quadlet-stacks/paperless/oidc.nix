@@ -26,7 +26,7 @@ with lib; let
           provider_id = "authelia";
           name = "Authelia";
           client_id = stack;
-          secret = ''{{ file.Read `${cfg.oidc.clientSecret}` }}'';
+          secret = ''{{ file.Read `${cfg.oidc.clientSecret}` | strings.TrimSpace }}'';
           settings = {
             server_url = stackCommon.authUrl;
             token_auth_method = "client_secret_basic";
@@ -40,6 +40,7 @@ with lib; let
     name = "${stack}-oidc-config";
     templateFile = providersTemplate;
     runtimeConfigPath = runtimeOidcConfigPath;
+    trimTrailingNewline = true;
   };
 in {
   options.hmStacks.${stack}.oidc = {

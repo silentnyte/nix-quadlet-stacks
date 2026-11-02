@@ -76,6 +76,7 @@
     templateFile,
     runtimeConfigPath,
     gomplateArgs ? [],
+    trimTrailingNewline ? false,
   }:
     pkgs.writeShellApplication {
       inherit name;
@@ -83,6 +84,11 @@
       text = ''
         install -D -m 600 /dev/null ${runtimeConfigPath}
         gomplate ${lib.escapeShellArgs gomplateArgs} -f ${templateFile} > ${runtimeConfigPath}
+        ${lib.optionalString trimTrailingNewline ''
+          if [ "$(tail -c 1 "${runtimeConfigPath}")" = $'\n' ]; then
+            truncate -s -1 "${runtimeConfigPath}"
+          fi
+        ''}
       '';
     };
 }
