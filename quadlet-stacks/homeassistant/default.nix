@@ -121,7 +121,7 @@ in {
 
   config = mkIf cfg.enable {
     # <https://www.home-assistant.io/integrations/default_config/>
-    hmStacks.${stack}.settings = mkDefault {
+    hmStacks.${stack}.settings = mapAttrs (_: mkDefault) {
       # default_config = {};
       assist_pipeline = {};
       # bluetooth = {};
