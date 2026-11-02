@@ -26,7 +26,7 @@ in {
     # renovate: datasource=docker depName=docker.io/otel/opentelemetry-collector-contrib
     imageVersion = mkOption {
       type = types.str;
-      default = "0.163.2";
+      default = "0.164.0";
       description = "The specific container image tag/version to deploy.";
     };
 

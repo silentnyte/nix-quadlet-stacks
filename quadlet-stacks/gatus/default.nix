@@ -55,7 +55,7 @@ in {
     # renovate: datasource=docker depName=ghcr.io/twin/gatus
     imageVersion = mkOption {
       type = types.str;
-      default = "v5.37.0";
+      default = "v5.38.0";
       description = "The specific container image tag/version to deploy.";
     };
 
