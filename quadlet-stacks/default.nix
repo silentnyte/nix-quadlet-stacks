@@ -23,6 +23,7 @@
     ./blocky
     ./crowdsec
     ./dynacat
+    ./esphome
     ./forgejo
     ./frpc # NOTE: Unused stack
     ./frps # NOTE: Unused stack
@@ -36,8 +37,11 @@
     ./lldap
     ./loki
     ./maddy # NOTE: Unused stack
+    ./matter-server
+    ./mosquitto
     ./n8n
     ./navidrome # NOTE: Unused stack
+    ./node-red
     ./ntfy
     ./openobserve # NOTE: Unused stack
     ./otelcol-contrib # NOTE: Unused stack
@@ -54,5 +58,7 @@
     ./traefik
     ./vaultwarden
     ./wireguard # NOTE: Unused stack
+    ./zigbee2mqtt
+    ./zwave-js-ui
   ];
 }

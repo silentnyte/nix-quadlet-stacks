@@ -1,0 +1,32 @@
+# Node-RED Stack
+
+Flow-based low-code programming for event-driven applications
+
+**Official Documentation & Config Instructions**: <https://nodered.org/docs/>
+
+## Example Configuration
+
+*File: `systems/<host>/stacks-vops.nix`*
+
+```nix
+hmStacks.node-red = {
+  enable = true;
+  imageVersion = "x.y.z"; # Replace with desired version tag
+  credentialSecret = config.sops.secrets."node-red/credential_secret".path;
+  enableProjects = false;
+  settingsFile = {
+      # settings
+    };
+};
+```
+
+## Configuration Options
+
+> Common stack options (storage paths, proxy, metrics) are documented in the [template stack README](../template/README.md).
+
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `credentialSecret` | `null or path` | `null` | Path to the secret file containing the Node-RED credential encryption key (NODE_RED_CREDENTIAL_SECRET). |
+| `enableProjects` | `bool` | `false` | Whether to enable the Node-RED projects feature (Git integration). |
+| `settingsFile` | `null or path` | `null` | Path to custom settings.js configuration file. |
+

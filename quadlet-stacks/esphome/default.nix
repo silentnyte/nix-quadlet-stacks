@@ -1,0 +1,104 @@
+# Stack docs: <https://esphome.io/>
+{
+  config,
+  lib,
+  stackCommon,
+  ...
+}:
+with lib; let
+  stack = "esphome";
+  stackMeta = {
+    displayName = "ESPHome";
+    group = "Automation";
+    description = "Control ESP8266 and ESP32 microcontrollers via simple configuration files";
+  };
+
+  cfg = config.hmStacks.${stack};
+  dataDir = "${stackCommon.stacksDataDir}/${stack}";
+  configDir = "${stackCommon.stacksConfigDir}/${stack}";
+in {
+  options.hmStacks.${stack} = {
+    enable = mkEnableOption stackMeta.displayName;
+
+    # renovate: datasource=docker depName=ghcr.io/esphome/esphome
+    imageVersion = mkOption {
+      type = types.str;
+      default = "2026.10.2";
+      description = "The specific container image tag/version to deploy.";
+    };
+
+    devices = mkOption {
+      type = types.listOf types.str;
+      default = [];
+      description = "List of host USB serial devices to pass to container for flashing.";
+    };
+
+    secrets = mkOption {
+      type = types.nullOr types.path;
+      default = null;
+      example = config.sops.secrets."${stack}/secrets".path;
+      description = "Path to the sops-managed secrets.yaml file containing ESPHome secrets (!secret).";
+    };
+
+    password = mkOption {
+      type = types.nullOr types.path;
+      default = null;
+      example = config.sops.secrets."${stack}/dashboard_password".path;
+      description = "Path to the sops-managed secret file containing the ESPHome dashboard password.";
+    };
+
+    # --- Observability ---
+    grafanaDashboards = mkOption {
+      type = types.listOf types.path;
+      default = optional (builtins.pathExists ./grafana_dashboard.json) ./grafana_dashboard.json;
+      description = "List of Grafana dashboard JSON files to provision for this stack.";
+    };
+
+    openobserveDashboards = mkOption {
+      type = types.listOf types.path;
+      default = optional (builtins.pathExists ./o2_dashboard.json) ./o2_dashboard.json;
+      description = "List of OpenObserve dashboard JSON files to provision for this stack.";
+    };
+  };
+
+  config = mkIf cfg.enable {
+    virtualisation.quadlet.containers.${stack} = {
+      meta =
+        stackMeta
+        // {
+          port = mkDefault "6052";
+          healthPath = mkDefault "/ping";
+        };
+
+      stack-files =
+        optional (cfg.secrets != null) "${cfg.secrets}:${configDir}/secrets.yaml:0644";
+
+      stack-secrets = optionalAttrs (cfg.password != null) {
+        "dashboard_password" = {
+          source = cfg.password;
+          type = "env";
+          target = "ESPHOME_DASHBOARD_PASSWORD";
+        };
+      };
+
+      containerConfig = {
+        image = "ghcr.io/esphome/esphome:${cfg.imageVersion}";
+
+        healthCmd = "curl --fail http://localhost:6052/ping || exit 1";
+
+        volumes = [
+          "${configDir}:/config:rw"
+          "${dataDir}/cache:/cache:rw"
+        ];
+
+        inherit (cfg) devices;
+        addGroups = ["keep-groups"];
+
+        environments = {
+          ESPHOME_DASHBOARD_USE_PING = "true";
+          PLATFORMIO_CORE_DIR = "/cache/platformio";
+        };
+      };
+    };
+  };
+}
