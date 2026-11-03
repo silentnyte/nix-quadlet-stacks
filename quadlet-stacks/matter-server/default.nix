@@ -60,7 +60,7 @@ in {
         // {
           port = mkDefault "5580";
           subdomain = mkDefault "matter";
-          icon = mkDefault "matterdotjs";
+          icon = mkDefault "matter";
           healthPath = mkDefault "/";
         };
 
