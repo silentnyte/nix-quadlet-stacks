@@ -25,7 +25,7 @@ in {
     # renovate: datasource=docker depName=docker.io/library/eclipse-mosquitto
     imageVersion = mkOption {
       type = types.str;
-      default = "2.1.2";
+      default = "2.1.2-alpine";
       description = "The specific container image tag/version to deploy.";
     };
 
@@ -122,7 +122,7 @@ in {
 
         volumes = [
           "${dataDir}:/mosquitto/data:rw"
-          "${configDir}/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro"
+          "${configDir}:/mosquitto/config:rw"
         ];
       };
     };
