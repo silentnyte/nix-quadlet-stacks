@@ -126,6 +126,8 @@ in {
             "${hostIP}:53:53/udp"
             "${hostIP}:53:53/tcp"
           ]
+          ++ lib.optional ((systemInfo.iotSubnet or null) != null) "${systemInfo.iotIP}:53:53/udp"
+          ++ lib.optional ((systemInfo.iotSubnet or null) != null) "${systemInfo.iotIP}:53:53/tcp"
           ++ lib.optional ((systemInfo.hostIPv6 or null) != null && systemInfo.hostIPv6 != "")
           "[${systemInfo.hostIPv6}]:53:53/udp"
           ++ lib.optional ((systemInfo.hostIPv6 or null) != null && systemInfo.hostIPv6 != "")
