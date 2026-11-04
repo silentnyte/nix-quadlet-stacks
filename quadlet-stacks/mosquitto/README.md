@@ -13,7 +13,7 @@ hmStacks.mosquitto = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
   allowAnonymous = true;
-  password = config.sops.secrets."mosquitto/password".path;
+  clientPasswords = config.sops.secrets."mosquitto/client_passwords".path;
   settings = ''
     listener 1883
     allow_anonymous true
@@ -36,7 +36,7 @@ hmStacks.mosquitto = {
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `allowAnonymous` | `bool` | `true` | Whether to allow anonymous connections without authentication. |
-| `password` | `null or path` | `null` | Path to a sops-managed password file containing Mosquitto credentials. |
+| `clientPasswords` | `null or path` | `null` | Path to a sops-managed password_file containing Mosquitto credentials. |
 | `settings` | `strs concatenated with "\n"` | `'' listener 1883 allow_anonymous true persistence true persistence_location /mosquitto/data/ ''` | Raw configuration content for mosquitto.conf. |
 | `settingsFile` | `path` | `<derivation mosquitto.conf>` | Path to the mosquitto.conf configuration file. |
 | `websocketPort` | `port` | `null` | Optional port for MQTT over WebSockets. |

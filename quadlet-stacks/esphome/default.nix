@@ -3,6 +3,7 @@
   config,
   lib,
   stackCommon,
+  systemInfo,
   ...
 }:
 with lib; let
@@ -14,6 +15,7 @@ with lib; let
   };
 
   cfg = config.hmStacks.${stack};
+  appCfg = config.virtualisation.quadlet.containers.${stack};
   dataDir = "${stackCommon.stacksDataDir}/${stack}";
   configDir = "${stackCommon.stacksConfigDir}/${stack}";
 in {
@@ -40,11 +42,16 @@ in {
       description = "Path to the sops-managed secrets.yaml file containing ESPHome secrets (!secret).";
     };
 
-    password = mkOption {
-      type = types.nullOr types.path;
-      default = null;
-      example = config.sops.secrets."${stack}/dashboard_password".path;
-      description = "Path to the sops-managed secret file containing the ESPHome dashboard password.";
+    adminUser = mkOption {
+      type = types.attrs;
+      default = systemInfo.adminUser;
+      description = "The administrative user record for initial setup or authentication.";
+    };
+
+    adminPassword = mkOption {
+      type = types.path;
+      example = config.sops.secrets."${stack}/admin_password".path;
+      description = "Path to a sensitive file (e.g., API key or cert) to be mounted into the container.";
     };
 
     # --- Observability ---
@@ -67,24 +74,24 @@ in {
         stackMeta
         // {
           port = mkDefault "6052";
-          healthPath = mkDefault "/ping";
+          healthPath = mkDefault "/";
         };
 
       stack-files =
         optional (cfg.secrets != null) "${cfg.secrets}:${configDir}/secrets.yaml:0644";
 
-      stack-secrets = optionalAttrs (cfg.password != null) {
-        "dashboard_password" = {
-          source = cfg.password;
+      stack-secrets = optionalAttrs (cfg.adminPassword != null) {
+        "admin_password" = {
+          source = cfg.adminPassword;
           type = "env";
-          target = "ESPHOME_DASHBOARD_PASSWORD";
+          target = "ESPHOME_PASSWORD";
         };
       };
 
       containerConfig = {
         image = "ghcr.io/esphome/esphome:${cfg.imageVersion}";
 
-        healthCmd = "curl --fail http://localhost:6052/ping || exit 1";
+        healthCmd = "curl -fsS -o /dev/null --connect-timeout 2 --max-time 3 --noproxy '*' http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
 
         volumes = [
           "${configDir}:/config:rw"
@@ -95,6 +102,7 @@ in {
         addGroups = ["keep-groups"];
 
         environments = {
+          ESPHOME_USERNAME = cfg.adminUser.userName;
           ESPHOME_DASHBOARD_USE_PING = "true";
           PLATFORMIO_CORE_DIR = "/cache/platformio";
         };

@@ -37,15 +37,15 @@ in {
 
     allowAnonymous = mkOption {
       type = types.bool;
-      default = cfg.password == null;
+      default = cfg.clientPasswords == null;
       description = "Whether to allow anonymous connections without authentication.";
     };
 
-    password = mkOption {
+    clientPasswords = mkOption {
       type = types.nullOr types.path;
       default = null;
-      example = config.sops.secrets."${stack}/passwords".path;
-      description = "Path to a sops-managed password file containing Mosquitto credentials.";
+      example = config.sops.secrets."${stack}/client_passwords".path;
+      description = "Path to a sops-managed password_file containing Mosquitto credentials.";
     };
 
     settings = mkOption {
@@ -55,7 +55,7 @@ in {
         allow_anonymous ${boolToString cfg.allowAnonymous}
         persistence true
         persistence_location /mosquitto/data/
-        ${optionalString (cfg.password != null) "password_file /run/secrets/password_file"}
+        ${optionalString (cfg.clientPasswords != null) "password_file /run/secrets/client_passwords"}
         ${optionalString (cfg.websocketPort != null) ''
           listener ${toString cfg.websocketPort}
           protocol websockets
@@ -104,16 +104,20 @@ in {
         "${cfg.settingsFile}:${configDir}/mosquitto.conf"
       ];
 
-      stack-secrets = mkIf (cfg.password != null) {
-        "password_file" = {
-          source = cfg.password;
+      stack-secrets = mkIf (cfg.clientPasswords != null) {
+        "client_passwords" = {
+          source = cfg.clientPasswords;
         };
       };
 
       containerConfig = {
         image = "docker.io/library/eclipse-mosquitto:${cfg.imageVersion}";
 
-        healthCmd = "mosquitto_sub -t '$$SYS/broker/uptime' -C 1 -E -i healthcheck -W 3";
+        userns = "keep-id";
+        user = "1000:100";
+
+        # mosquitto_sub -t '$$SYS/broker/uptime' -C 1 -E -i healthcheck -W 3
+        healthCmd = "nc -z -w 3 127.0.0.1 ${appCfg.meta.port} || exit 1";
         healthInterval = "60s";
 
         publishPorts =

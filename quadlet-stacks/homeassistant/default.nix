@@ -93,7 +93,7 @@ in {
         "127.0.0.1/32"
         "::1/128"
         "${systemInfo.hostIP}/32"
-        "${systemInfo.containerSubnet}.11/32"
+        "${systemInfo.containerSubnet}.0/24"
       ];
       description = "List of trusted reverse proxy IP addresses or subnets (in CIDR notation) to allow in Home Assistant's HTTP configuration (`.storage/http`).";
     };
@@ -143,6 +143,37 @@ in {
       usb = {};
       webhook = {};
       zeroconf = {};
+      # Optimize recorder to prevent eMMC/NVMe wear
+      recorder = {
+        commit_interval = 30; # Batch DB writes to every 30 seconds
+        purge_keep_days = 7;
+        exclude = {
+          domains = ["updater"];
+          entity_globs = ["sensor.*_linkquality" "sensor.*_rssi"];
+        };
+      };
+    };
+
+    hmStacks.traefik.extraDynamicConfig = {
+      http = {
+        routers.${stack} = {
+          rule = "Host(`${appCfg.meta.subdomain}.${systemInfo.domain}`)";
+          service = stack;
+          entryPoints = [
+            "websecure"
+            "websecure-internal"
+          ];
+          tls = {};
+          middlewares = ["private-chain@file"];
+        };
+        services.${stack} = {
+          loadBalancer = {
+            servers = [
+              {url = "http://host.containers.internal:${appCfg.meta.port}";}
+            ];
+          };
+        };
+      };
     };
 
     virtualisation.quadlet.containers.${stack} = {
@@ -153,6 +184,7 @@ in {
           port = mkDefault "8123";
           subdomain = mkDefault "ha";
           healthPath = mkDefault "/static/icons/favicon.ico";
+          internalHost = "host.containers.internal";
         };
 
       serviceConfig.ExecStartPre =
@@ -170,10 +202,19 @@ in {
         # home-assistant uses s6-overlay, which must run as PID 1
         runInit = false;
 
+        # `lib.mkForce` is intentionally required here:
+        # - `stack-defaults.nix` uses `mkBefore` (priority 100) on `networks` and `addHosts` so extension modules
+        #   (`socket-proxy-ext`) concatenate lists rather than overwriting `traefik-proxy`.
+        # - Because Podman prohibits mixing `"host"` networking or `publishPorts` with bridge networks,
+        #   host-networked containers must use `mkForce` to replace the default list instead of merging.
+        networks = lib.mkForce ["host"];
+
+        addHosts = lib.mkForce [
+          "auth.${systemInfo.domain}:127.0.0.1"
+        ];
+
         healthCmd = "curl -fsS -o /dev/null --connect-timeout 2 --max-time 3 --noproxy '*' http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
         healthStartupRetries = 25;
-
-        publishPorts = ["${appCfg.meta.port}:${appCfg.meta.port}"];
 
         volumes = [
           "${configDir}:/config:rw"
@@ -181,6 +222,8 @@ in {
 
         addGroups = ["keep-groups"];
       };
+
+      traefik-ext.enable = false;
 
       # Health check endpoint uses port 4357, not 8123
       # gatus-ext.baseUrl = mkDefault "http://${stack}:4357";

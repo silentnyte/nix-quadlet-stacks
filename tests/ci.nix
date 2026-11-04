@@ -131,6 +131,10 @@ in {
       authSecret = dummySecretFile;
     };
 
+    esphome = {
+      adminPassword = dummySecretFile;
+    };
+
     forgejo =
       {
         adminProvisioning.password = dummySecretFile;

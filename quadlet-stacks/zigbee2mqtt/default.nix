@@ -14,8 +14,6 @@ with lib; let
     description = "Zigbee to MQTT bridge";
   };
 
-  mqttUser = "${stack}_mqtt_user";
-
   cfg = config.hmStacks.${stack};
   appCfg = config.virtualisation.quadlet.containers.${stack};
   mqttCfg = config.virtualisation.quadlet.containers.mosquitto;
@@ -35,8 +33,8 @@ in {
 
     devices = mkOption {
       type = types.listOf types.str;
-      default = [];
-      description = "List of host USB serial devices to pass to container (e.g. ['/dev/ttyACM0:/dev/ttyACM0']).";
+      default = optional (cfg.serial.port != null && hasPrefix "/dev/" cfg.serial.port) "${cfg.serial.port}:${cfg.serial.port}";
+      description = "List of host USB serial devices to pass to container (e.g. ['/dev/ttyACM0:/dev/ttyACM0']). Defaults to serial.port when it is a local /dev path.";
     };
 
     homeassistant = mkOption {
@@ -46,6 +44,12 @@ in {
     };
 
     mqtt = {
+      baseTopic = mkOption {
+        type = types.str;
+        default = "zigbee";
+        description = "MQTT base topic prefix.";
+      };
+
       server = mkOption {
         type = types.str;
         default = "mqtt://mosquitto:${mqttCfg.meta.port or "1883"}";
@@ -54,14 +58,14 @@ in {
 
       user = mkOption {
         type = types.nullOr types.str;
-        default = mqttUser;
+        default = "mqtt_user";
         description = "MQTT username for broker authentication.";
       };
 
       password = mkOption {
         type = types.nullOr types.path;
         default = null;
-        example = config.sops.secrets."${stack}/mqtt_password".path;
+        example = config.sops.secrets."${stack}/mqtt_user_password".path;
         description = "Path to the sops-managed secret file containing the MQTT password.";
       };
     };
@@ -79,6 +83,19 @@ in {
         default = null;
         description = "Adapter driver type to use (leave null for auto-detection).";
       };
+
+      baudrate = mkOption {
+        type = types.nullOr types.int;
+        default = null;
+        example = 115200;
+        description = "Serial baud rate (e.g. 115200 for ember/Silicon Labs).";
+      };
+
+      rtscts = mkOption {
+        type = types.nullOr types.bool;
+        default = null;
+        description = "Hardware flow control (RTS/CTS).";
+      };
     };
 
     networkKey = mkOption {
@@ -95,6 +112,8 @@ in {
         Structured configuration settings for ${stackMeta.displayName}.
         Merged and serialized into `/app/data/configuration.yaml` via `settingsFile`.
         Note: Zigbee2MQTT automatically modifies `configuration.yaml` when pairing devices.
+        If using declarative `settings`, configure `devices = "devices.yaml";` and `groups = "groups.yaml";`
+        so pairing data is not overwritten on restarts.
         If this option is left empty ({}), Zigbee2MQTT manages its configuration dynamically in dataDir.
 
         <https://www.zigbee2mqtt.io/guide/configuration/>
@@ -157,6 +176,7 @@ in {
         image = "docker.io/koenkk/zigbee2mqtt:${cfg.imageVersion}";
 
         healthCmd = "wget -q -O /dev/null -T 3 -t 1 -Y off -nv http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
+        healthStartupRetries = 20;
 
         volumes = [
           "${dataDir}:/app/data:rw"
@@ -168,9 +188,14 @@ in {
         environments =
           {
             ZIGBEE2MQTT_DATA = "/app/data";
-            ZIGBEE2MQTT_CONFIG_MQTT_SERVER = cfg.mqtt.server;
+            ZIGBEE2MQTT_CONFIG_FRONTEND_ENABLED = "true";
             ZIGBEE2MQTT_CONFIG_FRONTEND_PORT = appCfg.meta.port;
+            ZIGBEE2MQTT_CONFIG_MQTT_SERVER = cfg.mqtt.server;
+            ZIGBEE2MQTT_CONFIG_MQTT_BASE_TOPIC = cfg.mqtt.baseTopic;
             ZIGBEE2MQTT_CONFIG_HOMEASSISTANT_ENABLED = boolToString cfg.homeassistant;
+          }
+          // optionalAttrs (appCfg.meta.externalUrl != "") {
+            ZIGBEE2MQTT_CONFIG_FRONTEND_URL = appCfg.meta.externalUrl;
           }
           // optionalAttrs (cfg.mqtt.user != null) {
             ZIGBEE2MQTT_CONFIG_MQTT_USER = cfg.mqtt.user;
@@ -180,6 +205,12 @@ in {
           }
           // optionalAttrs (cfg.serial.adapter != null) {
             ZIGBEE2MQTT_CONFIG_SERIAL_ADAPTER = cfg.serial.adapter;
+          }
+          // optionalAttrs (cfg.serial.baudrate != null) {
+            ZIGBEE2MQTT_CONFIG_SERIAL_BAUDRATE = toString cfg.serial.baudrate;
+          }
+          // optionalAttrs (cfg.serial.rtscts != null) {
+            ZIGBEE2MQTT_CONFIG_SERIAL_RTSCTS = boolToString cfg.serial.rtscts;
           };
       };
     };

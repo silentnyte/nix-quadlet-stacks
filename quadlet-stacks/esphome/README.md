@@ -12,8 +12,8 @@ Control ESP8266 and ESP32 microcontrollers via simple configuration files
 hmStacks.esphome = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
+  adminPassword = config.sops.secrets."esphome/admin_password".path;
   devices = [ ];
-  password = config.sops.secrets."esphome/password".path;
   secrets = config.sops.secrets."esphome/secrets".path;
 };
 ```
@@ -24,7 +24,7 @@ hmStacks.esphome = {
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
+| `adminPassword` | `path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
 | `devices` | `listOf str` | `[ ]` | List of host USB serial devices to pass to container for flashing. |
-| `password` | `null or path` | `null` | Path to the sops-managed secret file containing the ESPHome dashboard password. |
 | `secrets` | `null or path` | `null` | Path to the sops-managed secrets.yaml file containing ESPHome secrets (!secret). |
 

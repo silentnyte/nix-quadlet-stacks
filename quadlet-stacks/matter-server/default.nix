@@ -2,6 +2,7 @@
 {
   config,
   lib,
+  systemInfo,
   stackCommon,
   ...
 }:
@@ -33,10 +34,30 @@ in {
       description = "The UDP port used for Matter device communication.";
     };
 
-    enableBluetooth = mkOption {
+    primaryInterface = mkOption {
+      type = types.nullOr types.str;
+      default = null;
+      example = "eth0";
+      description = "Primary network interface for mDNS discovery (PRIMARY_INTERFACE). Prevents mDNS packet routing issues across multiple host network interfaces.";
+    };
+
+    listenAddress = mkOption {
+      type = types.nullOr types.str;
+      default = null;
+      example = "127.0.0.1";
+      description = "IP address(es) to bind the WebSocket server (LISTEN_ADDRESS).";
+    };
+
+    enableTestNetDcl = mkOption {
       type = types.bool;
       default = false;
-      description = "Whether to mount the host system D-Bus socket for Bluetooth/BLE Matter commissioning.";
+      description = "Enable test-net DCL certificates additionally to Production DCL (ENABLE_TEST_NET_DCL). Required for commissioning DIY, ESP32, or development Matter devices.";
+    };
+
+    bleProxy = mkOption {
+      type = types.bool;
+      default = false;
+      description = "Expose /ble WebSocket endpoint for remote BLE proxy clients such as ESPHome Bluetooth Proxies (BLE_PROXY).";
     };
 
     # --- Observability ---
@@ -54,7 +75,31 @@ in {
   };
 
   config = mkIf cfg.enable {
+    hmStacks.traefik.extraDynamicConfig = {
+      http = {
+        routers.${stack} = {
+          rule = "Host(`${appCfg.meta.subdomain}.${systemInfo.domain}`)";
+          service = stack;
+          entryPoints = [
+            "websecure"
+            "websecure-internal"
+          ];
+          tls = {};
+          middlewares = ["private-chain@file"];
+        };
+        services.${stack} = {
+          loadBalancer = {
+            servers = [
+              {url = "http://host.containers.internal:${appCfg.meta.port}";}
+            ];
+          };
+        };
+      };
+    };
+
     virtualisation.quadlet.containers.${stack} = {
+      traefik-ext.enable = false;
+
       meta =
         stackMeta
         // {
@@ -62,32 +107,48 @@ in {
           subdomain = mkDefault "matter";
           icon = mkDefault "matter";
           healthPath = mkDefault "/";
+          internalHost = "host.containers.internal";
         };
 
       containerConfig = {
         image = "ghcr.io/matter-js/matterjs-server:${cfg.imageVersion}";
 
+        # `lib.mkForce` is intentionally required here:
+        # - `stack-defaults.nix` uses `mkBefore` (priority 100) on `networks` and `addHosts` so extension modules
+        #   (`socket-proxy-ext`) concatenate lists rather than overwriting `traefik-proxy`.
+        # - Because Podman prohibits mixing `"host"` networking or `publishPorts` with bridge networks,
+        #   host-networked containers must use `mkForce` to replace the default list instead of merging.
+        networks = lib.mkForce ["host"];
+
         userns = "keep-id";
         user = "1000:100";
 
-        healthCmd = "/usr/local/bin/healthcheck.sh";
+        # healthCmd = "/usr/local/bin/healthcheck.sh";
 
-        publishPorts =
-          ["${appCfg.meta.port}:5580"]
-          ++ optional (cfg.matterPort != null) "${toString cfg.matterPort}:5540/udp";
+        volumes = [
+          "${dataDir}:/data:rw"
+        ];
 
-        volumes =
-          [
-            "${dataDir}:/data:rw"
-          ]
-          ++ optional cfg.enableBluetooth "/run/dbus/system_bus_socket:/run/dbus/system_bus_socket:ro";
-
-        environments = {
-          STORAGE_PATH = "/data";
-          LOG_LEVEL = "info";
-          MATTER_LOG_FORMAT = "ansi";
-          PRODUCTION_MODE = "true";
-        };
+        environments =
+          {
+            STORAGE_PATH = "/data";
+            PORT = appCfg.meta.port;
+            LOG_LEVEL = "info";
+            MATTER_LOG_FORMAT = "ansi";
+            PRODUCTION_MODE = "true";
+          }
+          // optionalAttrs (cfg.primaryInterface != null) {
+            PRIMARY_INTERFACE = cfg.primaryInterface;
+          }
+          // optionalAttrs (cfg.listenAddress != null) {
+            LISTEN_ADDRESS = cfg.listenAddress;
+          }
+          // optionalAttrs cfg.enableTestNetDcl {
+            ENABLE_TEST_NET_DCL = "true";
+          }
+          // optionalAttrs cfg.bleProxy {
+            BLE_PROXY = "true";
+          };
       };
     };
   };
