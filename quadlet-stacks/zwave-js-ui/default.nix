@@ -303,7 +303,18 @@ in {
           }
           // optionalAttrs (cfg.defaultUsername != null) {
             DEFAULT_USERNAME = cfg.defaultUsername;
-          };
+          }
+          // optionalAttrs (cfg.serialPort != null) {
+            ZWAVE_PORT = cfg.serialPort;
+          }
+          // optionalAttrs cfg.mqtt.enable (
+            optionalAttrs (cfg.mqtt.name != null) {
+              MQTT_NAME = cfg.mqtt.name;
+            }
+            // optionalAttrs (cfg.mqtt.discoveryPrefix != null) {
+              UID_DISCOVERY_PREFIX = cfg.mqtt.discoveryPrefix;
+            }
+          );
       };
     };
   };
