@@ -1,7 +1,7 @@
 {
   config,
   lib,
-  # pkgs,
+  pkgs,
   stackCommon,
   ...
 }:
@@ -9,9 +9,17 @@ with lib; let
   stack = "homeassistant";
   cfg = config.hmStacks.${stack};
   appCfg = config.virtualisation.quadlet.containers.${stack};
-  # configDir = "${stackCommon.stacksConfigDir}/${stack}";
+  configDir = "${stackCommon.stacksConfigDir}/${stack}";
   oidcCfg = config.hmStacks.authelia.oidc;
   isConfidential = cfg.oidc.clientSecret != null;
+
+  yaml = pkgs.formats.yaml {};
+
+  rawOidcYaml = yaml.generate "raw-nix_auth_oidc.yaml" cfg.oidc.settings;
+
+  oidcSettingsFile = pkgs.runCommand "nix_auth_oidc.yaml" {} ''
+    sed -E "s|'(![a-zA-Z0-9_]+ [^']+)'|\1|g" "${rawOidcYaml}" > "$out"
+  '';
 in {
   options.hmStacks.${stack} = {
     oidc = {
@@ -62,25 +70,42 @@ in {
           description = "LLDAP group whose members are assigned the 'User' role in Home Assistant.";
         };
       };
-    };
 
-    customComponents.oidc = {
-      enable = mkOption {
-        type = types.bool;
-        default = cfg.customComponents.oidc.version != null && cfg.customComponents.oidc.hash != null;
-        description = "Whether to install hass-oidc-auth (enabled automatically when version and hash are set).";
+      settings = mkOption {
+        inherit (yaml) type;
+        default = {
+          auth_oidc =
+            {
+              client_id = stack;
+              discovery_url = "${stackCommon.authUrl}/.well-known/openid-configuration";
+              display_name = cfg.oidc.displayName;
+              claims = {
+                display_name = "name";
+                groups = "groups";
+                username = "preferred_username";
+              };
+              features = {
+                automatic_person_creation = true;
+                automatic_user_linking = false;
+                include_groups_scope = true;
+                default_redirect = cfg.oidc.defaultRedirect;
+              };
+              roles = {
+                admin = cfg.oidc.groups.admin;
+                user = cfg.oidc.groups.user;
+              };
+            }
+            // optionalAttrs isConfidential {
+              client_secret = "!env_var OIDC_CLIENT_SECRET";
+            };
+        };
+        description = "Structured configuration settings for Home Assistant's `auth_oidc` integration package.";
       };
 
-      version = mkOption {
-        type = types.nullOr types.str;
-        default = null;
-        description = "hass-oidc-auth release version.";
-      };
-
-      hash = mkOption {
-        type = types.nullOr types.str;
-        default = null;
-        description = "SRI hash for hass-oidc-auth release zip.";
+      settingsFile = mkOption {
+        type = types.path;
+        default = oidcSettingsFile;
+        description = "Generated configuration YAML file mounted into Home Assistant as `packages/nix_auth_oidc.yaml`.";
       };
     };
   };
@@ -88,37 +113,18 @@ in {
   config = mkIf (cfg.enable && cfg.oidc.enable) {
     assertions = [
       {
-        assertion = cfg.oidc.enable -> (cfg.customComponents.oidc.version != null && cfg.customComponents.oidc.hash != null);
-        message = "hmStacks.homeassistant: When `oidc.enable` is true, `customComponents.oidc.version` and `customComponents.oidc.hash` must be set for hass-oidc-auth.";
+        assertion = cfg.oidc.enable -> (cfg.customComponents.auth_oidc.enable && cfg.customComponents.auth_oidc.package != null);
+        message = "hmStacks.homeassistant: When `oidc.enable` is true, `customComponents.auth_oidc` must be configured (via `version` and `hash`, or `package`) for hass-oidc-auth.";
       }
     ];
 
-    # Home Assistant auth_oidc integration configuration
-    hmStacks.${stack}.settings.auth_oidc =
-      {
-        # provider = "authelia";
-        client_id = stack;
-        discovery_url = "${stackCommon.authUrl}/.well-known/openid-configuration";
-        display_name = cfg.oidc.displayName;
-        claims = {
-          display_name = "name";
-          groups = "groups";
-          username = "preferred_username";
-        };
-        features = {
-          automatic_person_creation = true;
-          automatic_user_linking = false;
-          include_groups_scope = true;
-          default_redirect = cfg.oidc.defaultRedirect;
-        };
-        roles = {
-          admin = cfg.oidc.groups.admin;
-          user = cfg.oidc.groups.user;
-        };
-      }
-      // optionalAttrs isConfidential {
-        client_secret = "!env_var OIDC_CLIENT_SECRET";
-      };
+    hmStacks.${stack}.customComponents.auth_oidc = {
+      # renovate: datasource=github-releases depName=christiaangoossens/hass-oidc-auth
+      version = mkDefault "v1.2.1";
+      hash = mkDefault "sha256-zrOc7cRcME7v7dy4d+6kSyALdyKx+3LjetOc/cauN1c=";
+      manageVersion = mkDefault true;
+      url = mkDefault "https://github.com/christiaangoossens/hass-oidc-auth/releases/download/${cfg.customComponents.auth_oidc.version}/hass-oidc-auth.zip";
+    };
 
     # Register the OIDC client in Authelia
     hmStacks.authelia = {
@@ -171,6 +177,10 @@ in {
     };
 
     virtualisation.quadlet.containers.${stack} = {
+      stack-files = [
+        "${cfg.oidc.settingsFile}:${configDir}/packages/nix_auth_oidc.yaml:0644"
+      ];
+
       # If confidential client is configured, mount the secret
       stack-secrets = mkIf isConfidential {
         "oidc_client_secret" = {

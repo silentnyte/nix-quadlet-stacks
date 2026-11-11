@@ -155,7 +155,7 @@
         "/.*\\.nix$/"
       ],
       "matchStrings": [
-        "#\\s*renovate:\\s*datasource=(?<datasource>[a-z-]+?)\\s+depName=(?<depName>[^\\s]+?)(?:\\s+versioning=(?<versioning>[^\\s]+?))?\\s*\\n\\s*(?:[a-zA-Z0-9_]+\\s*=\\s*mkOption\\s*\\{[^}]*?)?default\\s*=\\s*\"(?<currentValue>[^\"]+?)\";"
+        "#\\s*renovate:\\s*datasource=(?<datasource>[a-z-]+?)\\s+depName=(?<depName>[^\\s]+?)(?:\\s+versioning=(?<versioning>[^\\s]+?))?\\s*\\n\\s*(?:(?:[a-zA-Z0-9_]+\\s*=\\s*mkOption\\s*\\{[^}]*?)?default\\s*=\\s*|[a-zA-Z0-9_]+\\s*=\\s*(?:mkDefault\\s+)?)\"(?<currentValue>[^\"]+?)\";"
       ]
     },
     {

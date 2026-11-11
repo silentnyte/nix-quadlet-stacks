@@ -28,17 +28,18 @@ hmStacks.homeassistant = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
   customComponents = {
-    hacs = {
-      enable = false;
+    "entry-name" = {
+      domain = "value";
+      enable = true;
       hash = "value";
-      version = "x.y.z"; # Replace with desired version tag
-    };
-    oidc = {
-      enable = false;
-      hash = "value";
+      manageVersion = "x.y.z"; # Replace with desired version tag
+      package = "value";
+      stripRoot = false;
+      url = "value";
       version = "x.y.z"; # Replace with desired version tag
     };
   };
+  enableHacs = true;
   settings = {
       # settings
     };
@@ -60,15 +61,19 @@ hmStacks.homeassistant = {
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `customComponents.hacs.enable` | `bool` | `false` | Whether to install HACS (enabled automatically when version and hash are set). |
-| `customComponents.hacs.hash` | `null or str` | `null` | SRI hash for HACS release zip. |
-| `customComponents.hacs.version` | `null or str` | - | HACS release version. |
-| `customComponents.oidc.enable` | `bool` | `false` | Whether to install hass-oidc-auth (enabled automatically when version and hash are set). |
-| `customComponents.oidc.hash` | `null or str` | `null` | SRI hash for hass-oidc-auth release zip. |
-| `customComponents.oidc.version` | `null or str` | - | hass-oidc-auth release version. |
-| `settings` | `YAML 1.1 value` | `{ }` | Structured configuration settings for Home Assistant. These values are merged and provided to the container via `settingsFile`. <https://www.home-assistant.io/docs/configuration/> |
-| `settingsFile` | `null or path` | `<derivation configuration.yaml>` | Generated configuration YAML file mounted into Home Assistant as `configuration.yaml`. |
-| `trustedProxies` | `listOf str` | `[ "127.0.0.1/32" "::1/128" "127.0.0.1/32" "10.0.1.11/32" ]` | List of trusted reverse proxy IP addresses or subnets (in CIDR notation) to allow in Home Assistant's HTTP configuration (`.storage/http`). |
+| `customComponents` | `attrsOf submodule` | `{ }` | Declarative Home Assistant custom components to provision into `custom_components/<domain>`. Supports any custom component via `url`/`version`/`hash` or a direct `package`. |
+| `customComponents.<name>.domain` | `str` | `<name>` | Target subdirectory name under `custom_components/` (the Home Assistant integration domain). |
+| `customComponents.<name>.enable` | `bool` | `package != null` | Whether to provision this custom component (enabled automatically when a package or version, url, and hash are provided). |
+| `customComponents.<name>.hash` | `null or str` | `null` | SRI hash for the custom component archive. |
+| `customComponents.<name>.manageVersion` | `bool` | - | Whether Nix should strictly enforce the installed version via a `.nix_version` marker file. When `true` (default), Nix overwrites the component whenever `version` (or `package`) changes. When `false` (e.g. for HACS), Nix only bootstraps the component if the target directory is missing or empty, allowing it to self-update via the Home Assistant UI. |
+| `customComponents.<name>.package` | `null or package` | `pkgs.fetchzip { ... } (when version, url, and hash are set)` | Derivation containing the custom component files (defaults to fetching `url` with `hash`, or can be set directly to a Nix package such as `pkgs.home-assistant-custom-components.<name>`). |
+| `customComponents.<name>.stripRoot` | `bool` | `false` | Whether to strip the top-level directory when extracting the archive. |
+| `customComponents.<name>.url` | `null or str` | `null` | Download URL for the custom component archive. |
+| `customComponents.<name>.version` | `null or str` | - | Release version of the custom component. |
+| `enableHacs` | `bool` | `true` | Whether to bootstrap the HACS custom component. |
+| `settings` | `YAML 1.1 value` | `{ }` | Structured configuration settings for Home Assistant. These values are serialized and provided to the container as a package via `packages/nix_settings.yaml`. <https://www.home-assistant.io/docs/configuration/packages/> |
+| `settingsFile` | `null or path` | `<derivation nix_settings.yaml>` | Generated configuration YAML file mounted into Home Assistant as `packages/nix_settings.yaml`. |
+| `trustedProxies` | `listOf str` | `[ "127.0.0.1/32" "::1/128" "127.0.0.1/32" "10.0.1.0/24" ]` | List of trusted reverse proxy IP addresses or subnets (in CIDR notation) to allow in Home Assistant's HTTP configuration (`.storage/http`). |
 
 ## OIDC SSO Integration
 

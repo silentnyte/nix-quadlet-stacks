@@ -16,7 +16,6 @@
 {
   config,
   lib,
-  pkgs,
   systemInfo,
   stackCommon,
   ...
@@ -32,21 +31,12 @@ with lib; let
   cfg = config.hmStacks.${stack};
   appCfg = config.virtualisation.quadlet.containers.${stack};
   configDir = "${stackCommon.stacksConfigDir}/${stack}";
-
-  yaml = pkgs.formats.yaml {};
-
-  provisionHttpScript = pkgs.callPackage ./provision-http.nix {
-    inherit cfg configDir;
-  };
-
-  hasCustomComponents = cfg.customComponents.hacs.enable || cfg.customComponents.oidc.enable;
-
-  provisionCustomComponentsScript = pkgs.callPackage ./provision-custom-components.nix {
-    inherit cfg configDir;
-  };
 in {
   imports = [
     ./oidc.nix
+    ./provision-config.nix
+    ./provision-custom-components.nix
+    ./provision-http.nix
   ];
 
   options.hmStacks.${stack} = {
@@ -59,99 +49,20 @@ in {
       description = "The specific container image tag/version to deploy.";
     };
 
-    settings = mkOption {
-      inherit (yaml) type;
-      default = {};
-      description = ''
-        Structured configuration settings for ${stackMeta.displayName}.
-        These values are merged and provided to the container via `settingsFile`.
-
-        <https://www.home-assistant.io/docs/configuration/>
-      '';
-    };
-
-    settingsFile = mkOption {
-      type = types.nullOr types.path;
-      default =
-        if cfg.settings != {}
-        then let
-          rawYaml = yaml.generate "raw-configuration.yaml" cfg.settings;
-        in
-          # Strip quotes around Home Assistant custom tags (!env_var, !secret) added by the YAML serializer
-          pkgs.runCommand "configuration.yaml" {} ''
-            sed "s|'!env_var \(.*\)'|!env_var \1|g; s|'!secret \(.*\)'|!secret \1|g" "${rawYaml}" > "$out"
-          ''
-        else null;
-      description = ''
-        Generated configuration YAML file mounted into Home Assistant as `configuration.yaml`.
-      '';
-    };
-
-    trustedProxies = mkOption {
-      type = types.listOf types.str;
-      default = [
-        "127.0.0.1/32"
-        "::1/128"
-        "${systemInfo.hostIP}/32"
-        "${systemInfo.containerSubnet}.0/24"
-      ];
-      description = "List of trusted reverse proxy IP addresses or subnets (in CIDR notation) to allow in Home Assistant's HTTP configuration (`.storage/http`).";
-    };
-
-    customComponents.hacs = {
-      enable = mkOption {
-        type = types.bool;
-        default = cfg.customComponents.hacs.version != null && cfg.customComponents.hacs.hash != null;
-        description = "Whether to install HACS (enabled automatically when version and hash are set).";
-      };
-
-      version = mkOption {
-        type = types.nullOr types.str;
-        default = null;
-        description = "HACS release version.";
-      };
-
-      hash = mkOption {
-        type = types.nullOr types.str;
-        default = null;
-        description = "SRI hash for HACS release zip.";
-      };
+    enableHacs = mkOption {
+      type = types.bool;
+      default = true;
+      description = "Whether to bootstrap the HACS custom component.";
     };
   };
 
   config = mkIf cfg.enable {
-    # <https://www.home-assistant.io/integrations/default_config/>
-    hmStacks.${stack}.settings = mapAttrs (_: mkDefault) {
-      # default_config = {};
-      assist_pipeline = {};
-      # bluetooth = {};
-      cloud = {};
-      conversation = {};
-      # dhcp = {};
-      energy = {};
-      go2rtc = {};
-      history = {};
-      homeassistant_alerts = {};
-      logbook = {};
-      media_source = {};
-      mobile_app = {};
-      my = {};
-      ssdp = {};
-      stream = {};
-      sun = {};
-      usage_prediction = {};
-      usb = {};
-      webhook = {};
-      zeroconf = {};
-      # Optimize recorder to prevent eMMC/NVMe wear
-      recorder = {
-        commit_interval = 30; # Batch DB writes to every 30 seconds
-        purge_keep_days = 7;
-        exclude = {
-          domains = ["updater"];
-          entity_globs = ["sensor.*_linkquality" "sensor.*_rssi"];
-        };
-      };
+    hmStacks.${stack}.customComponents.hacs = mkIf cfg.enableHacs {
+      # renovate: datasource=github-releases depName=hacs/integration
+      version = mkDefault "2.0.5";
+      hash = mkDefault "sha256-iMomioxH7Iydy+bzJDbZxt6BX31UkCvqhXrxYFQV8Gw=";
+      manageVersion = mkDefault false;
+      url = mkDefault "https://github.com/hacs/integration/releases/download/${cfg.customComponents.hacs.version}/hacs.zip";
     };
 
     hmStacks.traefik.extraDynamicConfig = {
@@ -186,13 +97,6 @@ in {
           healthPath = mkDefault "/static/icons/favicon.ico";
           internalHost = "host.containers.internal";
         };
-
-      serviceConfig.ExecStartPre =
-        (optional (cfg.trustedProxies != []) (getExe provisionHttpScript))
-        ++ (optional hasCustomComponents (getExe provisionCustomComponentsScript));
-
-      stack-files =
-        optional (cfg.settingsFile != null) "${cfg.settingsFile}:${configDir}/configuration.yaml:0644";
 
       unitConfig.After = ["traefik.service"];
 
