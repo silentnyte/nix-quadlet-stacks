@@ -54,6 +54,12 @@ in {
       description = "Path to a sensitive file (e.g., API key or cert) to be mounted into the container.";
     };
 
+    enableRemoteBuildServer = mkOption {
+      type = types.bool;
+      default = false;
+      description = "Enable the remote build server and publish port 6055.";
+    };
+
     # --- Observability ---
     grafanaDashboards = mkOption {
       type = types.listOf types.path;
@@ -95,7 +101,7 @@ in {
         addCapabilities = ["NET_RAW"];
 
         # Remote build server port
-        publishPorts = ["6055:6055"];
+        publishPorts = mkIf cfg.enableRemoteBuildServer ["6055:6055"];
 
         healthCmd = "curl -fsS -o /dev/null --connect-timeout 2 --max-time 3 --noproxy '*' http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
 
