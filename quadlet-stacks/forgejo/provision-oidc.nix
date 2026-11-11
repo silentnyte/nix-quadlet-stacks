@@ -52,8 +52,23 @@ in
       }/conf/app.ini"
       PROVIDER_NAME="${oidcProviderName}"
 
-      # Check if OIDC provider already exists
-      AUTH_LIST=$(podman exec -u git "$CONTAINER_NAME" forgejo --config "$CONFIG_PATH" admin auth list || true)
+      # Post-Start Readiness Check: Wait for Forgejo CLI to become responsive (up to 30s)
+      echo "Waiting for Forgejo ($CONTAINER_NAME) database and CLI to become ready..."
+      READY=false
+      AUTH_LIST=""
+      for _ in {1..30}; do
+        if AUTH_LIST=$(podman exec -u git "$CONTAINER_NAME" forgejo --config "$CONFIG_PATH" admin auth list 2>/dev/null); then
+          echo "Forgejo is ready for OIDC provisioning."
+          READY=true
+          break
+        fi
+        sleep 1
+      done
+
+      if [ "$READY" != "true" ]; then
+        echo "Error: Timed out waiting for Forgejo ($CONTAINER_NAME) CLI to become ready." >&2
+        exit 1
+      fi
 
       # Extract ID if provider exists
       PROVIDER_ID=$(echo "$AUTH_LIST" | grep -E "^\s*[0-9]+\s+$PROVIDER_NAME\s+" | awk '{print $1}' || true)
