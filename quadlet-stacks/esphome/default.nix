@@ -91,6 +91,12 @@ in {
       containerConfig = {
         image = "ghcr.io/esphome/esphome:${cfg.imageVersion}";
 
+        # Required for ESPHome device discovery via pings (SSDTP/CoAP)
+        addCapabilities = ["NET_RAW"];
+
+        # Remote build server port
+        publishPorts = ["6055:6055"];
+
         healthCmd = "curl -fsS -o /dev/null --connect-timeout 2 --max-time 3 --noproxy '*' http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
 
         volumes = [
