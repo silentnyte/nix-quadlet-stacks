@@ -8,6 +8,7 @@
   pkgs,
   systemInfo,
   stackCommon,
+  mkSettingsOption,
   ...
 }:
 with lib; let
@@ -37,13 +38,12 @@ in {
       description = "The specific container image tag/version to deploy.";
     };
 
-    settingsFile = mkOption {
-      inherit (toml) type;
-      apply = toml.generate "lldap_config.toml";
-      default = {};
+    settings = mkSettingsOption {
+      format = toml;
+      fileName = "lldap_config.toml";
       description = ''
         Structured configuration settings for ${stackMeta.displayName}.
-        These values are serialized to TOML and provided to the container.
+        Serialized to TOML and mounted via `stack-files`. Override with a custom path to supply an external file.
 
         <https://github.com/lldap/lldap#client-configuration>
       '';
@@ -96,7 +96,7 @@ in {
   };
 
   config = mkIf cfg.enable {
-    hmStacks.${stack}.settingsFile = mkDefault (import ./settings-config.nix cfg);
+    hmStacks.${stack}.settings = mkDefault (import ./settings-config.nix {inherit cfg;});
 
     virtualisation.quadlet.containers.${stack} = {
       backup-ext = {
@@ -131,7 +131,7 @@ in {
       };
 
       stack-files = [
-        "${cfg.settingsFile}:${dataDir}/lldap_config.toml"
+        "${cfg.settings}:${dataDir}/lldap_config.toml"
       ];
 
       containerConfig = {

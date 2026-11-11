@@ -94,7 +94,7 @@ in {
 
   config = mkIf cfg.enable {
     hmStacks.${stack} = {
-      settings = import ./settings-config.nix stackCommon;
+      settings = import ./settings-config.nix {inherit stackCommon;};
       settingsFile = runtimeConfigPath;
     };
 

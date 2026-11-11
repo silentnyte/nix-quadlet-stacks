@@ -5,6 +5,7 @@
   pkgs,
   systemInfo, # Remove if host metadata (domain, adminUser.email) is not needed
   stackCommon,
+  mkSettingsOption,
   ...
 }:
 with lib; let
@@ -63,16 +64,14 @@ in {
       description = "Path to an environment file (sh format) containing secret variables.";
     };
 
-    # --- Generated config file ---
-    # Declares a structured Nix attrset that is automatically serialized to YAML.
-    # Set the default in the config block below with `mkDefault { ... }`.
-    # Reference the generated path in stack-files as `cfg.settingsFile`.
-    settingsFile = mkOption {
-      inherit (yaml) type;
-      apply = yaml.generate "config.yaml";
+    # --- Configuration Options (Hybrid Option 3) ---
+    # Unified option accepting structured attributes (auto-serialized by stack-files)
+    # or an external raw file path. No settingsFile boilerplate required.
+    settings = mkSettingsOption {
+      format = yaml;
       description = ''
         Structured configuration settings for ${stackMeta.displayName}.
-        These values are serialized to YAML and provided to the container.
+        Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file.
 
         <https://example.com/docs/configuration>
       '';
@@ -93,10 +92,10 @@ in {
   };
 
   config = mkIf cfg.enable {
-    # Set default config (can be overridden by consumer via lib.mkForce).
-    # Replace with a settings-<name>.nix helper for complex configs:
-    #   hmStacks.${stack}.settingsFile = mkDefault (import ./settings-config.nix {inherit lib cfg appCfg;});
-    hmStacks.${stack}.settingsFile = mkDefault {
+    # Set default settings (can be overridden by consumer via lib.mkForce or key-level assignments).
+    # For complex configs, delegate default attributes to a companion `settings-config.nix`:
+    #   hmStacks.${stack}.settings = mkDefault (import ./settings-config.nix { inherit lib cfg appCfg stackCommon systemInfo; });
+    hmStacks.${stack}.settings = mkDefault {
       # server.host = "0.0.0.0";
       # server.port = appCfg.meta.port;
     };
@@ -128,7 +127,7 @@ in {
       };
 
       stack-files = [
-        "${cfg.settingsFile}:${configDir}/config.yaml"
+        "${cfg.settings}:${configDir}/config.yaml"
       ];
 
       stack-secrets = {

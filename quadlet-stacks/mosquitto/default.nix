@@ -2,8 +2,9 @@
 {
   config,
   lib,
-  pkgs,
   stackCommon,
+  mkSettingsOption,
+  linesFormat,
   ...
 }:
 with lib; let
@@ -48,8 +49,9 @@ in {
       description = "Path to a sops-managed password_file containing Mosquitto credentials.";
     };
 
-    settings = mkOption {
-      type = types.lines;
+    settings = mkSettingsOption {
+      format = linesFormat;
+      fileName = "mosquitto.conf";
       default = ''
         listener ${appCfg.meta.port}
         allow_anonymous ${boolToString cfg.allowAnonymous}
@@ -61,13 +63,7 @@ in {
           protocol websockets
         ''}
       '';
-      description = "Raw configuration content for mosquitto.conf.";
-    };
-
-    settingsFile = mkOption {
-      type = types.path;
-      default = pkgs.writeText "mosquitto.conf" cfg.settings;
-      description = "Path to the mosquitto.conf configuration file.";
+      description = "Configuration content for mosquitto.conf. Mounted via stack-files. Override with a custom path to supply an external file.";
     };
 
     # --- Observability ---
@@ -101,7 +97,7 @@ in {
       };
 
       stack-files = [
-        "${cfg.settingsFile}:${configDir}/mosquitto.conf"
+        "${cfg.settings}:${configDir}/mosquitto.conf"
       ];
 
       stack-secrets = mkIf (cfg.clientPasswords != null) {

@@ -5,6 +5,7 @@
   pkgs,
   stackCommon,
   systemInfo,
+  mkSettingsOption,
   ...
 }:
 with lib; let
@@ -59,12 +60,12 @@ in {
       description = "The specific container image tag/version to deploy.";
     };
 
-    settingsFile = mkOption {
-      inherit (yaml) type;
-      apply = yaml.generate "config.yaml";
+    settings = mkSettingsOption {
+      format = yaml;
+      fileName = "config.yaml";
       description = ''
         Structured configuration settings for ${stackMeta.displayName}.
-        These values are serialized to YAML and provided to the container.
+        Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file.
 
         <https://gatus.io/docs>
       '';
@@ -93,7 +94,7 @@ in {
   config = mkIf cfg.enable (let
     extEndpoints = mkGatusEndpoints config.virtualisation.quadlet.containers;
   in {
-    hmStacks.${stack}.settingsFile = mkDefault (let
+    hmStacks.${stack}.settings = mkDefault (let
       baseSettings = import ./settings-config.nix;
     in
       baseSettings
@@ -126,7 +127,7 @@ in {
       };
 
       stack-files = [
-        "${cfg.settingsFile}:${configDir}/config.yaml"
+        "${cfg.settings}:${configDir}/config.yaml"
       ];
 
       stack-secrets = mkIf (stackCommon.ntfyUrl != null && cfg.ntfyAlertToken != null) {

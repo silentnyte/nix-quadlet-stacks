@@ -41,7 +41,14 @@ Cross-cutting concerns are factored into reusable container extension attributes
 - **`backup-ext`**: Native in-container database dumps and backup staging.
 - **`socket-proxy-ext`**: Least-privilege Podman socket proxy attachment.
 
-For architecture details, permission archetypes, and OIDC recipes, see the [Template Stack README](quadlet-stacks/template/README.md).
+### 4-Tier Provisioning & Configuration Architecture
+Stacks follow a strict 4-tier hierarchy for configuration and state bootstrapping:
+1. **Tier 1: Native Declarative Mounts (Preferred)**: Volume mounts or `stack-files` (default mode `0640`) using `pkgs.formats.<fmt>`. Modules standardize on the two-option contract (`settings` attribute set + `settingsFile` path).
+2. **Tier 2: Pre-Start Host Provisioning**: `serviceConfig.ExecStartPre` scripts (`pkgs.writeShellApplication`) for seeding missing skeleton files (e.g. Home Assistant split packages) without overwriting user data.
+3. **Tier 3: Post-Start In-Container Execution**: `serviceConfig.ExecStartPost` via `podman exec` with readiness/health-check retry loops for initial admin setup (e.g. Forgejo).
+4. **Tier 4: Dedicated One-Shot Companion Containers**: Dedicated `Type = "oneshot"` containers for services requiring REST API bootstrapping via network tokens.
+
+For complete framework details, permission archetypes, and OIDC recipes, see the [Template Stack README](quadlet-stacks/template/README.md).
 
 ---
 

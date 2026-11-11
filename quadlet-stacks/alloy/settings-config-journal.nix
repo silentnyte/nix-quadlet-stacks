@@ -1,5 +1,14 @@
 # config.alloy based journal log and metrics scraping
-lib: cfg: stackCommon: systemInfo: loggingContainerRegex: osConfig: appCfg: let
+{
+  lib,
+  cfg,
+  stackCommon,
+  systemInfo,
+  loggingContainerRegex,
+  osConfig,
+  appCfg,
+  ...
+}: let
   hasLoki = stackCommon.lokiUrl != null;
   hasPrometheus = stackCommon.prometheusUrl != null;
   hasOpenObserve = stackCommon.openobserveUrl != null && cfg.openobserveToken != null;

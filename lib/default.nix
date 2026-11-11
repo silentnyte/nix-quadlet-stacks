@@ -91,4 +91,68 @@
         ''}
       '';
     };
+
+  # Format helper for plain text / line-based config files (matches pkgs.formats.<name> interface)
+  linesFormat = {
+    type = lib.types.lines;
+    generate = pkgs.writeText;
+  };
+
+  # Format helper for YAML files with custom tags (!include, !secret, !env_var)
+  haYaml = let
+    yaml = pkgs.formats.yaml {};
+  in {
+    inherit (yaml) type;
+    generate = name: value: let
+      cleanValue =
+        if lib.isAttrs value
+        then builtins.removeAttrs value ["__format" "__toString" "__empty"]
+        else value;
+      rawYaml = yaml.generate "raw-${name}" cleanValue;
+    in
+      pkgs.runCommand name {} ''
+        sed -E "s|'(![a-zA-Z0-9_]+ [^']+)'|\1|g" "${rawYaml}" > "$out"
+      '';
+  };
+
+  # Helper for Hybrid Option 3: unified settings option accepting structured data or raw path.
+  # Attaches `__toString` and `__format` to attribute sets so `cfg.settings` can be:
+  # 1. Interpolated directly in strings: `"${cfg.settings}:${configDir}/config.yaml"`
+  # 2. Passed to `stack-files` attrsets without repeating `format`: `{ source = cfg.settings; dest = ...; }`
+  # 3. Inspected as a normal Nix attribute set: `cfg.settings.server.port`
+  mkSettingsOption = {
+    format,
+    fileName ? "config",
+    default ? {},
+    description ? "Structured configuration settings.",
+    example ? null,
+    ...
+  }: let
+    baseType = lib.types.either lib.types.path format.type;
+    isStoreOrHostPath = s:
+      lib.isString s && lib.hasPrefix "/" s && !(lib.hasInfix "\n" s);
+  in
+    lib.mkOption (
+      {
+        inherit default description;
+        type =
+          if default == null
+          then lib.types.nullOr baseType
+          else baseType;
+        apply = v:
+          if v == null || lib.isPath v || lib.isDerivation v || isStoreOrHostPath v
+          then v
+          else if lib.isAttrs v
+          then
+            v
+            // {
+              __empty = (builtins.removeAttrs v ["__format" "__toString" "__empty"]) == {};
+              __format = format;
+              __toString = self:
+                toString (format.generate fileName (builtins.removeAttrs self ["__format" "__toString" "__empty"]));
+            }
+          else format.generate fileName v;
+      }
+      // lib.optionalAttrs (example != null) {inherit example;}
+    );
 }

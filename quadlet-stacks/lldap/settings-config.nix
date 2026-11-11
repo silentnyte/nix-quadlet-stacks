@@ -1,4 +1,4 @@
-cfg: {
+{cfg, ...}: {
   ldap_base_dn = cfg.baseDn;
   ldap_user_dn = cfg.adminUser.userName;
   ldap_user_email = cfg.adminUser.email;

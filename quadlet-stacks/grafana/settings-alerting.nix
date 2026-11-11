@@ -1,4 +1,8 @@
-appCfg: stackCommon: {
+{
+  appCfg,
+  stackCommon,
+  ...
+}: {
   apiVersion = 1;
   contactPoints = [
     {

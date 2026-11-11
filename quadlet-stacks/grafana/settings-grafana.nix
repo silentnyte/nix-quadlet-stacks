@@ -1,4 +1,8 @@
-lib: cfg: {
+{
+  lib,
+  cfg,
+  ...
+}: {
   unified_alerting = {
     enabled = cfg.enableAlerting;
   };

@@ -36,6 +36,7 @@
   pkgs,
   stackCommon,
   systemInfo,
+  mkSettingsOption,
   ...
 }:
 with lib; let
@@ -101,12 +102,12 @@ in {
       description = "The database connection string.";
     };
 
-    settingsFile = mkOption {
-      inherit (yaml) type;
-      apply = yaml.generate "config.yml";
+    settings = mkSettingsOption {
+      format = yaml;
+      fileName = "config.yml";
       description = ''
         Structured configuration settings for ${stackMeta.displayName}.
-        These values are serialized to YAML and provided to the container.
+        Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file.
 
         <https://docs.pangolin.net/self-host/advanced/config-file>
       '';
@@ -166,7 +167,7 @@ in {
   };
 
   config = mkIf cfg.enable {
-    hmStacks.traefik.settingsTraefikFile = {
+    hmStacks.traefik.settings = {
       providers.http = {
         endpoint = "http://${stack}:3001/api/v1/traefik-config";
         pollInterval = "5s";
@@ -199,7 +200,7 @@ in {
     # };
 
     # Create host directories if they do not exist
-    hmStacks.${stack}.settingsFile = mkDefault (import ./settings-config.nix {
+    hmStacks.${stack}.settings = mkDefault (import ./settings-config.nix {
       inherit cfg lib stack stackCommon;
     });
 
@@ -246,7 +247,7 @@ in {
           };
 
           stack-files = [
-            "${cfg.settingsFile}:${configDir}/config.yml"
+            "${cfg.settings}:${configDir}/config.yml"
           ];
 
           stack-secrets =

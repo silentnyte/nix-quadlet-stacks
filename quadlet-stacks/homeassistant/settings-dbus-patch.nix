@@ -33,7 +33,7 @@
         for entry in hass.config_entries.async_entries("bluetooth"):
             hass.config_entries.async_schedule_reload(entry.entry_id)
         return True
-  ''}:${configDir}/custom_components/dbus_userns_patch/__init__.py:0644"
+  ''}:${configDir}/custom_components/dbus_userns_patch/__init__.py"
 
   "${pkgs.writeText "dbus-patch-manifest.json" ''
     {
@@ -42,5 +42,5 @@
       "version": "1.0.0",
       "integration_type": "system"
     }
-  ''}:${configDir}/custom_components/dbus_userns_patch/manifest.json:0644"
+  ''}:${configDir}/custom_components/dbus_userns_patch/manifest.json"
 ]

@@ -1,4 +1,8 @@
-lib: cfg: let
+{
+  lib,
+  cfg,
+  ...
+}: let
   mkRedirect = to:
     {
       address = ":80";

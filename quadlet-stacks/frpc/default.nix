@@ -4,6 +4,7 @@
   lib,
   pkgs,
   stackCommon,
+  mkSettingsOption,
   ...
 }:
 with lib; let
@@ -102,12 +103,12 @@ in {
       description = "Map of proxy configurations to publish through frps.";
     };
 
-    settingsFile = mkOption {
-      inherit (toml) type;
-      apply = toml.generate "frpc.toml";
+    settings = mkSettingsOption {
+      format = toml;
+      fileName = "frpc.toml";
       description = ''
         Structured configuration settings for ${stackMeta.displayName}.
-        These values are serialized to TOML and provided to the container.
+        Serialized to TOML and mounted via `stack-files`. Override with a custom path to supply an external file.
 
         <https://gofrp.org/docs/reference/client-configures/>
       '';
@@ -115,13 +116,13 @@ in {
   };
 
   config = mkIf cfg.enable {
-    hmStacks.${stack}.settingsFile = mkDefault (import ./settings-frpc.nix lib cfg stackCommon);
+    hmStacks.${stack}.settings = mkDefault (import ./settings-frpc.nix {inherit lib cfg stackCommon;});
 
     virtualisation.quadlet.containers.${stack} = {
       meta = stackMeta;
 
       stack-files = [
-        "${cfg.settingsFile}:${configDir}/frpc.toml"
+        "${cfg.settings}:${configDir}/frpc.toml"
       ];
 
       stack-secrets = optionalAttrs (!cfg.oidc.enable && cfg.token != null) {

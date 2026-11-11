@@ -13,10 +13,10 @@ pkgs.writeShellApplication {
   text = ''
     if [ ! -s "${dataDir}/settings.json" ] || ! jq -e . "${dataDir}/settings.json" >/dev/null 2>&1; then
       echo "Seeding initial settings.json for zwave-js-ui..."
-      install -D -m 0600 "${cfg.settingsFile}" "${dataDir}/settings.json"
+      install -D -m 0600 "${cfg.settings}" "${dataDir}/settings.json"
     else
       echo "Merging declarative settings into ${dataDir}/settings.json..."
-      jq -s '.[0] * .[1]' "${dataDir}/settings.json" "${cfg.settingsFile}" > "${dataDir}/settings.json.tmp"
+      jq -s '.[0] * .[1]' "${dataDir}/settings.json" "${cfg.settings}" > "${dataDir}/settings.json.tmp"
       mv "${dataDir}/settings.json.tmp" "${dataDir}/settings.json"
       chmod 0600 "${dataDir}/settings.json"
     fi

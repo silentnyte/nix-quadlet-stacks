@@ -5,6 +5,7 @@
   pkgs,
   systemInfo,
   stackCommon,
+  mkSettingsOption,
   ...
 }:
 with lib; let
@@ -47,43 +48,39 @@ in {
       description = "Path to a sensitive file (e.g., API key or cert) to be mounted into the container.";
     };
 
-    settingsFile = mkOption {
-      inherit (ini) type;
-      apply = ini.generate "grafana.ini";
+    settings = mkSettingsOption {
+      format = ini;
       description = ''
         Structured configuration settings for ${stackMeta.displayName}.
-        These values are serialized to INI and provided to the container.
+        Serialized to INI and mounted via `stack-files`. Override with a custom path to supply an external file.
 
         <https://grafana.com/docs/grafana/latest/setup-grafana/configure-grafana/>
       '';
     };
 
-    settingsDatasourcesFile = mkOption {
-      inherit (yaml) type;
-      apply = yaml.generate "datasources.yaml";
+    datasources = mkSettingsOption {
+      format = yaml;
       description = ''
-        Grafana datasources (datasources.yaml).
-        <https://grafana.com/docs/grafana/latest/administration/provisioning/#data-sources>
+        Grafana datasources configuration structure.
+        Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file.
       '';
     };
 
-    settingsDashboardProviderFile = mkOption {
-      inherit (yaml) type;
-      apply = yaml.generate "dashboard_provider.yaml";
+    dashboardProvider = mkSettingsOption {
+      format = yaml;
       description = ''
-        Grafana dashboard provider configuration.
-        <https://grafana.com/docs/grafana/latest/administration/provisioning/#dashboards>
+        Grafana dashboard provider configuration structure.
+        Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file.
       '';
     };
 
-    settingsAlertingFile = mkOption {
-      inherit (yaml) type;
-      apply = yaml.generate "alerting.yaml";
-      description = ''
-        Grafana alerting rules (alerting.yaml).
-        <https://grafana.com/docs/grafana/latest/administration/provisioning/#alerting>
-      '';
+    alerting = mkSettingsOption {
+      format = yaml;
       default = {apiVersion = 1;};
+      description = ''
+        Grafana alerting rules configuration structure.
+        Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file.
+      '';
     };
 
     enableAlerting = mkOption {
@@ -92,17 +89,16 @@ in {
       description = "Whether to enable Grafana alerting rules (warning: prone to alert fatigue).";
     };
 
-    settingsPluginsFile = mkOption {
-      inherit (yaml) type;
-      apply = yaml.generate "plugins.yaml";
-      description = ''
-        Grafana plugins provisioning configuration (plugins.yaml).
-        <https://grafana.com/docs/grafana/latest/administration/provisioning/#plugins>
-      '';
+    pluginsProvisioning = mkSettingsOption {
+      format = yaml;
       default = {
         apiVersion = 1;
         apps = [];
       };
+      description = ''
+        Grafana plugins provisioning configuration (plugins.yaml).
+        <https://grafana.com/docs/grafana/latest/administration/provisioning/#plugins>
+      '';
     };
 
     plugins = mkOption {
@@ -141,16 +137,16 @@ in {
     hmStacks.common.grafanaUrl = mkDefault appCfg.meta.externalUrl;
 
     hmStacks.${stack} = {
-      settingsFile = mkDefault (
+      settings = mkDefault (
         recursiveUpdate
-        (import ./settings-grafana.nix lib cfg)
+        (import ./settings-grafana.nix {inherit lib cfg;})
         (optionalAttrs config.hmStacks.traefik.enable {
           server.root_url = appCfg.meta.externalUrl;
         })
       );
-      settingsDatasourcesFile = mkDefault (import ./settings-datasources.nix lib stackCommon);
-      settingsDashboardProviderFile = mkDefault (import ./settings-dashboard-provider.nix "/var/lib/grafana/dashboards");
-      settingsAlertingFile = mkIf (cfg.enableAlerting && stackCommon.alertmanagerUrl != null) (mkDefault (import ./settings-alerting.nix appCfg stackCommon));
+      datasources = mkDefault (import ./settings-datasources.nix {inherit lib stackCommon;});
+      dashboardProvider = mkDefault (import ./settings-dashboard-provider.nix {dashboardPath = "/var/lib/grafana/dashboards";});
+      alerting = mkIf (cfg.enableAlerting && stackCommon.alertmanagerUrl != null) (mkDefault (import ./settings-alerting.nix {inherit appCfg stackCommon;}));
     };
 
     virtualisation.quadlet.containers.${stack} = {
@@ -177,12 +173,12 @@ in {
 
       stack-files =
         [
-          "${cfg.settingsFile}:${configDir}/grafana.ini"
-          "${cfg.settingsDatasourcesFile}:${configDir}/provisioning/datasources/datasources.yaml"
-          "${cfg.settingsPluginsFile}:${configDir}/provisioning/plugins/plugins.yaml"
+          "${cfg.settings}:${configDir}/grafana.ini"
+          "${cfg.datasources}:${configDir}/provisioning/datasources/datasources.yaml"
         ]
-        ++ optional cfg.enableAlerting "${cfg.settingsAlertingFile}:${configDir}/provisioning/alerting/alerting.yaml"
-        ++ optional (cfg.dashboards != {}) "${cfg.settingsDashboardProviderFile}:${configDir}/provisioning/dashboards/dashboard_provider.yaml"
+        ++ optional cfg.enableAlerting "${cfg.alerting}:${configDir}/provisioning/alerting/alerting.yaml"
+        ++ optional (cfg.dashboards != {}) "${cfg.dashboardProvider}:${configDir}/provisioning/dashboards/dashboard_provider.yaml"
+        ++ optional (cfg.pluginsProvisioning.apps != []) "${cfg.pluginsProvisioning}:${configDir}/provisioning/plugins/plugins.yaml"
         ++ (flatten (mapAttrsToList (
             stackName: dashboardList:
               map (dashboard: "${dashboard}:${dataDir}/dashboards/${stackName}-${baseNameOf dashboard}") dashboardList
@@ -205,8 +201,9 @@ in {
         environments = {
           GF_LOG_LEVEL = "warn";
           GF_AUTH_DISABLE_LOGIN_FORM = mkIf (!cfg.oidc.enable) "true";
+          GF_PLUGINS_PREINSTALL = mkIf (cfg.plugins != []) (concatStringsSep "," cfg.plugins);
+          GF_PLUGINS_PREINSTALL_SYNC = mkIf (cfg.plugins != []) "true";
           GF_PLUGINS_PREINSTALL_AUTO_UPDATE = "false";
-          GF_INSTALL_PLUGINS = mkIf (cfg.plugins != []) (concatStringsSep "," cfg.plugins);
           GF_ANALYTICS_REPORTING_ENABLED = "false";
           GF_ANALYTICS_CHECK_FOR_UPDATES = "false";
           GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES = "false";

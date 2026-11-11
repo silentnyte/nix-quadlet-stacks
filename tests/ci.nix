@@ -103,7 +103,7 @@ in {
     };
 
     alertmanager = {
-      settingsFile = {};
+      settings = {};
       ntfy = {
         enable = true;
         tokenFile = dummySecretFile;
@@ -112,7 +112,7 @@ in {
 
     alloy = {
       openobserveToken = dummySecretFile;
-      settingsFile = "";
+      settings = "";
     };
 
     authelia = dummySecrets [

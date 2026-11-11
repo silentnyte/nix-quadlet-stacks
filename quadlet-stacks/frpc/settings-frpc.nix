@@ -1,4 +1,9 @@
-lib: cfg: stackCommon:
+{
+  lib,
+  cfg,
+  stackCommon,
+  ...
+}:
 {
   inherit (cfg) serverAddr;
   serverPort = lib.strings.toInt cfg.serverPort;

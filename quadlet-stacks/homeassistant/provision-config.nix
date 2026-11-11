@@ -3,6 +3,8 @@
   lib,
   pkgs,
   stackCommon,
+  mkSettingsOption,
+  haYaml,
   ...
 }:
 with lib; let
@@ -10,17 +12,7 @@ with lib; let
   cfg = config.hmStacks.${stack};
   configDir = "${stackCommon.stacksConfigDir}/${stack}";
 
-  yaml = pkgs.formats.yaml {};
-
-  # Serialize Nix attrsets to YAML and strip single quotes around Home Assistant custom tags
-  mkHaYaml = name: attrs: let
-    rawYaml = yaml.generate "raw-${name}" attrs;
-  in
-    pkgs.runCommand name {} ''
-      sed -E "s|'(![a-zA-Z0-9_]+ [^']+)'|\1|g" "${rawYaml}" > "$out"
-    '';
-
-  seedConfigurationYaml = mkHaYaml "configuration.yaml" {
+  seedConfigurationYaml = haYaml.generate "configuration.yaml" {
     homeassistant = {
       packages = "!include_dir_named packages";
     };
@@ -72,25 +64,15 @@ with lib; let
   };
 in {
   options.hmStacks.${stack} = {
-    settings = mkOption {
-      inherit (yaml) type;
+    settings = mkSettingsOption {
+      format = haYaml;
+      fileName = "nix_settings.yaml";
       default = {};
       description = ''
         Structured configuration settings for Home Assistant.
-        These values are serialized and provided to the container as a package via `packages/nix_settings.yaml`.
+        These values are serialized and provided to the container as a package via `packages/nix_settings.yaml`. Override with a custom path to supply an external file.
 
         <https://www.home-assistant.io/docs/configuration/packages/>
-      '';
-    };
-
-    settingsFile = mkOption {
-      type = types.nullOr types.path;
-      default =
-        if cfg.settings != {}
-        then mkHaYaml "nix_settings.yaml" cfg.settings
-        else null;
-      description = ''
-        Generated configuration YAML file mounted into Home Assistant as `packages/nix_settings.yaml`.
       '';
     };
   };
@@ -104,7 +86,7 @@ in {
       ];
 
       stack-files =
-        optional (cfg.settingsFile != null) "${cfg.settingsFile}:${configDir}/packages/nix_settings.yaml:0644";
+        optional (!(cfg.settings.__empty or false)) "${cfg.settings}:${configDir}/packages/nix_settings.yaml";
     };
   };
 }

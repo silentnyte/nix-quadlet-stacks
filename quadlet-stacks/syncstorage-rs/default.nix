@@ -12,6 +12,7 @@
   lib,
   pkgs,
   stackCommon,
+  mkSettingsOption,
   ...
 }:
 with lib; let
@@ -111,16 +112,13 @@ in {
       description = "Rust log level (e.g., info, debug, warn).";
     };
 
-    settingsFile = mkOption {
-      type = types.nullOr toml.type;
+    settings = mkSettingsOption {
+      format = toml;
+      fileName = "local.toml";
       default = null;
-      apply = s:
-        if (s != null && isAttrs s)
-        then (toml.generate "local.toml" s)
-        else s;
       description = ''
         Optional structured TOML configuration settings for syncstorage-rs.
-        If provided, the file will be generated and copied to configDir via stack-files.
+        If provided, the file will be serialized and copied to configDir via `stack-files`. Override with a custom path to supply an external file.
       '';
     };
   };
@@ -149,8 +147,8 @@ in {
             After = ["${stackDb}.service"];
           };
 
-          stack-files = mkIf (cfg.settingsFile != null) [
-            "${cfg.settingsFile}:${configDir}/local.toml"
+          stack-files = mkIf (cfg.settings != null) [
+            "${cfg.settings}:${configDir}/local.toml"
           ];
 
           stack-secrets = {
@@ -180,7 +178,7 @@ in {
 
             healthCmd = "curl -fsS -o /dev/null --connect-timeout 2 --max-time 3 --noproxy '*' http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
 
-            volumes = mkIf (cfg.settingsFile != null) [
+            volumes = mkIf (cfg.settings != null) [
               "${configDir}:/app/config:ro"
             ];
 

@@ -4,6 +4,7 @@
   lib,
   pkgs,
   stackCommon,
+  mkSettingsOption,
   ...
 }:
 with lib; let
@@ -105,12 +106,13 @@ in {
       description = "Path to the sops-managed secret file containing the Zigbee network key.";
     };
 
-    settings = mkOption {
-      inherit (yaml) type;
+    settings = mkSettingsOption {
+      format = yaml;
+      fileName = "configuration.yaml";
       default = {};
       description = ''
         Structured configuration settings for ${stackMeta.displayName}.
-        Merged and serialized into `/app/data/configuration.yaml` via `settingsFile`.
+        Merged and serialized into `/app/data/configuration.yaml` via `stack-files`.
         Note: Zigbee2MQTT automatically modifies `configuration.yaml` when pairing devices.
         If using declarative `settings`, configure `devices = "devices.yaml";` and `groups = "groups.yaml";`
         so pairing data is not overwritten on restarts.
@@ -118,15 +120,6 @@ in {
 
         <https://www.zigbee2mqtt.io/guide/configuration/>
       '';
-    };
-
-    settingsFile = mkOption {
-      type = types.nullOr types.path;
-      default =
-        if cfg.settings != {}
-        then yaml.generate "configuration.yaml" cfg.settings
-        else null;
-      description = "Generated configuration YAML file copied into Zigbee2MQTT data directory.";
     };
 
     # --- Observability ---
@@ -154,7 +147,7 @@ in {
         };
 
       stack-files =
-        optional (cfg.settingsFile != null) "${cfg.settingsFile}:${dataDir}/configuration.yaml:0644";
+        optional (!(cfg.settings.__empty or false)) "${cfg.settings}:${dataDir}/configuration.yaml";
 
       stack-secrets =
         optionalAttrs (cfg.mqtt.password != null) {

@@ -1,8 +1,9 @@
 {
   config,
   lib,
-  pkgs,
   stackCommon,
+  mkSettingsOption,
+  haYaml,
   ...
 }:
 with lib; let
@@ -12,14 +13,6 @@ with lib; let
   configDir = "${stackCommon.stacksConfigDir}/${stack}";
   oidcCfg = config.hmStacks.authelia.oidc;
   isConfidential = cfg.oidc.clientSecret != null;
-
-  yaml = pkgs.formats.yaml {};
-
-  rawOidcYaml = yaml.generate "raw-nix_auth_oidc.yaml" cfg.oidc.settings;
-
-  oidcSettingsFile = pkgs.runCommand "nix_auth_oidc.yaml" {} ''
-    sed -E "s|'(![a-zA-Z0-9_]+ [^']+)'|\1|g" "${rawOidcYaml}" > "$out"
-  '';
 in {
   options.hmStacks.${stack} = {
     oidc = {
@@ -71,8 +64,9 @@ in {
         };
       };
 
-      settings = mkOption {
-        inherit (yaml) type;
+      settings = mkSettingsOption {
+        format = haYaml;
+        fileName = "nix_auth_oidc.yaml";
         default = {
           auth_oidc =
             {
@@ -99,13 +93,10 @@ in {
               client_secret = "!env_var OIDC_CLIENT_SECRET";
             };
         };
-        description = "Structured configuration settings for Home Assistant's `auth_oidc` integration package.";
-      };
-
-      settingsFile = mkOption {
-        type = types.path;
-        default = oidcSettingsFile;
-        description = "Generated configuration YAML file mounted into Home Assistant as `packages/nix_auth_oidc.yaml`.";
+        description = ''
+          Structured configuration settings for Home Assistant's `auth_oidc` integration package.
+          Serialized and mounted via `stack-files` as `packages/nix_auth_oidc.yaml`.
+        '';
       };
     };
   };
@@ -178,7 +169,7 @@ in {
 
     virtualisation.quadlet.containers.${stack} = {
       stack-files = [
-        "${cfg.oidc.settingsFile}:${configDir}/packages/nix_auth_oidc.yaml:0644"
+        "${cfg.oidc.settings}:${configDir}/packages/nix_auth_oidc.yaml"
       ];
 
       # If confidential client is configured, mount the secret

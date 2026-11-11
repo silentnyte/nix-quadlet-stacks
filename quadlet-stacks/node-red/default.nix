@@ -3,6 +3,8 @@
   config,
   lib,
   stackCommon,
+  mkSettingsOption,
+  linesFormat,
   ...
 }:
 with lib; let
@@ -39,10 +41,11 @@ in {
       description = "Path to the secret file containing the Node-RED credential encryption key (NODE_RED_CREDENTIAL_SECRET).";
     };
 
-    settingsFile = mkOption {
-      type = types.nullOr types.path;
+    settings = mkSettingsOption {
+      format = linesFormat;
+      fileName = "settings.js";
       default = null;
-      description = "Path to custom settings.js configuration file.";
+      description = "Optional configuration content or path for custom settings.js configuration file.";
     };
 
     # --- Observability ---
@@ -69,7 +72,7 @@ in {
         };
 
       stack-files =
-        optional (cfg.settingsFile != null) "${cfg.settingsFile}:${dataDir}/settings.js:0644";
+        optional (cfg.settings != null) "${cfg.settings}:${dataDir}/settings.js";
 
       stack-secrets = optionalAttrs (cfg.credentialSecret != null) {
         "credential_secret" = {

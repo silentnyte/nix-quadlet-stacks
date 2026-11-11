@@ -1,4 +1,12 @@
-lib: cfg: appCfg: lldapCfg: traefikCfg: stackCommon: {
+{
+  lib,
+  cfg,
+  appCfg,
+  lldapCfg,
+  traefikCfg,
+  stackCommon,
+  ...
+}: {
   server = {
     endpoints.authz.forward-auth.implementation = "ForwardAuth";
   };

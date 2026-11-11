@@ -4,6 +4,7 @@
   lib,
   pkgs,
   stackCommon,
+  mkSettingsOption,
   ...
 }:
 with lib; let
@@ -65,21 +66,15 @@ in {
       description = "Session provider for Authelia (memory or redis)";
     };
 
-    settings = mkOption {
-      inherit (yaml) type;
-      default = {};
+    settings = mkSettingsOption {
+      format = yaml;
+      fileName = "configuration.yml";
       description = ''
         Structured configuration settings for ${stackMeta.displayName}.
-        These values are merged and provided to the container via `settingsFile`.
+        Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file.
 
         <https://github.com/authelia/authelia/blob/master/config.template.yml>
       '';
-    };
-
-    settingsFile = mkOption {
-      type = types.path;
-      description = "Generated configuration YAML file mounted into Authelia.";
-      default = yaml.generate "configuration.yml" cfg.settings;
     };
   };
 
@@ -94,13 +89,11 @@ in {
     ];
 
     hmStacks.${stack}.settings = mkDefault (
-      import ./settings-config.nix
-      lib
-      cfg
-      appCfg
-      config.hmStacks.lldap
-      config.hmStacks.traefik
-      stackCommon
+      import ./settings-config.nix {
+        inherit lib cfg appCfg stackCommon;
+        lldapCfg = config.hmStacks.lldap;
+        traefikCfg = config.hmStacks.traefik;
+      }
     );
 
     # Register the authelia middlewares in the Traefik dynamic config.
@@ -213,7 +206,7 @@ in {
             };
 
           stack-files = [
-            "${cfg.settingsFile}:${configDir}/configuration.yml"
+            "${cfg.settings}:${configDir}/configuration.yml"
           ];
 
           containerConfig = {

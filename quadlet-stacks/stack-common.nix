@@ -161,6 +161,7 @@ in {
   };
 
   config = let
+    utils = pkgs.callPackage ../lib {inherit config;};
     anyStackEnabled =
       config.hmStacks
       |> attrValues
@@ -168,8 +169,11 @@ in {
   in
     mkMerge [
       {
-        # Add stackCommon to _module.args so it can be used by all stacks
+        # Add stackCommon and helpers to _module.args so they can be used by all stacks
         _module.args.stackCommon = config.hmStacks.common;
+        _module.args.mkSettingsOption = utils.mkSettingsOption;
+        _module.args.linesFormat = utils.linesFormat;
+        _module.args.haYaml = utils.haYaml;
 
         hmStacks.common.smtp.address = mkDefault (
           if cfg.smtp.host != null

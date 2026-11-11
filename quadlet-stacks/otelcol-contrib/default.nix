@@ -5,6 +5,7 @@
   pkgs,
   systemInfo,
   stackCommon,
+  mkSettingsOption,
   ...
 }:
 with lib; let
@@ -30,12 +31,12 @@ in {
       description = "The specific container image tag/version to deploy.";
     };
 
-    settingsFile = mkOption {
-      inherit (yaml) type;
-      apply = yaml.generate "config.yml";
+    settings = mkSettingsOption {
+      format = yaml;
+      fileName = "config.yaml";
       description = ''
         Structured configuration settings for ${stackMeta.displayName}.
-        These values are serialized to YAML and provided to the container.
+        Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file.
 
         <https://opentelemetry.io/docs/collector/configuration/>
       '';
@@ -49,8 +50,8 @@ in {
   };
 
   config = mkIf cfg.enable {
-    hmStacks.${stack}.settingsFile = mkDefault (
-      import ./settings-config.nix lib stackCommon config
+    hmStacks.${stack}.settings = mkDefault (
+      import ./settings-config.nix {inherit lib stackCommon config;}
     );
 
     virtualisation.quadlet.containers.${stack} = {
@@ -70,7 +71,7 @@ in {
       };
 
       stack-files = [
-        "${cfg.settingsFile}:${configDir}/config.yaml"
+        "${cfg.settings}:${configDir}/config.yaml"
       ];
 
       socket-proxy-ext.permissions = {

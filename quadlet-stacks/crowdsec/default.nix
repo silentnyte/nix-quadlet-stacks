@@ -16,6 +16,7 @@
   pkgs,
   systemInfo,
   stackCommon,
+  mkSettingsOption,
   ...
 }:
 with lib; let
@@ -94,16 +95,15 @@ in {
       description = "Agent password for API access";
     };
 
-    settingsFile = mkOption {
-      inherit (yaml) type;
-      default = {};
+    settings = mkSettingsOption {
+      format = yaml;
+      fileName = "config.yaml.local";
       description = ''
         Structured configuration settings for ${stackMeta.displayName}.
-        These values are serialized to YAML and provided to the container.
+        Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file.
 
         <https://docs.crowdsec.net/docs/configuration/crowdsec_configuration/>
       '';
-      apply = yaml.generate "config.yaml.local";
     };
 
     grafanaDashboards = mkOption {
@@ -275,7 +275,7 @@ in {
     ];
 
     hmStacks.${stack} = {
-      settingsFile = mkDefault {
+      settings = mkDefault {
         common = {
           log_level = "warn";
         };
@@ -343,7 +343,7 @@ in {
       };
 
       # Add bouncer plugin to Traefik static config
-      settingsTraefikFile = {
+      settings = {
         experimental.plugins.crowdsec-bouncer = {
           moduleName = "github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin";
           version = cfg.traefikBouncer.pluginVersion;
@@ -442,7 +442,7 @@ in {
 
       stack-files =
         [
-          "${cfg.settingsFile}:${configDir}/config.yaml.local"
+          "${cfg.settings}:${configDir}/config.yaml.local"
         ]
         ++ optional (cfg.whitelistCIDRs != []) "${whitelistParserFile}:${configDir}/parsers/s02-enrich/00-whitelist-admin.yaml"
         ++ (mapAttrsToList (acquisName: file: "${file}:${configDir}/acquis.d/${acquisName}.yaml") cfg.acquis.settingsAcquisFile);

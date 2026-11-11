@@ -8,6 +8,7 @@
   pkgs,
   systemInfo,
   stackCommon,
+  mkSettingsOption,
   ...
 }:
 with lib; let
@@ -51,16 +52,13 @@ in {
       description = "List of IP addresses or CIDR blocks for trusted reverse proxies.";
     };
 
-    settingsFile = mkOption {
-      type = types.nullOr json.type;
+    settings = mkSettingsOption {
+      format = json;
+      fileName = "config.json";
       default = null;
-      apply = s:
-        if (s != null && isAttrs s)
-        then (json.generate "config.json" s)
-        else s;
       description = ''
         Optional structured JSON configuration settings for Actual Budget.
-        If provided, the file will be copied to the data directory via stack-files.
+        If provided, the file will be serialized and copied to the data directory via `stack-files`. Override with a custom path to supply an external file.
       '';
     };
   };
@@ -88,8 +86,8 @@ in {
           ];
         };
 
-      stack-files = mkIf (cfg.settingsFile != null) [
-        "${cfg.settingsFile}:${dataDir}/config.json"
+      stack-files = mkIf (cfg.settings != null) [
+        "${cfg.settings}:${dataDir}/config.json"
       ];
 
       containerConfig = {

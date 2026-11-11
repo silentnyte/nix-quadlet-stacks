@@ -1,7 +1,7 @@
 # Immich config.json settings
 # When OIDC is enabled, the config is templated with gomplate at runtime.
 # We use custom delimiters [[ ]] for gomplate to avoid conflict with Immich's {{ }} syntax.
-stackCommon: let
+{stackCommon, ...}: let
   storageTemplate = "{{y}}/{{y}}-{{MM}}-{{dd}}/{{filename}}";
 in {
   backup = {

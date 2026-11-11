@@ -5,6 +5,7 @@
   pkgs,
   stackCommon,
   systemInfo,
+  mkSettingsOption,
   ...
 }:
 with lib; let
@@ -176,21 +177,16 @@ in {
       };
     };
 
-    settings = mkOption {
-      inherit (json) type;
+    settings = mkSettingsOption {
+      format = json;
+      fileName = "settings.json";
       default = {};
       description = ''
         Structured configuration settings for ${stackMeta.displayName}.
-        These values are merged and provided to the container via `settingsFile`.
+        Merged into `${dataDir}/settings.json` on startup. Override with a custom path to supply an external file.
 
         <https://zwave-js.github.io/zwave-js-ui/#/guide/settings>
       '';
-    };
-
-    settingsFile = mkOption {
-      type = types.path;
-      description = "Generated configuration JSON file for ${stackMeta.displayName}.";
-      default = json.generate "settings.json" cfg.settings;
     };
 
     # --- Observability ---

@@ -145,31 +145,37 @@ The `stack-files` option declaratively copies config files from the Nix store in
 ```nix
 virtualisation.quadlet.containers.my-stack.stack-files = [
   "${cfg.settingsFile}:${configDir}/config.yaml"
-  "${cfg.settingsExtra}:${configDir}/extra.yaml:0440"  # optional mode
+  "${cfg.settingsExtra}:${configDir}/extra.yaml:0640"  # optional mode
 ];
 ```
 
-Format: `"src:dest"` or `"src:dest:mode"` (default mode `0440`). The `src` is always a Nix-store path (e.g. from `pkgs.writeText` or a `settings-*.nix` helper). The file is copied using `install -D -m <mode> <src> <dest>` on every container start.
+Format: `"src:dest"` or `"src:dest:mode"` (default mode `0640`). The `src` is always a Nix-store path (e.g. from `pkgs.writeText` or a `settings-*.nix` helper). The file is copied using `install -D -m <mode> <src> <dest>` on every container start. The `0640` permission ensures non-root container users (under keep-id or mapped UIDs) can read files created by the host user.
 
-### `settingsFile` Pattern
+### Configuration Pattern (Standard Two-Option Contract)
 
-Stack options for generated config files use `pkgs.formats.<fmt> {}` with `.type` and `.apply`. This turns the option value into a structured Nix attrset that auto-serializes to the target format:
+Stack options for generated config files use the **Two-Option Contract** (`settings` + `settingsFile`) rather than raw `apply` hooks. This ensures consumers can either override structured keys or provide an external raw configuration file:
 
 ```nix
 # In options block:
-settingsFile = mkOption {
-  type  = yaml.type;           # accepts a Nix attrset
-  apply = yaml.generate "config.yaml";  # serializes to Nix store path
-  description = "...";
+settings = mkOption {
+  inherit (yaml) type;
+  default = {};
+  description = "Structured configuration settings for my-stack.";
 };
 
-# In config block (set default):
-hmStacks.my-stack.settingsFile = mkDefault {
+settingsFile = mkOption {
+  type = types.path;
+  default = yaml.generate "config.yaml" cfg.settings;
+  description = "Generated or custom configuration file path.";
+};
+
+# In config block (set default attributes):
+hmStacks.my-stack.settings = mkDefault {
   server.host = "0.0.0.0";
   server.port = 8080;
 };
 
-# In container block (use the generated file):
+# In container block (pass to stack-files):
 stack-files = [
   "${cfg.settingsFile}:${configDir}/config.yaml"
 ];
@@ -177,7 +183,25 @@ stack-files = [
 
 Supported format helpers: `pkgs.formats.yaml {}`, `pkgs.formats.ini {}`, `pkgs.formats.json {}`, `pkgs.formats.toml {}`.
 
-For multi-file configs, use multiple `settings*File` options (e.g. `settingsFile`, `settingsDynamicFile`, `settingsAlertingFile`).
+For companion files (`settings-*.nix`):
+* **Pure static defaults**: Export a pure Nix attribute set without a function wrapper.
+* **Dynamic defaults**: Accept a single attribute set argument:
+  ```nix
+  { lib, cfg, appCfg ? null, stackCommon ? null, systemInfo ? null, ... }:
+  { ... }
+  ```
+
+### The 4-Tier Provisioning Architecture
+
+Rootless Podman Quadlet stacks follow a strict 4-tier provisioning hierarchy:
+1. **Tier 1: Native Declarative Mounts (Preferred)**:
+   Use `stack-files` or direct volume mounts when the application natively supports file-based or directory-based configuration/seed discovery (e.g., Grafana dashboards/datasources, LLDAP `/bootstrap/`, Traefik dynamic files). Zero runtime bash overhead.
+2. **Tier 2: Pre-Start Host Provisioning (`serviceConfig.ExecStartPre`)**:
+   Use `pkgs.writeShellApplication` run on the host before container boot. Reserved for seeding missing mutable user files (e.g. Home Assistant packages pattern), extracting integrations, or patching local JSON stores. Scripts must be idempotent.
+3. **Tier 3: Post-Start In-Container Execution (`serviceConfig.ExecStartPost`)**:
+   Use `podman exec` inside the running container for CLI bootstrapping (e.g. `forgejo admin user create`). Scripts must poll health endpoints or include retry loops to wait for internal daemons/migrations before executing commands.
+4. **Tier 4: Dedicated One-Shot Companion Container**:
+   Use a secondary container with `serviceConfig.Type = "oneshot"` only when bootstrapping requires external REST API calls with tokens/credentials and cannot be performed via file mounts.
 
 ### Passing Individual Secret File Paths
 

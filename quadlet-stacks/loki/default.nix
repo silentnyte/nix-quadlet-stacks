@@ -4,6 +4,7 @@
   lib,
   pkgs,
   stackCommon,
+  mkSettingsOption,
   ...
 }:
 with lib; let
@@ -31,12 +32,12 @@ in {
       description = "The specific container image tag/version to deploy.";
     };
 
-    settingsFile = mkOption {
-      inherit (yaml) type;
-      apply = yaml.generate "local-config.yaml";
+    settings = mkSettingsOption {
+      format = yaml;
+      fileName = "local-config.yaml";
       description = ''
         Structured configuration settings for ${stackMeta.displayName}.
-        These values are serialized to YAML and provided to the container.
+        Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file.
 
         <https://grafana.com/docs/loki/latest/configure/>
       '';
@@ -58,7 +59,7 @@ in {
   config = mkIf cfg.enable {
     hmStacks.common.lokiUrl = mkDefault appCfg.meta.internalUrl;
 
-    hmStacks.${stack}.settingsFile = mkDefault (import ./settings-local-config.nix lib appCfg stackCommon);
+    hmStacks.${stack}.settings = mkDefault (import ./settings-local-config.nix {inherit lib appCfg stackCommon;});
 
     virtualisation.quadlet.containers.${stack} = {
       meta =
@@ -76,7 +77,7 @@ in {
       };
 
       stack-files = [
-        "${cfg.settingsFile}:${configDir}/local-config.yaml"
+        "${cfg.settings}:${configDir}/local-config.yaml"
       ];
 
       containerConfig = {

@@ -5,6 +5,7 @@
   pkgs,
   stackCommon,
   systemInfo ? {},
+  mkSettingsOption,
   ...
 }:
 with lib; let
@@ -229,12 +230,12 @@ in {
         '';
     };
 
-    settingsFile = mkOption {
-      inherit (toml) type;
-      apply = toml.generate "frps.toml";
+    settings = mkSettingsOption {
+      format = toml;
+      fileName = "frps.toml";
       description = ''
         Structured configuration settings for ${stackMeta.displayName}.
-        These values are serialized to TOML and provided to the container.
+        Serialized to TOML and mounted via `stack-files`. Override with a custom path to supply an external file.
 
         <https://gofrp.org/docs/reference/server-configures/>
       '';
@@ -258,13 +259,13 @@ in {
         "${cfg.routesFile}:${stackCommon.stacksConfigDir}/traefik/conf.d/10-frp-routes.yml"
       ];
 
-    hmStacks.${stack}.settingsFile = mkDefault (import ./settings-frps.nix lib cfg);
+    hmStacks.${stack}.settings = mkDefault (import ./settings-frps.nix {inherit lib cfg;});
 
     virtualisation.quadlet.containers.${stack} = {
       meta = stackMeta;
 
       stack-files = [
-        "${cfg.settingsFile}:${configDir}/frps.toml"
+        "${cfg.settings}:${configDir}/frps.toml"
       ];
 
       stack-secrets =

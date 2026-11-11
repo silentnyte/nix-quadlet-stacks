@@ -4,6 +4,7 @@
   lib,
   pkgs,
   stackCommon,
+  mkSettingsOption,
   ...
 }:
 with lib; let
@@ -33,12 +34,12 @@ in {
       description = "The specific container image tag/version to deploy.";
     };
 
-    settingsFile = mkOption {
-      inherit (yaml) type;
-      apply = yaml.generate "alertmanager.yml";
+    settings = mkSettingsOption {
+      format = yaml;
+      fileName = "alertmanager.yml";
       description = ''
         Structured configuration settings for ${stackMeta.displayName}.
-        These values are serialized to YAML and provided to the container.
+        Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file.
 
         <https://prometheus.io/docs/alerting/latest/configuration/>
       '';
@@ -68,13 +69,12 @@ in {
         '';
       };
 
-      settingsFile = mkOption {
-        inherit (yaml) type;
-        apply = yaml.generate "config.yml";
-        default = {};
+      settings = mkSettingsOption {
+        format = yaml;
+        fileName = "config.yml";
         description = ''
           Structured configuration settings for alertmanager-ntfy.
-          These values are serialized to YAML and provided to the container.
+          Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file.
 
           <https://github.com/alexbakker/alertmanager-ntfy/blob/master/config.example.yml>
         '';
@@ -93,7 +93,7 @@ in {
     hmStacks.common.alertmanagerUrl = mkDefault appCfg.meta.internalUrl;
 
     hmStacks.${stack} = {
-      settingsFile = mkIf cfg.ntfy.enable (mkDefault {
+      settings = mkIf cfg.ntfy.enable (mkDefault {
         route = {
           receiver = "ntfy";
           group_by = mkDefault ["alertname" "grafana_folder" "container_name"];
@@ -113,7 +113,7 @@ in {
         ];
       });
 
-      ntfy.settingsFile = mkIf cfg.ntfy.enable {
+      ntfy.settings = mkIf cfg.ntfy.enable (mkDefault {
         ntfy = {
           baseurl = stackCommon.ntfyUrl;
           notification = {
@@ -125,7 +125,7 @@ in {
             };
           };
         };
-      };
+      });
     };
 
     virtualisation.quadlet = {
@@ -160,7 +160,7 @@ in {
           };
 
           stack-files = [
-            "${cfg.settingsFile}:${configDir}/alertmanager/alertmanager.yml"
+            "${cfg.settings}:${configDir}/alertmanager/alertmanager.yml"
           ];
 
           containerConfig = {
@@ -194,7 +194,7 @@ in {
 
           stack-files =
             [
-              "${cfg.ntfy.settingsFile}:${configDir}/ntfy/config.yml"
+              "${cfg.ntfy.settings}:${configDir}/ntfy/config.yml"
             ]
             ++ optional (cfg.ntfy.tokenFile != null) "${cfg.ntfy.tokenFile}:${configDir}/ntfy/auth.yml";
 

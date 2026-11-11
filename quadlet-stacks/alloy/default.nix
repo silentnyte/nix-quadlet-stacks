@@ -3,9 +3,10 @@
   config,
   osConfig,
   lib,
-  pkgs,
   systemInfo,
   stackCommon,
+  mkSettingsOption,
+  linesFormat,
   ...
 }:
 with lib; let
@@ -50,12 +51,13 @@ in {
       description = "Whether to mount and scrape Traefik JSON access logs.";
     };
 
-    settingsFile = mkOption {
-      type = types.lines;
-      apply = pkgs.writeText "config.alloy";
+    settings = mkSettingsOption {
+      format = linesFormat;
+      fileName = "config.alloy";
+      default = "";
       description = ''
-        Structured configuration settings for ${stackMeta.displayName}.
-        These values are serialized and provided to the container.
+        Structured configuration settings (Alloy syntax) for ${stackMeta.displayName}.
+        Provided to the container via `stack-files`. Override with a custom path to supply an external file.
 
         <https://grafana.com/docs/alloy/latest/configure/>
       '';
@@ -92,15 +94,10 @@ in {
       }
     ];
 
-    hmStacks.${stack}.settingsFile = mkDefault (
-      import ./settings-config-journal.nix
-      lib
-      cfg
-      stackCommon
-      systemInfo
-      loggingContainerRegex
-      osConfig
-      appCfg
+    hmStacks.${stack}.settings = mkDefault (
+      import ./settings-config-journal.nix {
+        inherit lib cfg stackCommon systemInfo loggingContainerRegex osConfig appCfg;
+      }
     );
 
     virtualisation.quadlet.containers.${stack} = {
@@ -154,7 +151,7 @@ in {
       };
 
       stack-files = [
-        "${cfg.settingsFile}:${configDir}/config.alloy"
+        "${cfg.settings}:${configDir}/config.alloy"
       ];
 
       containerConfig = {

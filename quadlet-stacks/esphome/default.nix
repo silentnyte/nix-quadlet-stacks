@@ -84,7 +84,7 @@ in {
         };
 
       stack-files =
-        optional (cfg.secrets != null) "${cfg.secrets}:${configDir}/secrets.yaml:0644";
+        optional (cfg.secrets != null) "${cfg.secrets}:${configDir}/secrets.yaml";
 
       stack-secrets = optionalAttrs (cfg.adminPassword != null) {
         "admin_password" = {

@@ -1,4 +1,8 @@
-lib: cfg:
+{
+  lib,
+  cfg,
+  ...
+}:
 {
   bindAddr = "0.0.0.0";
   bindPort = lib.strings.toInt cfg.port;

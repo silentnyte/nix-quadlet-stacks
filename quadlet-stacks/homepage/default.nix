@@ -5,6 +5,7 @@
   pkgs,
   stackCommon,
   systemInfo,
+  mkSettingsOption,
   ...
 }:
 with lib; let
@@ -31,49 +32,47 @@ in {
       description = "The specific container image tag/version to deploy.";
     };
 
-    settingsFile = mkOption {
-      inherit (yaml) type;
-      apply = yaml.generate "settings.yaml";
+    settings = mkSettingsOption {
+      format = yaml;
       description = ''
         Structured configuration settings for ${stackMeta.displayName}.
-        These values are serialized to YAML and provided to the container.
+        Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file.
 
         <https://gethomepage.dev/configs/settings/>
       '';
     };
 
-    settingsBookmarksFile = mkOption {
-      inherit (yaml) type;
-      apply = yaml.generate "bookmarks.yaml";
+    bookmarks = mkSettingsOption {
+      format = yaml;
+      default = [];
       description = ''
-        Homepage bookmarks configuration.
+        Homepage bookmarks configuration structure.
         <https://gethomepage.dev/configs/bookmarks>
       '';
     };
 
-    settingsServicesFile = mkOption {
-      inherit (yaml) type;
-      apply = yaml.generate "services.yaml";
+    services = mkSettingsOption {
+      format = yaml;
+      default = [];
       description = ''
-        Homepage services configuration.
+        Homepage services configuration structure.
         <https://gethomepage.dev/configs/services>
       '';
     };
 
-    settingsWidgetsFile = mkOption {
-      inherit (yaml) type;
-      apply = yaml.generate "widgets.yaml";
+    widgets = mkSettingsOption {
+      format = yaml;
+      default = [];
       description = ''
-        Homepage widgets configuration.
+        Homepage widgets configuration structure.
         <https://gethomepage.dev/configs/info-widgets/>
       '';
     };
 
-    settingsDockerFile = mkOption {
-      inherit (yaml) type;
-      apply = yaml.generate "docker.yaml";
+    docker = mkSettingsOption {
+      format = yaml;
       description = ''
-        Homepage docker configuration.
+        Homepage docker configuration structure.
         <https://gethomepage.dev/configs/docker>
       '';
     };
@@ -81,9 +80,9 @@ in {
 
   config = mkIf cfg.enable {
     hmStacks.${stack} = {
-      settingsBookmarksFile = mkDefault [];
-      settingsServicesFile = mkDefault [];
-      settingsWidgetsFile = mkDefault [
+      bookmarks = mkDefault [];
+      services = mkDefault [];
+      widgets = mkDefault [
         {
           resources = {
             cpu = true;
@@ -106,7 +105,7 @@ in {
         }
       ];
 
-      settingsDockerFile = mkDefault (
+      docker = mkDefault (
         if appCfg.socket-proxy-ext.useProxy
         then {
           local = {
@@ -122,7 +121,7 @@ in {
       );
 
       # <https://gethomepage.dev/configs/settings/>
-      settingsFile = mkDefault {
+      settings = mkDefault {
         title = "${systemInfo.subdomain} Homepage";
         statusStyle = "dot";
         useEqualHeights = true;
@@ -148,11 +147,11 @@ in {
       };
 
       stack-files = [
-        "${cfg.settingsBookmarksFile}:${configDir}/bookmarks.yaml"
-        "${cfg.settingsServicesFile}:${configDir}/services.yaml"
-        "${cfg.settingsWidgetsFile}:${configDir}/widgets.yaml"
-        "${cfg.settingsDockerFile}:${configDir}/docker.yaml"
-        "${cfg.settingsFile}:${configDir}/settings.yaml"
+        "${cfg.bookmarks}:${configDir}/bookmarks.yaml"
+        "${cfg.services}:${configDir}/services.yaml"
+        "${cfg.widgets}:${configDir}/widgets.yaml"
+        "${cfg.docker}:${configDir}/docker.yaml"
+        "${cfg.settings}:${configDir}/settings.yaml"
       ];
 
       containerConfig = {

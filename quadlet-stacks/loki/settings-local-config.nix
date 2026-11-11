@@ -1,4 +1,9 @@
-lib: appCfg: stackCommon: {
+{
+  lib,
+  appCfg,
+  stackCommon,
+  ...
+}: {
   auth_enabled = false;
   analytics = {
     reporting_enabled = false;

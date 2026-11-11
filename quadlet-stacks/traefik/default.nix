@@ -5,6 +5,7 @@
   pkgs,
   systemInfo,
   stackCommon,
+  mkSettingsOption,
   ...
 }:
 with lib; let
@@ -76,12 +77,12 @@ in {
       '';
     };
 
-    settingsTraefikFile = mkOption {
-      inherit (yaml) type;
-      apply = yaml.generate "traefik.yml";
+    settings = mkSettingsOption {
+      format = yaml;
+      fileName = "traefik.yml";
       description = ''
-        Structured configuration settings for ${stackMeta.displayName}.
-        These values are serialized to YAML and provided to the container.
+        Structured static configuration settings for ${stackMeta.displayName}.
+        Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file.
 
         <https://doc.traefik.io/traefik/reference/static-configuration/cli/>
       '';
@@ -211,8 +212,8 @@ in {
 
     # Set the static configuration with conditional merging
     hmStacks.${stack} = {
-      settingsTraefikFile = mkMerge [
-        (import ./settings-traefik.nix lib cfg)
+      settings = mkMerge [
+        (import ./settings-traefik.nix {inherit lib cfg;})
 
         # TODO(traefik): review socket activation and assigning a fixed docker ip https://github.com/eriksjolund/podman-traefik-socket-activation
         (mkIf (cfg.provider == "docker" && appCfg.socket-proxy-ext.enable) {
@@ -291,7 +292,7 @@ in {
       };
 
       stack-files = [
-        "${cfg.settingsTraefikFile}:${configDir}/traefik.yml"
+        "${cfg.settings}:${configDir}/traefik.yml"
         "${cfg.settingsDynamicFile}:${configDir}/conf.d/00-default.yml"
       ];
 

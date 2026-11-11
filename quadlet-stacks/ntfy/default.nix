@@ -4,6 +4,7 @@
   lib,
   pkgs,
   stackCommon,
+  mkSettingsOption,
   ...
 }:
 with lib; let
@@ -55,13 +56,13 @@ in {
       description = "Path to the ntfy auth users secret file (NTFY_AUTH_USERS).";
     };
 
-    settingsFile = mkOption {
-      inherit (yaml) type;
+    settings = mkSettingsOption {
+      format = yaml;
+      fileName = "server.yml";
       default = {};
-      apply = yaml.generate "server.yml";
       description = ''
         Structured configuration settings for ${stackMeta.displayName}.
-        These values are serialized to YAML and provided to the container.
+        Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file.
 
         The final configuration file will be templated with `gomplate`, so secrets can be read from files or environment variables.
         - <https://docs.ntfy.sh/config/#config-options>
@@ -123,9 +124,8 @@ in {
         };
       };
 
-      stack-files = mkIf (cfg.settingsFile != {}) [
-        "${cfg.settingsFile}:${configDir}/server.yml"
-      ];
+      stack-files =
+        optional (!(cfg.settings.__empty or false)) "${cfg.settings}:${configDir}/server.yml";
 
       containerConfig = {
         image = "docker.io/binwiederhier/ntfy:${cfg.imageVersion}";
@@ -138,7 +138,7 @@ in {
           [
             "${dataDir}:/var/lib/ntfy:rw"
           ]
-          ++ optional (cfg.settingsFile != {}) "${configDir}:/etc/ntfy:rw";
+          ++ optional (!(cfg.settings.__empty or false)) "${configDir}:/etc/ntfy:rw";
 
         environments = {
           NTFY_BASE_URL = appCfg.meta.externalUrl;

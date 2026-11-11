@@ -3,6 +3,7 @@
   lib,
   pkgs,
   stackCommon,
+  mkSettingsOption,
   ...
 }:
 with lib; let
@@ -55,13 +56,13 @@ in {
       '';
     };
 
-    settingsFile = mkOption {
-      inherit (yaml) type;
-      apply = yaml.generate "config.docker.yaml";
+    settings = mkSettingsOption {
+      format = yaml;
+      fileName = "config.docker.yaml";
       default = {};
       description = ''
         Structured configuration settings for Dex (OpenObserve SSO).
-        These values are serialized to YAML and provided to the Dex container.
+        Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file.
 
         <https://dexidp.io/docs/configuration/>
       '';
@@ -89,7 +90,7 @@ in {
   };
 
   config = mkIf (cfg.enable && cfg.oidc.enable) {
-    hmStacks.${stack}.oidc.settingsFile = mkDefault (
+    hmStacks.${stack}.oidc.settings = mkDefault (
       import ./settings-config-docker.nix stack stackCommon appCfg dexCfg
     );
 
@@ -182,7 +183,7 @@ in {
       };
 
       stack-files = [
-        "${cfg.oidc.settingsFile}:${configDir}/dex/config.docker.yaml:0444"
+        "${cfg.oidc.settings}:${configDir}/dex/config.docker.yaml:0440"
       ];
 
       stack-secrets = {

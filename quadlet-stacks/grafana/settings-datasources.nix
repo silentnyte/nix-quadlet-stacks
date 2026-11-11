@@ -1,4 +1,8 @@
-lib: stackCommon: {
+{
+  lib,
+  stackCommon,
+  ...
+}: {
   apiVersion = 1;
   datasources =
     (lib.optional (stackCommon.lokiUrl != null) {

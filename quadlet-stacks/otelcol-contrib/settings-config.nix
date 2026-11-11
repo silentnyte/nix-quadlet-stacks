@@ -1,4 +1,9 @@
-lib: stackCommon: config: let
+{
+  lib,
+  stackCommon,
+  config,
+  ...
+}: let
   podmanExporterEnabled = config.hmStacks.podman-exporter.enable or false;
   podmanExporterPort = config.virtualisation.quadlet.containers.podman-exporter.meta.metricsPort or "9882";
 in {

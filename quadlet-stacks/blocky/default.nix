@@ -5,6 +5,7 @@
   pkgs,
   systemInfo,
   stackCommon,
+  mkSettingsOption,
   ...
 }:
 with lib; let
@@ -32,12 +33,12 @@ in {
       description = "The specific container image tag/version to deploy.";
     };
 
-    settingsFile = mkOption {
-      inherit (yaml) type;
-      apply = yaml.generate "config.yml";
+    settings = mkSettingsOption {
+      format = yaml;
+      fileName = "config.yml";
       description = ''
         Structured configuration settings for ${stackMeta.displayName}.
-        These values are serialized to YAML and provided to the container.
+        Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file.
 
         <https://0xerr0r.github.io/blocky/latest/configuration/>
       '';
@@ -58,7 +59,7 @@ in {
   };
 
   config = mkIf cfg.enable {
-    hmStacks.${stack}.settingsFile = let
+    hmStacks.${stack}.settings = let
       defaultSettings = import ./settings-config.nix;
     in
       (mapAttrs (_: mkDefault) defaultSettings)
@@ -107,7 +108,7 @@ in {
       };
 
       stack-files = [
-        "${cfg.settingsFile}:${configDir}/config.yml"
+        "${cfg.settings}:${configDir}/config.yml"
       ];
 
       containerConfig = {

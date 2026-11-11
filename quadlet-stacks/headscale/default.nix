@@ -33,6 +33,7 @@
   systemInfo,
   stackCommon,
   systemsConfig ? {},
+  mkSettingsOption,
   ...
 }:
 with lib; let
@@ -80,12 +81,12 @@ in {
 
     acl.enable = mkEnableOption "Headscale ACL packet filtering policy";
 
-    settingsFile = mkOption {
-      inherit (yaml) type;
-      apply = yaml.generate "config.yaml";
+    settings = mkSettingsOption {
+      format = yaml;
+      fileName = "config.yaml";
       description = ''
         Structured configuration settings for ${stackMeta.displayName}.
-        These values are serialized to YAML and provided to the container.
+        Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file.
 
         <https://headscale.net/configuration/>
       '';
@@ -93,7 +94,7 @@ in {
   };
 
   config = mkIf cfg.enable {
-    hmStacks.${stack}.settingsFile = mkDefault (import ./settings-config.nix {
+    hmStacks.${stack}.settings = mkDefault (import ./settings-config.nix {
       inherit cfg appCfg stackCommon lib;
     });
 
@@ -115,7 +116,7 @@ in {
 
       stack-files =
         [
-          "${cfg.settingsFile}:${configDir}/config.yaml"
+          "${cfg.settings}:${configDir}/config.yaml"
         ]
         ++ optional cfg.acl.enable "${json.generate "acl.json" (import ./settings-acl.nix {inherit systemsConfig;})}:${configDir}/acl.json";
 

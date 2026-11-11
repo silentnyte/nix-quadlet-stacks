@@ -4,6 +4,7 @@
   lib,
   pkgs,
   stackCommon,
+  mkSettingsOption,
   ...
 }:
 with lib; let
@@ -31,22 +32,24 @@ in {
       description = "The specific container image tag/version to deploy.";
     };
 
-    settingsFile = mkOption {
-      inherit (yaml) type;
-      apply = yaml.generate "prometheus.yml";
+    settings = mkSettingsOption {
+      format = yaml;
+      fileName = "prometheus.yml";
       description = ''
         Structured configuration settings for ${stackMeta.displayName}.
-        These values are serialized to YAML and provided to the container.
+        Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file.
 
         <https://prometheus.io/docs/prometheus/latest/configuration/configuration/>
       '';
     };
 
-    settingsRulesFile = mkOption {
-      inherit (yaml) type;
-      apply = yaml.generate "rules.yml";
+    rules = mkSettingsOption {
+      format = yaml;
+      fileName = "rules.yml";
       description = ''
-        Prometheus alerting rules (rules.yml).
+        Prometheus alerting rules configuration structure.
+        Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file.
+
         <https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/>
       '';
     };
@@ -56,7 +59,7 @@ in {
     hmStacks.common.prometheusUrl = mkDefault appCfg.meta.internalUrl;
 
     hmStacks.${stack} = {
-      settingsFile = let
+      settings = let
         defaultSettings = import ./settings-prometheus.nix;
       in
         {
@@ -79,7 +82,7 @@ in {
             ];
           };
         };
-      settingsRulesFile = mkDefault (import ./settings-rules.nix);
+      rules = mkDefault (import ./settings-rules.nix);
     };
 
     virtualisation.quadlet.containers.${stack} = {
@@ -96,8 +99,8 @@ in {
         };
 
       stack-files = [
-        "${cfg.settingsFile}:${configDir}/prometheus.yml"
-        "${cfg.settingsRulesFile}:${configDir}/rules.yml"
+        "${cfg.settings}:${configDir}/prometheus.yml"
+        "${cfg.rules}:${configDir}/rules.yml"
       ];
 
       containerConfig = {

@@ -5,6 +5,7 @@
   pkgs,
   systemInfo,
   stackCommon,
+  mkSettingsOption,
   ...
 }:
 with lib; let
@@ -110,13 +111,16 @@ in {
       description = "Path to a sensitive file (e.g., API key or cert) to be mounted into the container.";
     };
 
-    settingsFile = mkOption {
-      type = types.nullOr (types.either types.path ini.type);
-      apply = settings:
-        if (settings != null && isAttrs settings)
-        then (ini.generate "app.ini" settings)
-        else settings;
-      description = "Structured configuration settings for Forgejo.";
+    settings = mkSettingsOption {
+      format = ini;
+      fileName = "app.ini";
+      default = null;
+      description = ''
+        Structured configuration settings for ${stackMeta.displayName}.
+        Serialized to INI and mounted via `stack-files`. Override with a custom path to supply an external file.
+
+        <https://forgejo.org/docs/latest/admin/config-cheat-sheet/>
+      '';
     };
     giteaPath = mkOption {
       type = types.str;
@@ -135,7 +139,7 @@ in {
   };
 
   config = mkIf cfg.enable {
-    hmStacks.${stack}.settingsFile = mkDefault (import ./settings-config.nix {
+    hmStacks.${stack}.settings = mkDefault (import ./settings-config.nix {
       inherit cfg appCfg;
     });
 
@@ -206,8 +210,8 @@ in {
             ];
           };
 
-          stack-files = mkIf (cfg.settingsFile != null) [
-            "${cfg.settingsFile}:${dataDir}${configDir}/conf/app.ini:0640"
+          stack-files = mkIf (cfg.settings != null) [
+            "${cfg.settings}:${dataDir}${configDir}/conf/app.ini"
           ];
 
           serviceConfig = {
@@ -225,9 +229,6 @@ in {
             }
             (mkIf (cfg.dbType == "postgres") {
               "db_password" = {source = cfg.dbPassword;};
-            })
-            (mkIf cfg.adminProvisioning.enable {
-              "admin_password" = {source = cfg.adminProvisioning.password;};
             })
           ];
         };
