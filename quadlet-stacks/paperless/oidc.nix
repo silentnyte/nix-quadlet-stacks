@@ -73,7 +73,7 @@ in {
       admin = mkOption {
         type = types.str;
         default = "${stack}_admin";
-        description = "LLDAP group whose members are assigned the Superuser / Staff role";
+        description = "LLDAP group whose members are assigned the 'Admin' role";
       };
 
       user = mkOption {
@@ -115,6 +115,11 @@ in {
           "${appCfg.meta.externalUrl}/accounts/oidc/authelia/login/callback/"
         ];
         scopes = ["openid" "profile" "email" "groups"];
+        response_types = ["code"];
+        grant_types = ["authorization_code"];
+        access_token_signed_response_alg = "none";
+        userinfo_signed_response_alg = "none";
+        token_endpoint_auth_method = "client_secret_basic";
       };
 
       settings = mkDefault {

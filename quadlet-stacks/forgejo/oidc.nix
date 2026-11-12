@@ -41,13 +41,13 @@ in {
       admin = mkOption {
         type = types.str;
         default = "${stack}_admin";
-        description = "Authelia/LLDAP group mapping to Forgejo Admin.";
+        description = "LLDAP group whose members are assigned the 'Admin' role";
       };
 
       user = mkOption {
         type = types.str;
         default = "${stack}_user";
-        description = "Authelia/LLDAP group mapping to Forgejo User.";
+        description = "LLDAP group whose members are assigned the 'User' role";
       };
     };
   };
@@ -62,6 +62,7 @@ in {
         authorization_policy = mkDefault stack;
         require_pkce = true;
         pkce_challenge_method = "S256";
+        consent_mode = "implicit";
         pre_configured_consent_duration = mkDefault oidcCfg.defaultConsentDuration;
         redirect_uris = [
           "${appCfg.meta.externalUrl}/user/oauth2/${oidcProviderName}/callback"
@@ -69,7 +70,9 @@ in {
         scopes = ["openid" "profile" "email" "groups"];
         response_types = ["code"];
         grant_types = ["authorization_code"];
-        token_endpoint_auth_method = "client_secret_post";
+        access_token_signed_response_alg = "none";
+        userinfo_signed_response_alg = "none";
+        token_endpoint_auth_method = "client_secret_basic";
       };
 
       settings = mkDefault {

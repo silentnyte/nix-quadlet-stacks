@@ -35,7 +35,7 @@ in {
       user = mkOption {
         type = types.nullOr types.str;
         default = "${stack}_user";
-        description = "LLDAP group allowed to authenticate. If null, all authenticated Authelia users can connect.";
+        description = "LLDAP group whose members are assigned the 'User' role";
       };
     };
 
@@ -77,6 +77,7 @@ in {
           "${appCfg.meta.externalUrl}/oidc/callback"
         ];
         scopes = ["openid" "profile" "email"] ++ optional (cfg.oidc.groups.user != null) "groups";
+        access_token_signed_response_alg = "none";
         userinfo_signed_response_alg = "none";
         claims_policy = stack;
       };

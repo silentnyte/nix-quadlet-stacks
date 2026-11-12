@@ -48,13 +48,13 @@ in {
       admin = mkOption {
         type = types.str;
         default = "${stack}_admin";
-        description = "LLDAP group mapping to Pangolin Admin.";
+        description = "LLDAP group whose members are assigned the 'Admin' role";
       };
 
       user = mkOption {
         type = types.str;
         default = "${stack}_user";
-        description = "LLDAP group mapping to Pangolin User.";
+        description = "LLDAP group whose members are assigned the 'User' role";
       };
     };
   };
@@ -74,7 +74,11 @@ in {
           "${appCfg.meta.externalUrl}/auth/idp/1/oidc/callback"
         ];
         scopes = ["openid" "profile" "email" "groups"];
+        response_types = ["code"];
+        grant_types = ["authorization_code"];
+        access_token_signed_response_alg = "none";
         userinfo_signed_response_alg = "none";
+        token_endpoint_auth_method = "client_secret_basic";
         claims_policy = stack;
       };
 

@@ -97,8 +97,8 @@ in {
         client_secret = mkDefault cfg.oidc.clientSecretHash;
         public = false;
         authorization_policy = mkDefault stack;
-        require_pkce = false;
-        pkce_challenge_method = "";
+        require_pkce = true;
+        pkce_challenge_method = "S256";
         pre_configured_consent_duration = mkDefault oidcCfg.defaultConsentDuration;
         redirect_uris = [
           "${appCfg.meta.externalUrl}/auth/login"

@@ -19,6 +19,7 @@ with lib; let
   stack = "jellyfin";
   cfg = config.hmStacks.${stack};
   appCfg = config.virtualisation.quadlet.containers.${stack};
+  oidcCfg = config.hmStacks.authelia.oidc;
   dataDir = "${stackCommon.stacksDataDir}/${stack}";
 in {
   options.hmStacks.${stack}.oidc = {
@@ -93,11 +94,16 @@ in {
         authorization_policy = mkDefault "two_factor";
         require_pkce = true;
         pkce_challenge_method = "S256";
-        pre_configured_consent_duration = "1 month";
+        pre_configured_consent_duration = mkDefault oidcCfg.defaultConsentDuration;
         redirect_uris = [
           "${appCfg.meta.externalUrl}/sso/OID/redirect/authelia"
           "${appCfg.meta.externalUrl}/sso/OID/r/authelia"
         ];
+        scopes = ["openid" "profile" "groups"];
+        response_types = ["code"];
+        grant_types = ["authorization_code"];
+        access_token_signed_response_alg = "none";
+        userinfo_signed_response_alg = "none";
         token_endpoint_auth_method = "client_secret_post";
       };
     };
