@@ -9,12 +9,12 @@
   ...
 }:
 with lib; let
-  stack = "<stack-name>";
+  stack = "template";
   # stackMain = "${stack}-main"; # Only needed for pods
   # stackDb   = "${stack}-db";   # Only needed for pods
   stackMeta = {
-    displayName = "<Display Name>";
-    group = "<Category>";
+    displayName = "Template";
+    group = "Template";
     description = "Provides a baseline template for new stacks";
   };
 

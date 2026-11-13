@@ -5,7 +5,7 @@
   ...
 }:
 with lib; let
-  stack = "<stack-name>";
+  stack = "template";
   cfg = config.hmStacks.${stack};
   appCfg = config.virtualisation.quadlet.containers.${stack};
   oidcCfg = config.hmStacks.authelia.oidc;

@@ -53,7 +53,6 @@
     ./prometheus
     ./socket-proxy
     ./syncstorage-rs
-    ./template # NOTE: Unused stack
     ./test # NOTE: Unused stack
     ./traefik
     ./vaultwarden

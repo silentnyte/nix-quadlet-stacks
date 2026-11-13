@@ -33,7 +33,15 @@
       modules = [
         quadlet-nix.homeManagerModules.quadlet
         self.stackModules.default
+        ./quadlet-stacks/template
         ./tests/ci.nix
+        ({dummySecretFile, ...}: {
+          hmStacks.template = {
+            enable = true;
+            secret = dummySecretFile;
+            secretEnv = dummySecretFile;
+          };
+        })
       ];
     };
 
@@ -42,7 +50,17 @@
       modules = [
         quadlet-nix.homeManagerModules.quadlet
         self.stackModules.default
+        ./quadlet-stacks/template
+        ./quadlet-stacks/template/oidc.nix
         ./tests/ci-oidc.nix
+        ({dummySecretFile, ...}: {
+          hmStacks.template = {
+            enable = true;
+            secret = dummySecretFile;
+            secretEnv = dummySecretFile;
+            oidc.enable = true;
+          };
+        })
       ];
     };
 
