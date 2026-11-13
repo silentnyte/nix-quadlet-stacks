@@ -43,9 +43,6 @@ hmStacks.homeassistant = {
   settings = {
       # settings
     };
-  settingsFile = {
-      # settings
-    };
   trustedProxies = [ ];
   oidc = {
     enable = true;
@@ -57,7 +54,7 @@ hmStacks.homeassistant = {
 
 ## Configuration Options
 
-> Common stack options (storage paths, proxy, metrics) are documented in the [template stack README](../template/README.md).
+> Common stack options (storage paths, proxy, metrics) are documented in [ARCHITECTURE.md](../../ARCHITECTURE.md#5-common-stack-options).
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -71,13 +68,12 @@ hmStacks.homeassistant = {
 | `customComponents.<name>.url` | `null or str` | `null` | Download URL for the custom component archive. |
 | `customComponents.<name>.version` | `null or str` | - | Release version of the custom component. |
 | `enableHacs` | `bool` | `true` | Whether to bootstrap the HACS custom component. |
-| `settings` | `YAML 1.1 value` | `{ }` | Structured configuration settings for Home Assistant. These values are serialized and provided to the container as a package via `packages/nix_settings.yaml`. <https://www.home-assistant.io/docs/configuration/packages/> |
-| `settingsFile` | `null or path` | `<derivation nix_settings.yaml>` | Generated configuration YAML file mounted into Home Assistant as `packages/nix_settings.yaml`. |
+| `settings` | `path or YAML 1.1 value` | `{ }` | Structured configuration settings for Home Assistant. These values are serialized and provided to the container as a package via `packages/nix_settings.yaml`. Override with a custom path to supply an external file. <https://www.home-assistant.io/docs/configuration/packages/> |
 | `trustedProxies` | `listOf str` | `[ "127.0.0.1/32" "::1/128" "127.0.0.1/32" "10.0.1.0/24" ]` | List of trusted reverse proxy IP addresses or subnets (in CIDR notation) to allow in Home Assistant's HTTP configuration (`.storage/http`). |
 
 ## OIDC SSO Integration
 
 This stack has built-in support for single sign-on (SSO) authentication using Authelia OIDC.
 Enable it in your host's configuration under `hmStacks.homeassistant.oidc.enable = true`.
-For options and group definitions, refer to the [OIDC template section](../template/README.md#oidc-configuration).
+For options and group definitions, refer to the [ARCHITECTURE.md OIDC section](../../ARCHITECTURE.md#6-oidc-sso-integration).
 

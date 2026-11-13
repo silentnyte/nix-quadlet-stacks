@@ -24,7 +24,7 @@ hmStacks.frps = {
   };
   publishPorts = [ ];
   routesFile = "value";
-  settingsFile = {
+  settings = {
       # settings
     };
   tls = {
@@ -52,7 +52,7 @@ hmStacks.frps = {
 
 ## Configuration Options
 
-> Common stack options (storage paths, proxy, metrics) are documented in the [template stack README](../template/README.md).
+> Common stack options (storage paths, proxy, metrics) are documented in [ARCHITECTURE.md](../../ARCHITECTURE.md#5-common-stack-options).
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -65,7 +65,7 @@ hmStacks.frps = {
 | `oidc.skipIssuerCheck` | `bool` | `false` | Whether to skip checking if the OIDC token's issuer matches. |
 | `publishPorts` | `listOf str` | `[ "7000:7000" ]` | List of ports to publish from the container to the host in bridge mode. |
 | `routesFile` | `package` | `<derivation 10-frp-routes.yml>` | Generated Traefik TCP passthrough routing YAML file for FRPS. |
-| `settingsFile` | `TOML value` | `None` | Structured configuration settings for FRP Server. These values are serialized to TOML and provided to the container. <https://gofrp.org/docs/reference/server-configures/> |
+| `settings` | `path or TOML value` | `{ }` | Structured configuration settings for FRP Server. Serialized to TOML and mounted via `stack-files`. Override with a custom path to supply an external file. <https://gofrp.org/docs/reference/server-configures/> |
 | `tls.force` | `bool` | `true` | Whether to enforce TLS encryption for all incoming client connections. |
 | `token` | `null or path` | `null` | Path to the sops-managed pre-shared authentication token secret file. |
 | `traefikPassthrough.domains` | `listOf str` | `[ ]` | List of domain names to route through Traefik TCP passthrough to FRPS. |
@@ -76,7 +76,7 @@ hmStacks.frps = {
 | `vhostHTTPPort` | `port` | `null` | Port to listen on for HTTP vhost requests. |
 | `vhostHTTPSPort` | `port` | `null` | Port to listen on for HTTPS vhost requests. |
 | `webServer.addr` | `str` | `"127.0.0.1"` | Listen address for the admin dashboard (bind to 127.0.0.1 for security). |
-| `webServer.adminPassword` | `null or path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
+| `webServer.adminPassword` | `null or path` | `null` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
 | `webServer.adminUser` | `str` | `{ email = "admin@example.com"; userName = "admin"; }` | Admin dashboard username. |
 | `webServer.enable` | `bool` | `false` | Whether to enable the frps administrative web dashboard. |
 | `webServer.port` | `signed integer` | `7500` | Listen port for the admin dashboard. |

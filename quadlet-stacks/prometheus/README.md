@@ -12,10 +12,10 @@ Collects and stores time-series monitoring metrics
 hmStacks.prometheus = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
-  settingsFile = {
+  rules = {
       # settings
     };
-  settingsRulesFile = {
+  settings = {
       # settings
     };
 };
@@ -23,10 +23,10 @@ hmStacks.prometheus = {
 
 ## Configuration Options
 
-> Common stack options (storage paths, proxy, metrics) are documented in the [template stack README](../template/README.md).
+> Common stack options (storage paths, proxy, metrics) are documented in [ARCHITECTURE.md](../../ARCHITECTURE.md#5-common-stack-options).
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `settingsFile` | `YAML 1.1 value` | `None` | Structured configuration settings for Prometheus. These values are serialized to YAML and provided to the container. <https://prometheus.io/docs/prometheus/latest/configuration/configuration/> |
-| `settingsRulesFile` | `YAML 1.1 value` | `None` | Prometheus alerting rules (rules.yml). <https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/> |
+| `rules` | `path or YAML 1.1 value` | `{ }` | Prometheus alerting rules configuration structure. Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file. <https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/> |
+| `settings` | `path or YAML 1.1 value` | `{ }` | Structured configuration settings for Prometheus. Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file. <https://prometheus.io/docs/prometheus/latest/configuration/configuration/> |
 

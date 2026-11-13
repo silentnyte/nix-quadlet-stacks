@@ -62,7 +62,7 @@ hmStacks.pangolin = {
     pluginVersion = "x.y.z"; # Replace with desired version tag
   };
   serverSecret = "value";
-  settingsFile = {
+  settings = {
       # settings
     };
   oidc = {
@@ -75,7 +75,7 @@ hmStacks.pangolin = {
 
 ## Configuration Options
 
-> Common stack options (storage paths, proxy, metrics) are documented in the [template stack README](../template/README.md).
+> Common stack options (storage paths, proxy, metrics) are documented in [ARCHITECTURE.md](../../ARCHITECTURE.md#5-common-stack-options).
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -92,11 +92,11 @@ hmStacks.pangolin = {
 | `imageVersionPostgres` | `str` | - | The specific container image tag/version to deploy for database. |
 | `pangolinBadger.pluginVersion` | `str` | - | The specific Traefik badger plugin version to deploy. |
 | `serverSecret` | `str` | `None` | The server secret for Pangolin. |
-| `settingsFile` | `YAML 1.1 value` | `None` | Structured configuration settings for Pangolin. These values are serialized to YAML and provided to the container. <https://docs.pangolin.net/self-host/advanced/config-file> |
+| `settings` | `path or YAML 1.1 value` | `{ }` | Structured configuration settings for Pangolin. Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file. <https://docs.pangolin.net/self-host/advanced/config-file> |
 
 ## OIDC SSO Integration
 
 This stack has built-in support for single sign-on (SSO) authentication using Authelia OIDC.
 Enable it in your host's configuration under `hmStacks.pangolin.oidc.enable = true`.
-For options and group definitions, refer to the [OIDC template section](../template/README.md#oidc-configuration).
+For options and group definitions, refer to the [ARCHITECTURE.md OIDC section](../../ARCHITECTURE.md#6-oidc-sso-integration).
 

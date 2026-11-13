@@ -14,7 +14,7 @@ hmStacks.node-red = {
   imageVersion = "x.y.z"; # Replace with desired version tag
   credentialSecret = config.sops.secrets."node-red/credential_secret".path;
   enableProjects = false;
-  settingsFile = {
+  settings = {
       # settings
     };
 };
@@ -22,11 +22,11 @@ hmStacks.node-red = {
 
 ## Configuration Options
 
-> Common stack options (storage paths, proxy, metrics) are documented in the [template stack README](../template/README.md).
+> Common stack options (storage paths, proxy, metrics) are documented in [ARCHITECTURE.md](../../ARCHITECTURE.md#5-common-stack-options).
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `credentialSecret` | `null or path` | `null` | Path to the secret file containing the Node-RED credential encryption key (NODE_RED_CREDENTIAL_SECRET). |
 | `enableProjects` | `bool` | `false` | Whether to enable the Node-RED projects feature (Git integration). |
-| `settingsFile` | `null or path` | `null` | Path to custom settings.js configuration file. |
+| `settings` | `null or path or strs concatenated with "\n"` | `null` | Optional configuration content or path for custom settings.js configuration file. |
 

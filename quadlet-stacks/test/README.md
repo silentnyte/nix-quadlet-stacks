@@ -22,11 +22,11 @@ hmStacks.test = {
 
 ## Configuration Options
 
-> Common stack options (storage paths, proxy, metrics) are documented in the [template stack README](../template/README.md).
+> Common stack options (storage paths, proxy, metrics) are documented in [ARCHITECTURE.md](../../ARCHITECTURE.md#5-common-stack-options).
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `dbPassword` | `path` | `None` | Path to the sops-managed database password secret file. |
 | `secretEnv` | `path` | `None` | Path to the sops-managed environment secret file. |
-| `settingsFile` | `YAML 1.1 value` | `None` | Structured configuration settings for Test Stack. These values are serialized to YAML and provided to the container. <https://docs.pangolin.net/self-host/advanced/config-file> |
+| `settingsFile` | `YAML 1.1 value` | `null` | Structured configuration settings for Test Stack. These values are serialized to YAML and provided to the container. <https://docs.pangolin.net/self-host/advanced/config-file> |
 

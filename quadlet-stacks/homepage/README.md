@@ -12,19 +12,19 @@ Hosts a customizable application dashboard
 hmStacks.homepage = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
-  settingsBookmarksFile = {
+  bookmarks = {
       # settings
     };
-  settingsDockerFile = {
+  docker = {
       # settings
     };
-  settingsFile = {
+  services = {
       # settings
     };
-  settingsServicesFile = {
+  settings = {
       # settings
     };
-  settingsWidgetsFile = {
+  widgets = {
       # settings
     };
 };
@@ -32,13 +32,13 @@ hmStacks.homepage = {
 
 ## Configuration Options
 
-> Common stack options (storage paths, proxy, metrics) are documented in the [template stack README](../template/README.md).
+> Common stack options (storage paths, proxy, metrics) are documented in [ARCHITECTURE.md](../../ARCHITECTURE.md#5-common-stack-options).
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `settingsBookmarksFile` | `YAML 1.1 value` | `None` | Homepage bookmarks configuration. <https://gethomepage.dev/configs/bookmarks> |
-| `settingsDockerFile` | `YAML 1.1 value` | `None` | Homepage docker configuration. <https://gethomepage.dev/configs/docker> |
-| `settingsFile` | `YAML 1.1 value` | `None` | Structured configuration settings for Homepage. These values are serialized to YAML and provided to the container. <https://gethomepage.dev/configs/settings/> |
-| `settingsServicesFile` | `YAML 1.1 value` | `None` | Homepage services configuration. <https://gethomepage.dev/configs/services> |
-| `settingsWidgetsFile` | `YAML 1.1 value` | `None` | Homepage widgets configuration. <https://gethomepage.dev/configs/info-widgets/> |
+| `bookmarks` | `path or YAML 1.1 value` | `[ ]` | Homepage bookmarks configuration structure. <https://gethomepage.dev/configs/bookmarks> |
+| `docker` | `path or YAML 1.1 value` | `{ }` | Homepage docker configuration structure. <https://gethomepage.dev/configs/docker> |
+| `services` | `path or YAML 1.1 value` | `[ ]` | Homepage services configuration structure. <https://gethomepage.dev/configs/services> |
+| `settings` | `path or YAML 1.1 value` | `{ }` | Structured configuration settings for Homepage. Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file. <https://gethomepage.dev/configs/settings/> |
+| `widgets` | `path or YAML 1.1 value` | `[ ]` | Homepage widgets configuration structure. <https://gethomepage.dev/configs/info-widgets/> |
 

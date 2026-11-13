@@ -38,9 +38,6 @@ hmStacks.zwave-js-ui = {
   settings = {
       # settings
     };
-  settingsFile = {
-      # settings
-    };
   trustProxy = "1";
   wsPort = 3000;
 };
@@ -48,7 +45,7 @@ hmStacks.zwave-js-ui = {
 
 ## Configuration Options
 
-> Common stack options (storage paths, proxy, metrics) are documented in the [template stack README](../template/README.md).
+> Common stack options (storage paths, proxy, metrics) are documented in [ARCHITECTURE.md](../../ARCHITECTURE.md#5-common-stack-options).
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -71,8 +68,7 @@ hmStacks.zwave-js-ui = {
 | `securityKeys.s2Unauthenticated` | `null or path` | `null` | Path to secret containing the S2 Unauthenticated key (32 hex characters). |
 | `serialPort` | `null or str` | `null` | Path to the host Z-Wave USB adapter device. |
 | `sessionSecret` | `null or path` | `null` | Path to the sops-managed secret file containing the web UI session secret (SESSION_SECRET). |
-| `settings` | `JSON value` | `{ }` | Structured configuration settings for Z-Wave JS UI. These values are merged and provided to the container via `settingsFile`. <https://zwave-js.github.io/zwave-js-ui/#/guide/settings> |
-| `settingsFile` | `path` | `<derivation settings.json>` | Generated configuration JSON file for Z-Wave JS UI. |
+| `settings` | `path or JSON value` | `{ }` | Structured configuration settings for Z-Wave JS UI. Merged into `/tmp/stacks/data/zwave-js-ui/settings.json` on startup. Override with a custom path to supply an external file. <https://zwave-js.github.io/zwave-js-ui/#/guide/settings> |
 | `trustProxy` | `str` | `"1"` | Configures Express trust proxy setting. Accepts hop count ('1'), CIDRs, or presets like 'loopback,linklocal,uniquelocal'. Avoid 'true' which triggers ERR_ERL_PERMISSIVE_TRUST_PROXY. |
 | `wsPort` | `port` | `3000` | WebSocket server port for Home Assistant integration. Set to null to disable exposing on host. |
 

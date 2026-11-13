@@ -30,7 +30,7 @@ hmStacks.openobserve = {
 
 ## Configuration Options
 
-> Common stack options (storage paths, proxy, metrics) are documented in the [template stack README](../template/README.md).
+> Common stack options (storage paths, proxy, metrics) are documented in [ARCHITECTURE.md](../../ARCHITECTURE.md#5-common-stack-options).
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -47,5 +47,5 @@ hmStacks.openobserve = {
 
 This stack has built-in support for single sign-on (SSO) authentication using Authelia OIDC.
 Enable it in your host's configuration under `hmStacks.openobserve.oidc.enable = true`.
-For options and group definitions, refer to the [OIDC template section](../template/README.md#oidc-configuration).
+For options and group definitions, refer to the [ARCHITECTURE.md OIDC section](../../ARCHITECTURE.md#6-oidc-sso-integration).
 

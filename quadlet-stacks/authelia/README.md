@@ -20,9 +20,6 @@ hmStacks.authelia = {
   settings = {
       # settings
     };
-  settingsFile = {
-      # settings
-    };
   oidc = {
     enable = true;
     clientSecret = config.sops.secrets."authelia/oidc_client_secret".path;
@@ -33,7 +30,7 @@ hmStacks.authelia = {
 
 ## Configuration Options
 
-> Common stack options (storage paths, proxy, metrics) are documented in the [template stack README](../template/README.md).
+> Common stack options (storage paths, proxy, metrics) are documented in [ARCHITECTURE.md](../../ARCHITECTURE.md#5-common-stack-options).
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -42,12 +39,11 @@ hmStacks.authelia = {
 | `jwtSecret` | `path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
 | `sessionProvider` | `one of "memory", "redis"` | `"memory"` | Session provider for Authelia (memory or redis) |
 | `sessionSecret` | `path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
-| `settings` | `YAML 1.1 value` | `{ }` | Structured configuration settings for Authelia. These values are merged and provided to the container via `settingsFile`. <https://github.com/authelia/authelia/blob/master/config.template.yml> |
-| `settingsFile` | `path` | `<derivation configuration.yml>` | Generated configuration YAML file mounted into Authelia. |
+| `settings` | `path or YAML 1.1 value` | `{ }` | Structured configuration settings for Authelia. Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file. <https://github.com/authelia/authelia/blob/master/config.template.yml> |
 
 ## OIDC SSO Integration
 
 This stack has built-in support for single sign-on (SSO) authentication using Authelia OIDC.
 Enable it in your host's configuration under `hmStacks.authelia.oidc.enable = true`.
-For options and group definitions, refer to the [OIDC template section](../template/README.md#oidc-configuration).
+For options and group definitions, refer to the [ARCHITECTURE.md OIDC section](../../ARCHITECTURE.md#6-oidc-sso-integration).
 

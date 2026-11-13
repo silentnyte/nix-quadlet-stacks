@@ -25,7 +25,7 @@ hmStacks.forgejo = {
   lfsJwtSecret = config.sops.secrets."forgejo/lfs_jwt_secret".path;
   requireSignInView = true;
   secretKey = config.sops.secrets."forgejo/secret_key".path;
-  settingsFile = {
+  settings = {
       # settings
     };
   sshPort = "2222";
@@ -39,14 +39,14 @@ hmStacks.forgejo = {
 
 ## Configuration Options
 
-> Common stack options (storage paths, proxy, metrics) are documented in the [template stack README](../template/README.md).
+> Common stack options (storage paths, proxy, metrics) are documented in [ARCHITECTURE.md](../../ARCHITECTURE.md#5-common-stack-options).
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `adminProvisioning.enable` | `bool` | `true` | Whether to automatically create an admin user on the first run. |
 | `adminProvisioning.password` | `path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
 | `adminProvisioning.user` | `attribute set` | `{ email = "admin@example.com"; userName = "forgejo-admin"; }` | The administrative user record for initial setup or authentication. Cannot be `admin` as that username is reserved. |
-| `dbPassword` | `null or path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
+| `dbPassword` | `null or path` | `null` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
 | `dbType` | `one of "sqlite", "postgres"` | `"postgres"` | Type of the database to use. |
 | `giteaPath` | `str` | `"/var/lib/gitea"` | Path to gitea directory rootless = /var/lib/gitea standard = /data/gitea |
 | `imageVersionPostgres` | `str` | - | The PostgreSQL container image tag/version. |
@@ -55,12 +55,12 @@ hmStacks.forgejo = {
 | `lfsJwtSecret` | `path` | `None` | Path to a file containing the LFS JWT secret. |
 | `requireSignInView` | `bool` | `true` | Whether to require sign-in to view any pages or repositories in Forgejo. |
 | `secretKey` | `path` | `None` | Path to a file containing the global secret key. |
-| `settingsFile` | `null or path or attrsOf section of an INI file (attrs of INI atom (null, bool, int, float or str))` | `None` | Structured configuration settings for Forgejo. |
+| `settings` | `null or path or attrsOf section of an INI file (attrs of INI atom (null, bool, int, float or str))` | `null` | Structured configuration settings for Forgejo. Serialized to INI and mounted via `stack-files`. Override with a custom path to supply an external file. <https://forgejo.org/docs/latest/admin/config-cheat-sheet/> |
 | `sshPort` | `str` | `"2222"` | The external SSH port exposed on the host. |
 
 ## OIDC SSO Integration
 
 This stack has built-in support for single sign-on (SSO) authentication using Authelia OIDC.
 Enable it in your host's configuration under `hmStacks.forgejo.oidc.enable = true`.
-For options and group definitions, refer to the [OIDC template section](../template/README.md#oidc-configuration).
+For options and group definitions, refer to the [ARCHITECTURE.md OIDC section](../../ARCHITECTURE.md#6-oidc-sso-integration).
 

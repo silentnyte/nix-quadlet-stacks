@@ -59,13 +59,13 @@ hmStacks.traefik = {
   remoteExport = {
     enable = false;
   };
+  settings = {
+      # settings
+    };
   settingsDynamicFile = {
       # settings
     };
   settingsEdgeIngressFile = {
-      # settings
-    };
-  settingsTraefikFile = {
       # settings
     };
   trustedProxies = [ ];
@@ -74,13 +74,13 @@ hmStacks.traefik = {
 
 ## Configuration Options
 
-> Common stack options (storage paths, proxy, metrics) are documented in the [template stack README](../template/README.md).
+> Common stack options (storage paths, proxy, metrics) are documented in [ARCHITECTURE.md](../../ARCHITECTURE.md#5-common-stack-options).
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `cfDnsApiToken` | `path` | `None` | Path to the Cloudflare DNS API token secret file (CF_DNS_API_TOKEN_FILE). |
 | `domain` | `str` | `"example.com"` | Base domain for Traefik. <https://doc.traefik.io/traefik/routing/entrypoints/> |
-| `dynamicConfig` | `YAML 1.1 value` | `None` | Dynamic configuration (raw attrset; used for build-time validation and file generation). <https://doc.traefik.io/traefik/reference/install-configuration/providers/docker/> |
+| `dynamicConfig` | `YAML 1.1 value` | `null` | Dynamic configuration (raw attrset; used for build-time validation and file generation). <https://doc.traefik.io/traefik/reference/install-configuration/providers/docker/> |
 | `dynamicConfigExport` | `attribute set` | `{ }` | Merged dynamic config from all traefik-ext enabled containers. |
 | `edgeIngress.caCertificates` | `listOf path` | `[ ]` | List of internal CA certificate files to mount into Traefik and trust for upstream TLS verification. |
 | `edgeIngress.enable` | `bool` | `false` | Whether to enable Edge Ingress routing for remote cluster services. |
@@ -104,8 +104,8 @@ hmStacks.traefik = {
 | `proxyValidation.headerName` | `str` | `"X-Proxy-Signature"` | Header name for HMAC/proxy secret validation. |
 | `proxyValidation.secret` | `null or str` | `null` | Expected HMAC secret or authentication token value. |
 | `remoteExport.enable` | `bool` | `false` | Whether to enable Export Traefik static configurations even if Traefik is not running locally.. |
+| `settings` | `path or YAML 1.1 value` | `{ }` | Structured static configuration settings for Traefik. Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file. <https://doc.traefik.io/traefik/reference/static-configuration/cli/> |
 | `settingsDynamicFile` | `path` | `<derivation dynamic.yml>` | Generated dynamic configuration YAML file mounted into Traefik. Defaults to a file generated from `dynamicConfig`. Override with a raw file path to bypass Nix-based generation and validation. <https://doc.traefik.io/traefik/reference/routing-configuration/other-providers/file/> |
 | `settingsEdgeIngressFile` | `path` | `<derivation 10-edge-ingress.yml>` | Generated dynamic configuration YAML file for edge ingress routes. |
-| `settingsTraefikFile` | `YAML 1.1 value` | `None` | Structured configuration settings for Traefik. These values are serialized to YAML and provided to the container. <https://doc.traefik.io/traefik/reference/static-configuration/cli/> |
 | `trustedProxies` | `null or (listOf str)` | `null` | List of trusted upstream proxy CIDRs for X-Forwarded-* headers. If null, forwarded headers trust is disabled on entrypoints. |
 

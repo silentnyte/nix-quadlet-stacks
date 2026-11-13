@@ -14,17 +14,19 @@ hmStacks.esphome = {
   imageVersion = "x.y.z"; # Replace with desired version tag
   adminPassword = config.sops.secrets."esphome/admin_password".path;
   devices = [ ];
+  enableRemoteBuildServer = false;
   secrets = config.sops.secrets."esphome/secrets".path;
 };
 ```
 
 ## Configuration Options
 
-> Common stack options (storage paths, proxy, metrics) are documented in the [template stack README](../template/README.md).
+> Common stack options (storage paths, proxy, metrics) are documented in [ARCHITECTURE.md](../../ARCHITECTURE.md#5-common-stack-options).
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `adminPassword` | `path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
 | `devices` | `listOf str` | `[ ]` | List of host USB serial devices to pass to container for flashing. |
+| `enableRemoteBuildServer` | `bool` | `false` | Enable the remote build server and publish port 6055. |
 | `secrets` | `null or path` | `null` | Path to the sops-managed secrets.yaml file containing ESPHome secrets (!secret). |
 

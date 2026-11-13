@@ -15,20 +15,18 @@ hmStacks.alloy = {
   openobserveToken = config.sops.secrets."alloy/openobserve_token".path;
   scrapeBlockyQueryLogs = true;
   scrapeTraefikAccessLogs = true;
-  settingsFile = {
-      # settings
-    };
+  settings = "";
 };
 ```
 
 ## Configuration Options
 
-> Common stack options (storage paths, proxy, metrics) are documented in the [template stack README](../template/README.md).
+> Common stack options (storage paths, proxy, metrics) are documented in [ARCHITECTURE.md](../../ARCHITECTURE.md#5-common-stack-options).
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `openobserveToken` | `null or path` | `null` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
 | `scrapeBlockyQueryLogs` | `bool` | `true` | Whether to mount and scrape Blocky CSV query logs. |
 | `scrapeTraefikAccessLogs` | `bool` | `true` | Whether to mount and scrape Traefik JSON access logs. |
-| `settingsFile` | `strs concatenated with "\n"` | `None` | Structured configuration settings for Alloy. These values are serialized and provided to the container. <https://grafana.com/docs/alloy/latest/configure/> |
+| `settings` | `path or strs concatenated with "\n"` | `""` | Structured configuration settings (Alloy syntax) for Alloy. Provided to the container via `stack-files`. Override with a custom path to supply an external file. <https://grafana.com/docs/alloy/latest/configure/> |
 

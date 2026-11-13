@@ -13,7 +13,7 @@ hmStacks.otelcol-contrib = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
   openobserveToken = config.sops.secrets."otelcol-contrib/openobserve_token".path;
-  settingsFile = {
+  settings = {
       # settings
     };
 };
@@ -21,10 +21,10 @@ hmStacks.otelcol-contrib = {
 
 ## Configuration Options
 
-> Common stack options (storage paths, proxy, metrics) are documented in the [template stack README](../template/README.md).
+> Common stack options (storage paths, proxy, metrics) are documented in [ARCHITECTURE.md](../../ARCHITECTURE.md#5-common-stack-options).
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `openobserveToken` | `path` | `None` | Path to the base64-encoded OpenObserve admin password secret file. |
-| `settingsFile` | `YAML 1.1 value` | `None` | Structured configuration settings for OTel Collector. These values are serialized to YAML and provided to the container. <https://opentelemetry.io/docs/collector/configuration/> |
+| `settings` | `path or YAML 1.1 value` | `{ }` | Structured configuration settings for OTel Collector. Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file. <https://opentelemetry.io/docs/collector/configuration/> |
 

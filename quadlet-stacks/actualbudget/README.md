@@ -18,7 +18,7 @@ Actual Budget OAuth docs: <https://actualbudget.org/docs/config/oauth-auth/>
 hmStacks.actualbudget = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
-  settingsFile = {
+  settings = {
       # settings
     };
   trustedProxies = [ ];
@@ -33,11 +33,11 @@ hmStacks.actualbudget = {
 
 ## Configuration Options
 
-> Common stack options (storage paths, proxy, metrics) are documented in the [template stack README](../template/README.md).
+> Common stack options (storage paths, proxy, metrics) are documented in [ARCHITECTURE.md](../../ARCHITECTURE.md#5-common-stack-options).
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `settingsFile` | `null or JSON value` | `null` | Optional structured JSON configuration settings for Actual Budget. If provided, the file will be copied to the data directory via stack-files. |
+| `settings` | `null or path or JSON value` | `null` | Optional structured JSON configuration settings for Actual Budget. If provided, the file will be serialized and copied to the data directory via `stack-files`. Override with a custom path to supply an external file. |
 | `trustedProxies` | `listOf str` | `[ "127.0.0.1" "10.0.1.11" ]` | List of IP addresses or CIDR blocks for trusted reverse proxies. |
 | `uploadFileSizeLimitMB` | `signed integer` | `20` | Maximum size in megabytes for sync file uploads. |
 
@@ -45,5 +45,5 @@ hmStacks.actualbudget = {
 
 This stack has built-in support for single sign-on (SSO) authentication using Authelia OIDC.
 Enable it in your host's configuration under `hmStacks.actualbudget.oidc.enable = true`.
-For options and group definitions, refer to the [OIDC template section](../template/README.md#oidc-configuration).
+For options and group definitions, refer to the [ARCHITECTURE.md OIDC section](../../ARCHITECTURE.md#6-oidc-sso-integration).
 

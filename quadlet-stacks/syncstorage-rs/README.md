@@ -31,7 +31,7 @@ hmStacks.syncstorage-rs = {
   initNodeUrl = "https://fxsync.example.com";
   logLevel = "warn";
   masterSecret = config.sops.secrets."syncstorage-rs/master_secret".path;
-  settingsFile = {
+  settings = {
       # settings
     };
   tokenserverDatabaseUrl = config.sops.secrets."syncstorage-rs/tokenserver_database_url".path;
@@ -40,7 +40,7 @@ hmStacks.syncstorage-rs = {
 
 ## Configuration Options
 
-> Common stack options (storage paths, proxy, metrics) are documented in the [template stack README](../template/README.md).
+> Common stack options (storage paths, proxy, metrics) are documented in [ARCHITECTURE.md](../../ARCHITECTURE.md#5-common-stack-options).
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -53,6 +53,6 @@ hmStacks.syncstorage-rs = {
 | `initNodeUrl` | `str` | `"https://fxsync.example.com"` | The public storage node URL where clients will access the sync server. |
 | `logLevel` | `str` | `"warn"` | Rust log level (e.g., info, debug, warn). |
 | `masterSecret` | `path` | `None` | Path to the sops-managed secret file containing the master secret used for cryptographic operations. |
-| `settingsFile` | `null or TOML value` | `null` | Optional structured TOML configuration settings for syncstorage-rs. If provided, the file will be generated and copied to configDir via stack-files. |
+| `settings` | `null or path or TOML value` | `null` | Optional structured TOML configuration settings for syncstorage-rs. If provided, the file will be serialized and copied to configDir via `stack-files`. Override with a custom path to supply an external file. |
 | `tokenserverDatabaseUrl` | `path` | `"<dummy-secret>"` | Path to the sops-managed secret file containing the tokenserver database URL. Defaults to databaseUrl. |
 

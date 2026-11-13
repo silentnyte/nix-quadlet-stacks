@@ -62,7 +62,7 @@ hmStacks.lldap = {
   forceUpdatePrivateKey = "false";
   jwtSecret = config.sops.secrets."lldap/jwt_secret".path;
   keySeed = config.sops.secrets."lldap/key_seed".path;
-  settingsFile = {
+  settings = {
       # settings
     };
 };
@@ -70,7 +70,7 @@ hmStacks.lldap = {
 
 ## Configuration Options
 
-> Common stack options (storage paths, proxy, metrics) are documented in the [template stack README](../template/README.md).
+> Common stack options (storage paths, proxy, metrics) are documented in [ARCHITECTURE.md](../../ARCHITECTURE.md#5-common-stack-options).
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -105,5 +105,5 @@ hmStacks.lldap = {
 | `forceUpdatePrivateKey` | `str` | `"false"` | Whether to force update the private key on startup. |
 | `jwtSecret` | `path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
 | `keySeed` | `path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
-| `settingsFile` | `TOML value` | `{ }` | Structured configuration settings for LLDAP. These values are serialized to TOML and provided to the container. <https://github.com/lldap/lldap#client-configuration> |
+| `settings` | `path or TOML value` | `{ }` | Structured configuration settings for LLDAP. Serialized to TOML and mounted via `stack-files`. Override with a custom path to supply an external file. <https://github.com/lldap/lldap#client-configuration> |
 

@@ -12,7 +12,7 @@ Proxies DNS requests and blocks ads
 hmStacks.blocky = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
-  settingsFile = {
+  settings = {
       # settings
     };
 };
@@ -20,9 +20,9 @@ hmStacks.blocky = {
 
 ## Configuration Options
 
-> Common stack options (storage paths, proxy, metrics) are documented in the [template stack README](../template/README.md).
+> Common stack options (storage paths, proxy, metrics) are documented in [ARCHITECTURE.md](../../ARCHITECTURE.md#5-common-stack-options).
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `settingsFile` | `YAML 1.1 value` | `None` | Structured configuration settings for Blocky. These values are serialized to YAML and provided to the container. <https://0xerr0r.github.io/blocky/latest/configuration/> |
+| `settings` | `path or YAML 1.1 value` | `{ }` | Structured configuration settings for Blocky. Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file. <https://0xerr0r.github.io/blocky/latest/configuration/> |
 

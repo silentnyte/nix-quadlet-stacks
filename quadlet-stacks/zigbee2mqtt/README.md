@@ -31,15 +31,12 @@ hmStacks.zigbee2mqtt = {
   settings = {
       # settings
     };
-  settingsFile = {
-      # settings
-    };
 };
 ```
 
 ## Configuration Options
 
-> Common stack options (storage paths, proxy, metrics) are documented in the [template stack README](../template/README.md).
+> Common stack options (storage paths, proxy, metrics) are documented in [ARCHITECTURE.md](../../ARCHITECTURE.md#5-common-stack-options).
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -54,6 +51,5 @@ hmStacks.zigbee2mqtt = {
 | `serial.baudrate` | `null or signed integer` | `null` | Serial baud rate (e.g. 115200 for ember/Silicon Labs). |
 | `serial.port` | `null or str` | `null` | Serial device path or network coordinator address (e.g. 'tcp://192.0.2.0:8485'). |
 | `serial.rtscts` | `null or bool` | `null` | Hardware flow control (RTS/CTS). |
-| `settings` | `YAML 1.1 value` | `{ }` | Structured configuration settings for Zigbee2MQTT. Merged and serialized into `/app/data/configuration.yaml` via `settingsFile`. Note: Zigbee2MQTT automatically modifies `configuration.yaml` when pairing devices. If using declarative `settings`, configure `devices = "devices.yaml";` and `groups = "groups.yaml";` so pairing data is not overwritten on restarts. If this option is left empty ({}), Zigbee2MQTT manages its configuration dynamically in dataDir. <https://www.zigbee2mqtt.io/guide/configuration/> |
-| `settingsFile` | `null or path` | `null` | Generated configuration YAML file copied into Zigbee2MQTT data directory. |
+| `settings` | `path or YAML 1.1 value` | `{ }` | Structured configuration settings for Zigbee2MQTT. Merged and serialized into `/app/data/configuration.yaml` via `stack-files`. Note: Zigbee2MQTT automatically modifies `configuration.yaml` when pairing devices. If using declarative `settings`, configure `devices = "devices.yaml";` and `groups = "groups.yaml";` so pairing data is not overwritten on restarts. If this option is left empty ({}), Zigbee2MQTT manages its configuration dynamically in dataDir. <https://www.zigbee2mqtt.io/guide/configuration/> |
 

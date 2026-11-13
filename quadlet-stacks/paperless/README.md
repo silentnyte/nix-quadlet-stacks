@@ -45,7 +45,7 @@ hmStacks.paperless = {
     ftpPassword = config.sops.secrets."paperless/ftp_password".path;
     passivePorts = "40000-40009";
     port = "21";
-    publicIP = "value";
+    publicIP = "127.0.0.1";
   };
   imageVersionFtp = "x.y.z"; # Replace with desired version tag
   imageVersionGotenberg = "x.y.z"; # Replace with desired version tag
@@ -63,7 +63,7 @@ hmStacks.paperless = {
 
 ## Configuration Options
 
-> Common stack options (storage paths, proxy, metrics) are documented in the [template stack README](../template/README.md).
+> Common stack options (storage paths, proxy, metrics) are documented in [ARCHITECTURE.md](../../ARCHITECTURE.md#5-common-stack-options).
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -78,7 +78,7 @@ hmStacks.paperless = {
 | `ftp.ftpPassword` | `path` | `None` | Path to the file containing the FTP password. |
 | `ftp.passivePorts` | `str` | `"40000-40009"` | The FTP passive ports range. |
 | `ftp.port` | `str` | `"21"` | The FTP port. |
-| `ftp.publicIP` | `null or str` | `null` | Public IP address for the FTP server (useful for passive mode NAT traversal). |
+| `ftp.publicIP` | `null or str` | `"127.0.0.1"` | Public IP address for the FTP server (useful for passive mode NAT traversal). |
 | `imageVersionFtp` | `str` | - | The specific container image tag/version to deploy for ftp server. |
 | `imageVersionGotenberg` | `str` | - | The specific container image tag/version to deploy for Gotenberg. |
 | `imageVersionPostgres` | `str` | - | The specific container image tag/version to deploy for postgres. |
@@ -90,5 +90,5 @@ hmStacks.paperless = {
 
 This stack has built-in support for single sign-on (SSO) authentication using Authelia OIDC.
 Enable it in your host's configuration under `hmStacks.paperless.oidc.enable = true`.
-For options and group definitions, refer to the [OIDC template section](../template/README.md#oidc-configuration).
+For options and group definitions, refer to the [ARCHITECTURE.md OIDC section](../../ARCHITECTURE.md#6-oidc-sso-integration).
 

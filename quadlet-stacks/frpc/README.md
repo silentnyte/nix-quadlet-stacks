@@ -21,7 +21,7 @@ hmStacks.frpc = {
   };
   serverAddr = "value";
   serverPort = "7000";
-  settingsFile = {
+  settings = {
       # settings
     };
   tls = {
@@ -38,7 +38,7 @@ hmStacks.frpc = {
 
 ## Configuration Options
 
-> Common stack options (storage paths, proxy, metrics) are documented in the [template stack README](../template/README.md).
+> Common stack options (storage paths, proxy, metrics) are documented in [ARCHITECTURE.md](../../ARCHITECTURE.md#5-common-stack-options).
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -48,7 +48,7 @@ hmStacks.frpc = {
 | `proxies.<name>.type` | `one of "tcp", "udp", "http", "https", "tcpmux", "stcp", "sudp", "xtcp"` | `"tcp"` | Proxy protocol type. |
 | `serverAddr` | `str` | `None` | Address of the remote frps server. |
 | `serverPort` | `str` | `"7000"` | Port of the remote frps server. |
-| `settingsFile` | `TOML value` | `None` | Structured configuration settings for FRP Client. These values are serialized to TOML and provided to the container. <https://gofrp.org/docs/reference/client-configures/> |
+| `settings` | `path or TOML value` | `{ }` | Structured configuration settings for FRP Client. Serialized to TOML and mounted via `stack-files`. Override with a custom path to supply an external file. <https://gofrp.org/docs/reference/client-configures/> |
 | `tls.enable` | `bool` | `true` | Whether to use TLS encryption when connecting to the frps server. |
 | `token` | `null or path` | `null` | Path to the sops-managed pre-shared authentication token secret file. |
 
@@ -56,5 +56,5 @@ hmStacks.frpc = {
 
 This stack has built-in support for single sign-on (SSO) authentication using Authelia OIDC.
 Enable it in your host's configuration under `hmStacks.frpc.oidc.enable = true`.
-For options and group definitions, refer to the [OIDC template section](../template/README.md#oidc-configuration).
+For options and group definitions, refer to the [ARCHITECTURE.md OIDC section](../../ARCHITECTURE.md#6-oidc-sso-integration).
 
