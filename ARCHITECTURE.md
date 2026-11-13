@@ -49,7 +49,7 @@ All stacks define common service metadata under `meta.*`. These options cascade 
 
 | `meta.*` Option | Consumers / Handlers | Directives & Mechanics Generated |
 |---|---|---|
-| `meta.ip = "192.0.2.1"` | `stack-defaults.nix` | **Standalone container**: Injects `containerConfig.networks = [ "traefik-proxy:ip=192.0.2.1" ]`.<br>**Pod container**: Injects `podConfig.networks = [ "traefik-proxy:ip=192.0.2.1" ]` onto the parent `.pod`. Enforced by collision-prevention assertions. |
+| `meta.ip = "192.0.2.14"` | `stack-defaults.nix` | **Standalone container**: Injects `containerConfig.networks = [ "traefik-proxy:ip=192.0.2.14" ]`.<br>**Pod container**: Injects `podConfig.networks = [ "traefik-proxy:ip=192.0.2.14" ]` onto the parent `.pod`. Enforced by collision-prevention assertions. |
 | `meta.port = "8080"` | `stack-defaults.nix`<br>`traefik-ext.nix`<br>`homepage-ext.nix`<br>`dynacat-ext.nix` | When non-empty, auto-enables integrations:<br>• `traefik-ext.enable = true` (generates router, loadbalancer service, middleware labels)<br>• `homepage-ext.enable = true` (generates dashboard discovery labels)<br>• Sets `meta.internalUrl = "http://${internalHost}:${port}"`<br>• Sets default service URL in `dynacat-ext.url`. |
 | `meta.subdomain = "app"` | `stack-defaults.nix`<br>`traefik-ext.nix` | Sets `meta.externalHost = "${subdomain}.${traefikConfig.domain}"` (or apex domain if empty). Sets Traefik host routing rule `Host('app.<domain>')`. |
 | `meta.expose = true` | `stack-defaults.nix`<br>`traefik-ext.nix` | Controls route accessibility:<br>• `false`: Attaches `private-chain@file` middleware (LAN/VPN only).<br>• `true`: Attaches `public-chain@file` middleware (rate limiting, security headers, CrowdSec bouncer). |
