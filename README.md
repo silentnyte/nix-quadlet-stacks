@@ -9,7 +9,7 @@ See the [nix-platform README](../README.md) for overall architecture and [.agent
 ## Repository Role & Relationships
 
 - **Depends on**:
-  - `nixpkgs` (stable NixOS 25.11 channel).
+  - `nixpkgs` (stable NixOS 26.05 channel).
   - [quadlet-nix](https://github.com/SEIAROTg/quadlet-nix) (Home Manager quadlet generator).
 - **Depended on by**:
   - [nix-system-config](../nix-system-config/README.md) imports this repository as a flake input (`inputs.nix-quadlet-stacks.stackModules.default`), enabling stacks on target hosts via `stacks-<user>.nix`.
@@ -43,55 +43,70 @@ Cross-cutting concerns are factored into reusable container extension attributes
 
 ### 4-Tier Provisioning & Configuration Architecture
 Stacks follow a strict 4-tier hierarchy for configuration and state bootstrapping:
-1. **Tier 1: Native Declarative Mounts (Preferred)**: Volume mounts or `stack-files` (default mode `0640`) using `pkgs.formats.<fmt>`. Modules standardize on the two-option contract (`settings` attribute set + `settingsFile` path).
-2. **Tier 2: Pre-Start Host Provisioning**: `serviceConfig.ExecStartPre` scripts (`pkgs.writeShellApplication`) for seeding missing skeleton files (e.g. Home Assistant split packages) without overwriting user data.
-3. **Tier 3: Post-Start In-Container Execution**: `serviceConfig.ExecStartPost` via `podman exec` with readiness/health-check retry loops for initial admin setup (e.g. Forgejo).
-4. **Tier 4: Dedicated One-Shot Companion Containers**: Dedicated `Type = "oneshot"` containers for services requiring REST API bootstrapping via network tokens.
+1. **Tier 1: Native Declarative Mounts & `stack-files` (Preferred)**: Direct read-only volume mounts or `stack-files` (`"src:dest[:mode]"` or `{ source, dest, format, mode, name }`, default mode `0640`). Modules use `mkSettingsOption` to provide a unified `settings` option (accepting a Nix attrset auto-serialized via `pkgs.formats.<fmt>` or an external raw file path).
+2. **Tier 2: Pre-Start Host Provisioning**: `serviceConfig.ExecStartPre` scripts (`pkgs.writeShellApplication`) for idempotent seeding of missing mutable files or patching local config stores before startup (e.g. Home Assistant).
+3. **Tier 3: Post-Start In-Container Execution**: `serviceConfig.ExecStartPost` via `podman exec` for CLI bootstrapping (e.g. Forgejo, LLDAP). When `Notify=healthy` is not enabled on the unit, scripts must include readiness/health-check retry loops.
+4. **Tier 4: Dedicated One-Shot Companion Container**: Secondary Quadlet container with `serviceConfig = { Type = "oneshot"; RemainAfterExit = "no"; Restart = "no"; };` (explicit `Restart = "no"` overrides `stack-defaults.nix`) for services requiring REST API bootstrapping via network tokens (e.g. OpenObserve).
 
-For complete framework details, permission archetypes, and OIDC recipes, see the [Template Stack README](quadlet-stacks/template/README.md).
+For complete `meta.*`, extension, common options, and OIDC mechanics, see [ARCHITECTURE.md](ARCHITECTURE.md). For the starter scaffold, see [quadlet-stacks/template/default.nix](quadlet-stacks/template/default.nix).
 
 ---
 
 ## Available Stacks
 
+All stacks are explicitly imported in `quadlet-stacks/default.nix`. This list is kept in sync automatically by `/nix-platform-documenter`:
+
+<!-- BEGIN:AUTO_LIST -->
 | Stack Name | Module Path | Purpose & Description |
 | :--- | :--- | :--- |
-| **Actual Budget** | `actualbudget` | Local-first personal finance and envelope budgeting system. |
-| **Alertmanager** | `alertmanager` | Alert routing, deduplication, and notification dispatcher. |
-| **Alloy** | `alloy` | Telemetry collector for logs, traces, and Prometheus metrics. |
-| **Authelia** | `authelia` | Identity provider, Single Sign-On (SSO), and 2FA authentication server. |
-| **Blocky** | `blocky` | Fast DNS proxy with ad-blocking and custom domain resolution. |
-| **CrowdSec** | `crowdsec` | Collaborative intrusion detection and IP reputation bouncer. |
-| **Dynacat** | `dynacat` | Dynamic internal DNS record and service catalog updater. |
-| **Forgejo** | `forgejo` | Self-hosted lightweight Git repository hosting service. |
-| **Gatus** | `gatus` | Automated service health and uptime monitoring dashboard. |
-| **Grafana** | `grafana` | Interactive visualization platform for metrics, logs, and telemetry. |
-| **Headscale** | `headscale` | Self-hosted, open-source Tailscale control plane server. |
-| **Home Assistant** | `homeassistant` | Smart home automation controller and IoT hub. |
-| **Homepage** | `homepage` | Highly configurable application startpage and cluster dashboard. |
-| **Immich** | `immich` | High-performance self-hosted photo and video management solution. |
-| **Jellyfin** | `jellyfin` | Multi-user media server for streaming video, music, and live TV. |
-| **LLDAP** | `lldap` | Lightweight, simplified LDAP directory server for user management. |
-| **Loki** | `loki` | Horizontal-scaling, multi-tenant log aggregation engine. |
-| **n8n** | `n8n` | Visual workflow automation and node-based integration platform. |
-| **Ntfy** | `ntfy` | Push-notification service via simple HTTP-based pub-sub. |
-| **Paperless** | `paperless` | Document management system with OCR, tagging, and indexing. |
-| **Podman Exporter**| `podman-exporter` | Exports rootless container runtime metrics to Prometheus. |
-| **Prometheus** | `prometheus` | Time-series database and alerting monitoring system. |
-| **Socket Proxy** | `socket-proxy` | Security firewall proxy restricting Podman/Docker API socket endpoints. |
-| **Syncstorage-rs** | `syncstorage-rs` | Rust implementation of the Mozilla Firefox Sync server. |
-| **Traefik** | `traefik` | Cloud-native edge HTTP reverse proxy and ingress load balancer. |
-| **Vaultwarden** | `vaultwarden` | Lightweight Bitwarden-compatible password manager server. |
+| **[Actual Budget](quadlet-stacks/actualbudget/README.md)** | `actualbudget` | Privacy-first personal finance app and sync server. |
+| **[Alertmanager](quadlet-stacks/alertmanager/README.md)** | `alertmanager` | Handles and routes alerts. |
+| **[Alloy](quadlet-stacks/alloy/README.md)** | `alloy` | Collects, processes, and routes telemetry data. |
+| **[Authelia](quadlet-stacks/authelia/README.md)** | `authelia` | Provides Single Sign-On and user authentication. |
+| **[Blocky](quadlet-stacks/blocky/README.md)** | `blocky` | Proxies DNS requests and blocks ads. |
+| **[CrowdSec](quadlet-stacks/crowdsec/README.md)** | `crowdsec` | Provides collaborative threat prevention and IP blocking. |
+| **[Dynacat](quadlet-stacks/dynacat/README.md)** | `dynacat` | Dynamic dashboard for aggregating feeds, widgets, and services. |
+| **[Eclipse Mosquitto](quadlet-stacks/mosquitto/README.md)** | `mosquitto` | Lightweight MQTT message broker for IoT and home automation. |
+| **[ESPHome](quadlet-stacks/esphome/README.md)** | `esphome` | Control ESP8266 and ESP32 microcontrollers via simple configuration files. |
+| **[Firefox Sync](quadlet-stacks/syncstorage-rs/README.md)** | `syncstorage-rs` | Mozilla Firefox Syncstorage & Tokenserver (syncstorage-rs). |
+| **[Forgejo](quadlet-stacks/forgejo/README.md)** | `forgejo` | Git Server. |
+| **[Gatus](quadlet-stacks/gatus/README.md)** | `gatus` | Monitors service health and uptime dynamically. |
+| **[Grafana](quadlet-stacks/grafana/README.md)** | `grafana` | Visualizes metrics, logs, and traces interactively. |
+| **[Headscale](quadlet-stacks/headscale/README.md)** | `headscale` | An open source, self-hosted implementation of the Tailscale coordination server. |
+| **[Home Assistant](quadlet-stacks/homeassistant/README.md)** | `homeassistant` | Controls and automates smart home devices. |
+| **[Homepage](quadlet-stacks/homepage/README.md)** | `homepage` | Hosts a customizable application dashboard. |
+| **[Immich](quadlet-stacks/immich/README.md)** | `immich` | Manages, organizes, and backs up photos. |
+| **[Jellyfin](quadlet-stacks/jellyfin/README.md)** | `jellyfin` | Media Server. |
+| **[LLDAP](quadlet-stacks/lldap/README.md)** | `lldap` | Provides lightweight LDAP user directory services. |
+| **[Loki](quadlet-stacks/loki/README.md)** | `loki` | Aggregates and queries system application logs. |
+| **[Matter Server](quadlet-stacks/matter-server/README.md)** | `matter-server` | Matter Controller and server implementation in JavaScript. |
+| **[n8n](quadlet-stacks/n8n/README.md)** | `n8n` | Automates workflows using a visual editor. |
+| **[Node-RED](quadlet-stacks/node-red/README.md)** | `node-red` | Flow-based low-code programming for event-driven applications. |
+| **[Ntfy](quadlet-stacks/ntfy/README.md)** | `ntfy` | Sends push notifications to mobile and web. |
+| **[Paperless](quadlet-stacks/paperless/README.md)** | `paperless` | Document Management System. |
+| **[Podman Exporter](quadlet-stacks/podman-exporter/README.md)** | `podman-exporter` | Exports Podman container metrics. |
+| **[Prometheus](quadlet-stacks/prometheus/README.md)** | `prometheus` | Collects and stores time-series monitoring metrics. |
+| **[Socket Proxy](quadlet-stacks/socket-proxy/README.md)** | `socket-proxy` | Security proxy for the Docker/Podman Socket. |
+| **[Traefik](quadlet-stacks/traefik/README.md)** | `traefik` | Routes and load-balances HTTP networking traffic. |
+| **[Vaultwarden](quadlet-stacks/vaultwarden/README.md)** | `vaultwarden` | Manages and secures user passwords. |
+| **[Z-Wave JS UI](quadlet-stacks/zwave-js-ui/README.md)** | `zwave-js-ui` | Z-Wave control panel and MQTT gateway. |
+| **[Zigbee2MQTT](quadlet-stacks/zigbee2mqtt/README.md)** | `zigbee2mqtt` | Zigbee to MQTT bridge. |
 
-### Dormant & Retired Stacks
-- `frpc` / `frps`: Fast Reverse Proxy client/server (retired in favor of WireGuard/Tailscale).
-- `maddy`: All-in-one composable mail server.
-- `navidrome`: Subsonic-compatible music streaming server.
-- `openobserve`: Cloud-native observability platform.
-- `otelcol-contrib`: OpenTelemetry collector distribution.
-- `pangolin` / `pangolin-cli` / `pangolin-newt`: Identity-based overlay network tunnel.
-- `wireguard`: Containerized WireGuard VPN (replaced by host-native WireGuard/Headscale).
-- `test`: Container testing harness.
+### Dormant, Reference & Retired Stacks
+
+- [`frpc`](quadlet-stacks/frpc/README.md): Fast Reverse Proxy client for publishing local services and game servers to an frps server.
+- [`frps`](quadlet-stacks/frps/README.md): Fast Reverse Proxy server for exposing internal services and game ports.
+- [`maddy`](quadlet-stacks/maddy/README.md): Composable all-in-one mail server.
+- [`navidrome`](quadlet-stacks/navidrome/README.md): Music Server and Streamer.
+- [`openobserve`](quadlet-stacks/openobserve/README.md): Stores, visualizes and analyzes telemetry data.
+- [`otelcol-contrib`](quadlet-stacks/otelcol-contrib/README.md): Collects and routes telemetry data.
+- [`pangolin`](quadlet-stacks/pangolin/README.md): Secure identity-based remote access powered by WireGuard.
+- [`pangolin-cli`](quadlet-stacks/pangolin-cli/README.md): Official containerized version of the Pangolin CLI tool and VPN client.
+- [`pangolin-newt`](quadlet-stacks/pangolin-newt/README.md): Provides lightweight, client-side agent for the Pangolin.
+- [`template`](quadlet-stacks/template/default.nix): Canonical starter template for authoring new stacks (validated in CI).
+- [`test`](quadlet-stacks/test/README.md): Provides a testing environment for stacks.
+- [`wireguard`](quadlet-stacks/wireguard/README.md): Fast, modern, secure VPN tunnel.
+<!-- END:AUTO_LIST -->
 
 ---
 
@@ -113,8 +128,4 @@ Stacks are declared and enabled on a host within `nix-system-config/systems/<hos
 
 ## Documentation Policy
 
-Individual stack `README.md` files are generated automatically. **Never manually edit stack READMEs**. Run the documenter tool when adding or modifying options:
-```fish
-python3 /persist/storage/nix-platform/.agents/skills/nix-platform-documenter/scripts/generate_readmes.py quadlet-stacks [stack_name ...]
-```
-For complete documentation rules, see [.agents/rules/documentation.md](../.agents/rules/documentation.md).
+Individual stack `README.md` files and the stack list above are generated automatically. Never manually edit stack READMEs — see [.agents/rules/documentation.md](../.agents/rules/documentation.md) and `/nix-platform-documenter`.

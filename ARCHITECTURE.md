@@ -105,3 +105,61 @@ Quadlet treats standalone containers and pods differently. `stack-defaults.nix` 
 - **Lifecycle**: `autoStart = false`. The parent pod (`<stackName>-pod.service`) controls the lifecycle of all member containers. Containers set `unitConfig.PartOf = "<stackName>-pod.service"`.
 - **Networking**: Containers inside a pod **cannot** specify `networks` (Podman prohibits this). All containers share `localhost` inside the pod.
 - **IP Inheritance**: If any member container sets `meta.ip`, `podDefaults` automatically inherits that IP and assigns `podConfig.networks = [ "traefik-proxy:ip=<meta.ip>" ]` to the parent pod. An assertion verifies that multiple containers in the same pod do not attempt to set conflicting IPs.
+
+---
+
+## 4. Library Helpers (`lib/default.nix`)
+
+Shared helpers in `lib/default.nix` are exposed either automatically via `_module.args` (from `stack-common.nix`) or on demand via `pkgs.callPackage ../../lib { inherit config; }`:
+
+| Helper | Injection | Purpose |
+|---|---|---|
+| `mkSettingsOption` | `_module.args` | Unified `settings` option (`types.either types.path format.type`) attaching `__toString` and `__format` so attrsets serialize lazily in `stack-files` or string interpolation while remaining inspectable as Nix attributes. |
+| `linesFormat` | `_module.args` | `pkgs.formats`-compatible helper for plain line-based config files (`types.lines` + `pkgs.writeText`). |
+| `haYaml` | `_module.args` | YAML format helper that unquotes Home Assistant custom tags (`!include`, `!secret`, `!env_var`). |
+| `mkPermissionCheckScript` | `callPackage ../../lib` | Generates `ExecStartPre` scripts verifying host directory UID/GID ownership before container launch. |
+| `genSettingsFile` | `callPackage ../../lib` | Substitutes `{{key}}` placeholders in a static template file into a Nix store derivation. |
+| `mkGomplateScript` | `callPackage ../../lib` | Generates an `ExecStartPre` script rendering runtime templates via `gomplate` (mode `0600`) for apps requiring secret values inside config files. |
+
+---
+
+## 5. Common Stack Options
+
+Every container stack automatically inherits global host options from `hmStacks.common` (`stack-common.nix`) alongside standard boilerplate options declared in `options.hmStacks.<stack>`:
+
+### Global Host Options (`hmStacks.common`)
+
+Configured once per host/user to direct storage paths and shared endpoints:
+
+| Option | Default | Purpose |
+|---|---|---|
+| `stacksConfigDir` | `${config.home.homeDirectory}/stacks/config` | Base path for mutable container configurations. |
+| `stacksDataDir` | `${config.home.homeDirectory}/stacks/data` | Base path for persistent application data. |
+| `stacksMediaDir` | `${systemInfo.persistMediaDir}` | Base path for shared media libraries. |
+| `socketLocation` | `/run/user/<uid>/podman/podman.sock` | Path to the rootless user Podman socket. |
+| `authUrl` | `""` | External Authelia OIDC issuer URL (e.g. `https://auth.example.com`). |
+| `ntfyUrl` | `""` | Shared ntfy notification endpoint URL. |
+| `smtp.*` | — | Shared SMTP relay settings (`host`, `port`, `username`, `password`, `fromAddress`). |
+
+### Stack-Specific Boilerplate Options (`hmStacks.<stack>.*`)
+
+Standard options exposed on stacks derived from `quadlet-stacks/template/default.nix`:
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `enable` | `bool` | `false` | Enables and deploys the container stack. |
+| `imageVersion` | `str` | `"latest"` | Container image tag/version to deploy. |
+| `adminUser` | `attrs` | `systemInfo.adminUser` | Administrative user metadata used for initial account provisioning. |
+| `settings` | `either path format.type` | `{}` | Unified `mkSettingsOption` configuration (Nix attrset serialized to YAML/JSON/TOML/INI, or a custom raw file path). |
+| `grafanaDashboards` | `listOf path` | `./grafana_dashboard.json` (if present) | Grafana dashboard JSON files provisioned for this stack. |
+| `openobserveDashboards` | `listOf path` | `./o2_dashboard.json` (if present) | OpenObserve dashboard JSON files provisioned for this stack. |
+
+---
+
+## 6. OIDC SSO Integration
+
+Stacks that support Authelia OIDC import `./oidc.nix` (scaffolded from `quadlet-stacks/template/oidc.nix`). Setting `hmStacks.<stack>.oidc.enable = true`:
+
+1. **Registers the Authelia OIDC client** under `hmStacks.authelia.oidc.clients.<stack>` with PKCE (`S256`), `redirect_uris` derived from `appCfg.meta.externalUrl`, and per-stack authorization policies (`hmStacks.authelia.settings`).
+2. **Bootstraps LLDAP groups** (`${stack}_admin` and `${stack}_user`, customizable via `hmStacks.<stack>.oidc.groups.{admin,user}`) when `hmStacks.lldap.enable = true`.
+3. **Provides OIDC secrets & endpoints** via `stack-secrets` (`oidc_client_secret`) using `cfg.oidc.clientSecret` / `cfg.oidc.clientSecretHash` (defaulting to `hmStacks.authelia.oidc.defaultclientSecret{,Hash}` unless overridden in `stacks-<user>.nix`).
