@@ -10,7 +10,7 @@ with lib; let
   cfg = config.hmStacks.common;
 in {
   options.hmStacks.common = {
-    package = mkPackageOption pkgs "podman" {};
+    # package = mkPackageOption pkgs "podman" {};
 
     stacksConfigDir = mkOption {
       type = types.path;
@@ -182,37 +182,6 @@ in {
         );
       }
       (mkIf anyStackEnabled {
-        services.podman = {
-          enable = true;
-          inherit (cfg) package;
-
-          settings.containers.network.dns_bind_port = 1153;
-        };
-
-        systemd.user.sockets.podman = {
-          Install.WantedBy = ["sockets.target"];
-          Socket = {
-            SocketMode = "0660";
-            ListenStream = cfg.socketLocation;
-          };
-        };
-        systemd.user.services.podman = {
-          Install.WantedBy = ["default.target"];
-          Service = {
-            Delegate = true;
-            Type = "exec";
-            KillMode = "process";
-            Environment = [
-              "LOGGING=--log-level=info"
-              # Required for rootless Podman to locate newuidmap and newgidmap wrappers (in /run/wrappers/bin)
-              # at boot. A direct PATH injection is needed because the generated service drop-in (overrides.conf)
-              # overrides and discards systemd's global DefaultEnvironment.
-              # "PATH=/run/wrappers/bin:/run/current-system/sw/bin:/usr/bin:/bin"
-            ];
-            ExecStart = "${getExe cfg.package} $LOGGING system service";
-          };
-        };
-
         systemd.user.services.wait-for-dns = {
           Unit = {
             Description = "Wait for DNS resolution";
