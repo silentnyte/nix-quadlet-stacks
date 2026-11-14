@@ -285,6 +285,15 @@ in {
         ];
       };
 
+      socket-proxy-ext.permissions = mkIf (cfg.provider == "docker") {
+        GET = with config.hmStacks.socket-proxy.sections; [
+          containers
+          networks
+          events
+          info
+        ];
+      };
+
       stack-secrets = {
         "cf_dns_api_token" = {
           source = cfg.cfDnsApiToken;
