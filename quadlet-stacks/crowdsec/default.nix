@@ -413,13 +413,6 @@ in {
         ];
       };
 
-      unitConfig = {
-        Wants =
-          optional config.hmStacks.socket-proxy.enable "socket-proxy.service";
-        After =
-          optional config.hmStacks.socket-proxy.enable "socket-proxy.service";
-      };
-
       stack-secrets =
         {
           "agent_username" = {
