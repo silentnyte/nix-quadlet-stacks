@@ -81,7 +81,6 @@ in {
           accessControlMaxAge = 100;
           addVaryHeader = true;
         };
-        http.middlewares.public-chain.chain.middlewares = mkOrder 50 ["cors-blocky"];
       }
     );
 
