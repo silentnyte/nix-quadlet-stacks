@@ -52,15 +52,26 @@ in {
         stackMeta
         // {
           port = mkDefault "9882";
-          # FIXME(podman-exporter): Unable to use socket-proxy due to permissions issues
-          # socketProxy = mkDefault true;
+          socketProxy = mkDefault true;
           metricsPort = mkDefault "9882";
           icon = mkDefault "podman";
           # healthPath = mkDefault "/metrics";
           # healthConditions = mkDefault ["[CONNECTED] == true"];
         };
 
-      # socket-proxy-ext.targetLocation = "/run/podman/podman.sock";
+      socket-proxy-ext = {
+        targetLocation = "/run/podman/podman.sock";
+        permissions.GET = with config.hmStacks.socket-proxy.sections; [
+          containers
+          pods
+          info
+          images
+          volumes
+          networks
+          systemDf
+          events
+        ];
+      };
 
       containerConfig = {
         image = "quay.io/navidys/prometheus-podman-exporter:${cfg.imageVersion}";
@@ -72,19 +83,11 @@ in {
         healthCmd = "wget -q -O /dev/null -T 3 -t 1 -Y off -nv http://127.0.0.1:${appCfg.meta.metricsPort}/";
         healthInterval = "60s";
 
-        volumes = [
-          "${stackCommon.socketLocation}:/run/podman/podman.sock:ro"
-        ];
-
         environments = {
-          CONTAINER_HOST = "unix:///run/podman/podman.sock";
-          # CONTAINER_HOST = config.hmStacks.socket-proxy.address;
-          # FIXME(podman-exporter): Prevent "stat /.config: no such file or directory" error when using 'user = "1000"'
+          CONTAINER_HOST = appCfg.socket-proxy-ext.socketHost;
+          # FIXME(podman-exporter): Prevent "stat /.config: no such file or directory" error when using 'user = "1000:100"'
           HOME = "/tmp";
         };
-
-        # Security option to disable SELinux labeling
-        securityLabelDisable = true;
 
         # Enhance all metrics with container name and other info fields
         # (same fields as podman_container_info), so Grafana can identify
