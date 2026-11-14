@@ -387,9 +387,10 @@ in {
               description = "FTP server for ${stackMeta.displayName} consumption";
             };
 
-            # unitConfig = {
-            #   After = ["${stack}-pod.service"];
-            # };
+            unitConfig = {
+              Wants = ["podman-user-wait-network-online.service"];
+              After = ["podman-user-wait-network-online.service"];
+            };
 
             stack-secrets = {
               "ftp_password" = {
