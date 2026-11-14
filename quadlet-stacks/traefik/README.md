@@ -52,9 +52,16 @@ hmStacks.traefik = {
   };
   provider = "file";
   proxyValidation = {
+    edgeIP = "value";
     enable = false;
     headerName = "X-Proxy-Signature";
-    secret = "value";
+    secret = config.sops.secrets."traefik/secret".path;
+    services = {
+      "entry-name" = {
+        extraRule = "value";
+        subdomain = "‹name›";
+      };
+    };
   };
   remoteExport = {
     enable = false;
@@ -66,6 +73,9 @@ hmStacks.traefik = {
       # settings
     };
   settingsEdgeIngressFile = {
+      # settings
+    };
+  settingsProxyValidationFile = {
       # settings
     };
   trustedProxies = [ ];
@@ -87,7 +97,7 @@ hmStacks.traefik = {
 | `edgeIngress.nodeAddresses` | `attrsOf str` | `{ }` | Static IP addresses (e.g. Tailscale mesh IPs) for each cluster node. |
 | `edgeIngress.proxyAuth.enable` | `bool` | `false` | Enable HMAC-authenticated reverse proxy headers on outbound edge ingress requests. |
 | `edgeIngress.proxyAuth.headerName` | `str` | `"X-Proxy-Signature"` | HTTP header name for HMAC reverse proxy authentication. |
-| `edgeIngress.proxyAuth.secret` | `null or path` | `null` | Path to the sops-managed dynamic config file defining edge-proxy-auth middleware. |
+| `edgeIngress.proxyAuth.secret` | `null or path` | `null` | Path to the sops-managed secret file containing the proxy signature. |
 | `edgeIngress.services` | `attrsOf submodule` | `{ }` | Declarative list of remote services and their ingress exposure modes. |
 | `edgeIngress.services.<name>.extraRule` | `null or str` | `null` | Additional router rule condition appended with && (e.g. 'PathPrefix(`/loki/api/v1/push`) \|\| Path(`/ready`)'). |
 | `edgeIngress.services.<name>.mode` | `one of "public", "private", "blocked"` | `"blocked"` | Access control mode: - "public": Exposed to WAN via public-chain (CrowdSec bouncer, rate limits, security headers). - "private": Restricted to VPN / LAN via private-chain (ipwhitelist-internal). - "blocked": Ingress disabled; no router or service generated on the edge proxy. |
@@ -100,12 +110,17 @@ hmStacks.traefik = {
 | `network.name` | `str` | `"traefik-proxy"` | Network name for Podman bridge network. Will be used by the Traefik proxy |
 | `network.subnet` | `str` | `"10.0.1"` | First 3 octets of the subnet for the podman traefik proxy network (e.g. '10.42.1'). |
 | `provider` | `one of "docker", "file"` | `"file"` | How services are registered in Traefik. "file" (recommended): routes and services are generated directly into the dynamic config file. This disables the Docker provider and Podman socket exposure. "docker": routes are created via container labels (Docker provider via socket-proxy). |
-| `proxyValidation.enable` | `bool` | `false` | Require HMAC/proxy secret header for proxied requests. |
+| `proxyValidation.edgeIP` | `null or str` | `null` | IP address of the upstream edge proxy node (matched via ClientIP(`<edgeIP>/32`)). |
+| `proxyValidation.enable` | `bool` | `false` | Generate high-priority edge proxy validation routers for inbound requests from the edge node. |
 | `proxyValidation.headerName` | `str` | `"X-Proxy-Signature"` | Header name for HMAC/proxy secret validation. |
-| `proxyValidation.secret` | `null or str` | `null` | Expected HMAC secret or authentication token value. |
+| `proxyValidation.secret` | `null or path` | `null` | Path to the sops-managed secret file containing the expected proxy signature. |
+| `proxyValidation.services` | `attrsOf submodule` | `{ }` | Declarative list of local services allowed to receive validated edge proxy traffic. |
+| `proxyValidation.services.<name>.extraRule` | `null or str` | `null` | Additional router rule condition appended with && (e.g. 'PathPrefix(`/loki/api/v1/push`) \|\| Path(`/ready`)'). |
+| `proxyValidation.services.<name>.subdomain` | `str` | `"‹name›"` | Subdomain prefix for this service (e.g. 'auth' -> 'auth.example.com'). |
 | `remoteExport.enable` | `bool` | `false` | Whether to enable Export Traefik static configurations even if Traefik is not running locally.. |
 | `settings` | `path or YAML 1.1 value` | `{ }` | Structured static configuration settings for Traefik. Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file. <https://doc.traefik.io/traefik/reference/static-configuration/cli/> |
 | `settingsDynamicFile` | `path` | `<derivation dynamic.yml>` | Generated dynamic configuration YAML file mounted into Traefik. Defaults to a file generated from `dynamicConfig`. Override with a raw file path to bypass Nix-based generation and validation. <https://doc.traefik.io/traefik/reference/routing-configuration/other-providers/file/> |
 | `settingsEdgeIngressFile` | `path` | `<derivation 10-edge-ingress.yml>` | Generated dynamic configuration YAML file for edge ingress routes. |
+| `settingsProxyValidationFile` | `path` | `<derivation 15-proxy-validation.yml>` | Generated dynamic configuration YAML file for edge proxy validation routes. |
 | `trustedProxies` | `null or (listOf str)` | `null` | List of trusted upstream proxy CIDRs for X-Forwarded-* headers. If null, forwarded headers trust is disabled on entrypoints. |
 
