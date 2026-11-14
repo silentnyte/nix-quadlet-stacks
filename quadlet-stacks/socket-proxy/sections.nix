@@ -21,8 +21,9 @@ in {
 
   events = section "events";
 
-  containers = "${apiVersion}/${libpod}containers/((json|[a-zA-Z0-9_.-]+/(json|stats|top|logs))([?][[:graph:]]+)?)$";
+  containers = "${apiVersion}/${libpod}containers/((json|stats|[a-zA-Z0-9_.-]+/(json|stats|top|logs))([?][[:graph:]]+)?)$";
   containersUnrestricted = section "containers";
+  pods = "${apiVersion}/${libpod}pods/((json|stats|[a-zA-Z0-9_.-]+/(json|stats|top))([?][[:graph:]]+)?)$";
   images = section "images";
   build = section "build";
   commit = section "commit";
@@ -31,6 +32,7 @@ in {
   exec = section "exec";
   plugins = section "plugins";
   info = endpoint "info";
+  systemDf = endpoint "system/df([?][[:graph:]]+)?";
   system = section "system";
   distribution = section "distribution";
 
