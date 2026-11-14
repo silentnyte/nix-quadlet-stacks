@@ -406,10 +406,10 @@ in {
         };
 
       socket-proxy-ext.permissions = {
-        GET = [
-          config.hmStacks.socket-proxy.sections.containers
-          config.hmStacks.socket-proxy.sections.info
-          config.hmStacks.socket-proxy.sections.events
+        GET = with config.hmStacks.socket-proxy.sections; [
+          containers
+          info
+          events
         ];
       };
 

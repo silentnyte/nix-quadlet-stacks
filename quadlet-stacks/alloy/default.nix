@@ -117,9 +117,9 @@ in {
 
       socket-proxy-ext = {
         targetLocation = "/run/podman/podman.sock";
-        permissions.GET = [
-          config.hmStacks.socket-proxy.sections.containers
-          config.hmStacks.socket-proxy.sections.networks
+        permissions.GET = with config.hmStacks.socket-proxy.sections; [
+          containers
+          networks
         ];
       };
 
