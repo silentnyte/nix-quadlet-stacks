@@ -33,6 +33,7 @@ in {
     websocketPort = mkOption {
       type = types.nullOr types.port;
       default = null;
+      example = 9001;
       description = "Optional port for MQTT over WebSockets.";
     };
 
@@ -90,7 +91,11 @@ in {
           healthPath = mkDefault "";
         };
 
-      traefik-ext.enable = false;
+      traefik-ext = {
+        # Only expose the optional WebSocket listener via Traefik; raw MQTT (1883) uses publishPorts
+        enable = mkDefault (cfg.websocketPort != null);
+        port = mkIf (cfg.websocketPort != null) (mkDefault (toString cfg.websocketPort));
+      };
 
       homepage-ext = {
         hideVisitURL = true;
@@ -116,14 +121,15 @@ in {
         healthCmd = "nc -z -w 3 127.0.0.1 ${appCfg.meta.port} || exit 1";
         healthInterval = "60s";
 
-        publishPorts =
-          ["${appCfg.meta.port}:1883"]
-          ++ optional (cfg.websocketPort != null) "${toString cfg.websocketPort}:${toString cfg.websocketPort}";
+        publishPorts = ["${appCfg.meta.port}:1883"];
 
         volumes = [
           "${dataDir}:/mosquitto/data:rw"
           "${configDir}:/mosquitto/config:rw"
         ];
+
+        # Keep mosquitto on traefik-proxy for sibling IoT DNS when traefik-ext isn't already adding it
+        networks = mkIf (config.hmStacks.traefik.enable && !appCfg.traefik-ext.enable) [config.hmStacks.traefik.network.name];
       };
     };
   };
