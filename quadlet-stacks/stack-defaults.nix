@@ -194,6 +194,12 @@ with lib; let
 
     isEdgePublic = (traefikConfig.edgeIngress.services.${stackName}.mode or "") == "public";
 
+    # Attach standalone containers to traefik-proxy only when routed, statically addressed, or scraped
+    needsTraefikNetwork =
+      (config.traefik-ext.enable or false)
+      || (config.meta.ip != null)
+      || (config.alloy-ext.metricsEnabled or false);
+
     # Dynamically compute health check startup budget and systemd crash-loop window.
     # Why dynamic instead of static (e.g. StartLimitIntervalSec = 300):
     # - With `healthOnFailure = "kill"`, each failed startup attempt takes `startupWindowSec + restartSec`
@@ -455,10 +461,12 @@ with lib; let
           #   Using `mkDefault` causes normal-priority definitions in `socket-proxy-ext.nix` (`["socket-proxy"]`)
           #   or stack-level `addHosts` (`openobserve`, `alloy`) to overwrite `traefik-proxy` / `auth.<domain>`
           #   instead of merging with them. `mkBefore` keeps priority 100 while ensuring `traefik-proxy` is primary.
-          # - Why not gated strictly on `config.traefik-ext.enable`: infrastructure containers with
-          #   `traefik-ext.enable = false` (`traefik` itself with `meta.ip`, `podman-exporter` scraped on
-          #   `meta.metricsPort`, `wireguard` static routing) still require attachment to `traefik-proxy`.
-          networks = mkIf ((traefikConfig.enable or false) && isNotPOD) (
+          # - Why gated on `needsTraefikNetwork` instead of attaching every standalone container unconditionally:
+          #   only containers routed by Traefik (`traefik-ext.enable`), assigned a static IP (`meta.ip`), or
+          #   scraped by Alloy (`alloy-ext.metricsEnabled`, e.g. `podman-exporter`) belong on `traefik-proxy`.
+          #   Leaving `socket-proxy` and host-networked stacks (`homeassistant`, `matter-server`) off avoids
+          #   exposing internal helper networks/sockets to all web-facing containers.
+          networks = mkIf ((traefikConfig.enable or false) && isNotPOD && needsTraefikNetwork) (
             mkBefore [
               (
                 if config.meta.ip != null
@@ -467,7 +475,7 @@ with lib; let
               )
             ]
           );
-          addHosts = mkIf ((traefikConfig.enable or false) && isNotPOD) (
+          addHosts = mkIf ((traefikConfig.enable or false) && isNotPOD && needsTraefikNetwork) (
             mkBefore
             (optional hasAuthRouting "auth.${traefikConfig.domain}:169.254.1.2")
             # ++ (optional (systemConfig.hmStacks.pangolin.enable or false) "${traefikConfig.domain}:169.254.1.2")
