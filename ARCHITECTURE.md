@@ -137,8 +137,8 @@ Configured once per host/user to direct storage paths and shared endpoints:
 | `stacksDataDir` | `${config.home.homeDirectory}/stacks/data` | Base path for persistent application data. |
 | `stacksMediaDir` | `${systemInfo.persistMediaDir}` | Base path for shared media libraries. |
 | `socketLocation` | `/run/user/<uid>/podman/podman.sock` | Path to the rootless user Podman socket. |
-| `authUrl` | `""` | External Authelia OIDC issuer URL (e.g. `https://auth.example.com`). |
-| `ntfyUrl` | `""` | Shared ntfy notification endpoint URL. |
+| `authUrl` | `null` | External Authelia OIDC issuer URL (e.g. `https://auth.example.com`). |
+| `ntfyUrl` | `null` | Shared ntfy notification endpoint URL. |
 | `smtp.*` | — | Shared SMTP relay settings (`host`, `port`, `username`, `password`, `fromAddress`). |
 
 ### Stack-Specific Boilerplate Options (`hmStacks.<stack>.*`)

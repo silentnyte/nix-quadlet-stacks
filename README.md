@@ -32,23 +32,18 @@ quadlet-stacks/
 ```
 
 ### Standard Stack Extensions
-Cross-cutting concerns are factored into reusable container extension attributes:
+Cross-cutting concerns are factored into reusable container extension attributes (see [ARCHITECTURE.md](ARCHITECTURE.md#b-extension-modules--extnix-contract-summary) for full contracts):
 - **`traefik-ext`**: Automatic reverse-proxy routing, TLS certificates, middleware chains, and entrypoint binding.
 - **`homepage-ext`**: Dynamic card registration in the central Homepage dashboard.
+- **`dynacat-ext`**: Dynamic dashboard widget registration and category grouping.
 - **`gatus-ext`**: Automated HTTP/TCP uptime and health check probe definition.
 - **`authelia-ext`**: Forward-authentication middleware and OIDC client provisioning.
 - **`alloy-ext`**: Standardized container log scraping and metrics forwarding.
 - **`backup-ext`**: Native in-container database dumps and backup staging.
 - **`socket-proxy-ext`**: Least-privilege Podman socket proxy attachment.
 
-### 4-Tier Provisioning & Configuration Architecture
-Stacks follow a strict 4-tier hierarchy for configuration and state bootstrapping:
-1. **Tier 1: Native Declarative Mounts & `stack-files` (Preferred)**: Direct read-only volume mounts or `stack-files` (`"src:dest[:mode]"` or `{ source, dest, format, mode, name }`, default mode `0640`). Modules use `mkSettingsOption` to provide a unified `settings` option (accepting a Nix attrset auto-serialized via `pkgs.formats.<fmt>` or an external raw file path).
-2. **Tier 2: Pre-Start Host Provisioning**: `serviceConfig.ExecStartPre` scripts (`pkgs.writeShellApplication`) for idempotent seeding of missing mutable files or patching local config stores before startup (e.g. Home Assistant).
-3. **Tier 3: Post-Start In-Container Execution**: `serviceConfig.ExecStartPost` via `podman exec` for CLI bootstrapping (e.g. Forgejo, LLDAP). When `Notify=healthy` is not enabled on the unit, scripts must include readiness/health-check retry loops.
-4. **Tier 4: Dedicated One-Shot Companion Container**: Secondary Quadlet container with `serviceConfig = { Type = "oneshot"; RemainAfterExit = "no"; Restart = "no"; };` (explicit `Restart = "no"` overrides `stack-defaults.nix`) for services requiring REST API bootstrapping via network tokens (e.g. OpenObserve).
-
-For complete `meta.*`, extension, common options, and OIDC mechanics, see [ARCHITECTURE.md](ARCHITECTURE.md). For the starter scaffold, see [quadlet-stacks/template/default.nix](quadlet-stacks/template/default.nix).
+### Authoring & Provisioning
+New stacks follow the **4-Tier Provisioning Architecture** (`stack-files` → `ExecStartPre` → `ExecStartPost` → `oneshot` companion) documented in [create-stack](../.agents/skills/create-stack/SKILL.md). For complete `meta.*`, extension, common options, and OIDC mechanics, see [ARCHITECTURE.md](ARCHITECTURE.md). For the starter scaffold, see [quadlet-stacks/template/default.nix](quadlet-stacks/template/default.nix).
 
 ---
 

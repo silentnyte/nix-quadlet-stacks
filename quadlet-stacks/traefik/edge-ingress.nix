@@ -93,13 +93,13 @@ in {
         enable = mkOption {
           type = types.bool;
           default = false;
-          description = "Enable HMAC-authenticated reverse proxy headers on outbound edge ingress requests.";
+          description = "Enable static shared proxy secret headers on outbound edge ingress requests.";
         };
 
         headerName = mkOption {
           type = types.str;
           default = "X-Proxy-Signature";
-          description = "HTTP header name for HMAC reverse proxy authentication.";
+          description = "HTTP header name for static shared proxy secret authentication.";
         };
 
         secret = mkOption {
@@ -131,7 +131,7 @@ in {
       headerName = mkOption {
         type = types.str;
         default = "X-Proxy-Signature";
-        description = "Header name for HMAC/proxy secret validation.";
+        description = "Header name for static shared proxy secret validation.";
       };
 
       secret = mkOption {

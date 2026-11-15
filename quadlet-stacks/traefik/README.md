@@ -95,8 +95,8 @@ hmStacks.traefik = {
 | `edgeIngress.caCertificates` | `listOf path` | `[ ]` | List of internal CA certificate files to mount into Traefik and trust for upstream TLS verification. |
 | `edgeIngress.enable` | `bool` | `false` | Whether to enable Edge Ingress routing for remote cluster services. |
 | `edgeIngress.nodeAddresses` | `attrsOf str` | `{ }` | Static IP addresses (e.g. Tailscale mesh IPs) for each cluster node. |
-| `edgeIngress.proxyAuth.enable` | `bool` | `false` | Enable HMAC-authenticated reverse proxy headers on outbound edge ingress requests. |
-| `edgeIngress.proxyAuth.headerName` | `str` | `"X-Proxy-Signature"` | HTTP header name for HMAC reverse proxy authentication. |
+| `edgeIngress.proxyAuth.enable` | `bool` | `false` | Enable static shared proxy secret headers on outbound edge ingress requests. |
+| `edgeIngress.proxyAuth.headerName` | `str` | `"X-Proxy-Signature"` | HTTP header name for static shared proxy secret authentication. |
 | `edgeIngress.proxyAuth.secret` | `null or path` | `null` | Path to the sops-managed secret file containing the proxy signature. |
 | `edgeIngress.services` | `attrsOf submodule` | `{ }` | Declarative list of remote services and their ingress exposure modes. |
 | `edgeIngress.services.<name>.extraRule` | `null or str` | `null` | Additional router rule condition appended with && (e.g. 'PathPrefix(`/loki/api/v1/push`) \|\| Path(`/ready`)'). |
@@ -112,7 +112,7 @@ hmStacks.traefik = {
 | `provider` | `one of "docker", "file"` | `"file"` | How services are registered in Traefik. "file" (recommended): routes and services are generated directly into the dynamic config file. This disables the Docker provider and Podman socket exposure. "docker": routes are created via container labels (Docker provider via socket-proxy). |
 | `proxyValidation.edgeIP` | `null or str` | `null` | IP address of the upstream edge proxy node (matched via ClientIP(`<edgeIP>/32`)). |
 | `proxyValidation.enable` | `bool` | `false` | Generate high-priority edge proxy validation routers for inbound requests from the edge node. |
-| `proxyValidation.headerName` | `str` | `"X-Proxy-Signature"` | Header name for HMAC/proxy secret validation. |
+| `proxyValidation.headerName` | `str` | `"X-Proxy-Signature"` | Header name for static shared proxy secret validation. |
 | `proxyValidation.secret` | `null or path` | `null` | Path to the sops-managed secret file containing the expected proxy signature. |
 | `proxyValidation.services` | `attrsOf submodule` | `{ }` | Declarative list of local services allowed to receive validated edge proxy traffic. |
 | `proxyValidation.services.<name>.extraRule` | `null or str` | `null` | Additional router rule condition appended with && (e.g. 'PathPrefix(`/loki/api/v1/push`) \|\| Path(`/ready`)'). |
