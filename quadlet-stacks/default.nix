@@ -43,6 +43,7 @@
     ./navidrome # NOTE: Unused stack
     ./node-red
     ./ntfy
+    ./ollama
     ./openobserve # NOTE: Unused stack
     ./otelcol-contrib # NOTE: Unused stack
     ./pangolin # NOTE: Unused stack

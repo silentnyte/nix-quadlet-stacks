@@ -83,6 +83,7 @@ All stacks are explicitly imported in `quadlet-stacks/default.nix`. This list is
 | **[n8n](quadlet-stacks/n8n/README.md)** | `n8n` | Automates workflows using a visual editor. |
 | **[Node-RED](quadlet-stacks/node-red/README.md)** | `node-red` | Flow-based low-code programming for event-driven applications. |
 | **[Ntfy](quadlet-stacks/ntfy/README.md)** | `ntfy` | Sends push notifications to mobile and web. |
+| **[Ollama](quadlet-stacks/ollama/README.md)** | `ollama` | Local large language model runner and API server. |
 | **[Paperless](quadlet-stacks/paperless/README.md)** | `paperless` | Document Management System. |
 | **[Podman Exporter](quadlet-stacks/podman-exporter/README.md)** | `podman-exporter` | Exports Podman container metrics. |
 | **[Prometheus](quadlet-stacks/prometheus/README.md)** | `prometheus` | Collects and stores time-series monitoring metrics. |
