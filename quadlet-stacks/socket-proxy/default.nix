@@ -48,10 +48,11 @@ in {
   };
 
   config = mkIf cfg.enable {
-    # Create the bridge network for containers to connect
+    # Internal bridge network blocks internet egress from socket-proxy
     virtualisation.quadlet.networks.${stack} = {
       networkConfig = {
         driver = "bridge";
+        internal = true;
       };
     };
 
