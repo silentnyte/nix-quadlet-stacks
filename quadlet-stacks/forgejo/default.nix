@@ -191,7 +191,7 @@ in {
               {
                 USER_UID = "1000";
                 USER_GID = "100";
-                FORGEJO__server__FS_JWT_SECRET_FILE = "/run/secrets/lfs_jwt_secret";
+                FORGEJO__server__LFS_JWT_SECRET_FILE = "/run/secrets/lfs_jwt_secret";
                 FORGEJO__security__SECRET_KEY_FILE = "/run/secrets/secret_key";
                 FORGEJO__security__INTERNAL_TOKEN_FILE = "/run/secrets/internal_token";
                 FORGEJO__oauth2__JWT_SECRET_FILE = "/run/secrets/jwt_secret";

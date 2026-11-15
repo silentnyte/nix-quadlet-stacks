@@ -171,6 +171,14 @@ in {
                   default = [];
                   description = "An array of groups the user will be a member of (all the groups must be specified in the `bootstrap.groups` option)";
                 };
+                sshpubkey = mkOption {
+                  type = types.nullOr (types.listOf types.str);
+                  default = null;
+                  description = ''
+                    List of SSH public keys exposed as the LDAP `sshpubkey` attribute.
+                    Serialized as a JSON array in the per-user bootstrap config file when non-null.
+                  '';
+                };
               };
             }
           )
@@ -225,6 +233,14 @@ in {
   };
 
   config = mkIf cfg.enable {
+    # Auto-register the sshpubkey custom schema when any bootstrapped user provides SSH keys
+    hmStacks.${stack}.bootstrap.userSchemas.sshpubkey = mkIf (any (u: u.sshpubkey != null) (attrValues cfg.bootstrap.users)) (mkDefault {
+      attributeType = "STRING";
+      isList = true;
+      isVisible = true;
+      isEditable = false;
+    });
+
     virtualisation.quadlet.containers.${stack} = {
       containerConfig = {
         volumes =

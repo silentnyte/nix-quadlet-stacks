@@ -9,13 +9,13 @@
 }: let
   oidcArgs = [
     "--name"
-    "\"${oidcProviderName}\""
+    oidcProviderName
     "--provider"
     "openidConnect"
     "--key"
-    "\"${stack}\""
+    stack
     "--auto-discover-url"
-    "\"${stackCommon.authUrl}/.well-known/openid-configuration\""
+    "${stackCommon.authUrl}/.well-known/openid-configuration"
     "--scopes"
     "openid"
     "--scopes"
@@ -24,10 +24,14 @@
     "profile"
     "--scopes"
     "groups"
+    "--scopes"
+    "sshpubkey"
     "--group-claim-name"
     "groups"
     "--admin-group"
-    "\"${cfg.oidc.groups.admin}\""
+    cfg.oidc.groups.admin
+    "--attribute-ssh-public-key"
+    "sshpubkey"
   ];
 in
   pkgs.writeShellApplication {
@@ -79,13 +83,11 @@ in
       if [ -n "$PROVIDER_ID" ]; then
         echo "Found existing OIDC provider with ID: $PROVIDER_ID"
         echo "Updating OIDC configuration..."
-        # shellcheck disable=SC2086
-        podman exec -u git "$CONTAINER_NAME" forgejo --config "$CONFIG_PATH" admin auth update-oauth --id "$PROVIDER_ID" ${lib.concatStringsSep " " oidcArgs} --secret "$OIDC_SECRET"
+        podman exec -u git "$CONTAINER_NAME" forgejo --config "$CONFIG_PATH" admin auth update-oauth --id "$PROVIDER_ID" ${lib.escapeShellArgs oidcArgs} --secret "$OIDC_SECRET"
         echo "OIDC provider updated successfully (ID: $PROVIDER_ID)"
       else
         echo "OIDC provider not found. Creating new provider..."
-        # shellcheck disable=SC2086
-        podman exec -u git "$CONTAINER_NAME" forgejo --config "$CONFIG_PATH" admin auth add-oauth ${lib.concatStringsSep " " oidcArgs} --secret "$OIDC_SECRET"
+        podman exec -u git "$CONTAINER_NAME" forgejo --config "$CONFIG_PATH" admin auth add-oauth ${lib.escapeShellArgs oidcArgs} --secret "$OIDC_SECRET"
         echo "OIDC provider created successfully"
       fi
     '';

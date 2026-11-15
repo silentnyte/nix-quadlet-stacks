@@ -55,6 +55,7 @@ hmStacks.lldap = {
         id = "value";
         lastName = "value";
         password_file = config.sops.secrets."lldap/password_file".path;
+        sshpubkey = [ ];
       };
     };
   };
@@ -101,6 +102,7 @@ hmStacks.lldap = {
 | `bootstrap.users.<name>.id` | `str` | `<name>` | ID of the user. Defaults to the name of the attribute. |
 | `bootstrap.users.<name>.lastName` | `null or str` | `null` | Last name of the user |
 | `bootstrap.users.<name>.password_file` | `null or path` | `null` | Path to the file containing the user password |
+| `bootstrap.users.<name>.sshpubkey` | `null or (listOf str)` | `null` | List of SSH public keys exposed as the LDAP `sshpubkey` attribute. Serialized as a JSON array in the per-user bootstrap config file when non-null. |
 | `forceLdapUserPassReset` | `str` | `"false"` | Whether to force resetting the LDAP user passwords to bootstrap values on startup. |
 | `forceUpdatePrivateKey` | `str` | `"false"` | Whether to force update the private key on startup. |
 | `jwtSecret` | `path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |

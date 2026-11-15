@@ -19,6 +19,16 @@
       implementation = "lldap";
       base_dn = lldapCfg.baseDn;
       user = "CN=${lldapCfg.adminUser.userName},OU=people,${lldapCfg.baseDn}";
+
+      attributes = {
+        extra = {
+          sshpubkey = {
+            name = "sshpubkey";
+            multi_valued = true;
+            value_type = "string";
+          };
+        };
+      };
     };
 
     refresh_interval = "1m";

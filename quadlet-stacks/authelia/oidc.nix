@@ -138,6 +138,13 @@ in {
           refresh_token = mkDefault "90m";
         };
         clients = attrValues mappedOidcClients;
+        # Expose LLDAP-provisioned SSH public keys as a reusable OIDC scope and claims policy
+        claims_policies.sshpubkey = mkIf config.hmStacks.lldap.enable {
+          custom_claims.sshpubkey.attribute = "sshpubkey";
+        };
+        scopes.sshpubkey = mkIf config.hmStacks.lldap.enable {
+          claims = ["sshpubkey"];
+        };
       };
     });
 
