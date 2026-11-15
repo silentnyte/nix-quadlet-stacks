@@ -172,8 +172,24 @@ in {
       # Note: traefik-ext, homepage-ext, and gatus-ext are already auto-configured
       # by `meta`. Only specify them below if you need container-specific customizations.
 
-      # Protect this route with Authelia ForwardAuth
-      # authelia-ext.enable = true;
+      # Protect this route with Authelia ForwardAuth (recommended for UIs without native auth/OIDC;
+      # avoid for OIDC/mobile/API-heavy apps unless non-browser endpoints are bypassed in `rules`):
+      # authelia-ext = {
+      #   enable = true;
+      #   # rulesOrder = 1000; # Lower runs earlier; catch-all wildcard fallback is 9999
+      #   # rules = [
+      #   #   {
+      #   #     # Bypass ForwardAuth for unauthenticated API/webhook paths
+      #   #     resources = ["^/api/.*$"];
+      #   #     policy = "bypass";
+      #   #   }
+      #   #   {
+      #   #     # Default rule applies to [config.traefik-ext.host] ("deny" | "bypass" | "one_factor" | "two_factor")
+      #   #     policy = "one_factor";
+      #   #     # subject = ["group:${stack}_user"];
+      #   #   }
+      #   # ];
+      # };
 
       # Homepage custom widget override (optional)
       homepage-ext = {

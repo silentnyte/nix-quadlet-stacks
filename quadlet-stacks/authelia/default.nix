@@ -102,7 +102,8 @@ in {
         http.middlewares = {
           # default forwardAuth middleware
           authelia.forwardAuth = {
-            address = "${appCfg.meta.internalUrl}/api/authz/forward-auth?authelia_url=${appCfg.meta.externalUrl}/";
+            # URL-encode authelia_url query parameter per Authelia forward-auth spec
+            address = "${appCfg.meta.internalUrl}/api/authz/forward-auth?authelia_url=${escapeURL "${appCfg.meta.externalUrl}/"}";
             trustForwardHeader = true;
             authResponseHeaders = [
               "Remote-User"

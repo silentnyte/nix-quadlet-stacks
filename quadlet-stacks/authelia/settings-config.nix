@@ -61,15 +61,8 @@
 
   webauthn.enable_passkey_login = true;
 
-  access_control = {
-    default_policy = "two_factor";
-    rules = [
-      {
-        domain = "*.${traefikCfg.domain}";
-        policy = "two_factor";
-      }
-    ];
-  };
+  # Per-container access_control.rules and trailing wildcard fallback are assembled in authelia-ext.nix
+  access_control.default_policy = "two_factor";
 
   notifier =
     if (stackCommon.smtp.address != null)
