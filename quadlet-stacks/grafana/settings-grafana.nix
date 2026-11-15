@@ -17,6 +17,7 @@
     admin_user = cfg.adminUser.userName;
     admin_email = cfg.adminUser.email;
     admin_password = "$__file{/run/secrets/admin_password}";
+    x_xss_protection = "false";
   };
   # auth = {
   #   disable_login_form = true;

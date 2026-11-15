@@ -208,6 +208,8 @@ in {
           GF_ANALYTICS_CHECK_FOR_UPDATES = "false";
           GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES = "false";
           GF_ANALYTICS_FEEDBACK_LINKS_ENABLED = "false";
+          # Suppress Grafana 13.3.0 poll-cycle warn spam when no app search manifests exist <https://github.com/grafana/grafana/issues/137058>
+          GF_LOG_FILTERS = "search-manifest-watcher:error";
         };
       };
     };
