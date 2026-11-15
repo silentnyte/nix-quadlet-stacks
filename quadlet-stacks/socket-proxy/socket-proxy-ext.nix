@@ -144,5 +144,13 @@ in {
           }
       )
       outerConfig.virtualisation.quadlet.containers);
+
+    # Warn loudly whenever a container falls back to mounting the raw host socket
+    warnings = flatten (mapAttrsToList (
+        name: container:
+          optional (container.socket-proxy-ext.enable && !container.socket-proxy-ext.useProxy)
+          "Container '${name}' has socket-proxy-ext enabled with useProxy = false; mounting raw host Podman socket directly (full container API access)."
+      )
+      outerConfig.virtualisation.quadlet.containers);
   };
 }
