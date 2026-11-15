@@ -403,6 +403,9 @@ in {
             containerConfig = {
               image = "docker.io/garethflowers/ftp-server:${cfg.imageVersionFtp}";
 
+              # Inject catatonit as PID 1 so vsftpd does not adopt orphaned healthcheck processes
+              runInit = true;
+
               userns = "keep-id";
               user = "0:0";
 
@@ -411,8 +414,9 @@ in {
               ];
 
               # Dockerfile HEALTHCHECK "HEALTHCHECK &{["CMD-SHELL" "netstat -lnt | grep :21 || exit 1"]"
-              # This healthCmd generates log spam
-              healthCmd = "echo QUIT | nc -w 3 127.0.0.1 21 | grep -q '^220'";
+              # This healthCmd generates log spam and processfork churn
+              # healthCmd = "echo QUIT | nc -w 3 127.0.0.1 21 | grep -q '^220'";
+              healthCmd = "netstat -lnt | grep -q ':21 '";
 
               volumes = [
                 "${mediaDir}/consume:/home/${ftpUser}:rw"
