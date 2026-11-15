@@ -40,7 +40,7 @@
 # extraEnv = {
 #   OLLAMA_FLASH_ATTENTION = "1"; # enables flash attention; speeds up long sequences
 #   OLLAMA_KV_CACHE_TYPE = "q8_0"; # quantized KV cache; "f16" is the unquantized default
-#   OLLAMA_CONTEXT_LENGTH = "98304"; # default context; drop to "32768" if using gemma4:12b or qwen2.5-coder:14b
+#   OLLAMA_CONTEXT_LENGTH = "32768"; # default context
 #   OLLAMA_KEEP_ALIVE = "10m"; # controls how long the server stays alive between restarts
 # };
 # ```
