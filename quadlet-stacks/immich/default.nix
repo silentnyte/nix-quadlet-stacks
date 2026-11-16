@@ -88,15 +88,15 @@ in {
 
     settingsFile = mkOption {
       type = types.path;
+      readOnly = true;
       internal = true;
+      default = runtimeConfigPath;
+      description = "Runtime path to the templated Immich configuration file.";
     };
   };
 
   config = mkIf cfg.enable {
-    hmStacks.${stack} = {
-      settings = import ./settings-config.nix {inherit stackCommon;};
-      settingsFile = runtimeConfigPath;
-    };
+    hmStacks.${stack}.settings = import ./settings-config.nix {inherit stackCommon;};
 
     virtualisation.quadlet = {
       pods.${stack} = {

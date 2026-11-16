@@ -32,6 +32,14 @@ with lib; let
     ...
   }: let
     cfg = config.traefik-ext;
+    enableTraefik = traefikEnable && cfg.enable;
+
+    # Build middleware chain: [extra...] → [public-chain|private-chain]
+    baseMiddleware =
+      if cfg.expose
+      then "public-chain"
+      else "private-chain";
+    allMiddleware = cfg.extraMiddleware ++ (optional cfg.useBaseMiddleware baseMiddleware);
   in {
     options.traefik-ext = {
       enable = mkOption {
@@ -198,20 +206,39 @@ with lib; let
 
       dynamicConfigExport = mkOption {
         type = types.attrs;
-        default = {};
+        readOnly = true;
+        visible = false;
+        default =
+          if enableTraefik
+          then {
+            http =
+              {
+                routers."${cfg.serviceName}" = {
+                  inherit (cfg) rule entryPoints;
+                  service = cfg.serviceName;
+                  middlewares = allMiddleware;
+                  tls =
+                    if cfg.certResolver != null
+                    then {inherit (cfg) certResolver;}
+                    else {};
+                };
+              }
+              // optionalAttrs (cfg.port != "") {
+                services."${cfg.serviceName}" = {
+                  loadBalancer = {
+                    servers = [
+                      {url = "http://${cfg.internalHost}:${cfg.port}";}
+                    ];
+                  };
+                };
+              };
+          }
+          else {};
         description = "Exported dynamic config (routers/services) for this container for remote hubs.";
       };
     };
 
     config = let
-      enableTraefik = traefikEnable && cfg.enable;
-
-      # Build middleware chain: [extra...] → [public-chain|private-chain]
-      baseMiddleware =
-        if cfg.expose
-        then "public-chain"
-        else "private-chain";
-      allMiddleware = cfg.extraMiddleware ++ (optional cfg.useBaseMiddleware baseMiddleware);
       middlewareString = builtins.concatStringsSep "," (map (m:
         if strings.hasInfix "@" m
         then m
@@ -239,31 +266,6 @@ with lib; let
           // optionalAttrs (cfg.certResolver != null) {
             "traefik.http.routers.${cfg.serviceName}.tls.certresolver" = cfg.certResolver;
           };
-
-        # Export dynamic configuration suitable for File Provider in a remote hub
-        traefik-ext.dynamicConfigExport = {
-          http =
-            {
-              routers."${cfg.serviceName}" = {
-                inherit (cfg) rule entryPoints;
-                service = cfg.serviceName;
-                middlewares = allMiddleware;
-                tls =
-                  if cfg.certResolver != null
-                  then {inherit (cfg) certResolver;}
-                  else {};
-              };
-            }
-            // optionalAttrs (cfg.port != "") {
-              services."${cfg.serviceName}" = {
-                loadBalancer = {
-                  servers = [
-                    {url = "http://${cfg.internalHost}:${cfg.port}";}
-                  ];
-                };
-              };
-            };
-        };
       };
   };
 in {
