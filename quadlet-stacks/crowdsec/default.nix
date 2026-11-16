@@ -150,7 +150,8 @@ in {
           "172.16.0.0/12"
           "${systemInfo.ipv4Prefix}.0.0/16"
           "${systemInfo.ulaPrefix}::/48"
-          # Tailscale should be covered by forwardedHeadersTrustedIPs
+          # Omit Tailscale ranges by default so Tailscale-proxied edge traffic cannot bypass the bouncer;
+          # Tailscale peers are whitelisted in CrowdSec parsers via whitelistCIDRs (add per-host on edge nodes if needed).
           # "100.64.0.0/10" # Tailscale
           # "fd7a:115c:a1e0::/48" # Tailscale
         ];
