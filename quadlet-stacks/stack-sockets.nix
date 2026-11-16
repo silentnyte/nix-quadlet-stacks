@@ -138,11 +138,8 @@ in {
               }) on ${toString sa.port}";
             };
             Socket = {
-              ListenStream =
-                if sa.isUnix
-                then "${toString sa.port}"
-                else "${toString sa.port}";
-              ListenDatagram = mkIf (!sa.isUnix) "${toString sa.port}";
+              ListenStream = "${toString sa.port}";
+              ListenDatagram = mkIf (!sa.isUnix && sa.enableUdp or false) "${toString sa.port}";
               Service = serviceName;
               FileDescriptorName = mkIf (sa.fileDescriptorName != null) sa.fileDescriptorName;
               # FreeBind allows binding before the address exists
