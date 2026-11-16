@@ -117,12 +117,12 @@ with lib; {
               # parallel calls to `podman secret` will fail with file/database lock acquisition errors,
               # causing some container services to fail to start.
               #
-              # We use `flock` on a user-specific lockfile (/tmp/podman-secret-$USER.lock) to serialize
+              # We use `flock` on a user-specific lockfile ($XDG_RUNTIME_DIR/podman-secret.lock) to serialize
               # secret creation pre-start tasks across all containers belonging to the same rootless user.
               serviceConfig.ExecStartPre = [
                 "${pkgs.writeShellScript "create-secrets-${name}" ''
                   ${concatStringsSep "\n" (mapAttrsToList (k: v: ''
-                      ${pkgs.util-linux}/bin/flock /tmp/podman-secret-$USER.lock ${pkgs.podman}/bin/podman secret create --replace ${name}_${k} ${v.source}
+                      ${pkgs.util-linux}/bin/flock "''${XDG_RUNTIME_DIR:-/run/user/$(${pkgs.coreutils}/bin/id -u)}/podman-secret.lock" ${pkgs.podman}/bin/podman secret create --replace ${name}_${k} "${v.source}"
                     '')
                     cfg)}
                 ''}"
