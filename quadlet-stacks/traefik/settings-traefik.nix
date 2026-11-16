@@ -1,6 +1,7 @@
 {
   lib,
   cfg,
+  subdomain ? null,
   ...
 }: let
   mkRedirect = to:
@@ -30,7 +31,9 @@
           domains = [
             {
               main = cfg.domain;
-              sans = ["*.${cfg.domain}"];
+              sans =
+                ["*.${cfg.domain}"]
+                ++ lib.optional (subdomain != null) "*.${subdomain}";
             }
           ];
         };

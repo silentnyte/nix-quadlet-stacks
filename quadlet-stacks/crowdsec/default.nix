@@ -331,8 +331,7 @@ in {
             crowdsecLapiScheme = cfg.lapiScheme;
             crowdsecLapiHost = cfg.lapiHost;
             crowdsecLapiPath = "/";
-            # TODO(crowdsec): Add Lapi TLS key
-            crowdsecLapiTLSInsecureVerify = true;
+            crowdsecLapiTLSInsecureVerify = false;
             clientTrustedIPs = cfg.traefikBouncer.clientTrustedIPs;
           }
           // optionalAttrs (cfg.traefikBouncer.forwardedHeadersTrustedIPs != []) {

@@ -193,7 +193,7 @@ in {
     # Set the static configuration with conditional merging
     hmStacks.${stack} = {
       settings = mkMerge [
-        (import ./settings-traefik.nix {inherit lib cfg;})
+        (import ./settings-traefik.nix {inherit lib cfg subdomain;})
 
         # TODO(traefik): review socket activation and assigning a fixed docker ip https://github.com/eriksjolund/podman-traefik-socket-activation
         (mkIf (cfg.provider == "docker" && appCfg.socket-proxy-ext.enable) {
