@@ -375,7 +375,7 @@ in {
               healthCmd = "curl -fsS -o /dev/null --connect-timeout 2 --max-time 3 --noproxy '*' http://127.0.0.1:3000/health";
               healthInterval = "60s";
 
-              exec = "gotenberg --chromium-disable-javascript=true --chromium-allow-list=file:///tmp/.*";
+              exec = "gotenberg --chromium-disable-javascript=true --chromium-allow-list=^file:///tmp/.*";
             };
           };
         }
