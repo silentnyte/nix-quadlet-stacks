@@ -20,6 +20,7 @@
 }:
 with lib; let
   outerConfig = config;
+  contatinersCfg = outerConfig.virtualisation.quadlet.containers;
   socketProxyCfg = outerConfig.hmStacks.socket-proxy or {};
   sections = outerConfig.hmStacks.socket-proxy.sections or (import ./sections.nix);
 
@@ -85,9 +86,10 @@ with lib; let
       socketHost = mkOption {
         type = types.str;
         readOnly = true;
+        visible = false;
         default =
           if cfg.useProxy
-          then "tcp://socket-proxy:${toString (socketProxyCfg.port or 2375)}"
+          then "tcp://socket-proxy:${toString (contatinersCfg.socket-proxy.meta.port or 2375)}"
           else "unix://${cfg.targetLocation}";
         description = ''
           Computed socket host URL/path for environment variables and config files.
@@ -143,7 +145,7 @@ in {
             message = "Container '${name}' has socket-proxy-ext.useProxy enabled, but the 'socket-proxy' stack is not enabled.";
           }
       )
-      outerConfig.virtualisation.quadlet.containers);
+      contatinersCfg);
 
     # Warn loudly whenever a container falls back to mounting the raw host socket
     warnings = flatten (mapAttrsToList (
@@ -151,6 +153,6 @@ in {
           optional (container.socket-proxy-ext.enable && !container.socket-proxy-ext.useProxy)
           "Container '${name}' has socket-proxy-ext enabled with useProxy = false; mounting raw host Podman socket directly (full container API access)."
       )
-      outerConfig.virtualisation.quadlet.containers);
+      contatinersCfg);
   };
 }
