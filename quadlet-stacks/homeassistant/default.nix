@@ -96,6 +96,7 @@ in {
           subdomain = mkDefault "ha";
           healthPath = mkDefault "/static/icons/favicon.ico";
           internalHost = "host.containers.internal";
+          hostNetwork = true;
         };
 
       unitConfig.After = ["traefik.service"];
@@ -106,13 +107,7 @@ in {
         # home-assistant uses s6-overlay, which must run as PID 1
         runInit = false;
 
-        # `lib.mkForce` is intentionally required here:
-        # - `stack-defaults.nix` uses `mkBefore` (priority 100) on `networks` and `addHosts` so extension modules
-        #   (`socket-proxy-ext`) concatenate lists rather than overwriting `traefik-proxy`.
-        # - Because Podman prohibits mixing `"host"` networking or `publishPorts` with bridge networks,
-        #   host-networked containers must use `mkForce` to replace the default list instead of merging.
-        networks = lib.mkForce ["host"];
-
+        # Host networking is injected by `stack-defaults.nix` via `meta.hostNetwork = true`.
         addHosts = lib.mkForce [
           "auth.${systemInfo.domain}:127.0.0.1"
         ];

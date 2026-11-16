@@ -262,7 +262,11 @@ in {
     hmStacks.${stack}.settings = mkDefault (import ./settings-frps.nix {inherit lib cfg;});
 
     virtualisation.quadlet.containers.${stack} = {
-      meta = stackMeta;
+      meta =
+        stackMeta
+        // {
+          hostNetwork = cfg.useHostNetwork;
+        };
 
       stack-files = [
         "${cfg.settings}:${configDir}/frps.toml"
@@ -294,11 +298,6 @@ in {
           volumes = [
             "${configDir}:/etc/frp:ro"
           ];
-        }
-        // optionalAttrs cfg.useHostNetwork {
-          # `mkForce` is required because `stack-defaults.nix` uses `mkBefore` (priority 100) for bridge network merging,
-          # and Podman prohibits combining `"host"` networking with bridge networks.
-          networks = mkForce ["host"];
         }
         // optionalAttrs (!cfg.useHostNetwork && cfg.publishPorts != []) {
           inherit (cfg) publishPorts;

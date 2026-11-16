@@ -194,11 +194,14 @@ with lib; let
 
     isEdgePublic = (traefikConfig.edgeIngress.services.${stackName}.mode or "") == "public";
 
-    # Attach standalone containers to traefik-proxy only when routed, statically addressed, or scraped
+    # Attach standalone containers to traefik-proxy only when routed, statically addressed, or scraped (never host-networked)
     needsTraefikNetwork =
-      (config.traefik-ext.enable or false)
-      || (config.meta.ip != null)
-      || (config.alloy-ext.metricsEnabled or false);
+      !config.meta.hostNetwork
+      && (
+        (config.traefik-ext.enable or false)
+        || (config.meta.ip != null)
+        || (config.alloy-ext.metricsEnabled or false)
+      );
 
     # Dynamically compute health check startup budget and systemd crash-loop window.
     # Why dynamic instead of static (e.g. StartLimitIntervalSec = 300):
@@ -306,6 +309,15 @@ with lib; let
           - Standalone containers: Injects `containerConfig.networks = [ "<traefik>:ip=<ip>" ]`.
           - Pod containers: The parent pod automatically inherits this IP (`podConfig.networks`).
           - Validated by global uniqueness assertion across all containers and pods.
+        '';
+      };
+
+      hostNetwork = mkOption {
+        type = types.bool;
+        default = false;
+        description = ''
+          Whether this container uses the host network namespace (`networks = ["host"]`).
+          When true, skips automatic `traefik-proxy` and `addHosts` injection.
         '';
       };
 
@@ -466,15 +478,18 @@ with lib; let
           #   scraped by Alloy (`alloy-ext.metricsEnabled`, e.g. `podman-exporter`) belong on `traefik-proxy`.
           #   Leaving `socket-proxy` and host-networked stacks (`homeassistant`, `matter-server`) off avoids
           #   exposing internal helper networks/sockets to all web-facing containers.
-          networks = mkIf ((traefikConfig.enable or false) && isNotPOD && needsTraefikNetwork) (
-            mkBefore [
-              (
-                if config.meta.ip != null
-                then "${traefikConfig.network.name}:ip=${config.meta.ip}"
-                else traefikConfig.network.name
-              )
-            ]
-          );
+          networks = mkMerge [
+            (mkIf config.meta.hostNetwork (mkDefault ["host"]))
+            (mkIf ((traefikConfig.enable or false) && isNotPOD && needsTraefikNetwork) (
+              mkBefore [
+                (
+                  if config.meta.ip != null
+                  then "${traefikConfig.network.name}:ip=${config.meta.ip}"
+                  else traefikConfig.network.name
+                )
+              ]
+            ))
+          ];
           addHosts = mkIf ((traefikConfig.enable or false) && isNotPOD && needsTraefikNetwork) (
             mkBefore
             (optional hasAuthRouting "auth.${traefikConfig.domain}:169.254.1.2")
@@ -606,6 +621,16 @@ in {
       allIps = containerIps ++ validPodIps;
       uniqueIps = unique allIps;
       duplicates = filter (ip: (builtins.length (filter (i: i == ip) allIps)) > 1) uniqueIps;
+
+      hostNetworkConflicts = attrNames (
+        filterAttrs (
+          _: c: let
+            nets = c.containerConfig.networks or [];
+          in
+            elem "host" nets && length nets > 1
+        )
+        config.virtualisation.quadlet.containers
+      );
     in [
       {
         assertion = podsWithMultipleContainerIps == [];
@@ -614,6 +639,10 @@ in {
       {
         assertion = builtins.length allIps == builtins.length uniqueIps;
         message = "Duplicate IP addresses found across virtualisation.quadlet containers and pods: ${concatStringsSep ", " duplicates}. Please ensure each container/pod has a unique IP address.";
+      }
+      {
+        assertion = hostNetworkConflicts == [];
+        message = "Containers with \"host\" networking cannot also join bridge networks (${concatStringsSep ", " hostNetworkConflicts}). Set `meta.hostNetwork = true` instead of overriding `containerConfig.networks`.";
       }
     ];
   };

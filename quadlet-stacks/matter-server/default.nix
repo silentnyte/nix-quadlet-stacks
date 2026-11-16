@@ -108,18 +108,13 @@ in {
           icon = mkDefault "matter";
           healthPath = mkDefault "/";
           internalHost = "host.containers.internal";
+          hostNetwork = true;
         };
 
       containerConfig = {
         image = "ghcr.io/matter-js/matterjs-server:${cfg.imageVersion}";
 
-        # `lib.mkForce` is intentionally required here:
-        # - `stack-defaults.nix` uses `mkBefore` (priority 100) on `networks` and `addHosts` so extension modules
-        #   (`socket-proxy-ext`) concatenate lists rather than overwriting `traefik-proxy`.
-        # - Because Podman prohibits mixing `"host"` networking or `publishPorts` with bridge networks,
-        #   host-networked containers must use `mkForce` to replace the default list instead of merging.
-        networks = lib.mkForce ["host"];
-
+        # Host networking is injected by `stack-defaults.nix` via `meta.hostNetwork = true`.
         userns = "keep-id";
         user = "1000:100";
 
