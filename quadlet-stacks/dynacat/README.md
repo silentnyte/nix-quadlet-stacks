@@ -13,37 +13,16 @@ hmStacks.dynacat = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
   authSecret = config.sops.secrets."dynacat/auth_secret".path;
-  extraPages = [ ];
-  homeTemplate = ''
-    - name: Home
-      columns:
-        - size: small
-          widgets:
-            - type: search
-            - type: clock
-              hour-format: 24h
-        - size: full
-          widgets:
-            - type: bookmarks
-              groups:
-                - title: Quick Links
-                  links:
-                    - title: Dynacat Docs
-                      url: https://dynacat.artur.zone
-  '';
-  settings = {
-    pages = [ ];
+  pages = {
+    "entry-name" = {
+      columns = [ ];
+      name = "‹name›";
+      rank = 1000;
+    };
   };
-  settingsFile = {
+  settings = {
       # settings
     };
-  systemPage = {
-    columns = [ ];
-    name = "ci";
-  };
-  systemPageFile = config.sops.secrets."dynacat/system_page_file".path;
-  systemPageName = "ci";
-  userCss = "";
   oidc = {
     enable = true;
     clientSecret = config.sops.secrets."dynacat/oidc_client_secret".path;
@@ -59,17 +38,11 @@ hmStacks.dynacat = {
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `authSecret` | `null or path` | `null` | Path to the secret key file used for authentication session encryption. |
-| `extraPages` | `listOf str` | `[ ]` | List of extra page names to include in dynacat.yml (e.g. ['m1s', 'vps']). |
-| `homeTemplate` | `strs concatenated with "\n"` | `'' - name: Home columns: - size: small widgets: - type: search - type: clock hour-format: 24h - size: full widgets: - type: bookmarks groups: - title: Quick Links links: - title: Dynacat Docs url: https://dynacat.artur.zone ''` | Initial seed template for pages/home.yml if the file does not already exist. |
-| `settings` | `submodule` | `{ }` | Structured configuration settings for Dynacat. These values are serialized to YAML and provided to the container as dynacat.yml. <https://dynacat.artur.zone/#configuration> |
-| `settings.pages` | `listOf submodule` | `{ }` | Pages configuration for Dynacat. |
-| `settingsFile` | `path` | `<derivation dynacat.yml>` | Generated configuration YAML file for Dynacat. |
-| `systemPage` | `submodule` | `{ }` | Structured configuration for the Nix-managed system page. |
-| `systemPage.columns` | `listOf submodule` | `None` | The columns to display on the system page. |
-| `systemPage.name` | `str` | `"ci"` | The name of the system page. |
-| `systemPageFile` | `path` | `<derivation ci.yml>` | Generated YAML file for the Nix-managed system page. |
-| `systemPageName` | `str` | `"ci"` | Name/tab title and filename for this system's Nix-managed container page. |
-| `userCss` | `strs concatenated with "\n"` | `""` | Custom CSS to apply to Dynacat. |
+| `pages` | `attrsOf submodule` | `{ }` | Declarative Dynacat pages rendered to individual pages/<name>.yml files and included in dynacat.yml. |
+| `pages.<name>.columns` | `listOf submodule` | `None` | The columns to display on the page. |
+| `pages.<name>.name` | `str` | `"‹name›"` | The display name/tab title of the page. Defaults to the attribute name. |
+| `pages.<name>.rank` | `signed integer` | `1000` | Display order of the page after Home (lower values appear first). |
+| `settings` | `path or YAML 1.1 value` | `{ }` | Structured configuration settings for Dynacat. Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file. <https://dynacat.artur.zone/#configuration> |
 
 ## OIDC SSO Integration
 

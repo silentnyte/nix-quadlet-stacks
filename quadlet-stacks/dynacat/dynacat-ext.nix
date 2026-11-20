@@ -16,6 +16,7 @@
   config,
   lib,
   pkgs,
+  systemInfo,
   ...
 }:
 with lib; let
@@ -152,10 +153,13 @@ in {
   };
 
   config = mkIf ((cfg.enable or false) && widgets != []) {
-    hmStacks.${stack}.systemPage.columns.center = {
-      size = mkDefault "full";
-      rank = mkDefault 1000;
-      widgets = mkDefault widgets;
+    hmStacks.${stack}.pages.${systemInfo.systemName} = {
+      rank = mkDefault 100;
+      columns.center = {
+        size = mkDefault "full";
+        rank = mkDefault 1000;
+        widgets = mkDefault widgets;
+      };
     };
   };
 }

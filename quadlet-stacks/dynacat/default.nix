@@ -5,6 +5,7 @@
   pkgs,
   systemInfo,
   stackCommon,
+  mkSettingsOption,
   ...
 }:
 with lib; let
@@ -21,6 +22,31 @@ with lib; let
   configDir = "${stackCommon.stacksConfigDir}/${stack}";
 
   yaml = pkgs.formats.yaml {};
+  homeTemplate = ''
+    - name: Home
+      columns:
+        - size: small
+          widgets:
+            - type: search
+            - type: clock
+              hour-format: 24h
+        - size: full
+          widgets:
+            - type: bookmarks
+              groups:
+                - title: Quick Links
+                  links:
+                    - title: Dynacat Docs
+                      url: https://dynacat.artur.zone
+  '';
+  pageList =
+    mapAttrsToList (fileName: page: {
+      inherit fileName;
+      inherit (page) rank;
+      config = removeAttrs page ["rank"];
+    })
+    cfg.pages
+    |> sortOn (p: p.rank);
 in {
   imports = [
     ./oidc.nix
@@ -49,119 +75,30 @@ in {
       description = "Path to the secret key file used for authentication session encryption.";
     };
 
-    userCss = mkOption {
-      type = types.lines;
-      default = "";
-      description = "Custom CSS to apply to Dynacat.";
-    };
-
-    settings = mkOption {
-      type = types.submodule {
-        freeformType = yaml.type;
-        options = {
-          pages = mkOption {
-            type = types.either (types.listOf types.attrs) (types.attrsOf (types.submodule ({name, ...}: {
-              freeformType = yaml.type;
-              options = {
-                name = mkOption {
-                  type = types.str;
-                  default = lib.toSentenceCase name;
-                  defaultText = literalExpression ''lib.toSentenceCase <pageName>'';
-                  description = "The name of the page. Default to the attribute name.";
-                };
-                columns = mkOption {
-                  type = types.either (types.listOf types.attrs) (types.attrsOf (types.submodule {
-                    freeformType = yaml.type;
-                    options = {
-                      size = mkOption {
-                        type = types.enum ["small" "full"];
-                        default = "full";
-                        description = "The size of the column.";
-                      };
-                      rank = mkOption {
-                        type = types.int;
-                        default = 1000;
-                        description = "The order of the column on the page.";
-                      };
-                    };
-                  }));
-                  apply = columns:
-                    if builtins.isList columns
-                    then columns
-                    else
-                      attrValues columns
-                      |> sortOn (c: c.rank)
-                      |> map (c: removeAttrs c ["rank"]);
-                  description = "The columns to display on the page.";
-                };
-              };
-            })));
-            default = {};
-            apply = pages:
-              if builtins.isList pages
-              then pages
-              else attrValues pages;
-            description = "Pages configuration for Dynacat.";
-          };
-        };
-      };
-      default = {};
+    settings = mkSettingsOption {
+      format = yaml;
+      fileName = "dynacat.yml";
       description = ''
-        Structured configuration settings for Dynacat.
-        These values are serialized to YAML and provided to the container as dynacat.yml.
+        Structured configuration settings for ${stackMeta.displayName}.
+        Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file.
 
         <https://dynacat.artur.zone/#configuration>
       '';
     };
 
-    settingsFile = mkOption {
-      type = types.path;
-      description = "Generated configuration YAML file for Dynacat.";
-      default = yaml.generate "dynacat.yml" cfg.settings;
-    };
-
-    systemPageName = mkOption {
-      type = types.str;
-      default = systemInfo.systemName;
-      description = "Name/tab title and filename for this system's Nix-managed container page.";
-    };
-
-    extraPages = mkOption {
-      type = types.listOf types.str;
-      default = [];
-      description = "List of extra page names to include in dynacat.yml (e.g. ['m1s', 'vps']).";
-    };
-
-    homeTemplate = mkOption {
-      type = types.lines;
-      default = ''
-        - name: Home
-          columns:
-            - size: small
-              widgets:
-                - type: search
-                - type: clock
-                  hour-format: 24h
-            - size: full
-              widgets:
-                - type: bookmarks
-                  groups:
-                    - title: Quick Links
-                      links:
-                        - title: Dynacat Docs
-                          url: https://dynacat.artur.zone
-      '';
-      description = "Initial seed template for pages/home.yml if the file does not already exist.";
-    };
-
-    systemPage = mkOption {
-      type = types.submodule {
+    pages = mkOption {
+      type = types.attrsOf (types.submodule ({name, ...}: {
         freeformType = yaml.type;
         options = {
           name = mkOption {
             type = types.str;
-            default = cfg.systemPageName;
-            description = "The name of the system page.";
+            default = name;
+            description = "The display name/tab title of the page. Defaults to the attribute name.";
+          };
+          rank = mkOption {
+            type = types.int;
+            default = 1000;
+            description = "Display order of the page after Home (lower values appear first).";
           };
           columns = mkOption {
             type = types.either (types.listOf types.attrs) (types.attrsOf (types.submodule {
@@ -186,18 +123,12 @@ in {
                 attrValues columns
                 |> sortOn (c: c.rank)
                 |> map (c: removeAttrs c ["rank"]);
-            description = "The columns to display on the system page.";
+            description = "The columns to display on the page.";
           };
         };
-      };
+      }));
       default = {};
-      description = "Structured configuration for the Nix-managed system page.";
-    };
-
-    systemPageFile = mkOption {
-      type = types.path;
-      description = "Generated YAML file for the Nix-managed system page.";
-      default = yaml.generate "${cfg.systemPageName}.yml" [cfg.systemPage];
+      description = "Declarative Dynacat pages rendered to individual pages/<name>.yml files and included in dynacat.yml.";
     };
   };
 
@@ -216,15 +147,9 @@ in {
         cache-dir = mkDefault "/app/assets/.cache";
         proxied = mkDefault true;
       };
-      theme = mkIf (cfg.userCss != "") {
-        custom-css-file = mkDefault "/assets/user.css";
-      };
       pages = mkDefault (
-        [
-          {"$include" = "pages/home.yml";}
-          {"$include" = "pages/${cfg.systemPageName}.yml";}
-        ]
-        ++ map (p: {"$include" = "pages/${p}.yml";}) cfg.extraPages
+        [{"$include" = "pages/home.yml";}]
+        ++ map (p: {"$include" = "pages/${p.fileName}.yml";}) pageList
       );
     };
 
@@ -248,7 +173,7 @@ in {
                     mkdir -p "${configDir}/pages"
                     if [ ! -f "${configDir}/pages/home.yml" ] || ! grep -q 'size: full' "${configDir}/pages/home.yml"; then
                       cat <<'EOF' > "${configDir}/pages/home.yml"
-          ${cfg.homeTemplate}
+          ${homeTemplate}
           EOF
                       chmod 0644 "${configDir}/pages/home.yml"
                     fi
@@ -256,11 +181,8 @@ in {
       ];
 
       stack-files =
-        [
-          "${cfg.settingsFile}:${configDir}/dynacat.yml"
-          "${cfg.systemPageFile}:${configDir}/pages/${cfg.systemPageName}.yml"
-        ]
-        ++ optional (cfg.userCss != "") "${pkgs.writeText "user.css" cfg.userCss}:${dataDir}/assets/user.css";
+        ["${cfg.settings}:${configDir}/dynacat.yml"]
+        ++ map (p: "${yaml.generate "${p.fileName}.yml" [p.config]}:${configDir}/pages/${p.fileName}.yml") pageList;
 
       stack-secrets = mkIf (cfg.authSecret != null) {
         "auth_secret" = {
