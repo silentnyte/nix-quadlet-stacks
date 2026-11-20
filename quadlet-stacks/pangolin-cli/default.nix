@@ -38,12 +38,6 @@ in {
       type = types.path;
       description = "Path to the Pangolin client secret file (CLIENT_SECRET).";
     };
-
-    useHostNetwork = mkOption {
-      type = types.bool;
-      default = true;
-      description = "Whether to use host networking. Required for the VPN client to manage host interfaces.";
-    };
   };
 
   config = mkIf cfg.enable {

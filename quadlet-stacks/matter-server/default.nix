@@ -28,12 +28,6 @@ in {
       description = "The specific container image tag/version to deploy.";
     };
 
-    matterPort = mkOption {
-      type = types.nullOr types.port;
-      default = 5540;
-      description = "The UDP port used for Matter device communication.";
-    };
-
     primaryInterface = mkOption {
       type = types.nullOr types.str;
       default = null;
@@ -41,23 +35,10 @@ in {
       description = "Primary network interface for mDNS discovery (PRIMARY_INTERFACE). Prevents mDNS packet routing issues across multiple host network interfaces.";
     };
 
-    listenAddress = mkOption {
-      type = types.nullOr types.str;
-      default = null;
-      example = "127.0.0.1";
-      description = "IP address(es) to bind the WebSocket server (LISTEN_ADDRESS).";
-    };
-
-    enableTestNetDcl = mkOption {
-      type = types.bool;
-      default = false;
-      description = "Enable test-net DCL certificates additionally to Production DCL (ENABLE_TEST_NET_DCL). Required for commissioning DIY, ESP32, or development Matter devices.";
-    };
-
-    bleProxy = mkOption {
-      type = types.bool;
-      default = false;
-      description = "Expose /ble WebSocket endpoint for remote BLE proxy clients such as ESPHome Bluetooth Proxies (BLE_PROXY).";
+    extraEnv = mkOption {
+      type = types.attrsOf types.str;
+      default = {};
+      description = "Extra environment variables passed to the container.";
     };
 
     # --- Observability ---
@@ -135,15 +116,7 @@ in {
           // optionalAttrs (cfg.primaryInterface != null) {
             PRIMARY_INTERFACE = cfg.primaryInterface;
           }
-          // optionalAttrs (cfg.listenAddress != null) {
-            LISTEN_ADDRESS = cfg.listenAddress;
-          }
-          // optionalAttrs cfg.enableTestNetDcl {
-            ENABLE_TEST_NET_DCL = "true";
-          }
-          // optionalAttrs cfg.bleProxy {
-            BLE_PROXY = "true";
-          };
+          // cfg.extraEnv;
       };
     };
   };

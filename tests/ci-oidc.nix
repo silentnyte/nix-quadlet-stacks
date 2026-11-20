@@ -29,8 +29,8 @@ in {
   # Stacks with default oidc client secrets inherit from Authelia; only stacks requiring custom secret overrides appear below
   hmStacks = lib.recursiveUpdate autoEnabledOidc {
     authelia.oidc = {
-      hmacSecretFile = dummySecretFile;
-      jwksRsaKeyFile = dummySecretFile;
+      hmacSecret = dummySecretFile;
+      jwksRsaKey = dummySecretFile;
       defaultclientSecret = dummySecretFile;
       defaultclientSecretHash = dummySecretFile;
     };

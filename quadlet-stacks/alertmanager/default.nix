@@ -59,7 +59,7 @@ in {
         description = "The specific container image tag/version to deploy.";
       };
 
-      tokenFile = mkOption {
+      token = mkOption {
         type = types.nullOr types.path;
         default = null;
         example = config.sops.secrets."${stack}/ntfy_token".path;
@@ -196,7 +196,7 @@ in {
             [
               "${cfg.ntfy.settings}:${configDir}/ntfy/config.yml"
             ]
-            ++ optional (cfg.ntfy.tokenFile != null) "${cfg.ntfy.tokenFile}:${configDir}/ntfy/auth.yml";
+            ++ optional (cfg.ntfy.token != null) "${cfg.ntfy.token}:${configDir}/ntfy/auth.yml";
 
           containerConfig = {
             image = "ghcr.io/alexbakker/alertmanager-ntfy:${cfg.ntfy.imageVersion}";
@@ -209,7 +209,7 @@ in {
               "${configDir}/ntfy:/etc/alertmanager-ntfy:ro"
             ];
 
-            exec = "--configs /etc/alertmanager-ntfy/config.yml" + optionalString (cfg.ntfy.tokenFile != null) ",/etc/alertmanager-ntfy/auth.yml";
+            exec = "--configs /etc/alertmanager-ntfy/config.yml" + optionalString (cfg.ntfy.token != null) ",/etc/alertmanager-ntfy/auth.yml";
           };
         };
       };

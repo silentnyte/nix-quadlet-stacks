@@ -113,6 +113,8 @@ in {
 
     settingsEdgeIngressFile = mkOption {
       type = types.path;
+      readOnly = true;
+      visible = false;
       description = ''
         Generated dynamic configuration YAML file for edge ingress routes.
       '';

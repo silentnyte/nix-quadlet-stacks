@@ -17,9 +17,6 @@ hmStacks.traefik = {
   dynamicConfig = {
       # settings
     };
-  dynamicConfigExport = {
-      # settings
-    };
   edgeIngress = {
     caCertificates = config.sops.secrets."traefik/ca_certificates".path;
     enable = false;
@@ -72,9 +69,6 @@ hmStacks.traefik = {
   settingsDynamicFile = {
       # settings
     };
-  settingsEdgeIngressFile = {
-      # settings
-    };
   settingsProxyValidationFile = {
       # settings
     };
@@ -91,7 +85,6 @@ hmStacks.traefik = {
 | `cfDnsApiToken` | `path` | `None` | Path to the Cloudflare DNS API token secret file (CF_DNS_API_TOKEN_FILE). |
 | `domain` | `str` | `"example.com"` | Base domain for Traefik. <https://doc.traefik.io/traefik/routing/entrypoints/> |
 | `dynamicConfig` | `YAML 1.1 value` | `null` | Dynamic configuration (raw attrset; used for build-time validation and file generation). <https://doc.traefik.io/traefik/reference/install-configuration/providers/docker/> |
-| `dynamicConfigExport` | `attribute set` | `{ }` | Merged dynamic config from all traefik-ext enabled containers. |
 | `edgeIngress.caCertificates` | `listOf path` | `[ ]` | List of internal CA certificate files to mount into Traefik and trust for upstream TLS verification. |
 | `edgeIngress.enable` | `bool` | `false` | Whether to enable Edge Ingress routing for remote cluster services. |
 | `edgeIngress.nodeAddresses` | `attrsOf str` | `{ }` | Static IP addresses (e.g. Tailscale mesh IPs) for each cluster node. |
@@ -120,7 +113,6 @@ hmStacks.traefik = {
 | `remoteExport.enable` | `bool` | `false` | Whether to enable Export Traefik static configurations even if Traefik is not running locally.. |
 | `settings` | `path or YAML 1.1 value` | `{ }` | Structured static configuration settings for Traefik. Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file. <https://doc.traefik.io/traefik/reference/static-configuration/cli/> |
 | `settingsDynamicFile` | `path` | `<derivation dynamic.yml>` | Generated dynamic configuration YAML file mounted into Traefik. Defaults to a file generated from `dynamicConfig`. Override with a raw file path to bypass Nix-based generation and validation. <https://doc.traefik.io/traefik/reference/routing-configuration/other-providers/file/> |
-| `settingsEdgeIngressFile` | `path` | `<derivation 10-edge-ingress.yml>` | Generated dynamic configuration YAML file for edge ingress routes. |
 | `settingsProxyValidationFile` | `path` | `<derivation 15-proxy-validation.yml>` | Generated dynamic configuration YAML file for edge proxy validation routes. |
 | `trustedProxies` | `null or (listOf str)` | `null` | List of trusted upstream proxy CIDRs for X-Forwarded-* headers. If null, forwarded headers trust is disabled on entrypoints. |
 

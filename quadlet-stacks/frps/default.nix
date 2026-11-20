@@ -20,6 +20,27 @@ with lib; let
   configDir = "${stackCommon.stacksConfigDir}/${stack}";
 
   toml = pkgs.formats.toml {};
+
+  routesFile = let
+    rule = concatMapStringsSep " || " (d: "HostSNI(`${d}`)") cfg.traefikPassthrough.domains;
+    entryPointsList = concatMapStringsSep "\n        " (ep: "- \"${ep}\"") cfg.traefikPassthrough.entryPoints;
+  in
+    pkgs.writeText "10-frp-routes.yml" ''
+      tcp:
+        routers:
+          frps-passthrough:
+            rule: "${rule}"
+            service: "frps-passthrough"
+            entryPoints:
+              ${entryPointsList}
+            tls:
+              passthrough: true
+        services:
+          frps-passthrough:
+            loadBalancer:
+              servers:
+                - address: "${cfg.traefikPassthrough.serverAddress}:${toString cfg.vhostHTTPSPort}"
+    '';
 in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
@@ -205,31 +226,6 @@ in {
       };
     };
 
-    routesFile = mkOption {
-      type = types.package;
-      description = "Generated Traefik TCP passthrough routing YAML file for FRPS.";
-      default = let
-        rule = concatMapStringsSep " || " (d: "HostSNI(`${d}`)") cfg.traefikPassthrough.domains;
-        entryPointsList = concatMapStringsSep "\n        " (ep: "- \"${ep}\"") cfg.traefikPassthrough.entryPoints;
-      in
-        pkgs.writeText "10-frp-routes.yml" ''
-          tcp:
-            routers:
-              frps-passthrough:
-                rule: "${rule}"
-                service: "frps-passthrough"
-                entryPoints:
-                  ${entryPointsList}
-                tls:
-                  passthrough: true
-            services:
-              frps-passthrough:
-                loadBalancer:
-                  servers:
-                    - address: "${cfg.traefikPassthrough.serverAddress}:${toString cfg.vhostHTTPSPort}"
-        '';
-    };
-
     settings = mkSettingsOption {
       format = toml;
       fileName = "frps.toml";
@@ -256,7 +252,7 @@ in {
         && (config.hmStacks.traefik.enable or false)
         && cfg.traefikPassthrough.domains != []
       ) [
-        "${cfg.routesFile}:${stackCommon.stacksConfigDir}/traefik/conf.d/10-frp-routes.yml"
+        "${routesFile}:${stackCommon.stacksConfigDir}/traefik/conf.d/10-frp-routes.yml"
       ];
 
     hmStacks.${stack}.settings = mkDefault (import ./settings-frps.nix {inherit lib cfg;});

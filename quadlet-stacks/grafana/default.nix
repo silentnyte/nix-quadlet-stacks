@@ -76,17 +76,11 @@ in {
 
     alerting = mkSettingsOption {
       format = yaml;
-      default = {apiVersion = 1;};
+      default = null;
       description = ''
-        Grafana alerting rules configuration structure.
+        Grafana alerting rules configuration structure. Setting this option enables Grafana alerting and mounts it via `stack-files`.
         Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file.
       '';
-    };
-
-    enableAlerting = mkOption {
-      type = types.bool;
-      default = false;
-      description = "Whether to enable Grafana alerting rules (warning: prone to alert fatigue).";
     };
 
     pluginsProvisioning = mkSettingsOption {
@@ -146,7 +140,6 @@ in {
       );
       datasources = mkDefault (import ./settings-datasources.nix {inherit lib stackCommon;});
       dashboardProvider = mkDefault (import ./settings-dashboard-provider.nix {dashboardPath = "/var/lib/grafana/dashboards";});
-      alerting = mkIf (cfg.enableAlerting && stackCommon.alertmanagerUrl != null) (mkDefault (import ./settings-alerting.nix {inherit appCfg stackCommon;}));
     };
 
     virtualisation.quadlet.containers.${stack} = {
@@ -176,7 +169,7 @@ in {
           "${cfg.settings}:${configDir}/grafana.ini"
           "${cfg.datasources}:${configDir}/provisioning/datasources/datasources.yaml"
         ]
-        ++ optional cfg.enableAlerting "${cfg.alerting}:${configDir}/provisioning/alerting/alerting.yaml"
+        ++ optional (cfg.alerting != null) "${cfg.alerting}:${configDir}/provisioning/alerting/alerting.yaml"
         ++ optional (cfg.dashboards != {}) "${cfg.dashboardProvider}:${configDir}/provisioning/dashboards/dashboard_provider.yaml"
         ++ optional (cfg.pluginsProvisioning.apps != []) "${cfg.pluginsProvisioning}:${configDir}/provisioning/plugins/plugins.yaml"
         ++ (flatten (mapAttrsToList (

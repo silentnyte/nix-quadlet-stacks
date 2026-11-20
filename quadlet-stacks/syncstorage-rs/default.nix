@@ -82,34 +82,10 @@ in {
       description = "Path to the sops-managed secret file containing the database password for the built-in PostgreSQL container.";
     };
 
-    fxaEmailDomain = mkOption {
-      type = types.str;
-      default = "api.accounts.firefox.com";
-      description = "The Firefox Accounts email domain for token validation.";
-    };
-
-    fxaOAuthServerUrl = mkOption {
-      type = types.str;
-      default = "https://oauth.accounts.firefox.com";
-      description = "The Firefox Accounts OAuth server URL.";
-    };
-
-    initNodeUrl = mkOption {
-      type = types.str;
-      default = appCfg.meta.externalUrl;
-      description = "The public storage node URL where clients will access the sync server.";
-    };
-
-    humanLogs = mkOption {
-      type = types.bool;
-      default = false;
-      description = "Whether to emit human-readable logs instead of JSON.";
-    };
-
-    logLevel = mkOption {
-      type = types.str;
-      default = "warn";
-      description = "Rust log level (e.g., info, debug, warn).";
+    extraEnv = mkOption {
+      type = types.attrsOf types.str;
+      default = {};
+      description = "Extra environment variables passed to the container.";
     };
 
     settings = mkSettingsOption {
@@ -182,17 +158,19 @@ in {
               "${configDir}:/app/config:ro"
             ];
 
-            environments = {
-              SYNC_HOST = "0.0.0.0";
-              SYNC_PORT = appCfg.meta.port;
-              SYNC_TOKENSERVER__ENABLED = "true";
-              SYNC_TOKENSERVER__RUN_MIGRATIONS = "true";
-              SYNC_TOKENSERVER__FXA_EMAIL_DOMAIN = cfg.fxaEmailDomain;
-              SYNC_TOKENSERVER__FXA_OAUTH_SERVER_URL = cfg.fxaOAuthServerUrl;
-              SYNC_TOKENSERVER__INIT_NODE_URL = cfg.initNodeUrl;
-              SYNC_HUMAN_LOGS = boolToString cfg.humanLogs;
-              RUST_LOG = cfg.logLevel;
-            };
+            environments =
+              {
+                SYNC_HOST = "0.0.0.0";
+                SYNC_PORT = appCfg.meta.port;
+                SYNC_TOKENSERVER__ENABLED = "true";
+                SYNC_TOKENSERVER__RUN_MIGRATIONS = "true";
+                SYNC_TOKENSERVER__FXA_EMAIL_DOMAIN = "api.accounts.firefox.com";
+                SYNC_TOKENSERVER__FXA_OAUTH_SERVER_URL = "https://oauth.accounts.firefox.com";
+                SYNC_TOKENSERVER__INIT_NODE_URL = appCfg.meta.externalUrl;
+                SYNC_HUMAN_LOGS = "false";
+                RUST_LOG = "warn";
+              }
+              // cfg.extraEnv;
           };
         };
 

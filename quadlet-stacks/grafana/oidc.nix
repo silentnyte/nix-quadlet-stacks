@@ -11,6 +11,7 @@ with lib; let
   appCfg = config.virtualisation.quadlet.containers.${stack};
   configDir = "${stackCommon.stacksConfigDir}/${stack}";
   oidcCfg = config.hmStacks.authelia.oidc;
+  roleAttributeFile = pkgs.writeText "grafana-role-attribute-path" "contains(groups[*], '${cfg.oidc.groups.admin}') && 'Admin' || contains(groups[*], '${cfg.oidc.groups.editor}') && 'Editor' || contains(groups[*], '${cfg.oidc.groups.viewer}') && 'Viewer' || 'None'";
 in {
   options.hmStacks.${stack}.oidc = {
     enable = mkEnableOption ''
@@ -53,11 +54,6 @@ in {
         description = "LLDAP group whose members are assigned the 'Viewer' role";
       };
     };
-
-    settingsRoleAttributeFile = mkOption {
-      type = types.path;
-      description = "Path to the JMESPath expression file for role mapping.";
-    };
   };
 
   config = mkIf (cfg.enable && cfg.oidc.enable) {
@@ -99,8 +95,6 @@ in {
       };
     };
 
-    hmStacks.${stack}.oidc.settingsRoleAttributeFile = mkDefault (pkgs.writeText "grafana-role-attribute-path" "contains(groups[*], '${cfg.oidc.groups.admin}') && 'Admin' || contains(groups[*], '${cfg.oidc.groups.editor}') && 'Editor' || contains(groups[*], '${cfg.oidc.groups.viewer}') && 'Viewer' || 'None'");
-
     hmStacks.lldap.bootstrap.groups = mkIf config.hmStacks.lldap.enable {
       ${cfg.oidc.groups.admin} = {};
       ${cfg.oidc.groups.editor} = {};
@@ -109,7 +103,7 @@ in {
 
     virtualisation.quadlet.containers.${stack} = {
       stack-files = [
-        "${cfg.oidc.settingsRoleAttributeFile}:${configDir}/oidc/role_attribute_path"
+        "${roleAttributeFile}:${configDir}/oidc/role_attribute_path"
       ];
 
       stack-secrets = {

@@ -14,13 +14,13 @@ in {
       description = "Enable Remote Agent mode for CrowdSec. Disables local API.";
     };
 
-    lapiKeyFile = mkOption {
+    lapiKey = mkOption {
       type = types.nullOr types.path;
       default = null;
       description = "Path to the LAPI key file for TLS authentication.";
     };
 
-    lapiCertFile = mkOption {
+    lapiCert = mkOption {
       type = types.nullOr types.path;
       default = null;
       description = "Path to the LAPI certificate file for TLS authentication.";
@@ -40,9 +40,9 @@ in {
         };
 
         stack-secrets = mkMerge [
-          (mkIf (cfg.remoteAgent.lapiKeyFile != null) {
+          (mkIf (cfg.remoteAgent.lapiKey != null) {
             "lapi_key" = {
-              source = cfg.remoteAgent.lapiKeyFile;
+              source = cfg.remoteAgent.lapiKey;
               type = "env";
               target = "LAPI_KEY_FILE";
             };

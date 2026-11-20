@@ -12,10 +12,9 @@ Matter Controller and server implementation in JavaScript
 hmStacks.matter-server = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
-  bleProxy = false;
-  enableTestNetDcl = false;
-  listenAddress = "value";
-  matterPort = 5540;
+  extraEnv = {
+      # settings
+    };
   primaryInterface = "value";
 };
 ```
@@ -26,9 +25,6 @@ hmStacks.matter-server = {
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `bleProxy` | `bool` | `false` | Expose /ble WebSocket endpoint for remote BLE proxy clients such as ESPHome Bluetooth Proxies (BLE_PROXY). |
-| `enableTestNetDcl` | `bool` | `false` | Enable test-net DCL certificates additionally to Production DCL (ENABLE_TEST_NET_DCL). Required for commissioning DIY, ESP32, or development Matter devices. |
-| `listenAddress` | `null or str` | `null` | IP address(es) to bind the WebSocket server (LISTEN_ADDRESS). |
-| `matterPort` | `port` | `5540` | The UDP port used for Matter device communication. |
+| `extraEnv` | `attrsOf str` | `{ }` | Extra environment variables passed to the container. |
 | `primaryInterface` | `null or str` | `null` | Primary network interface for mDNS discovery (PRIMARY_INTERFACE). Prevents mDNS packet routing issues across multiple host network interfaces. |
 

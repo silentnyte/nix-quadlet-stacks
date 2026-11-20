@@ -132,16 +132,6 @@ in {
       };
     };
 
-    filenameFormat = mkOption {
-      type = types.nullOr types.str;
-      default = "{{created_year}}/{{correspondent}}/{{title}}";
-      description = ''
-        Format string for naming consumed files.
-
-        See <https://docs.paperless-ngx.com/configuration/#PAPERLESS_FILENAME_FORMAT>
-      '';
-    };
-
     extraEnv = mkOption {
       type = types.attrsOf types.str;
       default = {};
@@ -281,9 +271,7 @@ in {
                   # Required for paperless-ngx s6 init-wait-for-db (runs `pg_isready -U <user>` without -d;
                   # libpq falls back to PGDATABASE, avoiding spurious FATAL: database "<dbUser>" does not exist).
                   PGDATABASE = stack;
-                }
-                // optionalAttrs (cfg.filenameFormat != null) {
-                  PAPERLESS_FILENAME_FORMAT = cfg.filenameFormat;
+                  PAPERLESS_FILENAME_FORMAT = "{{created_year}}/{{correspondent}}/{{title}}";
                 }
                 // optionalAttrs cfg.adminProvisioning.enable {
                   PAPERLESS_ADMIN_USER = cfg.adminProvisioning.adminUser.userName;

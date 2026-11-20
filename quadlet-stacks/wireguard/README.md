@@ -21,7 +21,7 @@ hmStacks.wireguard = {
       publicKey = "value";
     };
   };
-  privateKeyFile = config.sops.secrets."wireguard/private_key_file".path;
+  privateKey = config.sops.secrets."wireguard/private_key".path;
   routes = [ ];
   wgAddress = "value";
 };
@@ -38,7 +38,7 @@ hmStacks.wireguard = {
 | `peers.*.endpoint` | `null or str` | `null` |  |
 | `peers.*.persistentKeepalive` | `null or signed integer` | `null` |  |
 | `peers.*.publicKey` | `str` | `None` |  |
-| `privateKeyFile` | `path` | `None` | Path to the sops-managed secret file containing the WireGuard private key. |
+| `privateKey` | `path` | `None` | Path to the sops-managed secret file containing the WireGuard private key. |
 | `routes` | `listOf str` | `[ ]` | List of remote destination subnets to route through this WireGuard container (e.g. ['10.0.100.0/24']). These will be added as static routes to the Podman bridge network. |
 | `wgAddress` | `str` | `None` | The WireGuard interface IP address (e.g. 192.0.2.1/32). |
 

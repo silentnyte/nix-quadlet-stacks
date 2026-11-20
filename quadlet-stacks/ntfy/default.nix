@@ -32,12 +32,6 @@ in {
       description = "The specific container image tag/version to deploy.";
     };
 
-    ntfyAdminToken = mkOption {
-      type = types.path;
-      example = config.sops.secrets."${stack}/ntfy_admin_token".path;
-      description = "Path to the ntfy admin token secret file (NTFY_ADMIN_TOKEN).";
-    };
-
     ntfyAlertToken = mkOption {
       type = types.path;
       example = config.sops.secrets."${stack}/ntfy_alert_token".path;

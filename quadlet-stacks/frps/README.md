@@ -23,7 +23,6 @@ hmStacks.frps = {
     skipIssuerCheck = false;
   };
   publishPorts = [ ];
-  routesFile = "value";
   settings = {
       # settings
     };
@@ -64,7 +63,6 @@ hmStacks.frps = {
 | `oidc.skipExpiryCheck` | `bool` | `false` | Whether to skip checking if the OIDC token is expired. |
 | `oidc.skipIssuerCheck` | `bool` | `false` | Whether to skip checking if the OIDC token's issuer matches. |
 | `publishPorts` | `listOf str` | `[ "7000:7000" ]` | List of ports to publish from the container to the host in bridge mode. |
-| `routesFile` | `package` | `<derivation 10-frp-routes.yml>` | Generated Traefik TCP passthrough routing YAML file for FRPS. |
 | `settings` | `path or TOML value` | `{ }` | Structured configuration settings for FRP Server. Serialized to TOML and mounted via `stack-files`. Override with a custom path to supply an external file. <https://gofrp.org/docs/reference/server-configures/> |
 | `tls.force` | `bool` | `true` | Whether to enforce TLS encryption for all incoming client connections. |
 | `token` | `null or path` | `null` | Path to the sops-managed pre-shared authentication token secret file. |

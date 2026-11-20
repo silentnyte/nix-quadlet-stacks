@@ -20,7 +20,7 @@ with lib; let
   # The template for wg0.conf
   wgTemplate = pkgs.writeText "wg0.conf.tmpl" ''
     [Interface]
-    PrivateKey = {{ file.Read "${cfg.privateKeyFile}" | strings.TrimSpace }}
+    PrivateKey = {{ file.Read "${cfg.privateKey}" | strings.TrimSpace }}
     Address = ${cfg.wgAddress}
     ${optionalString (cfg.port != null) "ListenPort = ${toString cfg.port}"}
     MTU = 1420
@@ -51,7 +51,7 @@ in {
       description = "The UDP port to expose for the WireGuard interface. Set to null if running strictly as a client.";
     };
 
-    privateKeyFile = mkOption {
+    privateKey = mkOption {
       type = types.path;
       description = "Path to the sops-managed secret file containing the WireGuard private key.";
     };

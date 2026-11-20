@@ -56,12 +56,6 @@ in {
       description = "List of host USB serial devices to pass to container (e.g. ['/dev/serial/by-id/...:/dev/zwave']). Defaults to serialPort when it is a local /dev path.";
     };
 
-    defaultUsername = mkOption {
-      type = types.nullOr types.str;
-      default = systemInfo.adminUser.userName;
-      description = "Default username for Z-Wave JS UI web control panel when authentication is enabled (DEFAULT_USERNAME).";
-    };
-
     defaultPassword = mkOption {
       type = types.nullOr types.path;
       default = null;
@@ -120,47 +114,11 @@ in {
       };
     };
 
-    trustProxy = mkOption {
-      type = types.str;
-      default = "1";
-      description = "Configures Express trust proxy setting. Accepts hop count ('1'), CIDRs, or presets like 'loopback,linklocal,uniquelocal'. Avoid 'true' which triggers ERR_ERL_PERMISSIVE_TRUST_PROXY.";
-    };
-
     mqtt = {
       enable = mkOption {
         type = types.bool;
         default = cfg.mqtt.password != null;
         description = "Whether to enable MQTT gateway functionality in Z-Wave JS UI. Defaults to true when mqtt.password is configured.";
-      };
-
-      name = mkOption {
-        type = types.str;
-        default = "zwave";
-        description = "A unique name that identifies the Gateway when connecting to the MQTT broker.";
-      };
-
-      discoveryPrefix = mkOption {
-        type = types.str;
-        default = "zwavejs2mqtt_";
-        description = "Prefix used for MQTT Discovery unique_id of entities (UID_DISCOVERY_PREFIX).";
-      };
-
-      host = mkOption {
-        type = types.str;
-        default = "mosquitto";
-        description = "MQTT broker hostname or IP address.";
-      };
-
-      port = mkOption {
-        type = types.port;
-        default = toInt (mqttCfg.meta.port or "1883");
-        description = "MQTT broker port.";
-      };
-
-      user = mkOption {
-        type = types.nullOr types.str;
-        default = "mqtt_user";
-        description = "MQTT username.";
       };
 
       password = mkOption {
@@ -169,12 +127,12 @@ in {
         example = config.sops.secrets."${stack}/mqtt_user_password".path;
         description = "Path to the secret file containing the MQTT password.";
       };
+    };
 
-      prefix = mkOption {
-        type = types.str;
-        default = "zwave";
-        description = "Base MQTT topic prefix where all values are published.";
-      };
+    extraEnv = mkOption {
+      type = types.attrsOf types.str;
+      default = {};
+      description = "Extra environment variables passed to the container.";
     };
 
     settings = mkSettingsOption {
@@ -204,7 +162,7 @@ in {
   };
 
   config = mkIf cfg.enable {
-    hmStacks.${stack}.settings = import ./settings-config.nix lib cfg;
+    hmStacks.${stack}.settings = import ./settings-config.nix {inherit lib cfg mqttCfg;};
 
     virtualisation.quadlet.containers.${stack} = {
       meta =
@@ -295,22 +253,17 @@ in {
         environments =
           {
             PORT = appCfg.meta.port;
-            TRUST_PROXY = cfg.trustProxy;
-          }
-          // optionalAttrs (cfg.defaultUsername != null) {
-            DEFAULT_USERNAME = cfg.defaultUsername;
+            TRUST_PROXY = "1";
+            DEFAULT_USERNAME = systemInfo.adminUser.userName;
           }
           // optionalAttrs (cfg.serialPort != null) {
             ZWAVE_PORT = cfg.serialPort;
           }
-          // optionalAttrs cfg.mqtt.enable (
-            optionalAttrs (cfg.mqtt.name != null) {
-              MQTT_NAME = cfg.mqtt.name;
-            }
-            // optionalAttrs (cfg.mqtt.discoveryPrefix != null) {
-              UID_DISCOVERY_PREFIX = cfg.mqtt.discoveryPrefix;
-            }
-          );
+          // optionalAttrs cfg.mqtt.enable {
+            MQTT_NAME = "zwave";
+            UID_DISCOVERY_PREFIX = "zwavejs2mqtt_";
+          }
+          // cfg.extraEnv;
       };
     };
   };

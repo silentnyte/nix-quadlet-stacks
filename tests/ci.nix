@@ -106,7 +106,7 @@ in {
       settings = {};
       ntfy = {
         enable = true;
-        tokenFile = dummySecretFile;
+        token = dummySecretFile;
       };
     };
 
@@ -171,7 +171,6 @@ in {
     ];
 
     ntfy = dummySecrets [
-      "ntfyAdminToken"
       "ntfyAlertToken"
       "ntfyAuthTokens"
       "ntfyAuthUsers"
@@ -231,7 +230,7 @@ in {
     };
 
     wireguard = {
-      privateKeyFile = dummySecretFile;
+      privateKey = dummySecretFile;
       wgAddress = "192.0.2.1/32";
     };
   };

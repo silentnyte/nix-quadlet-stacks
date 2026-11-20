@@ -39,7 +39,6 @@ hmStacks.paperless = {
   extraEnv = {
       # settings
     };
-  filenameFormat = "{{created_year}}/{{correspondent}}/{{title}}";
   ftp = {
     enable = false;
     ftpPassword = config.sops.secrets."paperless/ftp_password".path;
@@ -73,7 +72,6 @@ hmStacks.paperless = {
 | `dbPassword` | `path` | `None` | Path to the file containing the database password for Paperless. |
 | `enableTika` | `bool` | `false` | Whether to enable Tika and Gotenberg to process Office and e-mail files with OCR. See <https://docs.paperless-ngx.com/configuration/#tika> |
 | `extraEnv` | `attrsOf str` | `{ }` | Extra environment variables to set for the Paperless container. See <https://docs.paperless-ngx.com/configuration> |
-| `filenameFormat` | `null or str` | `"{{created_year}}/{{correspondent}}/{{title}}"` | Format string for naming consumed files. See <https://docs.paperless-ngx.com/configuration/#PAPERLESS_FILENAME_FORMAT> |
 | `ftp.enable` | `bool` | `false` | Whether to enable FTP server. |
 | `ftp.ftpPassword` | `path` | `None` | Path to the file containing the FTP password. |
 | `ftp.passivePorts` | `str` | `"40000-40009"` | The FTP passive ports range. |

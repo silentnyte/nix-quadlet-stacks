@@ -34,12 +34,6 @@ in {
   options.hmStacks.${stack}.oidc = {
     enable = mkEnableOption "OIDC Support";
 
-    settingsFile = mkOption {
-      type = types.path;
-      description = "Path to the JWKS key configuration file.";
-      default = pkgs.callPackage ./settings-jwks-key-config.nix {};
-    };
-
     defaultclientSecret = mkOption {
       type = types.nullOr types.path;
       default = null;
@@ -70,7 +64,7 @@ in {
       '';
     };
 
-    hmacSecretFile = mkOption {
+    hmacSecret = mkOption {
       type = types.path;
       description = ''
         Path to the file containing the HMAC secret. Sets AUTHELIA_IDENTITY_PROVIDERS_OIDC_HMAC_SECRET_FILE.
@@ -78,7 +72,7 @@ in {
       '';
     };
 
-    jwksRsaKeyFile = mkOption {
+    jwksRsaKey = mkOption {
       type = types.path;
       description = ''
         Path to the file containing the RSA private key for JWKS (RS256).
@@ -151,14 +145,14 @@ in {
     virtualisation.quadlet.containers."${stack}-main" = {
       stack-secrets =
         {
-          "oidc_hmac_secret" = {source = cfg.oidc.hmacSecretFile;};
-          "oidc_rsa.key" = {source = cfg.oidc.jwksRsaKeyFile;};
+          "oidc_hmac_secret" = {source = cfg.oidc.hmacSecret;};
+          "oidc_rsa.key" = {source = cfg.oidc.jwksRsaKey;};
         }
         # Mount each client's secret hash file into the container
         // (mapAttrs' (k: v: nameValuePair "oidc_client_secret_${k}" {source = v.client_secret;}) secretClients);
 
       stack-files = [
-        "${cfg.oidc.settingsFile}:${configDir}/jwks_key_config.yml"
+        "${pkgs.callPackage ./settings-jwks-key-config.nix {}}:${configDir}/jwks_key_config.yml"
       ];
 
       containerConfig = {

@@ -18,7 +18,7 @@ hmStacks.alertmanager = {
     settings = {
         # settings
       };
-    tokenFile = config.sops.secrets."alertmanager/token_file".path;
+    token = config.sops.secrets."alertmanager/token".path;
   };
   settings = {
       # settings
@@ -35,6 +35,6 @@ hmStacks.alertmanager = {
 | `ntfy.enable` | `bool` | `true` | Whether to enable Forward to ntfy. |
 | `ntfy.imageVersion` | `str` | - | The specific container image tag/version to deploy. |
 | `ntfy.settings` | `path or YAML 1.1 value` | `{ }` | Structured configuration settings for alertmanager-ntfy. Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file. <https://github.com/alexbakker/alertmanager-ntfy/blob/master/config.example.yml> |
-| `ntfy.tokenFile` | `null or path` | `null` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. Used as a config file for alertmanager-ntfy. |
+| `ntfy.token` | `null or path` | `null` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. Used as a config file for alertmanager-ntfy. |
 | `settings` | `path or YAML 1.1 value` | `{ }` | Structured configuration settings for Alertmanager. Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file. <https://prometheus.io/docs/alerting/latest/configuration/> |
 

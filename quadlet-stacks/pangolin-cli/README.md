@@ -15,7 +15,6 @@ hmStacks.pangolin-cli = {
   clientId = config.sops.secrets."pangolin-cli/client_id".path;
   clientSecret = config.sops.secrets."pangolin-cli/client_secret".path;
   pangolinEndpoint = config.sops.secrets."pangolin-cli/pangolin_endpoint".path;
-  useHostNetwork = true;
 };
 ```
 
@@ -28,5 +27,4 @@ hmStacks.pangolin-cli = {
 | `clientId` | `path` | `None` | Path to the Pangolin client ID secret file (CLIENT_ID). |
 | `clientSecret` | `path` | `None` | Path to the Pangolin client secret file (CLIENT_SECRET). |
 | `pangolinEndpoint` | `path` | `None` | Path to the Pangolin endpoint secret file (PANGOLIN_ENDPOINT). |
-| `useHostNetwork` | `bool` | `true` | Whether to use host networking. Required for the VPN client to manage host interfaces. |
 

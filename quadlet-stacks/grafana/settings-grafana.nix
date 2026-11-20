@@ -4,10 +4,10 @@
   ...
 }: {
   unified_alerting = {
-    enabled = cfg.enableAlerting;
+    enabled = cfg.alerting != null;
   };
   alerting = {
-    enabled = cfg.enableAlerting;
+    enabled = cfg.alerting != null;
   };
   "auth.anonymous" = {
     enabled = lib.mkIf (!cfg.oidc.enable) "true";

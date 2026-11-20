@@ -12,7 +12,6 @@ Sends push notifications to mobile and web
 hmStacks.ntfy = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
-  ntfyAdminToken = config.sops.secrets."ntfy/ntfy_admin_token".path;
   ntfyAlertToken = config.sops.secrets."ntfy/ntfy_alert_token".path;
   ntfyAuthTokens = config.sops.secrets."ntfy/ntfy_auth_tokens".path;
   ntfyAuthUsers = config.sops.secrets."ntfy/ntfy_auth_users".path;
@@ -28,7 +27,6 @@ hmStacks.ntfy = {
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `ntfyAdminToken` | `path` | `None` | Path to the ntfy admin token secret file (NTFY_ADMIN_TOKEN). |
 | `ntfyAlertToken` | `path` | `None` | Path to the ntfy alert token secret file (NTFY_ALERT_TOKEN). |
 | `ntfyAuthTokens` | `path` | `None` | Path to the ntfy auth tokens secret file (NTFY_AUTH_TOKENS). |
 | `ntfyAuthUsers` | `path` | `None` | Path to the ntfy auth users secret file (NTFY_AUTH_USERS). |
