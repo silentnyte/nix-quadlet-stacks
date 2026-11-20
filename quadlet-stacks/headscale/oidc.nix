@@ -21,13 +21,13 @@ in {
 
     clientSecret = mkOption {
       type = types.path;
-      default = oidcCfg.defaultclientSecret;
+      default = oidcCfg.defaultClientSecret;
       description = "Path to the raw OIDC client secret file.";
     };
 
     clientSecretHash = mkOption {
       type = types.path;
-      default = oidcCfg.defaultclientSecretHash;
+      default = oidcCfg.defaultClientSecretHash;
       description = "Path to the hashed OIDC client secret file (used by Authelia).";
     };
 

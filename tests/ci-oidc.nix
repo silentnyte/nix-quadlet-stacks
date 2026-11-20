@@ -31,8 +31,8 @@ in {
     authelia.oidc = {
       hmacSecret = dummySecretFile;
       jwksRsaKey = dummySecretFile;
-      defaultclientSecret = dummySecretFile;
-      defaultclientSecretHash = dummySecretFile;
+      defaultClientSecret = dummySecretFile;
+      defaultClientSecretHash = dummySecretFile;
     };
 
     forgejo.oidc = {

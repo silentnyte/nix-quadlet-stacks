@@ -19,20 +19,14 @@ in {
 
     clientSecret = mkOption {
       type = types.path;
-      default = oidcCfg.defaultclientSecret;
+      default = oidcCfg.defaultClientSecret;
       description = "Path to the raw OIDC client secret file.";
     };
 
     clientSecretHash = mkOption {
       type = types.path;
-      default = oidcCfg.defaultclientSecretHash;
+      default = oidcCfg.defaultClientSecretHash;
       description = "Path to the hashed OIDC client secret file (used by Authelia).";
-    };
-
-    disablePassword = mkOption {
-      type = types.bool;
-      default = true;
-      description = "Disable password authentication and enforce OIDC-only login.";
     };
 
     groups = {
@@ -55,7 +49,7 @@ in {
     hmStacks.${stack}.settings = {
       auth = {
         secret-key = "\${AUTH_SECRET}";
-        disable-password = cfg.oidc.disablePassword;
+        disable-password = mkDefault true;
         oidc = {
           issuer-url = stackCommon.authUrl;
           client-id = stack;

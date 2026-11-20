@@ -24,13 +24,13 @@ in {
 
     clientSecret = mkOption {
       type = types.path;
-      default = config.hmStacks.authelia.oidc.defaultclientSecret;
+      default = config.hmStacks.authelia.oidc.defaultClientSecret;
       description = "Path to the file containing the raw OIDC client secret. Sets GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET.";
     };
 
     clientSecretHash = mkOption {
       type = types.path;
-      default = config.hmStacks.authelia.oidc.defaultclientSecretHash;
+      default = config.hmStacks.authelia.oidc.defaultClientSecretHash;
       description = "Path to the file containing the pre-hashed OIDC client secret. Used by Authelia to verify the client secret.";
     };
 

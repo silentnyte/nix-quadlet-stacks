@@ -34,13 +34,13 @@ in {
   options.hmStacks.${stack}.oidc = {
     enable = mkEnableOption "OIDC Support";
 
-    defaultclientSecret = mkOption {
+    defaultClientSecret = mkOption {
       type = types.nullOr types.path;
       default = null;
       description = "Default raw client secret file to use for OIDC clients if not specified.";
     };
 
-    defaultclientSecretHash = mkOption {
+    defaultClientSecretHash = mkOption {
       type = types.nullOr types.path;
       default = null;
       description = "Default client secret hash file to use for OIDC clients if not specified.";
