@@ -26,17 +26,20 @@
       address = ":443";
       http = {
         aliasHeadersStrategy = "delete";
-        tls = {
-          certResolver = "letsencrypt";
-          domains = [
-            {
-              main = cfg.domain;
-              sans =
-                ["*.${cfg.domain}"]
-                ++ lib.optional (subdomain != null) "*.${subdomain}";
-            }
-          ];
-        };
+        tls =
+          {
+            certResolver = "letsencrypt";
+          }
+          // lib.optionalAttrs (cfg.acmeChallenge == "dns") {
+            domains = [
+              {
+                main = cfg.domain;
+                sans =
+                  ["*.${cfg.domain}"]
+                  ++ lib.optional (subdomain != null) "*.${subdomain}";
+              }
+            ];
+          };
       };
       transport.respondingTimeouts.readTimeout = "30m";
     }
@@ -96,20 +99,29 @@ in {
 
   certificatesResolvers = {
     letsencrypt = {
-      acme = {
-        email = cfg.adminUser.email;
-        storage = "/letsencrypt/acme.json";
-        dnsChallenge = {
-          provider = lib.mkDefault "cloudflare";
-          propagation = {
-            delayBeforeChecks = lib.mkDefault "60s";
+      acme =
+        {
+          email = cfg.adminUser.email;
+          storage = "/letsencrypt/acme.json";
+        }
+        // lib.optionalAttrs (cfg.acmeChallenge == "dns") {
+          dnsChallenge = {
+            provider = lib.mkDefault "cloudflare";
+            propagation = {
+              delayBeforeChecks = lib.mkDefault "60s";
+            };
+            resolvers = [
+              "1.1.1.1:53"
+              "8.8.8.8:53"
+            ];
           };
-          resolvers = [
-            "1.1.1.1:53"
-            "8.8.8.8:53"
-          ];
+        }
+        // lib.optionalAttrs (cfg.acmeChallenge == "http") {
+          httpChallenge.entryPoint = "web";
+        }
+        // lib.optionalAttrs (cfg.acmeChallenge == "tls") {
+          tlsChallenge = {};
         };
-      };
     };
   };
 

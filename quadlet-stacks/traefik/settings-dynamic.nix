@@ -28,15 +28,18 @@
         service = "api@internal";
         entryPoints = ["websecure"];
         middlewares = ["private-chain"];
-        tls = {
-          certResolver = "letsencrypt";
-          domains = [
-            {
-              main = cfg.domain;
-              sans = ["*.${cfg.domain}" "*.${subdomain}"];
-            }
-          ];
-        };
+        tls =
+          {
+            certResolver = "letsencrypt";
+          }
+          // lib.optionalAttrs (cfg.acmeChallenge == "dns") {
+            domains = [
+              {
+                main = cfg.domain;
+                sans = ["*.${cfg.domain}" "*.${subdomain}"];
+              }
+            ];
+          };
       };
       dashboard-internal = {
         rule = "Host(`${stack}`) || PathPrefix(`/api`) || PathPrefix(`/dashboard`)";

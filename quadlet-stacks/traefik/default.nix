@@ -47,10 +47,26 @@ in {
       description = "The administrative user record for notifications and SSL certificates.";
     };
 
+    acmeChallenge = mkOption {
+      type = types.enum [
+        "dns"
+        "http"
+        "tls"
+      ];
+      default = "dns";
+      description = ''
+        ACME challenge type for Let's Encrypt certificates:
+        - "dns": Wildcard DNS-01 challenge via Cloudflare (`cfDnsApiToken` required).
+        - "http": Per-host HTTP-01 challenge on the `web` entrypoint (:80).
+        - "tls": Per-host TLS-ALPN-01 challenge on the `websecure` entrypoint (:443).
+      '';
+    };
+
     cfDnsApiToken = mkOption {
-      type = types.path;
+      type = types.nullOr types.path;
+      default = null;
       example = config.sops.secrets."${stack}/cf_dns_api_token".path;
-      description = "Path to the Cloudflare DNS API token secret file (CF_DNS_API_TOKEN_FILE).";
+      description = "Path to the Cloudflare DNS API token secret file (CF_DNS_API_TOKEN_FILE). Required when `acmeChallenge = \"dns\"`.";
     };
 
     domain = mkOption {
@@ -186,6 +202,10 @@ in {
         assertion = !config.hmStacks.crowdsec.traefikBouncer.enable || config.hmStacks.crowdsec.enable;
         message = "The option 'config.hmStacks.crowdsec.traefikBouncer.enable' is set to true, but the 'crowdsec' stack is not enabled.";
       }
+      {
+        assertion = cfg.acmeChallenge != "dns" || cfg.cfDnsApiToken != null;
+        message = "hmStacks.traefik: `cfDnsApiToken` must be set when `acmeChallenge = \"dns\"`.";
+      }
     ];
 
     # Set the static configuration with conditional merging
@@ -272,7 +292,7 @@ in {
         ];
       };
 
-      stack-secrets = {
+      stack-secrets = mkIf (cfg.acmeChallenge == "dns" && cfg.cfDnsApiToken != null) {
         "cf_dns_api_token" = {
           source = cfg.cfDnsApiToken;
         };
@@ -296,7 +316,7 @@ in {
           "${dataDir}/logs:/var/log/traefik:rw"
         ];
 
-        environments = {
+        environments = mkIf (cfg.acmeChallenge == "dns") {
           CF_DNS_API_TOKEN_FILE = "/run/secrets/cf_dns_api_token";
           CLOUDFLARE_PROPAGATION_TIMEOUT = "300";
           CLOUDFLARE_POLLING_INTERVAL = "10";

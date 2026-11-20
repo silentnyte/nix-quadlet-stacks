@@ -12,6 +12,7 @@ Routes and load-balances HTTP networking traffic
 hmStacks.traefik = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
+  acmeChallenge = "dns";
   cfDnsApiToken = config.sops.secrets."traefik/cf_dns_api_token".path;
   domain = "example.com";
   dynamicConfig = {
@@ -82,7 +83,8 @@ hmStacks.traefik = {
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `cfDnsApiToken` | `path` | `None` | Path to the Cloudflare DNS API token secret file (CF_DNS_API_TOKEN_FILE). |
+| `acmeChallenge` | `one of "dns", "http", "tls"` | `"dns"` | ACME challenge type for Let's Encrypt certificates: - "dns": Wildcard DNS-01 challenge via Cloudflare (`cfDnsApiToken` required). - "http": Per-host HTTP-01 challenge on the `web` entrypoint (:80). - "tls": Per-host TLS-ALPN-01 challenge on the `websecure` entrypoint (:443). |
+| `cfDnsApiToken` | `null or path` | `null` | Path to the Cloudflare DNS API token secret file (CF_DNS_API_TOKEN_FILE). Required when `acmeChallenge = "dns"`. |
 | `domain` | `str` | `"example.com"` | Base domain for Traefik. <https://doc.traefik.io/traefik/routing/entrypoints/> |
 | `dynamicConfig` | `YAML 1.1 value` | `null` | Dynamic configuration (raw attrset; used for build-time validation and file generation). <https://doc.traefik.io/traefik/reference/install-configuration/providers/docker/> |
 | `edgeIngress.caCertificates` | `listOf path` | `[ ]` | List of internal CA certificate files to mount into Traefik and trust for upstream TLS verification. |
