@@ -177,8 +177,13 @@ in {
       type = types.nullOr (types.listOf types.str);
       default = systemInfo.trustedProxies or null;
       description = ''
-        List of trusted upstream proxy CIDRs for X-Forwarded-* headers.
-        If null, forwarded headers trust is disabled on entrypoints.
+        List of trusted upstream proxy CIDRs for `X-Forwarded-*` headers.
+        If `null`, forwarded header trust is disabled on entrypoints.
+
+        Security trade-off: trusting an edge proxy lets downstream apps (e.g. Authelia
+        regulation and CrowdSec) observe real client IPs, while `ipAllowList` (`private-chain`)
+        and `ClientIP()` still match the TCP peer address and remain non-bypassable. However,
+        a compromised trusted proxy can forge `X-Forwarded-For` to evade bans or frame other IPs.
       '';
     };
 
