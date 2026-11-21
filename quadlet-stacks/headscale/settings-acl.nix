@@ -1,20 +1,26 @@
 _: {
   groups = {
-    "group:admin" = ["admin@" "vops@"];
+    "group:admin" = ["admin@"];
   };
 
   tagOwners = {
     "tag:edge" = ["group:admin"];
     "tag:server" = ["group:admin"];
     "tag:backup-target" = ["group:admin"];
-    "tag:monitoring" = ["group:admin"];
   };
 
   acls = [
-    # Edge ingress and internal servers can route HTTPS traffic to application servers
+    # Edge ingress routes traffic to internal servers over the dedicated mTLS entrypoint
     {
       action = "accept";
-      src = ["tag:edge" "tag:server"];
+      src = ["tag:edge"];
+      dst = ["tag:server:8443"];
+    }
+
+    # Internal servers can route HTTPS traffic to each other
+    {
+      action = "accept";
+      src = ["tag:server"];
       dst = ["tag:server:443"];
     }
 
@@ -23,16 +29,6 @@ _: {
       action = "accept";
       src = ["tag:edge" "tag:server"];
       dst = ["tag:backup-target:22"];
-    }
-
-    # Servers can ship logs and metrics to the observability stack
-    {
-      action = "accept";
-      src = ["tag:edge" "tag:server"];
-      dst = [
-        "tag:monitoring:3100" # Loki
-        "tag:monitoring:9090" # Prometheus
-      ];
     }
 
     # Human admins retain unrestricted access across all devices
