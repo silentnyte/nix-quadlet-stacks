@@ -143,7 +143,7 @@ in {
       containerConfig = {
         image = "docker.io/<org>/<image>:${cfg.imageVersion}";
 
-        # Container Permissions (see .agents/rules/container-permissions.md):
+        # Container Permissions (see ../../container-permissions-guide.md):
         # - Default rootless (no userns): for images running as root internally (Traefik, Gatus) or S6/LSIO
         # - Keep-id non-root: if image enforces a non-root user (Grafana, Prometheus, n8n), set BOTH:
         # userns = "keep-id";

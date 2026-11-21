@@ -162,4 +162,4 @@ Stacks that support Authelia OIDC import `./oidc.nix` (scaffolded from `quadlet-
 
 1. **Registers the Authelia OIDC client** under `hmStacks.authelia.oidc.clients.<stack>` with PKCE (`S256`), `redirect_uris` derived from `appCfg.meta.externalUrl`, and per-stack authorization policies (`hmStacks.authelia.settings`).
 2. **Bootstraps LLDAP groups** (`${stack}_admin` and `${stack}_user`, customizable via `hmStacks.<stack>.oidc.groups.{admin,user}`) when `hmStacks.lldap.enable = true`.
-3. **Provides OIDC secrets & endpoints** via `stack-secrets` (`oidc_client_secret`) using `cfg.oidc.clientSecret` / `cfg.oidc.clientSecretHash` (defaulting to `hmStacks.authelia.oidc.defaultclientSecret{,Hash}` unless overridden in `stacks-<user>.nix`).
+3. **Provides OIDC secrets & endpoints** via `stack-secrets` (`oidc_client_secret`) using `cfg.oidc.clientSecret` / `cfg.oidc.clientSecretHash` (defaulting to `hmStacks.authelia.oidc.defaultClientSecret{,Hash}` unless overridden in `stacks-<user>.nix`).

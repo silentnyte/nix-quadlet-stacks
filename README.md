@@ -2,7 +2,7 @@
 
 Reusable rootless Podman container stack definitions using [quadlet-nix](https://github.com/SEIAROTg/quadlet-nix) within the `nix-platform` ecosystem. Stacks are packaged as Home Manager modules under the `hmStacks.*` namespace.
 
-See the [nix-platform README](../README.md) for overall architecture and [.agents/rules/container-permissions.md](../.agents/rules/container-permissions.md) for container user-namespace rules.
+See the [nix-platform README](../README.md) for overall architecture and [container-permissions-guide.md](container-permissions-guide.md) for container user-namespace rules.
 
 ---
 
@@ -124,4 +124,4 @@ Stacks are declared and enabled on a host within `nix-system-config/systems/<hos
 
 ## Documentation Policy
 
-Individual stack `README.md` files and the stack list above are generated automatically. Never manually edit stack READMEs — see [.agents/rules/documentation.md](../.agents/rules/documentation.md) and `/nix-platform-documenter`.
+Individual stack `README.md` files and the stack list above are generated automatically. Never manually edit stack READMEs — see [AGENTS.md §6](../AGENTS.md#6-automated-documentation) and `/nix-platform-documenter`.
