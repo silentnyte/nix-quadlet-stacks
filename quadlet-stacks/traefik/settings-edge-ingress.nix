@@ -6,6 +6,10 @@
 with lib; let
   activeEdgeServices = filterAttrs (_name: svc: svc.mode != "blocked") cfg.edgeIngress.services;
   proxyAuthEnabled = cfg.edgeIngress.proxyAuth.enable && (cfg.edgeIngress.proxyAuth.secret != null);
+  defaultPort =
+    if cfg.edgeIngress.mtls.enable
+    then 8443
+    else 443;
 in {
   http = {
     routers =
@@ -41,7 +45,11 @@ in {
           loadBalancer = {
             servers = [
               {
-                url = "${svc.scheme}://${cfg.edgeIngress.nodeAddresses.${svc.node}}:${toString svc.port}";
+                url = "${svc.scheme}://${cfg.edgeIngress.nodeAddresses.${svc.node}}:${toString (
+                  if svc.port != null
+                  then svc.port
+                  else defaultPort
+                )}";
               }
             ];
             serversTransport = "${name}-transport";
@@ -60,6 +68,14 @@ in {
           }
           // optionalAttrs (cfg.edgeIngress.caCertificates != []) {
             rootCAs = map (p: "/etc/traefik/certs/${baseNameOf p}") cfg.edgeIngress.caCertificates;
+          }
+          // optionalAttrs cfg.edgeIngress.mtls.enable {
+            certificates = [
+              {
+                certFile = "/run/secrets/edge_mtls_cert";
+                keyFile = "/run/secrets/edge_mtls_key";
+              }
+            ];
           };
       })
       activeEdgeServices;

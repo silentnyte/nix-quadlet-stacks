@@ -47,30 +47,39 @@
       forwardedHeaders.trustedIPs = cfg.trustedProxies;
     };
 in {
-  entryPoints = {
-    # External entrypoints (socket activated)
-    web = mkRedirect "websecure";
+  entryPoints =
+    {
+      # External entrypoints (socket activated)
+      web = mkRedirect "websecure";
 
-    # Used with Socket Activation
-    inherit websecure;
+      # Used with Socket Activation
+      inherit websecure;
 
-    # Internal entrypoints (for container-to-container communication)
-    web-internal = mkRedirect "websecure-internal";
+      # Internal entrypoints (for container-to-container communication)
+      web-internal = mkRedirect "websecure-internal";
 
-    # Used with podman network internal connections
-    websecure-internal = websecure;
+      # Used with podman network internal connections
+      websecure-internal = websecure;
 
-    # API entrypoint for internal access (no TLS, no redirect)
-    api-internal = {
-      address = ":8082";
-      http.aliasHeadersStrategy = "delete";
+      # API entrypoint for internal access (no TLS, no redirect)
+      api-internal = {
+        address = ":8082";
+        http.aliasHeadersStrategy = "delete";
+      };
+
+      # Traefik internal/diagnostic entrypoint
+      traefik = {
+        http.aliasHeadersStrategy = "delete";
+      };
+    }
+    // lib.optionalAttrs (cfg.proxyValidation.enable && cfg.proxyValidation.mtls.enable) {
+      # Dedicated mTLS entrypoint for inbound edge proxy traffic (keeps :443 open for LAN/VPN browsers)
+      websecure-edge =
+        websecure
+        // {
+          address = ":${toString cfg.proxyValidation.mtls.port}";
+        };
     };
-
-    # Traefik internal/diagnostic entrypoint
-    traefik = {
-      http.aliasHeadersStrategy = "delete";
-    };
-  };
 
   serversTransport = {
     # This is only needed if containers on the podman network are using self-signed certificates

@@ -21,6 +21,11 @@ hmStacks.traefik = {
   edgeIngress = {
     caCertificates = config.sops.secrets."traefik/ca_certificates".path;
     enable = false;
+    mtls = {
+      clientCert = config.sops.secrets."traefik/client_cert".path;
+      clientKey = config.sops.secrets."traefik/client_key".path;
+      enable = false;
+    };
     nodeAddresses = {
         # settings
       };
@@ -34,7 +39,7 @@ hmStacks.traefik = {
         extraRule = "value";
         mode = "blocked";
         node = "value";
-        port = 443;
+        port = 25;
         scheme = "https";
         subdomain = "‹name›";
       };
@@ -53,6 +58,11 @@ hmStacks.traefik = {
     edgeIP = "value";
     enable = false;
     headerName = "X-Proxy-Signature";
+    mtls = {
+      caCert = config.sops.secrets."traefik/ca_cert".path;
+      enable = false;
+      port = 8443;
+    };
     secret = config.sops.secrets."traefik/secret".path;
     services = {
       "entry-name" = {
@@ -89,6 +99,9 @@ hmStacks.traefik = {
 | `dynamicConfig` | `YAML 1.1 value` | `null` | Dynamic configuration (raw attrset; used for build-time validation and file generation). <https://doc.traefik.io/traefik/reference/install-configuration/providers/docker/> |
 | `edgeIngress.caCertificates` | `listOf path` | `[ ]` | List of internal CA certificate files to mount into Traefik and trust for upstream TLS verification. |
 | `edgeIngress.enable` | `bool` | `false` | Whether to enable Edge Ingress routing for remote cluster services. |
+| `edgeIngress.mtls.clientCert` | `null or path` | `null` | Path to the sops-managed PEM client certificate presented by the edge proxy. |
+| `edgeIngress.mtls.clientKey` | `null or path` | `null` | Path to the sops-managed PEM private key for the edge proxy client certificate. |
+| `edgeIngress.mtls.enable` | `bool` | `false` | Whether to enable mTLS client certificate authentication for outbound edge ingress requests. |
 | `edgeIngress.nodeAddresses` | `attrsOf str` | `{ }` | Static IP addresses (e.g. Tailscale mesh IPs) for each cluster node. |
 | `edgeIngress.proxyAuth.enable` | `bool` | `false` | Enable static shared proxy secret headers on outbound edge ingress requests. |
 | `edgeIngress.proxyAuth.headerName` | `str` | `"X-Proxy-Signature"` | HTTP header name for static shared proxy secret authentication. |
@@ -97,7 +110,7 @@ hmStacks.traefik = {
 | `edgeIngress.services.<name>.extraRule` | `null or str` | `null` | Additional router rule condition appended with && (e.g. 'PathPrefix(`/loki/api/v1/push`) \|\| Path(`/ready`)'). |
 | `edgeIngress.services.<name>.mode` | `one of "public", "private", "blocked"` | `"blocked"` | Access control mode: - "public": Exposed to WAN via public-chain (CrowdSec bouncer, rate limits, security headers). - "private": Restricted to VPN / LAN via private-chain (ipwhitelist-internal). - "blocked": Ingress disabled; no router or service generated on the edge proxy. |
 | `edgeIngress.services.<name>.node` | `str` | `None` | Target node where the service runs (must exist in nodeAddresses). |
-| `edgeIngress.services.<name>.port` | `port` | `443` | Remote port on the target node (default 443 for node-level Traefik). |
+| `edgeIngress.services.<name>.port` | `port` | `null` | Remote port on the target node (defaults to 8443 when mTLS is enabled, otherwise 443). |
 | `edgeIngress.services.<name>.scheme` | `one of "https", "http"` | `"https"` | Protocol scheme to use when proxying to the remote node. |
 | `edgeIngress.services.<name>.subdomain` | `str` | `"‹name›"` | Subdomain prefix for this service (e.g. 'auth' -> 'auth.example.com'). |
 | `extraDynamicConfig` | `attrsOf anything` | `{ }` | Extra dynamic configuration to merge cleanly with the default dynamicConfig. Useful for importing remote routes without wiping out natively defined middlewares. |
@@ -108,6 +121,9 @@ hmStacks.traefik = {
 | `proxyValidation.edgeIP` | `null or str` | `null` | IP address of the upstream edge proxy node (matched via ClientIP(`<edgeIP>/32`)). |
 | `proxyValidation.enable` | `bool` | `false` | Generate high-priority edge proxy validation routers for inbound requests from the edge node. |
 | `proxyValidation.headerName` | `str` | `"X-Proxy-Signature"` | Header name for static shared proxy secret validation. |
+| `proxyValidation.mtls.caCert` | `null or path` | `null` | Path to the sops-managed PEM CA certificate used to verify the edge proxy client certificate. |
+| `proxyValidation.mtls.enable` | `bool` | `false` | Whether to enable mTLS client certificate verification for inbound edge proxy requests. |
+| `proxyValidation.mtls.port` | `port` | `8443` | Dedicated mTLS entrypoint port for inbound edge proxy traffic. |
 | `proxyValidation.secret` | `null or path` | `null` | Path to the sops-managed secret file containing the expected proxy signature. |
 | `proxyValidation.services` | `attrsOf submodule` | `{ }` | Declarative list of local services allowed to receive validated edge proxy traffic. |
 | `proxyValidation.services.<name>.extraRule` | `null or str` | `null` | Additional router rule condition appended with && (e.g. 'PathPrefix(`/loki/api/v1/push`) \|\| Path(`/ready`)'). |

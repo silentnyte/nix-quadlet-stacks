@@ -53,9 +53,9 @@ in {
               description = "Subdomain prefix for this service (e.g. 'auth' -> 'auth.example.com').";
             };
             port = mkOption {
-              type = types.port;
-              default = 443;
-              description = "Remote port on the target node (default 443 for node-level Traefik).";
+              type = types.nullOr types.port;
+              default = null;
+              description = "Remote port on the target node (defaults to 8443 when mTLS is enabled, otherwise 443).";
             };
             scheme = mkOption {
               type = types.enum ["https" "http"];
@@ -87,6 +87,24 @@ in {
         type = types.listOf types.path;
         default = [];
         description = "List of internal CA certificate files to mount into Traefik and trust for upstream TLS verification.";
+      };
+
+      mtls = {
+        enable = mkEnableOption "mTLS client certificate authentication for outbound edge ingress requests";
+
+        clientCert = mkOption {
+          type = types.nullOr types.path;
+          default = null;
+          example = config.sops.secrets."${stack}/edge_mtls_cert".path;
+          description = "Path to the sops-managed PEM client certificate presented by the edge proxy.";
+        };
+
+        clientKey = mkOption {
+          type = types.nullOr types.path;
+          default = null;
+          example = config.sops.secrets."${stack}/edge_mtls_key".path;
+          description = "Path to the sops-managed PEM private key for the edge proxy client certificate.";
+        };
       };
 
       proxyAuth = {
@@ -128,6 +146,23 @@ in {
         type = types.bool;
         default = false;
         description = "Generate high-priority edge proxy validation routers for inbound requests from the edge node.";
+      };
+
+      mtls = {
+        enable = mkEnableOption "mTLS client certificate verification for inbound edge proxy requests";
+
+        caCert = mkOption {
+          type = types.nullOr types.path;
+          default = null;
+          example = config.sops.secrets."${stack}/edge_mtls_ca".path;
+          description = "Path to the sops-managed PEM CA certificate used to verify the edge proxy client certificate.";
+        };
+
+        port = mkOption {
+          type = types.port;
+          default = 8443;
+          description = "Dedicated mTLS entrypoint port for inbound edge proxy traffic.";
+        };
       };
 
       headerName = mkOption {
@@ -175,33 +210,48 @@ in {
       description = ''
         Generated dynamic configuration YAML file for edge proxy validation routes.
       '';
-      default = yaml.generate "15-proxy-validation.yml" {
-        http.routers =
-          mapAttrs' (name: svc: {
-            name = "${name}-edge";
-            value = {
-              rule =
-                "Host(`${svc.subdomain}.${cfg.domain}`)"
-                + (optionalString (cfg.proxyValidation.edgeIP != null) " && ClientIP(`${cfg.proxyValidation.edgeIP}/32`)")
-                + " && Header(`${cfg.proxyValidation.headerName}`, `{{ env \"EDGE_PROXY_SIGNATURE\" }}`)"
-                + (optionalString (svc.extraRule != null) " && (${svc.extraRule})");
-              service = resolveServiceName name;
-              priority = 100;
-              entryPoints = [
-                "websecure"
-                "websecure-internal"
-              ];
-              tls = {
-                certResolver = "letsencrypt";
+      default = yaml.generate "15-proxy-validation.yml" (
+        {
+          http.routers =
+            mapAttrs' (name: svc: {
+              name = "${name}-edge";
+              value = {
+                rule =
+                  "Host(`${svc.subdomain}.${cfg.domain}`)"
+                  + (optionalString (cfg.proxyValidation.edgeIP != null) " && ClientIP(`${cfg.proxyValidation.edgeIP}/32`)")
+                  + (optionalString (!cfg.proxyValidation.mtls.enable) " && Header(`${cfg.proxyValidation.headerName}`, `{{ env \"EDGE_PROXY_SIGNATURE\" }}`)")
+                  + (optionalString (svc.extraRule != null) " && (${svc.extraRule})");
+                service = resolveServiceName name;
+                priority = 100;
+                entryPoints =
+                  if cfg.proxyValidation.mtls.enable
+                  then ["websecure-edge"]
+                  else [
+                    "websecure"
+                    "websecure-internal"
+                  ];
+                tls =
+                  {
+                    certResolver = "letsencrypt";
+                  }
+                  // optionalAttrs cfg.proxyValidation.mtls.enable {
+                    options = "edge-mtls@file";
+                  };
+                middlewares = [
+                  "public-ratelimit@file"
+                  "security-headers@file"
+                ];
               };
-              middlewares = [
-                "public-ratelimit@file"
-                "security-headers@file"
-              ];
-            };
-          })
-          cfg.proxyValidation.services;
-      };
+            })
+            cfg.proxyValidation.services;
+        }
+        // optionalAttrs cfg.proxyValidation.mtls.enable {
+          tls.options.edge-mtls.clientAuth = {
+            caFiles = ["/run/secrets/edge_mtls_ca"];
+            clientAuthType = "RequireAndVerifyClientCert";
+          };
+        }
+      );
     };
   };
 
@@ -213,6 +263,10 @@ in {
             assertion = !cfg.edgeIngress.proxyAuth.enable || cfg.edgeIngress.proxyAuth.secret != null;
             message = "The option 'hmStacks.traefik.edgeIngress.proxyAuth.secret' must be specified when 'hmStacks.traefik.edgeIngress.proxyAuth.enable' is true.";
           }
+          {
+            assertion = !cfg.edgeIngress.mtls.enable || (cfg.edgeIngress.mtls.clientCert != null && cfg.edgeIngress.mtls.clientKey != null);
+            message = "Both 'hmStacks.traefik.edgeIngress.mtls.clientCert' and 'clientKey' must be specified when 'hmStacks.traefik.edgeIngress.mtls.enable' is true.";
+          }
         ]
         ++ (mapAttrsToList (name: svc: {
             assertion = hasAttr svc.node cfg.edgeIngress.nodeAddresses;
@@ -221,13 +275,23 @@ in {
           activeEdgeServices);
 
       virtualisation.quadlet.containers.${stack} = {
-        stack-secrets = mkIf (cfg.edgeIngress.proxyAuth.enable && cfg.edgeIngress.proxyAuth.secret != null) {
-          "edge_proxy_signature" = {
-            source = cfg.edgeIngress.proxyAuth.secret;
-            type = "env";
-            target = "EDGE_PROXY_SIGNATURE";
-          };
-        };
+        stack-secrets = mkMerge [
+          (mkIf (cfg.edgeIngress.proxyAuth.enable && cfg.edgeIngress.proxyAuth.secret != null) {
+            "edge_proxy_signature" = {
+              source = cfg.edgeIngress.proxyAuth.secret;
+              type = "env";
+              target = "EDGE_PROXY_SIGNATURE";
+            };
+          })
+          (mkIf cfg.edgeIngress.mtls.enable {
+            "edge_mtls_cert" = {
+              source = cfg.edgeIngress.mtls.clientCert;
+            };
+            "edge_mtls_key" = {
+              source = cfg.edgeIngress.mtls.clientKey;
+            };
+          })
+        ];
 
         stack-files =
           [
@@ -242,23 +306,41 @@ in {
     (mkIf cfg.proxyValidation.enable {
       assertions = [
         {
-          assertion = cfg.proxyValidation.secret != null;
-          message = "The option 'hmStacks.traefik.proxyValidation.secret' must be specified when 'hmStacks.traefik.proxyValidation.enable' is true.";
+          assertion = cfg.proxyValidation.mtls.enable || cfg.proxyValidation.secret != null;
+          message = "The option 'hmStacks.traefik.proxyValidation.secret' must be specified when 'hmStacks.traefik.proxyValidation.enable' is true without mTLS.";
+        }
+        {
+          assertion = !cfg.proxyValidation.mtls.enable || cfg.proxyValidation.mtls.caCert != null;
+          message = "The option 'hmStacks.traefik.proxyValidation.mtls.caCert' must be specified when 'hmStacks.traefik.proxyValidation.mtls.enable' is true.";
         }
       ];
 
       virtualisation.quadlet.containers.${stack} = {
-        stack-secrets = mkIf (cfg.proxyValidation.secret != null) {
-          "edge_proxy_signature" = {
-            source = cfg.proxyValidation.secret;
-            type = "env";
-            target = "EDGE_PROXY_SIGNATURE";
-          };
-        };
+        stack-secrets = mkMerge [
+          (mkIf (!cfg.proxyValidation.mtls.enable && cfg.proxyValidation.secret != null) {
+            "edge_proxy_signature" = {
+              source = cfg.proxyValidation.secret;
+              type = "env";
+              target = "EDGE_PROXY_SIGNATURE";
+            };
+          })
+          (mkIf cfg.proxyValidation.mtls.enable {
+            "edge_mtls_ca" = {
+              source = cfg.proxyValidation.mtls.caCert;
+            };
+          })
+        ];
 
         stack-files =
           optional (cfg.proxyValidation.services != {})
           "${cfg.settingsProxyValidationFile}:${configDir}/conf.d/15-proxy-validation.yml:0400";
+
+        stack-sockets = mkIf cfg.proxyValidation.mtls.enable [
+          {
+            port = cfg.proxyValidation.mtls.port;
+            fileDescriptorName = "websecure-edge";
+          }
+        ];
       };
     })
   ]);
