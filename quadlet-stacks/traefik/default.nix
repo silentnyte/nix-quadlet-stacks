@@ -123,6 +123,7 @@ in {
 
     settingsDynamicFile = mkOption {
       type = types.path;
+      visible = false;
       description = ''
         Generated dynamic configuration YAML file mounted into Traefik.
         Defaults to a file generated from `dynamicConfig`.

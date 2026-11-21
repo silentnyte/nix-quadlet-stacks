@@ -29,6 +29,7 @@ in {
 
   config = mkMerge [
     (mkIf (!cfg.enable) {
+      # Prevent remoteAgent-gated config from activating when the parent crowdsec stack is disabled
       hmStacks.crowdsec.remoteAgent.enable = mkForce false;
     })
 

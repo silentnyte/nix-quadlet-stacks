@@ -77,12 +77,6 @@ hmStacks.traefik = {
   settings = {
       # settings
     };
-  settingsDynamicFile = {
-      # settings
-    };
-  settingsProxyValidationFile = {
-      # settings
-    };
   trustedProxies = [ ];
 };
 ```
@@ -130,7 +124,5 @@ hmStacks.traefik = {
 | `proxyValidation.services.<name>.subdomain` | `str` | `"‹name›"` | Subdomain prefix for this service (e.g. 'auth' -> 'auth.example.com'). |
 | `remoteExport.enable` | `bool` | `false` | Whether to enable Export Traefik static configurations even if Traefik is not running locally.. |
 | `settings` | `path or YAML 1.1 value` | `{ }` | Structured static configuration settings for Traefik. Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file. <https://doc.traefik.io/traefik/reference/static-configuration/cli/> |
-| `settingsDynamicFile` | `path` | `<derivation dynamic.yml>` | Generated dynamic configuration YAML file mounted into Traefik. Defaults to a file generated from `dynamicConfig`. Override with a raw file path to bypass Nix-based generation and validation. <https://doc.traefik.io/traefik/reference/routing-configuration/other-providers/file/> |
-| `settingsProxyValidationFile` | `path` | `<derivation 15-proxy-validation.yml>` | Generated dynamic configuration YAML file for edge proxy validation routes. |
 | `trustedProxies` | `null or (listOf str)` | `null` | List of trusted upstream proxy CIDRs for `X-Forwarded-*` headers. If `null`, forwarded header trust is disabled on entrypoints. Security trade-off: trusting an edge proxy lets downstream apps (e.g. Authelia regulation and CrowdSec) observe real client IPs, while `ipAllowList` (`private-chain`) and `ClientIP()` still match the TCP peer address and remain non-bypassable. However, a compromised trusted proxy can forge `X-Forwarded-For` to evade bans or frame other IPs. |
 
