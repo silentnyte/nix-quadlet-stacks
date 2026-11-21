@@ -162,12 +162,12 @@ in {
       default = [
         "127.0.0.1/32"
         "::1/128"
-        "172.16.0.0/12" # Local container bridge fallback
-        "${systemInfo.containerSubnet}.0/24" # Local container subnet
+        # "172.16.0.0/12" # Local container bridge fallback
+        # "${systemInfo.containerSubnet}.0/24" # Local container subnet
         "${systemInfo.ipv4Prefix}.10.0/24" # Internal LAN
         "${systemInfo.ulaPrefix}:10::/64" # Internal LAN ULA IPv6
-        "${systemInfo.wgSubnet}.0/24" # Wireguard
-        "${systemInfo.ulaPrefix}:100::/64" # Wireguard ULA IPv6
+        # "${systemInfo.wgSubnet}.0/24" # Wireguard
+        # "${systemInfo.ulaPrefix}:100::/64" # Wireguard ULA IPv6
         # "100.64.0.0/10" # Tailscale
         # "fd7a:115c:a1e0::/48" # Tailscale
       ];
