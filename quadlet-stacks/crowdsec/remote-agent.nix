@@ -58,7 +58,7 @@ in {
         containerConfig = {
           environments = {
             DISABLE_LOCAL_API = "true";
-            USE_TLS = "false";
+            USE_TLS = boolToString (cfg.lapiScheme == "https");
             LOCAL_API_URL = "${cfg.lapiScheme}://${cfg.lapiHost}";
           };
         };

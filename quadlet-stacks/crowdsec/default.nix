@@ -65,9 +65,13 @@ in {
     };
 
     lapiScheme = mkOption {
-      type = types.str;
-      default = "http";
-      description = "Scheme of the CrowdSec LAPI server (http or https).";
+      type = types.enum ["http" "https"];
+      default =
+        if cfg.remoteAgent.enable
+        then "https"
+        else "http";
+      defaultText = literalExpression ''if config.hmStacks.crowdsec.remoteAgent.enable then "https" else "http"'';
+      description = "Scheme of the CrowdSec LAPI server (`https` by default for remote agents, `http` for local container-to-container LAPI).";
     };
 
     whitelistCIDRs = mkOption {

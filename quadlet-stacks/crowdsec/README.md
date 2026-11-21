@@ -46,7 +46,7 @@ hmStacks.crowdsec = {
     key = config.sops.secrets."crowdsec/key".path;
   };
   lapiHost = "crowdsec:8080";
-  lapiScheme = "http";
+  lapiScheme = "value";
   remoteAgent = {
     enable = false;
     lapiCert = config.sops.secrets."crowdsec/lapi_cert".path;
@@ -85,7 +85,7 @@ hmStacks.crowdsec = {
 | `firewallBouncer.filters` | `listOf str` | `[ "_SYSTEMD_UNIT=sshd.service" ]` | Systemd journal filters for log acquisition. |
 | `firewallBouncer.key` | `path` | `None` | Bouncer key for host firewall bouncer. |
 | `lapiHost` | `str` | `"crowdsec:8080"` | Host of the CrowdSec LAPI server. |
-| `lapiScheme` | `str` | `"http"` | Scheme of the CrowdSec LAPI server (http or https). |
+| `lapiScheme` | `one of "http", "https"` | `if config.hmStacks.crowdsec.remoteAgent.enable then "https" else "http"` | Scheme of the CrowdSec LAPI server (`https` by default for remote agents, `http` for local container-to-container LAPI). |
 | `remoteAgent.enable` | `bool` | `false` | Enable Remote Agent mode for CrowdSec. Disables local API. |
 | `remoteAgent.lapiCert` | `null or path` | `null` | Path to the LAPI certificate file for TLS authentication. |
 | `remoteAgent.lapiKey` | `null or path` | `null` | Path to the LAPI key file for TLS authentication. |
