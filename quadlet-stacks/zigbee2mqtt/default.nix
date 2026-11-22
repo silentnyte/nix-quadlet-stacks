@@ -139,6 +139,8 @@ in {
           healthPath = mkDefault "/";
         };
 
+      authelia-ext.enable = true;
+
       stack-files =
         optional (!(cfg.settings.__empty or false)) "${cfg.settings}:${dataDir}/configuration.yaml";
 

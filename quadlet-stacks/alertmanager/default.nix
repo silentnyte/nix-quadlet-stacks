@@ -154,6 +154,8 @@ in {
               metricsPort = mkDefault "9093";
             };
 
+          authelia-ext.enable = true;
+
           unitConfig = mkIf cfg.ntfy.enable {
             Wants = ["${stackNtfy}.service"];
             After = ["${stackNtfy}.service"];
