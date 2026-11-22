@@ -46,17 +46,25 @@
       path = "/var/lib/headscale/db.sqlite";
     };
   };
-  dns = {
-    magic_dns = true;
-    base_domain = cfg.baseDomain;
-    # Keep each node's own resolvers (blocky on m1s/pveVM, public DNS on the VPS).
-    # MagicDNS then only answers the tailnet base domain (split DNS) instead of
-    # becoming the `~.` default route for every query.
-    override_local_dns = false;
-    nameservers = {
-      global = [];
+  dns =
+    {
+      magic_dns = true;
+      base_domain = cfg.baseDomain;
+      # Keep each node's own resolvers (blocky on m1s/pveVM, public DNS on the VPS).
+      # MagicDNS then only answers the tailnet base domain (split DNS) instead of
+      # becoming the `~.` default route for every query.
+      override_local_dns = false;
+      nameservers =
+        {
+          global = [];
+        }
+        // lib.optionalAttrs (cfg ? dns && cfg.dns.splitNameservers != {}) {
+          split = cfg.dns.splitNameservers;
+        };
+    }
+    // lib.optionalAttrs (cfg ? dns && cfg.dns.extraRecords != []) {
+      extra_records = cfg.dns.extraRecords;
     };
-  };
 }
 // lib.optionalAttrs (cfg ? oidc && cfg.oidc.enable) {
   oidc =

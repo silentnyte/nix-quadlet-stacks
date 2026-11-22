@@ -43,8 +43,22 @@ hmStacks.headscale = {
   imageVersion = "x.y.z"; # Replace with desired version tag
   acl = {
     enable = false;
+    extraGroups = [ ];
+    extraRules = [ ];
+    extraTagOwners = [ ];
   };
   baseDomain = "ts.example.com";
+  bootstrapUsers = [ ];
+  dns = {
+    extraRecords = {
+      "entry-name" = {
+        name = "value";
+        type = "A";
+        value = "value";
+      };
+    };
+    splitNameservers = [ ];
+  };
   settings = {
       # settings
     };
@@ -64,7 +78,16 @@ hmStacks.headscale = {
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `acl.enable` | `bool` | `false` | Whether to enable Headscale ACL packet filtering policy. |
+| `acl.extraGroups` | `attrsOf listOf str` | `{ }` | Additional Headscale ACL group definitions merged into the policy (e.g. `group:gamers`). |
+| `acl.extraRules` | `listOf (attribute set)` | `[ ]` | Additional Headscale ACL rule objects appended to the base policy. |
+| `acl.extraTagOwners` | `attrsOf listOf str` | `{ }` | Additional Headscale tag ownership mappings merged into the ACL policy (e.g. `tag:gameserver`). |
 | `baseDomain` | `str` | `"ts.example.com"` | Base domain used for MagicDNS. |
+| `bootstrapUsers` | `listOf str` | `[ ]` | Headscale usernames to idempotently create on startup (e.g. external guest users not managed via OIDC/LLDAP). |
+| `dns.extraRecords` | `listOf submodule` | `[ ]` | Static A/AAAA DNS records injected into Headscale MagicDNS (`dns.extra_records`). |
+| `dns.extraRecords.*.name` | `str` | `None` | FQDN for the static MagicDNS record (e.g. `play.example.com`). |
+| `dns.extraRecords.*.type` | `one of "A", "AAAA"` | `"A"` | DNS record type (`A` or `AAAA`; Tailscale MagicDNS does not support CNAMEs). |
+| `dns.extraRecords.*.value` | `str` | `None` | Target IP address returned for this record. |
+| `dns.splitNameservers` | `attrsOf listOf str` | `{ }` | Per-domain split-DNS resolver overrides (`dns.nameservers.split`) so clients route matching domains to Tailscale MagicDNS when `override_local_dns = false`. |
 | `settings` | `path or YAML 1.1 value` | `{ }` | Structured configuration settings for Headscale. Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file. <https://headscale.net/configuration/> |
 | `stunPort` | `port` | `3478` | The UDP STUN port for NAT traversal. |
 

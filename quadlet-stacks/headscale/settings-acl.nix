@@ -1,41 +1,43 @@
-_: {
-  groups = {
-    "group:admin" = ["admin@"];
-  };
-
-  tagOwners = {
-    "tag:edge" = ["group:admin"];
-    "tag:server" = ["group:admin"];
-    "tag:backup-target" = ["group:admin"];
-  };
-
-  acls = [
-    # Edge ingress routes traffic to internal servers over the dedicated mTLS entrypoint
+{cfg}: {
+  groups =
     {
-      action = "accept";
-      src = ["tag:edge"];
-      dst = ["tag:server:8443"];
+      "group:admin" = ["admin@"];
     }
+    // (cfg.acl.extraGroups or {});
 
-    # Internal servers can route HTTPS traffic to each other
+  tagOwners =
     {
-      action = "accept";
-      src = ["tag:server"];
-      dst = ["tag:server:443"];
+      # Restrict all infrastructure tag ownership to human admins (never tag:edge)
+      "tag:edge" = ["group:admin"];
+      "tag:server" = ["group:admin"];
+      "tag:backup-target" = ["group:admin"];
     }
+    // (cfg.acl.extraTagOwners or {});
 
-    # Servers and edge can push offsite backups to the backup target
-    {
-      action = "accept";
-      src = ["tag:edge" "tag:server"];
-      dst = ["tag:backup-target:22"];
-    }
+  acls =
+    [
+      # Edge ingress forwards public HTTPS and telemetry (Loki/Prometheus) strictly over TCP mTLS (:8443)
+      {
+        action = "accept";
+        proto = "tcp";
+        src = ["tag:edge"];
+        dst = ["tag:server:8443"];
+      }
 
-    # Human admins retain unrestricted access across all devices
-    {
-      action = "accept";
-      src = ["group:admin"];
-      dst = ["*:*"];
-    }
-  ];
+      # Edge node pushes append-only BorgBackup archives to backup target over TCP SSH (:22)
+      {
+        action = "accept";
+        proto = "tcp";
+        src = ["tag:edge"];
+        dst = ["tag:backup-target:22"];
+      }
+
+      # Human admins (e.g. wsl) retain full access across all tailnet devices for deployments and maintenance
+      {
+        action = "accept";
+        src = ["group:admin"];
+        dst = ["*:*"];
+      }
+    ]
+    ++ (cfg.acl.extraRules or []);
 }
