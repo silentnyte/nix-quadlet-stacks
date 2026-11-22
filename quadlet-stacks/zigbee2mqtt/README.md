@@ -21,7 +21,6 @@ hmStacks.zigbee2mqtt = {
     server = "mqtt://mosquitto:1883";
     user = "mqtt_user";
   };
-  networkKey = config.sops.secrets."zigbee2mqtt/network_key".path;
   serial = {
     adapter = "value";
     baudrate = 25;
@@ -46,7 +45,6 @@ hmStacks.zigbee2mqtt = {
 | `mqtt.password` | `null or path` | `null` | Path to the sops-managed secret file containing the MQTT password. |
 | `mqtt.server` | `str` | `"mqtt://mosquitto:1883"` | MQTT broker connection URL. |
 | `mqtt.user` | `null or str` | `"mqtt_user"` | MQTT username for broker authentication. |
-| `networkKey` | `null or path` | `null` | Path to the sops-managed secret file containing the Zigbee network key. |
 | `serial.adapter` | `null or one of "zstack", "deconz", "ember", "zigate"` | `null` | Adapter driver type to use (leave null for auto-detection). |
 | `serial.baudrate` | `null or signed integer` | `null` | Serial baud rate (e.g. 115200 for ember/Silicon Labs). |
 | `serial.port` | `null or str` | `null` | Serial device path or network coordinator address (e.g. 'tcp://192.0.2.0:8485'). |

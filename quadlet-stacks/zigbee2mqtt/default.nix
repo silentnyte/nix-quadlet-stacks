@@ -99,13 +99,6 @@ in {
       };
     };
 
-    networkKey = mkOption {
-      type = types.nullOr types.path;
-      default = null;
-      example = config.sops.secrets."${stack}/network_key".path;
-      description = "Path to the sops-managed secret file containing the Zigbee network key.";
-    };
-
     settings = mkSettingsOption {
       format = yaml;
       fileName = "configuration.yaml";
@@ -149,21 +142,13 @@ in {
       stack-files =
         optional (!(cfg.settings.__empty or false)) "${cfg.settings}:${dataDir}/configuration.yaml";
 
-      stack-secrets =
-        optionalAttrs (cfg.mqtt.password != null) {
-          "mqtt_password" = {
-            source = cfg.mqtt.password;
-            type = "env";
-            target = "ZIGBEE2MQTT_CONFIG_MQTT_PASSWORD";
-          };
-        }
-        // optionalAttrs (cfg.networkKey != null) {
-          "network_key" = {
-            source = cfg.networkKey;
-            type = "env";
-            target = "ZIGBEE2MQTT_CONFIG_ADVANCED_NETWORK_KEY";
-          };
+      stack-secrets = optionalAttrs (cfg.mqtt.password != null) {
+        "mqtt_password" = {
+          source = cfg.mqtt.password;
+          type = "env";
+          target = "ZIGBEE2MQTT_CONFIG_MQTT_PASSWORD";
         };
+      };
 
       containerConfig = {
         image = "docker.io/koenkk/zigbee2mqtt:${cfg.imageVersion}";
