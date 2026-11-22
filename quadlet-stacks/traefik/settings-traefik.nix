@@ -4,6 +4,9 @@
   subdomain ? null,
   ...
 }: let
+  # When dedicated mTLS edge ingress (:8443) is active, trust forwarded headers only on websecure-edge
+  mtlsEdgeEnabled = cfg.proxyValidation.enable && cfg.proxyValidation.mtls.enable;
+
   mkRedirect = to:
     {
       address = ":80";
@@ -17,7 +20,7 @@
         };
       };
     }
-    // lib.optionalAttrs (cfg.trustedProxies != null) {
+    // lib.optionalAttrs (cfg.trustedProxies != null && !mtlsEdgeEnabled) {
       forwardedHeaders.trustedIPs = cfg.trustedProxies;
     };
   websecure =
@@ -43,7 +46,7 @@
       };
       transport.respondingTimeouts.readTimeout = "30m";
     }
-    // lib.optionalAttrs (cfg.trustedProxies != null) {
+    // lib.optionalAttrs (cfg.trustedProxies != null && !mtlsEdgeEnabled) {
       forwardedHeaders.trustedIPs = cfg.trustedProxies;
     };
 in {
@@ -72,12 +75,15 @@ in {
         http.aliasHeadersStrategy = "delete";
       };
     }
-    // lib.optionalAttrs (cfg.proxyValidation.enable && cfg.proxyValidation.mtls.enable) {
-      # Dedicated mTLS entrypoint for inbound edge proxy traffic (keeps :443 open for LAN/VPN browsers)
+    // lib.optionalAttrs mtlsEdgeEnabled {
+      # Dedicated mTLS entrypoint for inbound edge proxy traffic (keeps :443 untrusted for edge headers)
       websecure-edge =
         websecure
         // {
           address = ":${toString cfg.proxyValidation.mtls.port}";
+        }
+        // lib.optionalAttrs (cfg.trustedProxies != null) {
+          forwardedHeaders.trustedIPs = cfg.trustedProxies;
         };
     };
 
