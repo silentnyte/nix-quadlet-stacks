@@ -177,14 +177,17 @@ in {
     trustedProxies = mkOption {
       type = types.nullOr (types.listOf types.str);
       default = systemInfo.trustedProxies or null;
+      example = ["192.0.2.10/32"];
       description = ''
-        List of trusted upstream proxy CIDRs for `X-Forwarded-*` headers.
-        If `null`, forwarded header trust is disabled on entrypoints.
+        List of trusted reverse proxy CIDRs for `X-Forwarded-*` headers on `web` (:80)
+        and `websecure` (:443) (e.g., LAN peer Traefik nodes calling local Authelia
+        ForwardAuth). Inbound mTLS edge ingress (`websecure-edge` :8443) derives its
+        trusted proxy separately from `proxyValidation.edgeIP`.
 
-        Security trade-off: trusting an edge proxy lets downstream apps (e.g. Authelia
-        regulation and CrowdSec) observe real client IPs, while `ipAllowList` (`private-chain`)
-        and `ClientIP()` still match the TCP peer address and remain non-bypassable. However,
-        a compromised trusted proxy can forge `X-Forwarded-For` to evade bans or frame other IPs.
+        Security trade-off: trusting a proxy lets downstream apps (e.g., Authelia
+        ForwardAuth/regulation and CrowdSec) observe real client IPs and hosts, while
+        `ipAllowList` (`private-chain`) and `ClientIP()` still match the TCP peer address.
+        However, a compromised trusted proxy can forge `X-Forwarded-*` headers.
       '';
     };
 

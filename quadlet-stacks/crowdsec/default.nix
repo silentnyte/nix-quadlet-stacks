@@ -164,11 +164,11 @@ in {
 
       forwardedHeadersTrustedIPs = mkOption {
         type = types.listOf types.str;
-        default =
-          if (config.hmStacks.traefik.trustedProxies or null) != null
-          then config.hmStacks.traefik.trustedProxies
-          else [];
-        description = "List of upstream proxy CIDRs trusted to supply X-Forwarded-For headers to the CrowdSec bouncer. Defaults to hmStacks.traefik.trustedProxies.";
+        default = unique (
+          (optionals ((config.hmStacks.traefik.trustedProxies or null) != null) config.hmStacks.traefik.trustedProxies)
+          ++ (optional ((config.hmStacks.traefik.proxyValidation.enable or false) && (config.hmStacks.traefik.proxyValidation.edgeIP or null) != null) "${config.hmStacks.traefik.proxyValidation.edgeIP}/32")
+        );
+        description = "List of upstream proxy CIDRs trusted to supply X-Forwarded-For headers to the CrowdSec bouncer. Defaults to hmStacks.traefik.trustedProxies plus hmStacks.traefik.proxyValidation.edgeIP when enabled.";
       };
     };
 

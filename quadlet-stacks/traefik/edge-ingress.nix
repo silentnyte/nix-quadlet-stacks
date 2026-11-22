@@ -18,12 +18,36 @@ with lib; let
     };
   };
 
-  resolveServiceName = name:
-    if config.virtualisation.quadlet.containers ? "${name}-main"
-    then config.virtualisation.quadlet.containers."${name}-main".traefik-ext.serviceName
-    else if config.virtualisation.quadlet.containers ? ${name}
-    then config.virtualisation.quadlet.containers.${name}.traefik-ext.serviceName
+  resolveContainer = name:
+    config.virtualisation.quadlet.containers."${name}-main"
+    or (config.virtualisation.quadlet.containers.${name} or null);
+
+  resolveServiceName = name: let
+    c = resolveContainer name;
+  in
+    if c != null
+    then c.traefik-ext.serviceName
     else name;
+
+  normalizeMiddleware = m:
+    if strings.hasInfix "@" m
+    then m
+    else "${m}@file";
+
+  # Preserve per-container middlewares (e.g., authelia ForwardAuth) on edge routers while
+  # bypassing private-chain (edge traffic arrives from vps over Tailscale, outside internalAllowedRanges)
+  resolveEdgeMiddlewares = name: let
+    c = resolveContainer name;
+    extra =
+      if c != null && (c.traefik-ext.enable or false)
+      then map normalizeMiddleware c.traefik-ext.extraMiddleware
+      else [];
+  in
+    unique (extra
+      ++ [
+        "public-ratelimit@file"
+        "security-headers@file"
+      ]);
 in {
   options.hmStacks.${stack} = {
     edgeIngress = {
@@ -239,10 +263,7 @@ in {
                   // optionalAttrs cfg.proxyValidation.mtls.enable {
                     options = "edge-mtls@file";
                   };
-                middlewares = [
-                  "public-ratelimit@file"
-                  "security-headers@file"
-                ];
+                middlewares = resolveEdgeMiddlewares name;
               };
             })
             cfg.proxyValidation.services;

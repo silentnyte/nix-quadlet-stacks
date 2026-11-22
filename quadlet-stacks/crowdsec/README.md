@@ -92,7 +92,7 @@ hmStacks.crowdsec = {
 | `settings` | `path or YAML 1.1 value` | `{ }` | Structured configuration settings for CrowdSec. Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file. <https://docs.crowdsec.net/docs/configuration/crowdsec_configuration/> |
 | `traefikBouncer.clientTrustedIPs` | `listOf str` | `[ "127.0.0.1/32" "::1/128" "172.16.0.0/12" "10.0.0.0/16" "fd00:ci::/48" ]` | List of trusted IPs for Traefik bouncer. |
 | `traefikBouncer.enable` | `bool` | `true` | Enable CrowdSec bouncer for Traefik. This adds the CrowdSec bouncer plugin to Traefik and automatically adds it to the public middleware. Requires traefik to be enabled. |
-| `traefikBouncer.forwardedHeadersTrustedIPs` | `listOf str` | `[ ]` | List of upstream proxy CIDRs trusted to supply X-Forwarded-For headers to the CrowdSec bouncer. Defaults to hmStacks.traefik.trustedProxies. |
+| `traefikBouncer.forwardedHeadersTrustedIPs` | `listOf str` | `[ ]` | List of upstream proxy CIDRs trusted to supply X-Forwarded-For headers to the CrowdSec bouncer. Defaults to hmStacks.traefik.trustedProxies plus hmStacks.traefik.proxyValidation.edgeIP when enabled. |
 | `traefikBouncer.key` | `path` | `None` | Bouncer key for Traefik plugin. |
 | `traefikBouncer.pluginVersion` | `str` | - | The specific Traefik bouncer plugin version to deploy. |
 | `whitelistCIDRs` | `listOf str` | `[ "127.0.0.1/32" "::1/128" "100.64.0.0/10" "fd7a:115c:a1e0::/48" "10.0.0.0/16" "fd00:ci::/48" ]` | List of CIDRs to whitelist in CrowdSec parser. |

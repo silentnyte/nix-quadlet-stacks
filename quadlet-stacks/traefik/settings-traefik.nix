@@ -4,8 +4,14 @@
   subdomain ? null,
   ...
 }: let
-  # When dedicated mTLS edge ingress (:8443) is active, trust forwarded headers only on websecure-edge
+  # Dedicated mTLS edge ingress (:8443) trusts only proxyValidation.edgeIP;
+  # web/websecure (:80/:443) trust cfg.trustedProxies (plus edgeIP only when non-mTLS proxyValidation shares :443)
   mtlsEdgeEnabled = cfg.proxyValidation.enable && cfg.proxyValidation.mtls.enable;
+  edgeTrustedIPs = lib.optional (cfg.proxyValidation.enable && cfg.proxyValidation.edgeIP != null) "${cfg.proxyValidation.edgeIP}/32";
+  webTrustedIPs = lib.unique (
+    (lib.optionals (cfg.trustedProxies != null) cfg.trustedProxies)
+    ++ (lib.optionals (!mtlsEdgeEnabled) edgeTrustedIPs)
+  );
 
   mkRedirect = to:
     {
@@ -20,34 +26,35 @@
         };
       };
     }
-    // lib.optionalAttrs (cfg.trustedProxies != null && !mtlsEdgeEnabled) {
-      forwardedHeaders.trustedIPs = cfg.trustedProxies;
+    // lib.optionalAttrs (webTrustedIPs != []) {
+      forwardedHeaders.trustedIPs = webTrustedIPs;
     };
+  websecureBase = {
+    asDefault = true;
+    address = ":443";
+    http = {
+      aliasHeadersStrategy = "delete";
+      tls =
+        {
+          certResolver = "letsencrypt";
+        }
+        // lib.optionalAttrs (cfg.acmeChallenge == "dns") {
+          domains = [
+            {
+              main = cfg.domain;
+              sans =
+                ["*.${cfg.domain}"]
+                ++ lib.optional (subdomain != null) "*.${subdomain}";
+            }
+          ];
+        };
+    };
+    transport.respondingTimeouts.readTimeout = "30m";
+  };
   websecure =
-    {
-      asDefault = true;
-      address = ":443";
-      http = {
-        aliasHeadersStrategy = "delete";
-        tls =
-          {
-            certResolver = "letsencrypt";
-          }
-          // lib.optionalAttrs (cfg.acmeChallenge == "dns") {
-            domains = [
-              {
-                main = cfg.domain;
-                sans =
-                  ["*.${cfg.domain}"]
-                  ++ lib.optional (subdomain != null) "*.${subdomain}";
-              }
-            ];
-          };
-      };
-      transport.respondingTimeouts.readTimeout = "30m";
-    }
-    // lib.optionalAttrs (cfg.trustedProxies != null && !mtlsEdgeEnabled) {
-      forwardedHeaders.trustedIPs = cfg.trustedProxies;
+    websecureBase
+    // lib.optionalAttrs (webTrustedIPs != []) {
+      forwardedHeaders.trustedIPs = webTrustedIPs;
     };
 in {
   entryPoints =
@@ -78,12 +85,12 @@ in {
     // lib.optionalAttrs mtlsEdgeEnabled {
       # Dedicated mTLS entrypoint for inbound edge proxy traffic (keeps :443 untrusted for edge headers)
       websecure-edge =
-        websecure
+        websecureBase
         // {
           address = ":${toString cfg.proxyValidation.mtls.port}";
         }
-        // lib.optionalAttrs (cfg.trustedProxies != null) {
-          forwardedHeaders.trustedIPs = cfg.trustedProxies;
+        // lib.optionalAttrs (edgeTrustedIPs != []) {
+          forwardedHeaders.trustedIPs = edgeTrustedIPs;
         };
     };
 

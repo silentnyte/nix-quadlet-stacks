@@ -6,11 +6,13 @@
 #           rulesOrder = 1000;
 #           rules = [ { policy = "one_factor"; ... } ];
 #         }
-# Output: - Injects Authelia forwardAuth into Traefik routing middleware:
+# Output: - Registers Traefik `authelia` and `authelia-basic` ForwardAuth middlewares
+#           (local internalUrl when Authelia runs on this host, or common.authUrl remotely)
+#         - Injects Authelia forwardAuth into Traefik routing middleware:
 #           traefik-ext.extraMiddleware = [ "authelia" ]
-#         - Aggregates enabled container access_control.rules (sorted by
-#           rulesOrder) into hmStacks.authelia.settings.access_control.rules
-#           ahead of the trailing wildcard fallback rule.
+#         - Exports local rule entries via hmStacks.authelia.accessControl.exportedRuleEntries
+#           for cross-host aggregation and merges local + extraRuleEntries into
+#           hmStacks.authelia.settings.access_control.rules ahead of the wildcard fallback.
 # See ARCHITECTURE.md for complete mapping and mechanics.
 # ==============================================================================
 {
@@ -21,6 +23,19 @@
 with lib; let
   autheliaEnable = config.hmStacks.authelia.enable or false;
   traefikCfg = config.hmStacks.traefik;
+  authUrl = config.hmStacks.common.authUrl or null;
+  hasAuth = autheliaEnable || (authUrl != null);
+  normalizedAuthUrl = removeSuffix "/" authUrl;
+
+  autheliaMainCfg = config.virtualisation.quadlet.containers.authelia-main;
+  forwardAuthBaseUrl =
+    if autheliaEnable
+    then autheliaMainCfg.meta.internalUrl
+    else normalizedAuthUrl;
+  forwardAuthExternalUrl =
+    if autheliaEnable
+    then autheliaMainCfg.meta.externalUrl
+    else normalizedAuthUrl;
 
   # Strip null/empty optional rule fields so Authelia YAML receives clean entries
   cleanRule = rule: filterAttrs (n: v: n != "_module" && v != null && v != [] && v != "") rule;
@@ -140,7 +155,7 @@ with lib; let
       };
     };
 
-    config = mkIf (autheliaEnable && cfg.enable) {
+    config = mkIf (hasAuth && cfg.enable) {
       traefik-ext.extraMiddleware = ["authelia"];
     };
   };
@@ -149,6 +164,13 @@ with lib; let
     config.virtualisation.quadlet.containers
     |> attrValues
     |> filter (c: (c.authelia-ext.enable or false) && c.authelia-ext.rules != []);
+
+  localRuleEntries =
+    map (c: {
+      inherit (c.authelia-ext) rulesOrder;
+      rules = map cleanRule c.authelia-ext.rules;
+    })
+    ruleContainers;
 
   # Keep wildcard catch-all behind default (1000) per-app rules while allowing explicit >= 9999 rules after it
   fallbackRuleEntry = {
@@ -162,18 +184,80 @@ with lib; let
   };
 
   orderedRules =
-    (map (c: {inherit (c.authelia-ext) rulesOrder rules;}) ruleContainers ++ [fallbackRuleEntry])
+    (localRuleEntries ++ config.hmStacks.authelia.accessControl.extraRuleEntries ++ [fallbackRuleEntry])
     |> sortOn (e: e.rulesOrder)
-    |> concatMap (e: map cleanRule e.rules);
+    |> concatMap (e: e.rules);
 in {
   options.virtualisation.quadlet.containers = mkOption {
     type = types.attrsOf (types.submodule autheliaContainerOptions);
   };
 
-  # Use mkDefault to match authelia/default.nix settings priority so path overrides still win cleanly
-  config = mkIf autheliaEnable {
-    hmStacks.authelia.settings = mkDefault {
-      access_control.rules = orderedRules;
+  options.hmStacks.authelia.accessControl = {
+    extraRuleEntries = mkOption {
+      type = types.listOf (types.submodule {
+        options = {
+          rulesOrder = mkOption {
+            type = types.int;
+            default = 1000;
+            description = "Ordering priority for this rule group in Authelia's `access_control.rules`.";
+          };
+          rules = mkOption {
+            type = types.listOf types.attrs;
+            default = [];
+            description = "Cleaned Authelia `access_control.rules` entries in this group.";
+          };
+        };
+      });
+      default = [];
+      description = "Additional ordered Authelia `access_control` rule entries (e.g., aggregated from remote hosts) merged ahead of the wildcard fallback.";
+    };
+
+    exportedRuleEntries = mkOption {
+      type = types.listOf types.attrs;
+      readOnly = true;
+      visible = false;
+      default = localRuleEntries;
+      description = "Cleaned per-container Authelia `access_control` rule entries exported for cross-host aggregation.";
     };
   };
+
+  # Register Traefik ForwardAuth middlewares locally or against remote common.authUrl;
+  # assemble access_control.rules on the host running Authelia (mkDefault lets path overrides win).
+  config = mkMerge [
+    (mkIf (hasAuth && (traefikCfg.enable or false)) {
+      hmStacks.traefik.dynamicConfig = mkDefault {
+        http.middlewares = {
+          # default forwardAuth middleware
+          authelia.forwardAuth = {
+            # URL-encode authelia_url query parameter per Authelia forward-auth spec
+            address = "${forwardAuthBaseUrl}/api/authz/forward-auth?authelia_url=${escapeURL "${forwardAuthExternalUrl}/"}";
+            trustForwardHeader = true;
+            authResponseHeaders = [
+              "Remote-User"
+              "Remote-Groups"
+              "Remote-Email"
+              "Remote-Name"
+            ];
+            # FIXME(authelia): authelia.forwardAuth.max setting breaks traefik
+            # maxBodySize = mkDefault 10485760;
+            maxResponseBodySize = mkDefault 8192;
+          };
+
+          # forwardAuth middleware for headless clients like Subsonic
+          authelia-basic.forwardAuth = {
+            address = "${forwardAuthBaseUrl}/api/authz/forward-auth?auth=basic";
+            trustForwardHeader = true;
+            authResponseHeaders = ["Remote-User"];
+            maxResponseBodySize = mkDefault 8192;
+          };
+        };
+      };
+    })
+
+    (mkIf autheliaEnable {
+      hmStacks.authelia.settings = mkDefault {
+        access_control.rules = orderedRules;
+      };
+    })
+  ];
 }

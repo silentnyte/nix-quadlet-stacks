@@ -12,6 +12,14 @@ Provides Single Sign-On and user authentication
 hmStacks.authelia = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
+  accessControl = {
+    extraRuleEntries = {
+      "entry-name" = {
+        rules = [ ];
+        rulesOrder = 1000;
+      };
+    };
+  };
   encryptionKey = config.sops.secrets."authelia/encryption_key".path;
   imageVersionRedisValkey = "x.y.z"; # Replace with desired version tag
   jwtSecret = config.sops.secrets."authelia/jwt_secret".path;
@@ -34,6 +42,9 @@ hmStacks.authelia = {
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
+| `accessControl.extraRuleEntries` | `listOf submodule` | `[ ]` | Additional ordered Authelia `access_control` rule entries (e.g., aggregated from remote hosts) merged ahead of the wildcard fallback. |
+| `accessControl.extraRuleEntries.*.rules` | `listOf (attribute set)` | `[ ]` | Cleaned Authelia `access_control.rules` entries in this group. |
+| `accessControl.extraRuleEntries.*.rulesOrder` | `signed integer` | `1000` | Ordering priority for this rule group in Authelia's `access_control.rules`. |
 | `encryptionKey` | `path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
 | `imageVersionRedisValkey` | `str` | - | The specific container image tag/version to deploy for redis. |
 | `jwtSecret` | `path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |

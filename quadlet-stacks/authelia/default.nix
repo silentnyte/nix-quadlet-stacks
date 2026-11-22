@@ -96,37 +96,6 @@ in {
       }
     );
 
-    # Register the authelia middlewares in the Traefik dynamic config.
-    hmStacks.traefik.dynamicConfig = mkIf config.hmStacks.traefik.enable (
-      mkDefault {
-        http.middlewares = {
-          # default forwardAuth middleware
-          authelia.forwardAuth = {
-            # URL-encode authelia_url query parameter per Authelia forward-auth spec
-            address = "${appCfg.meta.internalUrl}/api/authz/forward-auth?authelia_url=${escapeURL "${appCfg.meta.externalUrl}/"}";
-            trustForwardHeader = true;
-            authResponseHeaders = [
-              "Remote-User"
-              "Remote-Groups"
-              "Remote-Email"
-              "Remote-Name"
-            ];
-            # FIXME(authelia): authelia.forwardAuth.max setting breaks traefik
-            # maxBodySize = mkDefault 10485760;
-            maxResponseBodySize = mkDefault 8192;
-          };
-
-          # forwardAuth middleware for headless clients like Subsonic
-          authelia-basic.forwardAuth = {
-            address = "${appCfg.meta.internalUrl}/api/authz/forward-auth?auth=basic";
-            trustForwardHeader = true;
-            authResponseHeaders = ["Remote-User"];
-            maxResponseBodySize = mkDefault 8192;
-          };
-        };
-      }
-    );
-
     hmStacks.crowdsec.acquis = mkIf config.hmStacks.crowdsec.acquis.enable {
       settingsAcquisFile.authelia = {
         source = "docker";
