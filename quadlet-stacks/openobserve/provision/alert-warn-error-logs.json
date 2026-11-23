@@ -39,6 +39,13 @@
             "filterType": "condition",
             "column": "level",
             "operator": "=",
+            "value": "error",
+            "logicalOperator": "OR"
+          },
+          {
+            "filterType": "condition",
+            "column": "level",
+            "operator": "=",
             "value": "crit",
             "logicalOperator": "OR"
           },
@@ -83,7 +90,7 @@
     "ntfy-alert-destination"
   ],
   "context_attributes": {},
-  "row_template": "• [{level}] {container_name}: {body}",
+  "row_template": "• [{level}] {service_name}: {body}",
   "row_template_type": "String",
   "tz_offset": 0
 }
