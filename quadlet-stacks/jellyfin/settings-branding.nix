@@ -1,8 +1,4 @@
-{
-  pkgs,
-  appCfg,
-}:
-pkgs.writeText "branding.xml" ''
+{appCfg}: ''
   <?xml version="1.0" encoding="utf-8"?>
   <BrandingOptions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
     <LoginDisclaimer>&lt;form action="${appCfg.meta.externalUrl}/sso/OID/start/authelia"&gt;
