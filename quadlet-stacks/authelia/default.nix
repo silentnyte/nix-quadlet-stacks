@@ -97,7 +97,7 @@ in {
     );
 
     hmStacks.crowdsec.acquis = mkIf config.hmStacks.crowdsec.acquis.enable {
-      settingsAcquisFile.authelia = {
+      sources.authelia = {
         source = "docker";
         container_name = [stackMain];
         labels = {

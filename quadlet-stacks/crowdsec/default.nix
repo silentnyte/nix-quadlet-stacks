@@ -204,7 +204,7 @@ in {
         '';
       };
 
-      settingsAcquisFile = mkOption {
+      sources = mkOption {
         type = types.attrsOf (
           types.submodule {
             freeformType = yaml.type;
@@ -302,7 +302,7 @@ in {
           ["crowdsecurity/http-cve" "crowdsecurity/whitelist-good-actors"]
           ++ optional cfg.firewallBouncer.enable "crowdsecurity/sshd"
           ++ optional cfg.firewallBouncer.enable "crowdsecurity/linux";
-        settingsAcquisFile = mkIf cfg.firewallBouncer.enable {
+        sources = mkIf cfg.firewallBouncer.enable {
           journal = {
             source = "journalctl";
             journalctl_filter = cfg.firewallBouncer.filters;
@@ -442,7 +442,7 @@ in {
           "${cfg.settings}:${configDir}/config.yaml.local"
         ]
         ++ optional (cfg.whitelistCIDRs != []) "${whitelistParserFile}:${configDir}/parsers/s02-enrich/00-whitelist-admin.yaml"
-        ++ (mapAttrsToList (acquisName: file: "${file}:${configDir}/acquis.d/${acquisName}.yaml") cfg.acquis.settingsAcquisFile);
+        ++ (mapAttrsToList (acquisName: file: "${file}:${configDir}/acquis.d/${acquisName}.yaml") cfg.acquis.sources);
 
       containerConfig = {
         image = "docker.io/crowdsecurity/crowdsec:${cfg.imageVersion}";

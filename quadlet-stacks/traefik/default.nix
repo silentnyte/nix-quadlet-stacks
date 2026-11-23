@@ -246,7 +246,7 @@ in {
     };
 
     hmStacks.crowdsec.acquis = mkIf config.hmStacks.crowdsec.acquis.enable {
-      settingsAcquisFile.traefik = {
+      sources.traefik = {
         source = "file";
         filenames = ["/var/log/traefik/access.log"];
         labels = {
