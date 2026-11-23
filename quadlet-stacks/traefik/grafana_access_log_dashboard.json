@@ -126,7 +126,7 @@
           },
           "direction": "backward",
           "editorMode": "builder",
-          "expr": "sum(count_over_time({container_name=\"traefik\", instance=~\"$instance\"} |= `RequestProtocol` [$__interval]))",
+          "expr": "sum(count_over_time({job=\"traefik-access\", instance=~\"$instance\"} |= `RequestProtocol` [$__interval]))",
           "legendFormat": "",
           "queryType": "range",
           "refId": "A"
@@ -199,7 +199,7 @@
           },
           "direction": "backward",
           "editorMode": "code",
-          "expr": " sum(rate({container_name=\"traefik\", instance=~\"$instance\"} |~ \"RequestProtocol\" | json | DownstreamStatus >= 400 |__error__=\"\"[$__interval])) / (sum(rate({container_name=\"traefik\", instance=~\"$instance\"} |~ \"RequestProtocol\" | json | __error__=\"\"[$__interval])) / 100)",
+          "expr": " sum(rate({job=\"traefik-access\", instance=~\"$instance\"} |~ \"RequestProtocol\" | json | DownstreamStatus >= 400 |__error__=\"\"[$__interval])) / (sum(rate({job=\"traefik-access\", instance=~\"$instance\"} |~ \"RequestProtocol\" | json | __error__=\"\"[$__interval])) / 100)",
           "legendFormat": "",
           "queryType": "range",
           "refId": "A"
@@ -276,7 +276,7 @@
           },
           "direction": "backward",
           "editorMode": "code",
-          "expr": "sum by (RouterName) (count_over_time({container_name=\"traefik\", instance=~\"$instance\"}|= \"RequestProtocol\" | json |  __error__=\"\" [$__interval]))",
+          "expr": "sum by (RouterName) (count_over_time({job=\"traefik-access\", instance=~\"$instance\"}|= \"RequestProtocol\" | json |  __error__=\"\" [$__interval]))",
           "legendFormat": "{{RouterName}}",
           "queryType": "range",
           "refId": "A"
@@ -341,7 +341,7 @@
           },
           "direction": "backward",
           "editorMode": "code",
-          "expr": "sum by (DownstreamStatus) (count_over_time({container_name=\"traefik\", instance=~\"$instance\"}|= \"RequestProtocol\" | json |  __error__=\"\" [$__interval]))",
+          "expr": "sum by (DownstreamStatus) (count_over_time({job=\"traefik-access\", instance=~\"$instance\"}|= \"RequestProtocol\" | json |  __error__=\"\" [$__interval]))",
           "legendFormat": "HTTP Status: {{DownstreamStatus}}",
           "queryType": "range",
           "refId": "A"
@@ -499,7 +499,7 @@
           },
           "direction": "backward",
           "editorMode": "code",
-          "expr": " sum by (DownstreamStatus,ServiceName) (count_over_time({container_name=\"traefik\", instance=~\"$instance\"} |~ \"RequestProtocol\" | json | DownstreamStatus >= 400 |__error__=\"\"[$__interval]))",
+          "expr": " sum by (DownstreamStatus,ServiceName) (count_over_time({job=\"traefik-access\", instance=~\"$instance\"} |~ \"RequestProtocol\" | json | DownstreamStatus >= 400 |__error__=\"\"[$__interval]))",
           "legendFormat": " {{ServiceName}} / {{DownstreamStatus}} ",
           "queryType": "range",
           "refId": "A"
@@ -541,7 +541,7 @@
           },
           "direction": "backward",
           "editorMode": "code",
-          "expr": "{container_name=\"traefik\", instance=~\"$instance\"} |= \"RequestProtocol\"\n| json\n| ClientAddr != ip(\"10.0.0.0/8\")\n| ClientAddr != ip(\"192.168.0.0/16\")\n| ClientAddr != ip(\"172.16.0.0/12\")\n| DownstreamStatus >= 200 and DownstreamStatus < 400\n| line_format \"Status:{{.DownstreamStatus}} - {{.ClientAddr}} {{.RequestMethod}} {{.RequestAddr}}{{.RequestPath}}\"\n",
+          "expr": "{job=\"traefik-access\", instance=~\"$instance\"} |= \"RequestProtocol\"\n| json\n| ClientAddr != ip(\"10.0.0.0/8\")\n| ClientAddr != ip(\"192.168.0.0/16\")\n| ClientAddr != ip(\"172.16.0.0/12\")\n| DownstreamStatus >= 200 and DownstreamStatus < 400\n| line_format \"Status:{{.DownstreamStatus}} - {{.ClientAddr}} {{.RequestMethod}} {{.RequestAddr}}{{.RequestPath}}\"\n",
           "legendFormat": "",
           "queryType": "range",
           "refId": "A"
@@ -583,7 +583,7 @@
           },
           "direction": "backward",
           "editorMode": "code",
-          "expr": "{container_name=\"traefik\", instance=~\"$instance\"} |= \"RequestProtocol\"\n| json\n| ClientAddr != ip(\"10.0.0.0/8\")\n| ClientAddr != ip(\"192.168.0.0/16\")\n| ClientAddr != ip(\"172.16.0.0/12\")\n| DownstreamStatus >= 400\n| line_format \"Status:{{.DownstreamStatus}} - {{.ClientAddr}} {{.RequestMethod}} {{.RequestAddr}}{{.RequestPath}}\"",
+          "expr": "{job=\"traefik-access\", instance=~\"$instance\"} |= \"RequestProtocol\"\n| json\n| ClientAddr != ip(\"10.0.0.0/8\")\n| ClientAddr != ip(\"192.168.0.0/16\")\n| ClientAddr != ip(\"172.16.0.0/12\")\n| DownstreamStatus >= 400\n| line_format \"Status:{{.DownstreamStatus}} - {{.ClientAddr}} {{.RequestMethod}} {{.RequestAddr}}{{.RequestPath}}\"",
           "legendFormat": "",
           "queryType": "range",
           "refId": "A"
@@ -625,7 +625,7 @@
           },
           "direction": "backward",
           "editorMode": "code",
-          "expr": "{container_name=\"traefik\", instance=~\"$instance\"} |= \"RequestProtocol\"\n| json\n| ClientAddr != ip(\"10.0.0.0/8\")\n| ClientAddr != ip(\"192.168.0.0/16\")\n| ClientAddr != ip(\"172.16.0.0/12\")\n| line_format \"Status:{{.DownstreamStatus}} - {{.ClientAddr}} {{.RequestMethod}} {{.RequestAddr}}{{.RequestPath}}\"",
+          "expr": "{job=\"traefik-access\", instance=~\"$instance\"} |= \"RequestProtocol\"\n| json\n| ClientAddr != ip(\"10.0.0.0/8\")\n| ClientAddr != ip(\"192.168.0.0/16\")\n| ClientAddr != ip(\"172.16.0.0/12\")\n| line_format \"Status:{{.DownstreamStatus}} - {{.ClientAddr}} {{.RequestMethod}} {{.RequestAddr}}{{.RequestPath}}\"",
           "legendFormat": "",
           "queryType": "range",
           "refId": "A"
@@ -667,7 +667,7 @@
           },
           "direction": "backward",
           "editorMode": "code",
-          "expr": "{container_name=\"traefik\", instance=~\"$instance\"} |= \"RequestProtocol\"| json  | line_format \"Status:{{.DownstreamStatus}} - {{.ClientAddr}} {{.RequestMethod}} {{.RequestAddr}}{{.RequestPath}}\"",
+          "expr": "{job=\"traefik-access\", instance=~\"$instance\"} |= \"RequestProtocol\"| json  | line_format \"Status:{{.DownstreamStatus}} - {{.ClientAddr}} {{.RequestMethod}} {{.RequestAddr}}{{.RequestPath}}\"",
           "legendFormat": "",
           "queryType": "range",
           "refId": "A"
@@ -703,14 +703,14 @@
           "type": "loki",
           "uid": "${DS_LOKI}"
         },
-        "definition": "label_values({container_name=\"traefik\", instance=~\"$instance\"}, instance)",
+        "definition": "label_values({job=\"traefik-access\", instance=~\"$instance\"}, instance)",
         "hide": 0,
         "includeAll": true,
         "label": "Instance",
         "name": "instance",
         "options": [],
         "query": {
-          "query": "label_values({container_name=\"traefik\", instance=~\"$instance\"}, instance)",
+          "query": "label_values({job=\"traefik-access\", instance=~\"$instance\"}, instance)",
           "refId": "LokiVariableQuery"
         },
         "refresh": 1,
