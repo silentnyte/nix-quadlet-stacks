@@ -49,7 +49,7 @@ in {
       description = "Path to the base64-encoded admin password secret file (ADMIN_PASSWORD_BASE64).";
     };
 
-    settingsAlertTemplatesFile = mkOption {
+    alertTemplates = mkOption {
       type = types.listOf types.path;
       default = [./provision/alert-template-ntfy.json];
       description = ''
@@ -60,7 +60,7 @@ in {
       '';
     };
 
-    settingsAlertDestinationsFile = mkOption {
+    alertDestinations = mkOption {
       type = types.listOf types.path;
       default = [./provision/alert-destination-ntfy.json];
       description = ''
@@ -71,7 +71,7 @@ in {
       '';
     };
 
-    settingsAlertsFile = mkOption {
+    alerts = mkOption {
       type = types.listOf types.path;
       default = [./provision/alert-warn-error-logs.json];
       description = ''
@@ -252,11 +252,8 @@ in {
         containerConfig = let
           provisioningScript = pkgs.callPackage ./provision/provision-config.nix {
             dashboards = flatten (attrValues cfg.dashboards);
-            alertTemplates = cfg.settingsAlertTemplatesFile;
-            alertDestinations = cfg.settingsAlertDestinationsFile;
-            alerts = cfg.settingsAlertsFile;
+            inherit (cfg) alertTemplates alertDestinations alerts organization;
             url = appCfg.meta.internalUrl;
-            inherit (cfg) organization;
           };
         in {
           image = "docker.io/library/alpine:${stackCommon.imageVersionAlpine}";
