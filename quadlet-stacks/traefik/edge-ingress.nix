@@ -18,6 +18,46 @@ with lib; let
     };
   };
 
+  proxyValidationFile = yaml.generate "15-proxy-validation.yml" (
+    {
+      http.routers =
+        mapAttrs' (name: svc: {
+          name = "${name}-edge";
+          value = {
+            rule =
+              "Host(`${svc.subdomain}.${cfg.domain}`)"
+              + (optionalString (cfg.proxyValidation.edgeIP != null) " && ClientIP(`${cfg.proxyValidation.edgeIP}/32`)")
+              + (optionalString (!cfg.proxyValidation.mtls.enable) " && Header(`${cfg.proxyValidation.headerName}`, `{{ env \"EDGE_PROXY_SIGNATURE\" }}`)")
+              + (optionalString (svc.extraRule != null) " && (${svc.extraRule})");
+            service = resolveServiceName name;
+            priority = 100;
+            entryPoints =
+              if cfg.proxyValidation.mtls.enable
+              then ["websecure-edge"]
+              else [
+                "websecure"
+                "websecure-internal"
+              ];
+            tls =
+              {
+                certResolver = "letsencrypt";
+              }
+              // optionalAttrs cfg.proxyValidation.mtls.enable {
+                options = "edge-mtls@file";
+              };
+            middlewares = resolveEdgeMiddlewares name;
+          };
+        })
+        cfg.proxyValidation.services;
+    }
+    // optionalAttrs cfg.proxyValidation.mtls.enable {
+      tls.options.edge-mtls.clientAuth = {
+        caFiles = ["/run/secrets/edge_mtls_ca"];
+        clientAuthType = "RequireAndVerifyClientCert";
+      };
+    }
+  );
+
   resolveContainer = name:
     config.virtualisation.quadlet.containers."${name}-main"
     or (config.virtualisation.quadlet.containers.${name} or null);
@@ -228,54 +268,6 @@ in {
         description = "Declarative list of local services allowed to receive validated edge proxy traffic.";
       };
     };
-
-    settingsProxyValidationFile = mkOption {
-      type = types.path;
-      readOnly = true;
-      visible = false;
-      description = ''
-        Generated dynamic configuration YAML file for edge proxy validation routes.
-      '';
-      default = yaml.generate "15-proxy-validation.yml" (
-        {
-          http.routers =
-            mapAttrs' (name: svc: {
-              name = "${name}-edge";
-              value = {
-                rule =
-                  "Host(`${svc.subdomain}.${cfg.domain}`)"
-                  + (optionalString (cfg.proxyValidation.edgeIP != null) " && ClientIP(`${cfg.proxyValidation.edgeIP}/32`)")
-                  + (optionalString (!cfg.proxyValidation.mtls.enable) " && Header(`${cfg.proxyValidation.headerName}`, `{{ env \"EDGE_PROXY_SIGNATURE\" }}`)")
-                  + (optionalString (svc.extraRule != null) " && (${svc.extraRule})");
-                service = resolveServiceName name;
-                priority = 100;
-                entryPoints =
-                  if cfg.proxyValidation.mtls.enable
-                  then ["websecure-edge"]
-                  else [
-                    "websecure"
-                    "websecure-internal"
-                  ];
-                tls =
-                  {
-                    certResolver = "letsencrypt";
-                  }
-                  // optionalAttrs cfg.proxyValidation.mtls.enable {
-                    options = "edge-mtls@file";
-                  };
-                middlewares = resolveEdgeMiddlewares name;
-              };
-            })
-            cfg.proxyValidation.services;
-        }
-        // optionalAttrs cfg.proxyValidation.mtls.enable {
-          tls.options.edge-mtls.clientAuth = {
-            caFiles = ["/run/secrets/edge_mtls_ca"];
-            clientAuthType = "RequireAndVerifyClientCert";
-          };
-        }
-      );
-    };
   };
 
   config = mkIf cfg.enable (mkMerge [
@@ -356,7 +348,7 @@ in {
 
         stack-files =
           optional (cfg.proxyValidation.services != {})
-          "${cfg.settingsProxyValidationFile}:${configDir}/conf.d/15-proxy-validation.yml:0400";
+          "${proxyValidationFile}:${configDir}/conf.d/15-proxy-validation.yml:0400";
 
         stack-sockets = mkIf cfg.proxyValidation.mtls.enable [
           {
