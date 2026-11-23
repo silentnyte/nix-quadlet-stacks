@@ -80,8 +80,8 @@ in {
         hostIP = "192.0.2.2";
         tsIP = "100.64.0.3";
       };
-      nixos-pveVM = {
-        hostName = "nixos-pveVM";
+      nixvm = {
+        hostName = "nixvm";
         hostIP = "192.0.2.3";
         tsIP = "100.64.0.4";
       };

@@ -50,7 +50,7 @@
     {
       magic_dns = true;
       base_domain = cfg.baseDomain;
-      # Keep each node's own resolvers (blocky on m1s/pveVM, public DNS on the VPS).
+      # Keep each node's own resolvers (blocky on m1s/nixvm, public DNS on the VPS).
       # MagicDNS then only answers the tailnet base domain (split DNS) instead of
       # becoming the `~.` default route for every query.
       override_local_dns = false;

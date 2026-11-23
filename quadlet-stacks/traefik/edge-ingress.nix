@@ -59,7 +59,7 @@ in {
         example = {
           vps = "100.64.0.1";
           m1s = "100.64.0.2";
-          nixos-pveVM = "100.64.0.3";
+          nixvm = "100.64.0.3";
         };
         description = "Static IP addresses (e.g. Tailscale mesh IPs) for each cluster node.";
       };
