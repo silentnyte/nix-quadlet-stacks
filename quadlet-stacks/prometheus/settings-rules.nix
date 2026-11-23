@@ -152,6 +152,20 @@ in {
           };
         }
         {
+          alert = "AlloyRemoteWriteFailures";
+          expr = ''sum by (instance) (increase(prometheus_remote_storage_samples_failed_total[10m])) > 0'';
+          "for" = "5m";
+          labels = {
+            severity = "warning";
+            alert_tier = pipelineTier;
+            service_name = "alloy";
+          };
+          annotations = {
+            summary = "Alloy Prometheus remote_write failures on {{ $labels.instance }}";
+            description = "Grafana Alloy on {{ $labels.instance }} failed to remote-write {{ $value | printf \"%.0f\" }} metric samples over the last 10 minutes.";
+          };
+        }
+        {
           alert = "AlloyLogScrapingStalled";
           expr = ''(sum by (instance) (rate(loki_write_sent_entries_total[15m])) == 0) and on (instance) (up{job="alloy"} == 1)'';
           "for" = "15m";
