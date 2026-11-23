@@ -1,4 +1,13 @@
 {
+  cfg ? {
+    hostAlertTier = 5;
+    pipelineAlertTier = 5;
+  },
+  ...
+}: let
+  hostTier = toString (cfg.hostAlertTier or 5);
+  pipelineTier = toString (cfg.pipelineAlertTier or 5);
+in {
   groups = [
     {
       name = "alerts-host-resources";
@@ -9,6 +18,7 @@
           "for" = "5m";
           labels = {
             severity = "warning";
+            alert_tier = hostTier;
           };
           annotations = {
             summary = "High temperature on {{ $labels.instance }}";
@@ -21,6 +31,7 @@
           "for" = "1m";
           labels = {
             severity = "critical";
+            alert_tier = hostTier;
           };
           annotations = {
             summary = "CRITICAL temperature on {{ $labels.instance }}";
@@ -33,6 +44,7 @@
           "for" = "15m";
           labels = {
             severity = "warning";
+            alert_tier = hostTier;
           };
           annotations = {
             summary = "High CPU load starvation on {{ $labels.instance }}";
@@ -45,6 +57,7 @@
           "for" = "30m";
           labels = {
             severity = "warning";
+            alert_tier = hostTier;
           };
           annotations = {
             summary = "Sustained CPU saturation on {{ $labels.instance }}";
@@ -57,6 +70,7 @@
           "for" = "5m";
           labels = {
             severity = "critical";
+            alert_tier = hostTier;
           };
           annotations = {
             summary = "Critically low memory on {{ $labels.instance }}";
@@ -69,6 +83,7 @@
           "for" = "5m";
           labels = {
             severity = "critical";
+            alert_tier = hostTier;
           };
           annotations = {
             summary = "Disk space critically low on {{ $labels.instance }}";
@@ -81,10 +96,101 @@
           "for" = "15m";
           labels = {
             severity = "warning";
+            alert_tier = hostTier;
           };
           annotations = {
             summary = "Disk filling rapidly on {{ $labels.instance }}";
             description = "At the current 4-hour write rate, root filesystem on {{ $labels.instance }} is predicted to fill within 24 hours.";
+          };
+        }
+      ];
+    }
+    {
+      name = "alerts-log-pipeline";
+      rules = [
+        {
+          alert = "LokiDown";
+          expr = ''up{job="loki"} == 0'';
+          "for" = "3m";
+          labels = {
+            severity = "critical";
+            alert_tier = pipelineTier;
+            service_name = "loki";
+          };
+          annotations = {
+            summary = "Loki is down on {{ $labels.instance }}";
+            description = "Central Loki instance on {{ $labels.instance }} is unreachable or failing metrics scrapes for 3 minutes.";
+          };
+        }
+        {
+          alert = "AlloyTargetDown";
+          # Detect both failed self-scrape (up==0) and remote_write silence when Alloy container stops
+          expr = ''(up{job="alloy"} == 0) or ((loki_write_sent_entries_total offset 10m) unless loki_write_sent_entries_total)'';
+          "for" = "5m";
+          labels = {
+            severity = "critical";
+            alert_tier = pipelineTier;
+            service_name = "alloy";
+          };
+          annotations = {
+            summary = "Alloy collector down on {{ $labels.instance }}";
+            description = "Grafana Alloy on {{ $labels.instance }} stopped reporting metrics or failed self-scrape for 5 minutes.";
+          };
+        }
+        {
+          alert = "AlloyDroppingLogs";
+          expr = ''sum by (instance) (increase(loki_write_dropped_entries_total[10m])) > 0'';
+          "for" = "5m";
+          labels = {
+            severity = "critical";
+            alert_tier = pipelineTier;
+            service_name = "alloy";
+          };
+          annotations = {
+            summary = "Alloy dropping logs on {{ $labels.instance }}";
+            description = "Grafana Alloy on {{ $labels.instance }} permanently dropped {{ $value | printf \"%.0f\" }} log entries over the last 10 minutes.";
+          };
+        }
+        {
+          alert = "AlloyLogScrapingStalled";
+          expr = ''(sum by (instance) (rate(loki_write_sent_entries_total[15m])) == 0) and on (instance) (up{job="alloy"} == 1)'';
+          "for" = "15m";
+          labels = {
+            severity = "warning";
+            alert_tier = pipelineTier;
+            service_name = "alloy";
+          };
+          annotations = {
+            summary = "Alloy log scraping stalled on {{ $labels.instance }}";
+            description = "Alloy is running on {{ $labels.instance }} but shipped zero log entries to Loki over 15 minutes.";
+          };
+        }
+        {
+          alert = "LokiRulerEvalFailures";
+          expr = ''sum by (instance) (increase(loki_ruler_evaluations_failed_total[15m])) > 0'';
+          "for" = "10m";
+          labels = {
+            severity = "warning";
+            alert_tier = pipelineTier;
+            service_name = "loki";
+          };
+          annotations = {
+            summary = "Loki ruler evaluation failures on {{ $labels.instance }}";
+            description = "Loki Ruler on {{ $labels.instance }} failed {{ $value | printf \"%.0f\" }} LogQL rule evaluations in 15 minutes.";
+          };
+        }
+        {
+          alert = "LokiDiscardingLogs";
+          expr = ''sum by (instance, reason) (rate(loki_discarded_samples_total[5m])) > 0'';
+          "for" = "5m";
+          labels = {
+            severity = "warning";
+            alert_tier = pipelineTier;
+            service_name = "loki";
+          };
+          annotations = {
+            summary = "Loki discarding incoming logs ({{ $labels.reason }})";
+            description = "Loki on {{ $labels.instance }} is rejecting incoming log samples (reason: {{ $labels.reason }}).";
           };
         }
       ];
