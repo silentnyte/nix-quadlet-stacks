@@ -63,7 +63,23 @@
       }
     ];
   };
-  ruler = {alertmanager_url = stackCommon.alertmanagerUrl;};
+  ruler = lib.optionalAttrs (stackCommon.alertmanagerUrl != null) {
+    alertmanager_url = stackCommon.alertmanagerUrl;
+    enable_alertmanager_v2 = true;
+    enable_api = true;
+    evaluation_interval = "1m";
+    poll_interval = "1m";
+    rule_path = "/loki/rules-temp";
+    storage = {
+      type = "local";
+      local = {
+        directory = "/etc/loki/rules";
+      };
+    };
+    ring = {
+      kvstore = {store = "inmemory";};
+    };
+  };
   compactor = {
     working_directory = "/loki/retention";
     delete_request_store = "filesystem";
@@ -75,5 +91,8 @@
   limits_config = {
     retention_period = "14d";
     max_query_series = 100000;
+    # Accommodate 4h Alloy journal backfills on cold start without rate-limit errors
+    ingestion_rate_mb = 16;
+    ingestion_burst_size_mb = 32;
   };
 }

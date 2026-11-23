@@ -43,6 +43,18 @@ in {
       '';
     };
 
+    rules = mkSettingsOption {
+      format = yaml;
+      fileName = "rules.yml";
+      description = ''
+        Loki Ruler LogQL alerting rules configuration structure.
+        Serialized to YAML and mounted via `stack-files` into `/etc/loki/rules/fake/rules.yml`.
+        Override with a custom path to supply an external file.
+
+        <https://grafana.com/docs/loki/latest/alert/>
+      '';
+    };
+
     grafanaDashboards = mkOption {
       type = types.listOf types.path;
       default = optional (builtins.pathExists ./grafana_dashboard.json) ./grafana_dashboard.json;
@@ -59,12 +71,16 @@ in {
   config = mkIf cfg.enable {
     hmStacks.common.lokiUrl = mkDefault appCfg.meta.internalUrl;
 
-    hmStacks.${stack}.settings = mkDefault (import ./settings-local-config.nix {inherit lib appCfg stackCommon;});
+    hmStacks.${stack} = {
+      settings = mkDefault (import ./settings-local-config.nix {inherit lib appCfg stackCommon;});
+      rules = mkDefault (import ./settings-rules.nix {inherit lib stackCommon;});
+    };
 
     virtualisation.quadlet.containers.${stack} = {
       meta =
         stackMeta
         // {
+          alertTier = mkDefault 5;
           ip = mkDefault "${config.hmStacks.traefik.network.subnet}.13";
           port = mkDefault "3100";
           healthPath = mkDefault "/ready";
@@ -76,9 +92,11 @@ in {
         After = "network-online.target";
       };
 
-      stack-files = [
-        "${cfg.settings}:${configDir}/local-config.yaml"
-      ];
+      stack-files =
+        [
+          "${cfg.settings}:${configDir}/local-config.yaml"
+        ]
+        ++ optional (stackCommon.alertmanagerUrl != null) "${cfg.rules}:${configDir}/rules/fake/rules.yml";
 
       containerConfig = {
         image = "docker.io/grafana/loki:${cfg.imageVersion}";
