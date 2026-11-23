@@ -3,6 +3,7 @@
   lib,
   pkgs,
   stackCommon,
+  mkSettingsOption,
   ...
 }:
 with lib; let
@@ -195,14 +196,13 @@ in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
-    settingsFile = mkOption {
-      inherit (yaml) type;
-      apply = yaml.generate "config.yml";
+    settings = mkSettingsOption {
+      format = yaml;
+      fileName = "config.yml";
+      default = {enabled = true;};
       description = ''
         Structured configuration settings for ${stackMeta.displayName}.
-        These values are serialized to YAML and provided to the container.
-
-        <https://docs.pangolin.net/self-host/advanced/config-file>
+        Serialized to YAML and provided to the container. Override with a custom path to supply an external file.
       '';
     };
 
@@ -218,8 +218,6 @@ in {
   };
 
   config = mkIf cfg.enable {
-    hmStacks.${stack}.settingsFile = mkDefault {enabled = true;};
-
     virtualisation.quadlet = {
       pods = {
         "${stack}" = {
@@ -227,7 +225,7 @@ in {
             userns = "keep-id";
             volumes = [
               "${dataDir}/pod:/pod/data:rw"
-              "${cfg.settingsFile}:/pod/config/config.yml:ro"
+              "${cfg.settings}:/pod/config/config.yml:ro"
               "${cfg.dbPassword}:/pod/config/secrets/db_password:ro"
               "/var/log/journal:/var/log/journal:ro"
               "/run/systemd/journal:/run/systemd/journal:ro"
@@ -258,7 +256,7 @@ in {
             image = imageLSIO;
             volumes = [
               "${dataDir}/${namelsio}:/data:rw"
-              "${cfg.settingsFile}:/config/config.yml:ro"
+              "${cfg.settings}:/config/config.yml:ro"
               "${cfg.dbPassword}:/config/secrets/db_password:ro"
               "/var/log/journal:/var/log/journal:ro"
               "/run/systemd/journal:/run/systemd/journal:ro"
@@ -289,7 +287,7 @@ in {
             user = "1000:100";
             volumes = [
               "${dataDir}/${podlsio}:/data:rw"
-              "${cfg.settingsFile}:/config/config.yml:ro"
+              "${cfg.settings}:/config/config.yml:ro"
               "${cfg.dbPassword}:/config/secrets/db_password:ro"
             ];
             environments = {
@@ -319,7 +317,7 @@ in {
             volumes = [
               "${pkgs.tzdata}/share/zoneinfo:/usr/share/zoneinfo:ro"
               "${dataDir}/${namealpine}:/data:rw"
-              "${cfg.settingsFile}:/config/config.yml:ro"
+              "${cfg.settings}:/config/config.yml:ro"
               "${cfg.dbPassword}:/config/secrets/db_password:ro"
               "/var/log/journal:/var/log/journal:ro"
               "/run/systemd/journal:/run/systemd/journal:ro"
@@ -347,7 +345,7 @@ in {
             volumes = [
               "${pkgs.tzdata}/share/zoneinfo:/usr/share/zoneinfo:ro"
               "${dataDir}/${podalpine}:/data:rw"
-              "${cfg.settingsFile}:/config/config.yml:ro"
+              "${cfg.settings}:/config/config.yml:ro"
               "${cfg.dbPassword}:/config/secrets/db_password:ro"
             ];
             exec = "sh -c '/data/check-env ${podalpine}'";
@@ -372,7 +370,7 @@ in {
             user = "1000:100";
             volumes = [
               "${dataDir}/${nameslim}:/data:rw"
-              "${cfg.settingsFile}:/config/config.yml:ro"
+              "${cfg.settings}:/config/config.yml:ro"
               "${cfg.dbPassword}:/config/secrets/db_password:ro"
               "/var/log/journal:/var/log/journal:ro"
               "/run/systemd/journal:/run/systemd/journal:ro"
@@ -403,7 +401,7 @@ in {
             user = "1000:100";
             volumes = [
               "${dataDir}/${podslim}:/data:rw"
-              "${cfg.settingsFile}:/config/config.yml:ro"
+              "${cfg.settings}:/config/config.yml:ro"
               "${cfg.dbPassword}:/config/secrets/db_password:ro"
             ];
             environments = {
@@ -433,7 +431,7 @@ in {
             volumes = [
               "${pkgs.tzdata}/share/zoneinfo:/usr/share/zoneinfo:ro"
               "${dataDir}/${nameubuntu}:/data:rw"
-              "${cfg.settingsFile}:/config/config.yml:ro"
+              "${cfg.settings}:/config/config.yml:ro"
               "${cfg.dbPassword}:/config/secrets/db_password:ro"
               "/var/log/journal:/var/log/journal:ro"
               "/run/systemd/journal:/run/systemd/journal:ro"
@@ -465,7 +463,7 @@ in {
             volumes = [
               "${pkgs.tzdata}/share/zoneinfo:/usr/share/zoneinfo:ro"
               "${dataDir}/${podubuntu}:/data:rw"
-              "${cfg.settingsFile}:/config/config.yml:ro"
+              "${cfg.settings}:/config/config.yml:ro"
               "${cfg.dbPassword}:/config/secrets/db_password:ro"
             ];
             environments = {
@@ -495,7 +493,7 @@ in {
             volumes = [
               "${pkgs.tzdata}/share/zoneinfo:/usr/share/zoneinfo:ro"
               "${dataDir}/${nameredhat}:/data:rw"
-              "${cfg.settingsFile}:/config/config.yml:ro"
+              "${cfg.settings}:/config/config.yml:ro"
               "${cfg.dbPassword}:/config/secrets/db_password:ro"
               "/var/log/journal:/var/log/journal:ro"
               "/run/systemd/journal:/run/systemd/journal:ro"
@@ -523,7 +521,7 @@ in {
             volumes = [
               "${pkgs.tzdata}/share/zoneinfo:/usr/share/zoneinfo:ro"
               "${dataDir}/${podredhat}:/data:rw"
-              "${cfg.settingsFile}:/config/config.yml:ro"
+              "${cfg.settings}:/config/config.yml:ro"
               "${cfg.dbPassword}:/config/secrets/db_password:ro"
             ];
             exec = "sh -c '/data/check-env ${podredhat}'";
@@ -552,7 +550,7 @@ in {
               # Required for Busybox to work with (userns = "keep-id");
               "${pkgs.writeText "passwd" "vops:x:1000:100:vops:/home/vops:/bin/sh"}:/etc/passwd:ro"
               "${dataDir}/${namedistroless}:/data:rw"
-              "${cfg.settingsFile}:/config/config.yml:ro"
+              "${cfg.settings}:/config/config.yml:ro"
               "${cfg.dbPassword}:/config/secrets/db_password:ro"
               "/var/log/journal:/var/log/journal:ro"
               "/run/systemd/journal:/run/systemd/journal:ro"
@@ -586,7 +584,7 @@ in {
               # Required for Busybox to work with (userns = "keep-id");
               "${pkgs.writeText "passwd" "vops:x:1000:100:vops:/home/vops:/bin/sh"}:/etc/passwd:ro"
               "${dataDir}/${poddistroless}:/data:rw"
-              "${cfg.settingsFile}:/config/config.yml:ro"
+              "${cfg.settings}:/config/config.yml:ro"
               "${cfg.dbPassword}:/config/secrets/db_password:ro"
             ];
             environments = {
@@ -614,7 +612,7 @@ in {
             volumes = [
               "${dataDir}/${poddb1}:/data:rw,U"
               "${dataDir}/${poddb1}/db:/var/lib/postgresql:rw,U"
-              "${cfg.settingsFile}:/config/config.yml:ro"
+              "${cfg.settings}:/config/config.yml:ro"
               "${cfg.dbPassword}:/config/secrets/db_password:ro"
             ];
             environments = {
@@ -650,7 +648,7 @@ in {
             volumes = [
               "${dataDir}/${poddb2}:/data:rw,U"
               "${dataDir}/${poddb2}/db:/var/lib/postgresql:rw,U"
-              "${cfg.settingsFile}:/config/config.yml:ro"
+              "${cfg.settings}:/config/config.yml:ro"
               "${cfg.dbPassword}:/config/secrets/db_password:ro"
             ];
             environments = {
@@ -683,7 +681,7 @@ in {
             pod = "${stack}.pod";
             volumes = [
               "${dataDir}/${podredis}:/data:rw,U"
-              "${cfg.settingsFile}:/config/config.yml:ro"
+              "${cfg.settings}:/config/config.yml:ro"
               "${cfg.dbPassword}:/config/secrets/db_password:ro"
             ];
             exec = "sh -c '/data/check-env ${podredis}'";

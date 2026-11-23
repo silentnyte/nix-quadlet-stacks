@@ -14,7 +14,7 @@ hmStacks.test = {
   imageVersion = "x.y.z"; # Replace with desired version tag
   dbPassword = config.sops.secrets."test/db_password".path;
   secretEnv = config.sops.secrets."test/secret_env".path;
-  settingsFile = {
+  settings = {
       # settings
     };
 };
@@ -28,5 +28,5 @@ hmStacks.test = {
 | :--- | :--- | :--- | :--- |
 | `dbPassword` | `path` | `None` | Path to the sops-managed database password secret file. |
 | `secretEnv` | `path` | `None` | Path to the sops-managed environment secret file. |
-| `settingsFile` | `YAML 1.1 value` | `null` | Structured configuration settings for Test Stack. These values are serialized to YAML and provided to the container. <https://docs.pangolin.net/self-host/advanced/config-file> |
+| `settings` | `path or YAML 1.1 value` | `{ enabled = true; }` | Structured configuration settings for Test Stack. Serialized to YAML and provided to the container. Override with a custom path to supply an external file. |
 
