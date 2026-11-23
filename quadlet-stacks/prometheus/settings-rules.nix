@@ -4,18 +4,6 @@
       name = "alerts-host-resources";
       rules = [
         {
-          alert = "HostDown";
-          expr = ''up{job=~".*node.*"} == 0'';
-          "for" = "2m";
-          labels = {
-            severity = "critical";
-          };
-          annotations = {
-            summary = "Host {{ $labels.instance }} is down";
-            description = "Node exporter on {{ $labels.instance }} has been unreachable for more than 2 minutes.";
-          };
-        }
-        {
           alert = "HostTemperatureHigh";
           expr = ''(node_hwmon_temp_celsius > 75) or (node_thermal_zone_temp > 75)'';
           "for" = "5m";
