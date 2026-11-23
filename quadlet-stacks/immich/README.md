@@ -35,7 +35,7 @@ hmStacks.immich = {
 | `dbPassword` | `path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
 | `imageVersionDb` | `str` | - | The specific container image tag/version to deploy for database. |
 | `imageVersionRedisValkey` | `str` | - | The specific container image tag/version to deploy for redis. |
-| `settings` | `JSON value` | `{ }` | Structured configuration settings for Immich. These values are serialized to JSON and provided to the container. <https://docs.immich.app/install/config-file> |
+| `settings` | `path or JSON value` | `{ }` | Structured configuration settings for Immich. Serialized to JSON, rendered at startup via gomplate, and mounted via `stack-files`. Override with a custom path to supply an external template file. <https://docs.immich.app/install/config-file> |
 
 ## OIDC SSO Integration
 

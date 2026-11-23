@@ -5,6 +5,7 @@
   pkgs,
   stackCommon,
   hmUser,
+  mkSettingsOption,
   ...
 }:
 with lib; let
@@ -34,12 +35,11 @@ with lib; let
   runtimeConfigDir = "/run/user/${toString hmUser.uid}/${stack}";
   runtimeConfigPath = "${runtimeConfigDir}/config.json";
 
-  # Build the complete config.json with gomplate template for the clientSecret
-  # cfg.settings contains the fully merged configuration, including the oauth block added below
-  configTemplateFile = json.generate "immich-config-template.json" cfg.settings;
+  # Render the complete config.json at runtime with gomplate for secret substitution
+  # cfg.settings contains the merged configuration (including oauth when OIDC is enabled)
   provisionConfigScript = utils.mkGomplateScript {
     name = "immich-config";
-    templateFile = configTemplateFile;
+    templateFile = cfg.settings;
     inherit runtimeConfigPath;
     gomplateArgs = ["--left-delim" "[[" "--right-delim" "]]"];
   };
@@ -75,23 +75,15 @@ in {
       description = "Path to a sensitive file (e.g., API key or cert) to be mounted into the container.";
     };
 
-    settings = mkOption {
-      inherit (json) type;
-      default = {};
+    settings = mkSettingsOption {
+      format = json;
+      fileName = "immich-config-template.json";
       description = ''
         Structured configuration settings for ${stackMeta.displayName}.
-        These values are serialized to JSON and provided to the container.
+        Serialized to JSON, rendered at startup via gomplate, and mounted via `stack-files`. Override with a custom path to supply an external template file.
 
         <https://docs.immich.app/install/config-file>
       '';
-    };
-
-    settingsFile = mkOption {
-      type = types.path;
-      readOnly = true;
-      internal = true;
-      default = runtimeConfigPath;
-      description = "Runtime path to the templated Immich configuration file.";
     };
   };
 
@@ -137,7 +129,7 @@ in {
           };
 
           stack-files = [
-            "${cfg.settingsFile}:${configDir}/config.json"
+            "${runtimeConfigPath}:${configDir}/config.json"
           ];
 
           containerConfig = {

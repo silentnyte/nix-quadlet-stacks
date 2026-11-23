@@ -66,7 +66,7 @@ in {
   };
 
   config = mkIf (cfg.enable && cfg.oidc.enable) {
-    # Inject OIDC settings and override the settingsFile path
+    # Inject OIDC oauth settings into config.json template
     hmStacks.${stack} = {
       settings.oauth = {
         enabled = true;
