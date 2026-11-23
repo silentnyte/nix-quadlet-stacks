@@ -108,6 +108,7 @@ in {
           meta =
             stackMeta
             // {
+              alertTier = mkDefault 5;
               port = mkDefault "2283";
               subdomain = mkDefault "photos";
               healthPath = mkDefault "/api/server/ping";

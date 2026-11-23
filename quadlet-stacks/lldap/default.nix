@@ -107,6 +107,7 @@ in {
       meta =
         stackMeta
         // {
+          alertTier = mkDefault 5;
           port = mkDefault "17170";
           subdomain = mkDefault "ldap";
           healthPath = mkDefault "/";

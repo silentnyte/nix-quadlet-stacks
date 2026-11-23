@@ -46,6 +46,7 @@ in {
       meta =
         stackMeta
         // {
+          alertTier = mkDefault 5;
           port = mkDefault "80";
           subdomain = mkDefault "vault";
           healthPath = mkDefault "/alive";

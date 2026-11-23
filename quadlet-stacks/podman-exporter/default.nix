@@ -51,6 +51,7 @@ in {
       meta =
         stackMeta
         // {
+          alertTier = mkDefault 5;
           port = mkDefault "9882";
           socketProxy = mkDefault true;
           metricsPort = mkDefault "9882";

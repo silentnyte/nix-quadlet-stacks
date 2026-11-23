@@ -389,6 +389,7 @@ in {
       meta =
         stackMeta
         // {
+          alertTier = mkDefault 5;
           ip = mkDefault "${config.hmStacks.traefik.network.subnet}.12";
           port = mkDefault "8080";
           socketProxy = mkDefault true;

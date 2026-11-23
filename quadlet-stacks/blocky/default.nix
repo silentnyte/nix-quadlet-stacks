@@ -88,6 +88,7 @@ in {
       meta =
         stackMeta
         // {
+          alertTier = mkDefault 5;
           port = mkDefault "4000";
           metricsPort = mkDefault "4000";
           healthPath = mkDefault "/api/blocking/status";

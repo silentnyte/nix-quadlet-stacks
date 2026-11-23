@@ -101,6 +101,26 @@ in {
       description = "Grafana URL";
     };
 
+    alertTiers = mkOption {
+      type = types.attrsOf (types.enum [5 4 3 2 0]);
+      default = {};
+      example = {
+        homeassistant = 5;
+        jellyfin = 0;
+        esphome = 3;
+        immich-machine-learning = 2;
+      };
+      description = ''
+        Per-stack or per-container alert promotion/demotion tier overrides (5, 4, 3, 2, 0).
+        Keys match either an exact container name (e.g. `immich-machine-learning`) or a stack/pod name (e.g. `immich`).
+        - 5: Urgent / immediate (critical -> 5, warning -> 4, info -> 3)
+        - 4: High / hourly default (critical -> 4, warning -> 3, info -> 2)
+        - 3: Default / daily (critical -> 3, warning -> 2, info -> dropped)
+        - 2: Low / weekly (critical -> 2, warning -> dropped, info -> dropped)
+        - 0: Silenced (log alerts disabled; Gatus uptime remains active at priority 3)
+      '';
+    };
+
     healthCheck = {
       enable = mkOption {
         type = types.bool;

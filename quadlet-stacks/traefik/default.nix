@@ -267,6 +267,7 @@ in {
       meta =
         stackMeta
         // {
+          alertTier = mkDefault 5;
           ip = mkIf (!(config.hmStacks.pangolin.enable or false)) (mkDefault "${cfg.network.subnet}.11");
           port = mkDefault "8082";
           socketProxy = mkDefault (cfg.provider == "docker");

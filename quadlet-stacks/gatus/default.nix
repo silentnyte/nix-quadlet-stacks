@@ -27,7 +27,8 @@ with lib; let
     {inherit (alert) type;}
     // optionalAttrs (alert.description != "") {inherit (alert) description;}
     // optionalAttrs (alert.failureThreshold != null) {"failure-threshold" = alert.failureThreshold;}
-    // optionalAttrs (alert.sendOnResolved != null) {"send-on-resolved" = alert.sendOnResolved;};
+    // optionalAttrs (alert.sendOnResolved != null) {"send-on-resolved" = alert.sendOnResolved;}
+    // optionalAttrs (alert.providerOverride != {}) {"provider-override" = alert.providerOverride;};
 
   mkEndpoint = ext:
     {
@@ -115,6 +116,7 @@ in {
       meta =
         stackMeta
         // {
+          alertTier = mkDefault 5;
           port = mkDefault "8080";
           socketProxy = mkDefault true;
           subdomain = mkDefault "${stack}.${systemInfo.subdomain}";

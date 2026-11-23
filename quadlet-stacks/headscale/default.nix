@@ -171,6 +171,7 @@ in {
       meta =
         stackMeta
         // {
+          alertTier = mkDefault 5;
           port = mkDefault "8080";
           subdomain = mkDefault "hs";
           expose = mkDefault true;

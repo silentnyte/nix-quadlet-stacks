@@ -60,6 +60,7 @@ in {
       meta =
         stackMeta
         // {
+          alertTier = mkDefault 5;
           port = mkDefault "2375";
           icon = mkDefault "haproxy";
           # healthPath = mkDefault "/_ping";

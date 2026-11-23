@@ -134,6 +134,7 @@ in {
           meta =
             stackMeta
             // {
+              alertTier = mkDefault 5;
               port = mkDefault "9091";
               subdomain = mkDefault "auth";
               healthPath = mkDefault "/api/health";
