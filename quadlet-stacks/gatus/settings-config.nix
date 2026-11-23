@@ -8,8 +8,8 @@
     ntfy = {
       url = "$NTFY_URL";
       token = "$NTFY_ALERT_TOKEN";
-      topic = "alerts-gatus";
-      priority = 2;
+      topic = "alerts-high";
+      priority = 4;
       "default-alert" = {
         "failure-threshold" = 1;
         "send-on-resolved" = true;

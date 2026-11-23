@@ -1,12 +1,12 @@
 {
   "name": "ntfy-alert-destination",
-  "url": "${NTFY_URL}/alerts-openobserve",
+  "url": "${NTFY_URL}/alerts-default",
   "method": "post",
   "skip_tls_verify": false,
   "headers": {
     "Authorization": "Bearer ${NTFY_ALERT_TOKEN}",
-    "Priority": "4",
-    "Tags": "warning"
+    "Priority": "3",
+    "Tags": "bell"
   },
   "template": "ntfy-alert-template",
   "emails": [],

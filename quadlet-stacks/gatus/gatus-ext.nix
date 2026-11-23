@@ -48,6 +48,11 @@ with lib; let
         null falls back to the provider's default-alert.
       '';
     };
+    providerOverride = mkOption {
+      type = types.attrsOf types.anything;
+      default = {};
+      description = "Provider-specific override fields (e.g., `topic`, `priority`) emitted as `provider-override`.";
+    };
   };
 
   mkEndpointOptions = {
@@ -119,9 +124,25 @@ with lib; let
       type = types.listOf (types.submodule {
         options = mkAlertOptions {defaultDescription = meta.displayName;};
       });
-      default =
+      default = let
+        gatusTier = meta.gatusAlertTier or 4;
+        tierTopic =
+          if gatusTier == 5
+          then "alerts-urgent"
+          else if gatusTier == 4
+          then "alerts-high"
+          else "alerts-default";
+      in
         if outerConfig.hmStacks.common.ntfyUrl != null
-        then [{type = "ntfy";}]
+        then [
+          {
+            type = "ntfy";
+            providerOverride = {
+              topic = tierTopic;
+              priority = gatusTier;
+            };
+          }
+        ]
         else [];
       description = ''
         List of alert configurations for this endpoint.
