@@ -112,7 +112,6 @@ in {
 
     alloy = {
       openobserveToken = dummySecretFile;
-      settings = "";
     };
 
     authelia = dummySecrets [

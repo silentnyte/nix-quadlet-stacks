@@ -12,6 +12,20 @@ with lib; let
     repeat_interval = repeatInterval;
   };
 
+  urgentNoResolveRoute = mkRoute {
+    receiver = "ntfy-urgent-no-resolve";
+    groupWait = "30s";
+    groupInterval = "5m";
+    repeatInterval = "1h";
+  };
+
+  highNoResolveRoute = mkRoute {
+    receiver = "ntfy-high-no-resolve";
+    groupWait = "5m";
+    groupInterval = "1h";
+    repeatInterval = "1h";
+  };
+
   urgentRoute = mkRoute {
     receiver = "ntfy-urgent";
     groupWait = "30s";
@@ -70,6 +84,9 @@ in {
         matchers = ["alert_tier=\"2\"" "severity=~\"warning|info\""];
         receiver = "null";
       }
+      # One-shot log event alerts: omit resolved pings when the rolling 5m window ages out
+      (urgentNoResolveRoute ["alertname=~\"ContainerFatalLogEvent|HostCriticalLogEvent\"" "alert_tier=~\"5|\"" "severity=\"critical\""])
+      (highNoResolveRoute ["alertname=~\"ContainerFatalLogEvent|HostCriticalLogEvent\"" "alert_tier=\"4\"" "severity=\"critical\""])
       # Priority 5 — Urgent (immediate)
       (urgentRoute ["alert_tier=~\"5|\"" "severity=\"critical\""])
       # Priority 4 — High (hourly)
@@ -96,10 +113,18 @@ in {
       target_matchers = ["alertname=~\"AlloyLogScrapingStalled|AlloyDroppingLogs|ContainerFatalLogEvent|HostCriticalLogEvent|SustainedErrorLogSpike|SustainedWarningLogSpike\""];
       equal = ["instance"];
     }
+    {
+      # Suppress transient shutdown/boot log alerts for 10m after a host boots
+      source_matchers = ["alertname=\"HostRecentlyRebooted\""];
+      target_matchers = ["alertname=~\"HostCriticalLogEvent|SustainedErrorLogSpike|SustainedWarningLogSpike\""];
+      equal = ["instance"];
+    }
   ];
   receivers = [
     (mkNtfyReceiver "ntfy-urgent" true)
+    (mkNtfyReceiver "ntfy-urgent-no-resolve" false)
     (mkNtfyReceiver "ntfy-high" true)
+    (mkNtfyReceiver "ntfy-high-no-resolve" false)
     (mkNtfyReceiver "ntfy-default" false)
     (mkNtfyReceiver "ntfy-low" false)
     {

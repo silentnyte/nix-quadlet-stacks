@@ -43,8 +43,8 @@ with lib; {
         }
       ];
       templates = {
-        title = mkDefault ''{{ if eq .Status "resolved" }}Resolved: {{ end }}{{ index .Annotations "summary" }}'';
-        description = mkDefault ''{{ index .Annotations "description" }}{{ with .Labels.instance }} ({{ . }}{{ with $.Labels.service_name }}/{{ . }}{{ end }}{{ with $.Labels.alert_tier }} · T{{ . }}{{ end }}){{ end }}'';
+        title = mkDefault ''{{ if eq .Status "resolved" }}[RESOLVED] {{ end }}{{ with .Labels.service_name }}{{ . }} ({{ or $.Labels.instance "unknown" }}){{ else }}{{ or .Labels.instance "unknown" }}{{ end }}: {{ index .Annotations "summary" }}'';
+        description = mkDefault "{{ index .Annotations \"description\" }}\nRule: {{ .Labels.alertname }} · Severity: {{ .Labels.severity }}{{ with .Labels.log_source }} · Source: {{ . }}{{ end }}{{ with .Labels.alert_tier }} · T{{ . }}{{ end }}";
       };
       headers = {
         X-Click = mkDefault ''{{ or (index .Annotations "click_url") .GeneratorURL }}'';

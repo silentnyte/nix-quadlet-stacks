@@ -29,7 +29,7 @@ with lib; let
     };
     description = mkOption {
       type = types.str;
-      default = "\n${defaultDescription} on ${systemInfo.hostName or "unknown-host"}";
+      default = "\n${defaultDescription} (${systemInfo.hostName or "unknown-host"})";
       description = "Human-readable description sent with the alert.";
     };
     failureThreshold = mkOption {
@@ -60,6 +60,7 @@ with lib; let
       displayName = "";
       group = null;
     },
+    defaultAlertDescription ? meta.displayName,
   }: {
     displayName = mkOption {
       type = types.str;
@@ -104,9 +105,9 @@ with lib; let
 
     interval = mkOption {
       type = types.str;
-      default = "5m";
+      default = "2m";
       description = ''
-        How often Gatus checks this endpoint (e.g. "30s", "5m").
+        How often Gatus checks this endpoint (e.g. "30s", "2m", "5m").
       '';
     };
 
@@ -122,7 +123,7 @@ with lib; let
 
     alerts = mkOption {
       type = types.listOf (types.submodule {
-        options = mkAlertOptions {defaultDescription = meta.displayName;};
+        options = mkAlertOptions {defaultDescription = defaultAlertDescription;};
       });
       default = let
         gatusTier = meta.gatusAlertTier or 4;
@@ -179,7 +180,9 @@ with lib; let
 
         extraEndpoints = mkOption {
           type = types.listOf (types.submodule ({config, ...}: {
-            options = mkEndpointOptions {}; # default name to empty, must be specified
+            options = mkEndpointOptions {
+              defaultAlertDescription = config.displayName;
+            }; # default name to empty, must be specified
             config = {
               baseUrl = mkDefault config.meta.internalUrl;
               url = mkDefault (

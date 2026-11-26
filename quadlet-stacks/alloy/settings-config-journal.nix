@@ -1,10 +1,13 @@
-# config.alloy based journal log and metrics scraping
+# config.alloy based journal log (container + host) and metrics scraping
 {
   lib,
   cfg,
   stackCommon,
   systemInfo,
   loggingContainerRegex,
+  containerTierRegexes ? {},
+  traefikAlertTier ? "5",
+  blockyAlertTier ? "5",
   osConfig,
   appCfg,
   ...
@@ -15,6 +18,144 @@
 
   hasLogSink = hasLoki || hasOpenObserve;
   hasMetricSink = hasPrometheus || hasOpenObserve;
+
+  # Multi-line Alloy lists require a trailing comma on every element, including the last
+  logReceivers = lib.concatStringsSep "\n        " (
+    map (r: "${r},") (
+      lib.optional hasLoki "loki.write.local_loki.receiver"
+      ++ lib.optional hasOpenObserve "otelcol.receiver.loki.logs.receiver"
+    )
+  );
+
+  metricReceivers = lib.concatStringsSep "\n        " (
+    map (r: "${r},") (
+      lib.optional hasPrometheus "prometheus.remote_write.local_prometheus.receiver"
+      ++ lib.optional hasOpenObserve "otelcol.receiver.prometheus.metrics.receiver"
+    )
+  );
+
+  hostUnitsByTier =
+    lib.foldlAttrs (
+      acc: unitPattern: tier: let
+        t = toString tier;
+      in
+        acc // {${t} = (acc.${t} or []) ++ [unitPattern];}
+    ) {}
+    cfg.hostLogging.unitAlertTiers;
+
+  # Override syslog priority (3-7 only, preserving 0-2 emerg/alert/crit) from log message body.
+  # Bare-word matches run first so explicit structured levels (level=/JSON/ANSI/zerolog) always win.
+  priorityBodyOverrides = [
+    {
+      priority = "6";
+      pattern = ''\bINFO\b|\bLOG\b|checkpoint'';
+    }
+    {
+      priority = "5";
+      pattern = ''\bNOTICE\b'';
+    }
+    {
+      priority = "4";
+      pattern = ''\bWARN\b|\bWARNING\b'';
+    }
+    {
+      priority = "3";
+      pattern = ''\bERR\b|\bERROR\b|\bCRIT(ICAL)?\b|\bFATAL\b|\bPANIC\b|\bFTL\b|\bPNC\b'';
+    }
+    {
+      priority = "6";
+      pattern = ''level=info|"level"\s*:\s*"info"|\x1b\[[0-9;]*minfo\x1b\[0m'';
+    }
+    {
+      priority = "4";
+      pattern = ''level=warn|"level"\s*:\s*"warn(ing)?"'';
+    }
+    {
+      priority = "3";
+      pattern = ''level=err|"level"\s*:\s*"(err|error|fatal|panic|crit)"'';
+    }
+    # Timestamp-anchored zerolog levels (ANSI-tolerant); kept separate so `^` anchors right after `[3-7];`
+    {
+      priority = "7";
+      pattern = ''^(\x1b\[[0-9;]*m)*\S+ (\x1b\[[0-9;]*m)*(DBG|TRC)\b'';
+    }
+    {
+      priority = "6";
+      pattern = ''^(\x1b\[[0-9;]*m)*\S+ (\x1b\[[0-9;]*m)*INF\b'';
+    }
+    {
+      priority = "4";
+      pattern = ''^(\x1b\[[0-9;]*m)*\S+ (\x1b\[[0-9;]*m)*WRN\b'';
+    }
+    {
+      priority = "3";
+      pattern = ''^(\x1b\[[0-9;]*m)*\S+ (\x1b\[[0-9;]*m)*(ERR|FTL|PNC)\b'';
+    }
+  ];
+
+  priorityLevels = {
+    "0" = "emerg";
+    "1" = "alert";
+    "2" = "crit";
+    "3" = "error";
+    "4" = "warn";
+    "5" = "notice";
+    "6" = "info";
+    "7" = "debug";
+  };
+
+  # Scan message body once per severity into internal __tmp_priority, enforce priority floor, then derive `level`
+  levelNormalizationRules = ''
+    // --- OVERRIDE PRIORITY FROM MESSAGE BODY (only for priorities 3-7; preserves 0-2) ---
+    ${lib.concatMapStrings (o: ''
+        rule {
+            source_labels = ["__tmp_priority", "__journal_message"]
+            separator     = ";"
+            regex         = ${builtins.toJSON (
+          if lib.hasPrefix "^" o.pattern
+          then "^[3-7];(${lib.removePrefix "^" o.pattern}).*"
+          else "^[3-7];.*(${o.pattern}).*"
+        )}
+            target_label  = "__tmp_priority"
+            replacement   = "${o.priority}"
+        }
+      '')
+      priorityBodyOverrides}
+
+    // Re-apply priority floor after body overrides (drops stderr DBG/TRC downgraded to 7 when max is 6)
+    rule {
+        source_labels = ["__tmp_priority"]
+        regex         = "[0-" + coalesce(sys.env("JOURNAL_MAX_PRIORITY"), "6") + "]"
+        action        = "keep"
+    }
+
+    // --- DERIVE CANONICAL LEVEL LABEL FROM RESOLVED PRIORITY ---
+    ${lib.concatStrings (lib.mapAttrsToList (p: l: ''
+        rule {
+            source_labels = ["__tmp_priority"]
+            regex         = "${p}"
+            target_label  = "level"
+            replacement   = "${l}"
+        }
+      '')
+      priorityLevels)}
+  '';
+
+  extraDropStages =
+    lib.concatMapStrings (pat: ''
+      stage.drop {
+          expression          = ${builtins.toJSON pat}
+          drop_counter_reason = "custom_drop_pattern"
+      }
+    '')
+    cfg.extraDropPatterns;
+
+  hasFileLogs = cfg.scrapeBlockyQueryLogs || cfg.scrapeTraefikAccessLogs;
+  hasFileDropPatterns = cfg.extraDropPatterns != [];
+  fileLogForwardTo =
+    if hasFileDropPatterns
+    then "loki.process.file_logs_process.receiver,"
+    else logReceivers;
 in ''
   livedebugging {
       enabled = false
@@ -25,84 +166,46 @@ in ''
     // LOG SOURCES & PROCESSING
     // ==========================================
 
+    // Single journal reader handles both container and (optional) host scopes via __tmp_scope
     loki.source.journal "journal_logs" {
         path           = "/var/log/journal"
         max_age        = "4h"
         format_as_json = false
         relabel_rules  = loki.relabel.journal_relabel.rules
-        forward_to     = [
-            ${lib.optionalString hasLoki "loki.write.local_loki.receiver,"}
-            ${lib.optionalString hasOpenObserve "otelcol.receiver.loki.logs.receiver,"}
-        ]
+        forward_to     = [loki.process.journal_process.receiver]
     }
-
-    ${lib.optionalString cfg.scrapeBlockyQueryLogs ''
-      local.file_match "blocky_logs" {
-          path_targets = [{
-              __path__     = "/var/log/blocky/*",
-              service_name = "blocky",
-              job          = "blocky-queries",
-              instance     = "${systemInfo.hostName}",
-          }]
-      }
-
-      loki.source.file "blocky_logs" {
-          targets    = local.file_match.blocky_logs.targets
-          forward_to = [
-              ${lib.optionalString hasLoki "loki.write.local_loki.receiver,"}
-              ${lib.optionalString hasOpenObserve "otelcol.receiver.loki.logs.receiver,"}
-          ]
-      }
-    ''}
-
-    ${lib.optionalString cfg.scrapeTraefikAccessLogs ''
-      local.file_match "traefik_access_logs" {
-          path_targets = [{
-              __path__     = "/var/log/traefik/access.log",
-              service_name = "traefik",
-              job          = "traefik-access",
-              instance     = "${systemInfo.hostName}",
-          }]
-      }
-
-      loki.source.file "traefik_access_logs" {
-          targets    = local.file_match.traefik_access_logs.targets
-          forward_to = [
-              ${lib.optionalString hasLoki "loki.write.local_loki.receiver,"}
-              ${lib.optionalString hasOpenObserve "otelcol.receiver.loki.logs.receiver,"}
-          ]
-      }
-    ''}
 
     loki.relabel "journal_relabel" {
         forward_to = []
 
-        // --- FILTER BY ENABLED CONTAINERS ---
+        // Tag enabled containers and (optionally) host entries; drop everything else early
         rule {
             source_labels = ["__journal_container_name"]
             regex         = "^(${loggingContainerRegex})$"
-            action        = "keep"
+            target_label  = "__tmp_scope"
+            replacement   = "container"
         }
 
-        // Drop known-noisy queries / ingestion loops
+        ${lib.optionalString cfg.hostLogging.enable ''
+      rule {
+          source_labels = ["__journal_container_name"]
+          regex         = ""
+          target_label  = "__tmp_scope"
+          replacement   = "host"
+      }
+    ''}
+
         rule {
-            source_labels = ["__journal_message"]
-            regex         = "(?i).*(query=|POST /api/default/v1/.* 200).*"
+            source_labels = ["__tmp_scope"]
+            regex         = ""
             action        = "drop"
         }
 
-        // Drop CrowdSec LAPI heartbeat & decisions polling noise
+        // Drop transient Podman healthcheck/startup systemd-run units before creating log entries
         rule {
-            source_labels = ["__journal_container_name", "__journal_message"]
-            regex         = "crowdsec;.*(v1/heartbeat|v1/decisions/stream).* 200 .*"
+            source_labels = ["__journal_unit", "__journal_user_unit", "__journal__systemd_unit", "__journal__systemd_user_unit"]
             separator     = ";"
-            action        = "drop"
-        }
-
-        // Drop routine HTTP 200 healthcheck noise
-        rule {
-            source_labels = ["__journal_message"]
-            regex         = "(?i).*(GET /health|GET /api/healthz|GET /ping).* 200 .*"
+            regex         = ".*[0-9a-f]{64}-(startup|healthcheck)-.*"
             action        = "drop"
         }
 
@@ -113,16 +216,9 @@ in ''
             action        = "keep"
         }
 
-        // Extract service name: fallback to container name, override with user unit if present
         rule {
-            source_labels = ["__journal_container_name"]
-            target_label  = "service_name"
-        }
-
-        rule {
-            source_labels = ["__journal__systemd_user_unit"]
-            regex         = "(.+)\\.service"
-            target_label  = "service_name"
+            source_labels = ["__tmp_scope"]
+            target_label  = "log_source"
         }
 
         rule {
@@ -131,75 +227,269 @@ in ''
         }
 
         rule {
-            source_labels = ["__journal_container_name"]
-            target_label  = "container_name"
-        }
-
-        rule {
-            source_labels = ["__journal_priority"]
-            target_label  = "priority"
-        }
-
-        rule {
-            source_labels = ["__journal_priority_keyword"]
-            target_label  = "level"
-        }
-
-        rule {
             source_labels = ["__journal__hostname"]
             target_label  = "instance"
         }
 
-        // --- OVERRIDE LEVEL & PRIORITY FROM MESSAGE BODY ---
         rule {
-            source_labels = ["__journal_message"]
-            regex         = ".*(level=info|\\bINFO\\b|\\bLOG\\b|checkpoint|\\x1b\\[[0-9;]*minfo\\x1b\\[0m).*"
-            target_label  = "priority"
-            replacement   = "6"
+            source_labels = ["__journal_priority"]
+            target_label  = "__tmp_priority"
         }
+
+        // --- CONTAINER LOG LABELS ---
         rule {
-            source_labels = ["__journal_message"]
-            regex         = ".*(level=info|\\bINFO\\b|\\bLOG\\b|checkpoint|\\x1b\\[[0-9;]*minfo\\x1b\\[0m).*"
-            target_label  = "level"
-            replacement   = "info"
-        }
-        rule {
-            source_labels = ["__journal_message"]
-            regex         = ".*(\\bNOTICE\\b).*"
-            target_label  = "priority"
-            replacement   = "5"
-        }
-        rule {
-            source_labels = ["__journal_message"]
-            regex         = ".*(\\bNOTICE\\b).*"
-            target_label  = "level"
-            replacement   = "notice"
-        }
-        rule {
-            source_labels = ["__journal_message"]
-            regex         = ".*(level=warn|\\bWARN\\b|\\bWARNING\\b|\\bDETAIL\\b|\\bHINT\\b).*"
-            target_label  = "priority"
+            source_labels = ["__tmp_scope"]
+            regex         = "container"
+            target_label  = "alert_tier"
             replacement   = "4"
         }
+
+        ${lib.concatStrings (lib.mapAttrsToList (t: regex: ''
         rule {
-            source_labels = ["__journal_message"]
-            regex         = ".*(level=warn|\\bWARN\\b|\\bWARNING\\b|\\bDETAIL\\b|\\bHINT\\b).*"
-            target_label  = "level"
-            replacement   = "warn"
+            source_labels = ["__tmp_scope", "__journal_container_name"]
+            separator     = ";"
+            regex         = "container;(${regex})"
+            target_label  = "alert_tier"
+            replacement   = "${t}"
         }
+      '')
+      containerTierRegexes)}
+
+        // Extract service name: container name, overridden by Quadlet user unit if present
         rule {
-            source_labels = ["__journal_message"]
-            regex         = ".*(level=err|\\bERR\\b|\\bFATAL\\b|\\bPANIC\\b).*"
-            target_label  = "priority"
-            replacement   = "3"
+            source_labels = ["__tmp_scope", "__journal_container_name"]
+            separator     = ";"
+            regex         = "container;(.+)"
+            target_label  = "service_name"
+            replacement   = "$1"
         }
+
         rule {
-            source_labels = ["__journal_message"]
-            regex         = ".*(level=err|\\bERR\\b|\\bFATAL\\b|\\bPANIC\\b).*"
-            target_label  = "level"
-            replacement   = "error"
+            source_labels = ["__tmp_scope", "__journal__systemd_user_unit"]
+            separator     = ";"
+            regex         = "container;(.+)\\.service"
+            target_label  = "service_name"
+            replacement   = "$1"
+        }
+
+        ${lib.optionalString cfg.hostLogging.enable ''
+      // --- HOST LOG LABELS ---
+      // Derive service_name: transport -> syslog identifier -> systemd unit -> manager UNIT/USER_UNIT
+      rule {
+          source_labels = ["__tmp_scope", "__journal__transport"]
+          separator     = ";"
+          regex         = "host;(.+)"
+          target_label  = "service_name"
+          replacement   = "$1"
+      }
+
+      rule {
+          source_labels = ["__tmp_scope", "__journal_syslog_identifier"]
+          separator     = ";"
+          regex         = "host;(.+)"
+          target_label  = "service_name"
+          replacement   = "$1"
+      }
+
+      rule {
+          source_labels = ["__tmp_scope", "__journal__systemd_unit"]
+          separator     = ";"
+          regex         = "host;(.+)\\.(service|scope)"
+          target_label  = "service_name"
+          replacement   = "$1"
+      }
+
+      rule {
+          source_labels = ["__tmp_scope", "__journal_unit"]
+          separator     = ";"
+          regex         = "host;(.+)\\.(service|scope)"
+          target_label  = "service_name"
+          replacement   = "$1"
+      }
+
+      rule {
+          source_labels = ["__tmp_scope", "__journal__systemd_user_unit"]
+          separator     = ";"
+          regex         = "host;(.+)\\.service"
+          target_label  = "service_name"
+          replacement   = "$1"
+      }
+
+      rule {
+          source_labels = ["__tmp_scope", "__journal_user_unit"]
+          separator     = ";"
+          regex         = "host;(.+)\\.(service|scope)"
+          target_label  = "service_name"
+          replacement   = "$1"
+      }
+
+      // Collapse high-cardinality transient systemd scope/unit names into bounded labels
+      rule {
+          source_labels = ["__tmp_scope", "service_name"]
+          separator     = ";"
+          regex         = "host;session-\\d+"
+          target_label  = "service_name"
+          replacement   = "session"
+      }
+
+      rule {
+          source_labels = ["__tmp_scope", "service_name"]
+          separator     = ";"
+          regex         = "host;run-(r[0-9a-f]+|p\\d+-i\\d+|u\\d+)"
+          target_label  = "service_name"
+          replacement   = "systemd-run"
+      }
+
+      rule {
+          source_labels = ["__tmp_scope", "service_name"]
+          separator     = ";"
+          regex         = "host;libpod-(conmon-)?[0-9a-f]+"
+          target_label  = "service_name"
+          replacement   = "libpod"
+      }
+
+      rule {
+          source_labels = ["__tmp_scope", "service_name"]
+          separator     = ";"
+          regex         = "host;podman-\\d+"
+          target_label  = "service_name"
+          replacement   = "podman"
+      }
+
+      rule {
+          source_labels = ["__tmp_scope"]
+          regex         = "host"
+          target_label  = "alert_tier"
+          replacement   = "${toString cfg.hostLogging.alertTier}"
+      }
+
+      ${lib.concatStrings (lib.mapAttrsToList (t: patterns: ''
+          rule {
+              source_labels = ["__tmp_scope", "service_name"]
+              separator     = ";"
+              regex         = "host;(?:${lib.concatStringsSep "|" (map (p: "(?:${p})") patterns)})"
+              target_label  = "alert_tier"
+              replacement   = "${t}"
+          }
+        '')
+        hostUnitsByTier)}
+    ''}
+
+        ${levelNormalizationRules}
+    }
+
+    loki.process "journal_process" {
+        forward_to = [
+            ${logReceivers}
+        ]
+
+        // Drop high-volume noise before multiline buffering (stage.drop regexes are unanchored)
+        // Scope ingestion/query noise drops to log backends and non-error/non-warn lines
+        stage.match {
+            selector = "{service_name=~\"loki|openobserve\", level!~\"warn|error|crit|alert|emerg\"}"
+
+            stage.drop {
+                expression          = "(?i)(query=|POST /api/default/v1/.* 200)"
+                drop_counter_reason = "ingestion_loop_noise"
+            }
+        }
+
+        // Drop CrowdSec LAPI heartbeat & decisions polling noise
+        stage.match {
+            selector = "{service_name=\"crowdsec\"}"
+
+            stage.drop {
+                expression          = "(v1/heartbeat|v1/decisions/stream).* 200 "
+                drop_counter_reason = "crowdsec_lapi_polling"
+            }
+        }
+
+        // Drop routine HTTP 200 healthcheck noise
+        stage.drop {
+            expression          = "GET /(health|healthz|api/healthz|ping|ready|metrics).* 200 "
+            drop_counter_reason = "routine_healthcheck"
+        }
+
+        // Catch remaining Podman healthcheck wrapper messages logged under non-transient units
+        stage.drop {
+            expression          = "podman-wrapped healthcheck"
+            drop_counter_reason = "podman_transient_healthcheck"
+        }
+
+        ${extraDropStages}
+
+        // Collapse indented stack trace frames into a single container log event (host journal entries are single-line)
+        stage.match {
+            selector = "{log_source=\"container\"}"
+
+            stage.multiline {
+                firstline     = "^\\S"
+                max_wait_time = "3s"
+                max_lines     = 64
+            }
         }
     }
+
+    ${lib.optionalString (hasFileLogs && hasFileDropPatterns) ''
+      // Dedicated lightweight pipeline for file logs when custom drop patterns are configured
+      loki.process "file_logs_process" {
+          forward_to = [
+              ${logReceivers}
+          ]
+
+          ${extraDropStages}
+      }
+    ''}
+
+    ${lib.optionalString cfg.scrapeBlockyQueryLogs ''
+      // Ignore historical daily Blocky CSV files (>25h covers midnight rollover)
+      local.file_match "blocky_logs" {
+          path_targets = [{
+              __path__     = "/var/log/blocky/*.log",
+              service_name = "blocky",
+              job          = "blocky-queries",
+              log_source   = "container",
+              alert_tier   = "${blockyAlertTier}",
+              instance     = "${systemInfo.hostName}",
+          }]
+          ignore_older_than = "25h"
+          sync_period       = "1m"
+      }
+
+      loki.source.file "blocky_logs" {
+          targets       = local.file_match.blocky_logs.targets
+          tail_from_end = true
+          file_watch {
+              min_poll_frequency = "1s"
+              max_poll_frequency = "30s"
+          }
+          forward_to    = [
+              ${fileLogForwardTo}
+          ]
+      }
+    ''}
+
+    ${lib.optionalString cfg.scrapeTraefikAccessLogs ''
+      // Single fixed path rotated to access-YYYYMMDD-HHMMSS.log; no globbing component needed
+      loki.source.file "traefik_access_logs" {
+          targets = [{
+              __path__     = "/var/log/traefik/access.log",
+              service_name = "traefik",
+              job          = "traefik-access",
+              log_source   = "container",
+              alert_tier   = "${traefikAlertTier}",
+              instance     = "${systemInfo.hostName}",
+          }]
+          tail_from_end = true
+          file_watch {
+              min_poll_frequency = "1s"
+              max_poll_frequency = "30s"
+          }
+          forward_to    = [
+              ${fileLogForwardTo}
+          ]
+      }
+    ''}
   ''}
 
   ${lib.optionalString hasMetricSink ''
@@ -207,8 +497,39 @@ in ''
     // METRICS SOURCES & SCRAPING
     // ==========================================
 
+    // Scrape Alloy's own operational metrics in-memory (independent of socket-proxy availability)
+    prometheus.exporter.self "alloy_self" {}
+
+    discovery.relabel "alloy_self" {
+        targets = prometheus.exporter.self.alloy_self.targets
+
+        rule {
+            target_label = "job"
+            replacement  = "alloy"
+        }
+
+        rule {
+            target_label = "instance"
+            replacement  = "${systemInfo.hostName}"
+        }
+    }
+
+    prometheus.scrape "alloy_self" {
+        targets         = discovery.relabel.alloy_self.output
+        scrape_interval = "20s"
+        forward_to      = [
+            ${metricReceivers}
+        ]
+    }
+
     discovery.docker "containers" {
         host = "${appCfg.socket-proxy-ext.socketHost}"
+
+        // Filter server-side by the label emitted by alloy-ext.nix
+        filter {
+            name   = "label"
+            values = ["alloy.metrics-target"]
+        }
     }
 
     discovery.relabel "container_metrics" {
@@ -248,8 +569,7 @@ in ''
         targets         = discovery.relabel.container_metrics.output
         scrape_interval = "20s"
         forward_to      = [
-            ${lib.optionalString hasPrometheus "prometheus.remote_write.local_prometheus.receiver,"}
-            ${lib.optionalString hasOpenObserve "otelcol.receiver.prometheus.metrics.receiver,"}
+            ${metricReceivers}
         ]
     }
 
@@ -262,10 +582,29 @@ in ''
           metrics_path     = "/metrics"
           scheme           = "http"
           scrape_interval  = "20s"
-          forward_to       = [
-              ${lib.optionalString hasPrometheus "prometheus.remote_write.local_prometheus.receiver,"}
-              ${lib.optionalString hasOpenObserve "otelcol.receiver.prometheus.metrics.receiver,"}
+          forward_to       = [prometheus.relabel.node_exporter.receiver]
+      }
+
+      prometheus.relabel "node_exporter" {
+          forward_to = [
+              ${metricReceivers}
           ]
+
+          // Drop high-cardinality ephemeral container virtual network interfaces
+          rule {
+              source_labels = ["__name__", "device"]
+              separator     = ";"
+              regex         = "node_network_.*;(veth.*|podman.*|cni-.*|docker.*|br-.*)"
+              action        = "drop"
+          }
+
+          // Drop high-cardinality ephemeral/virtual container filesystems
+          rule {
+              source_labels = ["__name__", "fstype"]
+              separator     = ";"
+              regex         = "node_filesystem_.*;(tmpfs|overlay|squashfs|nsfs|autofs|ramfs|tracefs|debugfs|cgroup2?|mqueue|hugetlbfs|pstore|rpc_pipefs)"
+              action        = "drop"
+          }
       }
     ''}
   ''}
@@ -277,9 +616,12 @@ in ''
   ${lib.optionalString hasLoki ''
     loki.write "local_loki" {
         endpoint {
-            url         = "${stackCommon.lokiUrl}/loki/api/v1/push"
-            batch_wait  = "5s"
-            batch_size  = "1MiB"
+            url                 = "${stackCommon.lokiUrl}/loki/api/v1/push"
+            batch_wait          = "5s"
+            batch_size          = "1MiB"
+            min_backoff_period  = "1s"
+            max_backoff_period  = "1m"
+            max_backoff_retries = 20
         }
     }
   ''}
@@ -287,7 +629,7 @@ in ''
   ${lib.optionalString hasPrometheus ''
     prometheus.remote_write "local_prometheus" {
         endpoint {
-            url = "${stackCommon.prometheusUrl}/api/v1/write"
+            url            = "${stackCommon.prometheusUrl}/api/v1/write"
             send_exemplars = false
             queue_config {
                 capacity             = 2500
@@ -304,27 +646,37 @@ in ''
   // ==========================================
 
   ${lib.optionalString hasOpenObserve ''
-    ${lib.optionalString hasLogSink ''
-      otelcol.receiver.loki "logs" {
-          output {
-              logs = [otelcol.processor.resourcedetection.default.input]
-          }
-      }
-    ''}
-
-    ${lib.optionalString hasMetricSink ''
-      otelcol.receiver.prometheus "metrics" {
-          output {
-              metrics = [otelcol.processor.resourcedetection.default.input]
-          }
-      }
-    ''}
-
-    otelcol.processor.resourcedetection "default" {
-        detectors = ["env", "system"]
+    otelcol.receiver.loki "logs" {
         output {
-            ${lib.optionalString hasLogSink "logs = [otelcol.processor.batch.default.input]"}
-            ${lib.optionalString hasMetricSink "metrics = [otelcol.processor.batch.default.input]"}
+            logs = [otelcol.processor.memory_limiter.default.input]
+        }
+    }
+
+    otelcol.receiver.prometheus "metrics" {
+        output {
+            metrics = [otelcol.processor.memory_limiter.default.input]
+        }
+    }
+
+    // Protect Alloy against OOM during OpenObserve outages or burst backfills
+    otelcol.processor.memory_limiter "default" {
+        check_interval = "1s"
+        limit          = "768MiB"
+        spike_limit    = "192MiB"
+
+        output {
+            logs    = [otelcol.processor.resourcedetection.default.input]
+            metrics = [otelcol.processor.resourcedetection.default.input]
+        }
+    }
+
+    // Rely on OTEL_RESOURCE_ATTRIBUTES (host.name) rather than container-scoped system detector
+    otelcol.processor.resourcedetection "default" {
+        detectors = ["env"]
+
+        output {
+            logs    = [otelcol.processor.batch.default.input]
+            metrics = [otelcol.processor.batch.default.input]
         }
     }
 
@@ -334,39 +686,67 @@ in ''
         send_batch_max_size = 2048
 
         output {
-            ${lib.optionalString hasLogSink "logs = [otelcol.exporter.otlphttp.local_openobserve_logs.input]"}
-            ${lib.optionalString hasMetricSink "metrics = [otelcol.exporter.otlphttp.local_openobserve_metrics.input]"}
+            logs    = [otelcol.exporter.otlphttp.local_openobserve_logs.input]
+            metrics = [otelcol.exporter.otlphttp.local_openobserve_metrics.input]
         }
     }
 
     local.file "openobserve_token" {
-        filename = "/run/secrets/openobserve_token"
+        filename  = "/run/secrets/openobserve_token"
+        is_secret = true
     }
 
-    ${lib.optionalString hasLogSink ''
-      otelcol.exporter.otlphttp "local_openobserve_logs" {
-          client {
-              endpoint = "${stackCommon.openobserveUrl}/api/default"
-              headers = {
-                  "Authorization" = "Basic " + local.file.openobserve_token.content,
-                  "organization"  = "default",
-                  "stream-name"   = "logs",
-              }
-          }
-      }
-    ''}
+    // Trim trailing newline from secret file while keeping token stored as secret in auth handler
+    otelcol.auth.bearer "openobserve" {
+        scheme = "Basic"
+        token  = string.trim_space(convert.nonsensitive(local.file.openobserve_token.content))
+    }
 
-    ${lib.optionalString hasMetricSink ''
-      otelcol.exporter.otlphttp "local_openobserve_metrics" {
-          client {
-              endpoint = "${stackCommon.openobserveUrl}/api/default"
-              headers = {
-                  "Authorization" = "Basic " + local.file.openobserve_token.content,
-                  "organization"  = "default",
-                  "stream-name"   = "metrics",
-              }
-          }
-      }
-    ''}
+    otelcol.exporter.otlphttp "local_openobserve_logs" {
+        client {
+            endpoint = "${stackCommon.openobserveUrl}/api/default"
+            auth     = otelcol.auth.bearer.openobserve.handler
+            headers = {
+                "organization" = "default",
+                "stream-name"  = "logs",
+            }
+        }
+
+        sending_queue {
+            enabled       = true
+            num_consumers = 4
+            queue_size    = 100
+        }
+
+        retry_on_failure {
+            enabled          = true
+            initial_interval = "5s"
+            max_interval     = "30s"
+            max_elapsed_time = "5m"
+        }
+    }
+
+    otelcol.exporter.otlphttp "local_openobserve_metrics" {
+        client {
+            endpoint = "${stackCommon.openobserveUrl}/api/default"
+            auth     = otelcol.auth.bearer.openobserve.handler
+            headers = {
+                "organization" = "default",
+            }
+        }
+
+        sending_queue {
+            enabled       = true
+            num_consumers = 4
+            queue_size    = 100
+        }
+
+        retry_on_failure {
+            enabled          = true
+            initial_interval = "5s"
+            max_interval     = "30s"
+            max_elapsed_time = "5m"
+        }
+    }
   ''}
 ''

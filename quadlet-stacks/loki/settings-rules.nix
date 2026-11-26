@@ -21,7 +21,7 @@ in {
           };
           annotations =
             {
-              summary = "Fatal log event in {{ $labels.service_name }} on {{ $labels.instance }}";
+              summary = "Fatal Container Log";
               description = "Container {{ $labels.service_name }} on {{ $labels.instance }} logged a fatal/panic/OOM/corruption signature in the last 5 minutes.";
             }
             // clickAnnotations;
@@ -29,9 +29,9 @@ in {
         {
           alert = "HostCriticalLogEvent";
           expr = ''
-            (sum by (instance, service_name, log_source, alert_tier) (count_over_time({log_source="host", alert_tier=~"5|4|3|2", level=~"emerg|alert|crit"} != "-startup-" [5m])) >= 1)
+            (sum by (instance, service_name, log_source, alert_tier) (count_over_time({log_source="host", alert_tier=~"5|4|3|2", level=~"emerg|alert|crit"} != "-startup-" != "watchdog did not stop!" [5m])) >= 1)
             or
-            (sum by (instance, service_name, log_source, alert_tier) (count_over_time({log_source="host", alert_tier=~"5|4|3|2"} |~ "(?i)(Out of memory|Killed process|I/O error|EXT4-fs error|BTRFS error|XFS.*error|segfault at|Failed with result|Entered failed state)" != "-startup-" [5m])) >= 1)
+            (sum by (instance, service_name, log_source, alert_tier) (count_over_time({log_source="host", alert_tier=~"5|4|3|2"} |~ "(?i)(Out of memory|Killed process|I/O error|EXT4-fs error|BTRFS error|XFS.*error|segfault at|Failed with result|Entered failed state)" != "-startup-" != "watchdog did not stop!" [5m])) >= 1)
           '';
           "for" = "1m";
           keep_firing_for = "10m";
@@ -40,7 +40,7 @@ in {
           };
           annotations =
             {
-              summary = "Critical host event in {{ $labels.service_name }} on {{ $labels.instance }}";
+              summary = "Critical Host Event";
               description = "Host unit {{ $labels.service_name }} on {{ $labels.instance }} reported a critical/kernel/unit-failure log event in the last 5 minutes.";
             }
             // clickAnnotations;
@@ -52,7 +52,8 @@ in {
       rules = [
         {
           alert = "SustainedErrorLogSpike";
-          expr = ''sum by (instance, service_name, log_source, alert_tier) (count_over_time({alert_tier=~"5|4|3", level=~"error|err|crit|alert|emerg"} [10m])) >= 10'';
+          # Lookback [3m] is strictly shorter than `for = 5m` so brief reboot/restart bursts cannot satisfy `for`
+          expr = ''sum by (instance, service_name, log_source, alert_tier) (count_over_time({alert_tier=~"5|4|3", level=~"error|err|crit|alert|emerg"} !~ "Failed to forward alert to ntfy.*(connection refused|no route to host|i/o timeout|502 Bad Gateway|503 Service Unavailable)" [3m])) >= 5'';
           "for" = "5m";
           keep_firing_for = "15m";
           labels = {
@@ -60,8 +61,8 @@ in {
           };
           annotations =
             {
-              summary = "Sustained error logs in {{ $labels.service_name }} on {{ $labels.instance }}";
-              description = "{{ $labels.service_name }} ({{ $labels.log_source }}) on {{ $labels.instance }} logged {{ $value }} error entries over 10 minutes.";
+              summary = "Error Log Spike";
+              description = "{{ $labels.service_name }} ({{ $labels.log_source }}) on {{ $labels.instance }} logged {{ $value }} error entries over 3 minutes.";
             }
             // clickAnnotations;
         }
@@ -72,16 +73,17 @@ in {
       rules = [
         {
           alert = "TraefikUpstream5xxSpike";
-          expr = ''sum by (instance, service_name, log_source, alert_tier, ServiceName) (count_over_time({job="traefik-access", alert_tier=~"5|4|3"} | json | DownstreamStatus >= 500 [5m])) >= 20'';
-          "for" = "3m";
+          # Lookback [3m] is strictly shorter than `for = 5m` so brief restart/deploy 502 bursts cannot satisfy `for`
+          expr = ''sum by (instance, service_name, log_source, alert_tier, ServiceName) (count_over_time({job="traefik-access", alert_tier=~"5|4|3"} | json | DownstreamStatus >= 500 [3m])) >= 15'';
+          "for" = "5m";
           keep_firing_for = "10m";
           labels = {
             severity = "warning";
           };
           annotations =
             {
-              summary = "Traefik 5xx spike for {{ $labels.ServiceName }} on {{ $labels.instance }}";
-              description = "Traefik on {{ $labels.instance }} returned {{ $value }} HTTP 5xx responses for service {{ $labels.ServiceName }} in 5 minutes.";
+              summary = "Upstream 5xx Spike ({{ $labels.ServiceName }})";
+              description = "Traefik on {{ $labels.instance }} returned {{ $value }} HTTP 5xx responses for service {{ $labels.ServiceName }} in 3 minutes.";
             }
             // clickAnnotations;
         }
@@ -95,7 +97,7 @@ in {
           };
           annotations =
             {
-              summary = "Authentication failure burst in {{ $labels.service_name }} on {{ $labels.instance }}";
+              summary = "Auth Failure Burst";
               description = "{{ $labels.service_name }} on {{ $labels.instance }} logged {{ $value }} failed authentication attempts in 5 minutes.";
             }
             // clickAnnotations;
@@ -107,7 +109,8 @@ in {
       rules = [
         {
           alert = "SustainedWarningLogSpike";
-          expr = ''sum by (instance, service_name, log_source, alert_tier) (count_over_time({alert_tier=~"5|4", level=~"warn|warning"} [15m])) >= 30'';
+          # Lookback [5m] is strictly shorter than `for = 10m` so brief bursts cannot satisfy `for`
+          expr = ''sum by (instance, service_name, log_source, alert_tier) (count_over_time({alert_tier=~"5|4", level=~"warn|warning"} [5m])) >= 15'';
           "for" = "10m";
           keep_firing_for = "30m";
           labels = {
@@ -115,8 +118,8 @@ in {
           };
           annotations =
             {
-              summary = "Sustained warning logs in {{ $labels.service_name }} on {{ $labels.instance }}";
-              description = "{{ $labels.service_name }} ({{ $labels.log_source }}) on {{ $labels.instance }} logged {{ $value }} warnings over 15 minutes.";
+              summary = "Warning Log Spike";
+              description = "{{ $labels.service_name }} ({{ $labels.log_source }}) on {{ $labels.instance }} logged {{ $value }} warnings over 5 minutes.";
             }
             // clickAnnotations;
         }

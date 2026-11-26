@@ -153,6 +153,13 @@ in {
           NTFY_LOG_LEVEL = "warn";
         };
       };
+
+      # ntfy cannot deliver alerts about itself being down; fall back to email when SMTP is configured
+      gatus-ext.alerts = mkIf (stackCommon.smtp.host != null && stackCommon.smtp.password != null) (mkDefault [
+        {
+          type = "email";
+        }
+      ]);
     };
   };
 }
