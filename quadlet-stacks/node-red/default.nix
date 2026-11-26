@@ -2,6 +2,7 @@
 {
   config,
   lib,
+  pkgs,
   stackCommon,
   mkSettingsOption,
   linesFormat,
@@ -17,7 +18,24 @@ with lib; let
 
   cfg = config.hmStacks.${stack};
   dataDir = "${stackCommon.stacksDataDir}/${stack}";
+
+  cleanupOidcScript = pkgs.writeShellApplication {
+    name = "node-red-cleanup-oidc";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.gnugrep
+      pkgs.gnused
+    ];
+    text = ''
+      rm -f "${dataDir}/nix-oidc-auth.js"
+      if [ -f "${dataDir}/settings.js" ] && grep -q "^// BEGIN NIX OIDC$" "${dataDir}/settings.js"; then
+        sed -i '/^\/\/ BEGIN NIX OIDC$/,/^\/\/ END NIX OIDC$/d' "${dataDir}/settings.js"
+      fi
+    '';
+  };
 in {
+  imports = [./oidc.nix];
+
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
@@ -73,6 +91,10 @@ in {
 
       stack-files =
         optional (cfg.settings != null) "${cfg.settings}:${dataDir}/settings.js";
+
+      serviceConfig.ExecStartPre = mkIf (!cfg.oidc.enable) (mkAfter [
+        (getExe cleanupOidcScript)
+      ]);
 
       stack-secrets = optionalAttrs (cfg.credentialSecret != null) {
         "credential_secret" = {

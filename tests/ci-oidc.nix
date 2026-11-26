@@ -55,6 +55,11 @@ in {
       clientSecretHash = dummySecretFile;
     };
 
+    node-red.oidc = {
+      clientSecret = dummySecretFile;
+      clientSecretHash = dummySecretFile;
+    };
+
     vaultwarden.oidc = {
       clientSecret = dummySecretFile;
       clientSecretHash = dummySecretFile;

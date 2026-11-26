@@ -17,6 +17,11 @@ hmStacks.node-red = {
   settings = {
       # settings
     };
+  oidc = {
+    enable = true;
+    clientSecret = config.sops.secrets."node-red/oidc_client_secret".path;
+    clientSecretHash = config.sops.secrets."node-red/oidc_client_secret_hash".path;
+  };
 };
 ```
 
@@ -29,4 +34,10 @@ hmStacks.node-red = {
 | `credentialSecret` | `null or path` | `null` | Path to the secret file containing the Node-RED credential encryption key (NODE_RED_CREDENTIAL_SECRET). |
 | `enableProjects` | `bool` | `false` | Whether to enable the Node-RED projects feature (Git integration). |
 | `settings` | `null or path or strs concatenated with "\n"` | `null` | Optional configuration content or path for custom settings.js configuration file. |
+
+## OIDC SSO Integration
+
+This stack has built-in support for single sign-on (SSO) authentication using Authelia OIDC.
+Enable it in your host's configuration under `hmStacks.node-red.oidc.enable = true`.
+For options and group definitions, refer to the [ARCHITECTURE.md OIDC section](../../ARCHITECTURE.md#6-oidc-sso-integration).
 
