@@ -7,12 +7,13 @@ Local LLM inference server with OpenAI/Anthropic-compatible API and web UI
 ## Additional Instructions & Links
 
 ## Default On-Demand Model Presets (12 GB VRAM Tuned)
-By default, `llama-server` runs in **router mode** with 4 presets configured in `settings`.
+By default, `llama-server` runs in **router mode** with 5 presets configured in `settings`.
 Models are **not downloaded at startup** — they download into `~/stacks/data/llama-cpp/cache`
 automatically the first time you request them (or when triggered via `POST /models`):
 
 - **`mimo-v2.6:9b`** (coding/agentic): <https://huggingface.co/bartowski/MiMo-V2.6-Distill-Qwen-9B-GGUF> (`Q6_K_L`, 7.55 GB)
-- **`gemma4:12b`** (coding, prose, multimodal): <https://huggingface.co/unsloth/gemma-4-12b-it-GGUF> (`UD-Q5_K_XL`, 8.01 GB + 0.16 GB `mmproj`)
+- **`gemma4:12b`** (coding, prose, multimodal, 160K ctx): <https://huggingface.co/unsloth/gemma-4-12b-it-GGUF> (`UD-Q5_K_XL`, 8.01 GB + 0.16 GB `mmproj`)
+- **`gemma4-text:12b`** (coding, prose, text-only, 192K ctx): shares the `gemma4:12b` GGUF with `no-mmproj = true`
 - **`qwen3.5:9b`** (coding, writing, long docs): <https://huggingface.co/unsloth/Qwen3.5-9B-GGUF> (`UD-Q6_K_XL`, 8.16 GB)
 - **`phi4:14b`** (reasoning, math, analysis): <https://huggingface.co/bartowski/phi-4-GGUF> (`Q4_K_L`, 8.79 GB)
 
@@ -63,6 +64,25 @@ curl -s http://localhost:8080/models | jq .
 ### Manual GGUF Placement
 You can also place `.gguf` files directly in `~/stacks/data/llama-cpp/models` (mounted at `/models`).
 For multimodal models, put the model GGUF and its `mmproj-*.gguf` together inside a subdirectory.
+
+### Benchmarking Context Limits (`llama-ctx-bench`, Fish)
+Sweep context sizes against cached models to measure VRAM, `--fit` pass/fail, and throughput:
+```fish
+# List cached models
+llama-ctx-bench --list
+
+# 1. MiMo-V2.6 9B (text-only)
+llama-ctx-bench --model MiMo-V2.6 --ctx 32k,64k,96k,128k,160k,192k,256k --mmproj off -o /persist/storage/nix-platform/\_performance/llama-cpp/mimo-v2.6-9b-$(date +%Y%m%d-%H%M%S).md
+
+# 2. Gemma 4 12B (compares multimodal + text-only presets)
+llama-ctx-bench --model gemma-4-12b --ctx 64k,128k,160k,192k,224k,256k --mmproj both -o /persist/storage/nix-platform/\_performance/llama-cpp/gemma4-12b-$(date +%Y%m%d-%H%M%S).md
+
+# 3. Qwen 3.5 9B (text-only)
+llama-ctx-bench --model Qwen3.5-9B --ctx 32k,64k,96k,128k,160k,192k,256k --mmproj off -o /persist/storage/nix-platform/\_performance/llama-cpp/qwen3.5-9b-$(date +%Y%m%d-%H%M%S).md
+
+# 4. Phi-4 14B (native n_ctx_train = 16K; requires asymmetric or f16 KV cache)
+llama-ctx-bench --model phi-4 --ctx 4k,8k,12k,16k --kv q8_0:f16 --mmproj off -o /persist/storage/nix-platform/\_performance/llama-cpp/phi4-14b-(date +%Y%m%d-%H%M%S).md
+```
 
 ## Modes of Operation
 
@@ -120,5 +140,5 @@ hmStacks.llama-cpp = {
 | `extraEnv` | `attrsOf str` | `{ }` | Extra environment variables to pass to the llama.cpp server container (overrides default `LLAMA_ARG_*` flags). |
 | `extraFlags` | `listOf str` | `[ ]` | Extra CLI flags appended to the `llama-server` container entrypoint. |
 | `hfToken` | `null or path` | `null` | Optional path to a sops-managed Hugging Face token (`HF_TOKEN`) for downloading gated models. |
-| `settings` | `null or path or attrsOf section of an INI file (attrs of INI atom (null, bool, int, float or str))` | `null` | Router-mode model presets configuration (`--models-preset`). Serialized to INI and mounted via `stack-files`. Defaults to on-demand 12 GB VRAM presets (`mimo-v2.6:9b`, `gemma4:12b`, `qwen3.5:9b`, `phi4:14b`). Override with a custom attrset, a path to an external `presets.ini`, or `null` to disable presets. <https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md#model-presets> |
+| `settings` | `null or path or attrsOf section of an INI file (attrs of INI atom (null, bool, int, float or str))` | `null` | Router-mode model presets configuration (`--models-preset`). Serialized to INI and mounted via `stack-files`. Defaults to on-demand 12 GB VRAM presets (`mimo-v2.6:9b`, `gemma4:12b`, `gemma4-text:12b`, `qwen3.5:9b`, `phi4:14b`). Override with a custom attrset, a path to an external `presets.ini`, or `null` to disable presets. <https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md#model-presets> |
 

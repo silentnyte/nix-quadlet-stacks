@@ -1,12 +1,13 @@
 # Stack docs: <https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md>
 #
 # ## Default On-Demand Model Presets (12 GB VRAM Tuned)
-# By default, `llama-server` runs in **router mode** with 4 presets configured in `settings`.
+# By default, `llama-server` runs in **router mode** with 5 presets configured in `settings`.
 # Models are **not downloaded at startup** — they download into `~/stacks/data/llama-cpp/cache`
 # automatically the first time you request them (or when triggered via `POST /models`):
 #
 # - **`mimo-v2.6:9b`** (coding/agentic): <https://huggingface.co/bartowski/MiMo-V2.6-Distill-Qwen-9B-GGUF> (`Q6_K_L`, 7.55 GB)
-# - **`gemma4:12b`** (coding, prose, multimodal): <https://huggingface.co/unsloth/gemma-4-12b-it-GGUF> (`UD-Q5_K_XL`, 8.01 GB + 0.16 GB `mmproj`)
+# - **`gemma4:12b`** (coding, prose, multimodal, 160K ctx): <https://huggingface.co/unsloth/gemma-4-12b-it-GGUF> (`UD-Q5_K_XL`, 8.01 GB + 0.16 GB `mmproj`)
+# - **`gemma4-text:12b`** (coding, prose, text-only, 192K ctx): shares the `gemma4:12b` GGUF with `no-mmproj = true`
 # - **`qwen3.5:9b`** (coding, writing, long docs): <https://huggingface.co/unsloth/Qwen3.5-9B-GGUF> (`UD-Q6_K_XL`, 8.16 GB)
 # - **`phi4:14b`** (reasoning, math, analysis): <https://huggingface.co/bartowski/phi-4-GGUF> (`Q4_K_L`, 8.79 GB)
 #
@@ -57,6 +58,25 @@
 # ### Manual GGUF Placement
 # You can also place `.gguf` files directly in `~/stacks/data/llama-cpp/models` (mounted at `/models`).
 # For multimodal models, put the model GGUF and its `mmproj-*.gguf` together inside a subdirectory.
+#
+# ### Benchmarking Context Limits (`llama-ctx-bench`, Fish)
+# Sweep context sizes against cached models to measure VRAM, `--fit` pass/fail, and throughput:
+# ```fish
+# # List cached models
+# llama-ctx-bench --list
+#
+# # 1. MiMo-V2.6 9B (text-only)
+# llama-ctx-bench --model MiMo-V2.6 --ctx 32k,64k,96k,128k,160k,192k,256k --mmproj off -o /persist/storage/nix-platform/\_performance/llama-cpp/mimo-v2.6-9b-$(date +%Y%m%d-%H%M%S).md
+#
+# # 2. Gemma 4 12B (compares multimodal + text-only presets)
+# llama-ctx-bench --model gemma-4-12b --ctx 64k,128k,160k,192k,224k,256k --mmproj both -o /persist/storage/nix-platform/\_performance/llama-cpp/gemma4-12b-$(date +%Y%m%d-%H%M%S).md
+#
+# # 3. Qwen 3.5 9B (text-only)
+# llama-ctx-bench --model Qwen3.5-9B --ctx 32k,64k,96k,128k,160k,192k,256k --mmproj off -o /persist/storage/nix-platform/\_performance/llama-cpp/qwen3.5-9b-$(date +%Y%m%d-%H%M%S).md
+#
+# # 4. Phi-4 14B (native n_ctx_train = 16K; requires asymmetric or f16 KV cache)
+# llama-ctx-bench --model phi-4 --ctx 4k,8k,12k,16k --kv q8_0:f16 --mmproj off -o /persist/storage/nix-platform/\_performance/llama-cpp/phi4-14b-(date +%Y%m%d-%H%M%S).md
+# ```
 #
 # ## Modes of Operation
 #
@@ -169,14 +189,19 @@ in {
         };
         "gemma4:12b" = {
           hf-repo = "unsloth/gemma-4-12b-it-GGUF:UD-Q5_K_XL";
-          ctx-size = 32768;
+          ctx-size = 163840;
+        };
+        "gemma4-text:12b" = {
+          hf-repo = "unsloth/gemma-4-12b-it-GGUF:UD-Q5_K_XL";
+          ctx-size = 196608;
+          no-mmproj = true;
         };
       };
       description = ''
         Router-mode model presets configuration (`--models-preset`).
         Serialized to INI and mounted via `stack-files`. Defaults to on-demand 12 GB VRAM presets
-        (`mimo-v2.6:9b`, `gemma4:12b`, `qwen3.5:9b`, `phi4:14b`). Override with a custom attrset,
-        a path to an external `presets.ini`, or `null` to disable presets.
+        (`mimo-v2.6:9b`, `gemma4:12b`, `gemma4-text:12b`, `qwen3.5:9b`, `phi4:14b`). Override with
+        a custom attrset, a path to an external `presets.ini`, or `null` to disable presets.
 
         <https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md#model-presets>
       '';
@@ -226,23 +251,33 @@ in {
       };
       "mimo-v2.6:9b" = {
         hf-repo = "bartowski/MiMo-V2.6-Distill-Qwen-9B-GGUF:Q6_K_L";
-        ctx-size = 65536;
+        ctx-size = 163840;
         # Skip 0.86 GB vision projector for text-only coding; remove to enable image inputs
         no-mmproj = true;
       };
       "gemma4:12b" = {
         hf-repo = "unsloth/gemma-4-12b-it-GGUF:UD-Q5_K_XL";
-        ctx-size = 32768;
+        # Max safe 32K-aligned ctx with q8_0 KV + mmproj on 12 GB VRAM (~10.6 GiB used, passes --fit)
+        ctx-size = 163840;
+      };
+      "gemma4-text:12b" = {
+        hf-repo = "unsloth/gemma-4-12b-it-GGUF:UD-Q5_K_XL";
+        # Text-only preset drops ~330 MiB mmproj overhead to fit 192K ctx on 12 GB VRAM
+        ctx-size = 196608;
+        no-mmproj = true;
       };
       "qwen3.5:9b" = {
         hf-repo = "unsloth/Qwen3.5-9B-GGUF:UD-Q6_K_XL";
-        ctx-size = 65536;
+        ctx-size = 131072;
         # Skip 0.86 GB vision projector by default; remove to enable image inputs
         no-mmproj = true;
       };
       "phi4:14b" = {
         hf-repo = "bartowski/phi-4-GGUF:Q4_K_L";
-        ctx-size = 16384;
+        # Both-quantized KV crashes ggml_backend_sched_split_graph on Phi-4; q8_0/f16 fits 12K cleanly (~10.4 GiB)
+        ctx-size = 12288;
+        cache-type-k = "q8_0";
+        cache-type-v = "f16";
       };
     };
 
@@ -271,7 +306,7 @@ in {
       containerConfig = {
         image = "ghcr.io/ggml-org/llama.cpp:${imageTag}";
 
-        publishPorts = ["127.0.0.1:${appCfg.meta.port}:${appCfg.meta.port}"];
+        publishPorts = ["${appCfg.meta.port}:${appCfg.meta.port}"];
 
         healthCmd = "curl -fsS -o /dev/null --connect-timeout 2 --max-time 3 --noproxy '*' http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
 
