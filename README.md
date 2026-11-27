@@ -72,6 +72,7 @@ All stacks are explicitly imported in `quadlet-stacks/default.nix`. This list is
 | **[Homepage](quadlet-stacks/homepage/README.md)** | `homepage` | Hosts a customizable application dashboard. |
 | **[Immich](quadlet-stacks/immich/README.md)** | `immich` | Manages, organizes, and backs up photos. |
 | **[Jellyfin](quadlet-stacks/jellyfin/README.md)** | `jellyfin` | Media Server. |
+| **[llama.cpp](quadlet-stacks/llama-cpp/README.md)** | `llama-cpp` | Local LLM inference server with OpenAI/Anthropic-compatible API and web UI. |
 | **[LLDAP](quadlet-stacks/lldap/README.md)** | `lldap` | Provides lightweight LDAP user directory services. |
 | **[Loki](quadlet-stacks/loki/README.md)** | `loki` | Aggregates and queries system application logs. |
 | **[Matter Server](quadlet-stacks/matter-server/README.md)** | `matter-server` | Matter Controller and server implementation in JavaScript. |

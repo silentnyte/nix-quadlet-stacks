@@ -34,6 +34,7 @@
     ./homepage
     ./immich
     ./jellyfin
+    ./llama-cpp
     ./lldap
     ./loki
     ./maddy # NOTE: Unused stack
