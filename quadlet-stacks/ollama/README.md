@@ -6,9 +6,16 @@ Local large language model runner and API server
 
 ## Additional Instructions & Links
 
-## To configure Zed:
-1. Pull a model: `podman exec -it ollama ollama pull mimo-v2.6` or qwen3.5:9b gemma4:12b
-2. Edit Zed’s settings.json → language_models → ollama
+## Recommended Default Models (12 GB VRAM)
+1. Pull the models you want:
+   ```fish
+   podman exec -it ollama ollama pull mimo-v2.6:9b
+   podman exec -it ollama ollama pull gemma4:12b
+   podman exec -it ollama ollama pull qwen3.5:9b
+   podman exec -it ollama ollama pull phi4:14b
+   ```
+   *(For higher-precision Hugging Face quants matching `llama-cpp`, Ollama also supports `hf.co/<repo>:<quant>`, e.g. `podman exec -it ollama ollama pull hf.co/bartowski/MiMo-V2.6-Distill-Qwen-9B-GGUF:Q6_K_L`.)*
+2. Edit Zed’s `settings.json` → `language_models` → `ollama`
 
 ## Show available tools:
 `podman exec ollama ollama show gemma4:12b`
@@ -20,8 +27,8 @@ Local large language model runner and API server
         "api_url": "http://localhost:11434",
         "available_models": [
             {
-                "name": "mimo-v2.6",
-                "display_name": "Mimo v2.6 (Local)",
+                "name": "mimo-v2.6:9b",
+                "display_name": "Mimo v2.6 9B (Local)",
                 "max_tokens": 98304,
                 "supports_tools": true,
                 "supports_thinking": true
@@ -33,6 +40,21 @@ Local large language model runner and API server
                 "supports_tools": true,
                 "supports_thinking": true,
                 "supports_images": true
+            },
+            {
+                "name": "qwen3.5:9b",
+                "display_name": "Qwen 3.5 9B (Local)",
+                "max_tokens": 65536,
+                "supports_tools": true,
+                "supports_thinking": true,
+                "supports_images": true
+            },
+            {
+                "name": "phi4:14b",
+                "display_name": "Phi-4 14B (Local)",
+                "max_tokens": 16384,
+                "supports_tools": false,
+                "supports_thinking": false
             }
         ]
     }
