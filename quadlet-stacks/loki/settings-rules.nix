@@ -13,7 +13,7 @@ in {
       rules = [
         {
           alert = "ContainerFatalLogEvent";
-          expr = ''sum by (instance, service_name, log_source, alert_tier) (count_over_time({log_source="container", alert_tier=~"5|4|3|2", level=~"error|err|crit|alert|emerg"} |~ "(?i)(fatal|panic:|segfault|out of memory|oom-killer|database disk image is malformed|corrupt|unrecoverable)" != "No administrator action is needed" [5m])) >= 1'';
+          expr = ''sum by (instance, service_name, log_source, alert_tier) (count_over_time({log_source="container", alert_tier=~"5|4|3|2", level=~"error|err|crit|alert|emerg"} |~ "(?i)(fatal|panic:|segfault|out of memory|oom-killer|database disk image is malformed|corrupt|unrecoverable)" != "No administrator action is needed" != "the database system is starting up" [5m])) >= 1'';
           "for" = "1m";
           keep_firing_for = "10m";
           labels = {

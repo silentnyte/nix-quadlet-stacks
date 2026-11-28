@@ -383,6 +383,12 @@ in ''
             ${logReceivers}
         ]
 
+        // Drop stale pre-RTC initrd/boot journal entries read past cursor before Loki rejects them with HTTP 400
+        stage.drop {
+            older_than          = "24h"
+            drop_counter_reason = "timestamp_too_old"
+        }
+
         // Drop high-volume noise before multiline buffering (stage.drop regexes are unanchored)
         // Scope ingestion/query noise drops to log backends and non-error/non-warn lines
         stage.match {
