@@ -14,7 +14,7 @@
       region = lib.mkDefault 1;
     };
     enableSoftReset = lib.mkDefault false;
-    logLevel = lib.mkDefault "info";
+    logLevel = lib.mkDefault "warn";
     logToFile = lib.mkDefault "false";
   };
 
@@ -33,7 +33,7 @@
   gateway = {
     authEnabled = lib.mkDefault (cfg.defaultPassword != null);
     hassDiscovery = lib.mkDefault cfg.mqtt.enable;
-    logLevel = lib.mkDefault "info";
+    logLevel = lib.mkDefault "warn";
     logToFile = lib.mkDefault "false";
   };
 }

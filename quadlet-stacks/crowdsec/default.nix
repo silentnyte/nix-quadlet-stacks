@@ -476,6 +476,8 @@ in {
           {
             COLLECTIONS = builtins.concatStringsSep " " cfg.acquis.collections;
             LOCAL_API_URL = mkDefault "http://0.0.0.0:8080/"; # Will be correctly overridden by remote-agent module if enabled
+            # Suppress Gin debug/startup output on LAPI stdout
+            GIN_MODE = "release";
             # CAPI_WHITELISTS_PATH = ; # TODO(crowdsec): add whitelist for remote agents
             # UID = toString hmUser.uid;
             # GID = toString hmUser.gid;
