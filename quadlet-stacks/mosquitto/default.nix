@@ -117,8 +117,9 @@ in {
         userns = "keep-id";
         user = "1000:100";
 
-        # mosquitto_sub -t '$$SYS/broker/uptime' -C 1 -E -i healthcheck -W 3
-        healthCmd = "nc -z -w 3 127.0.0.1 ${appCfg.meta.port} || exit 1";
+        # Avoid `nc -z` TCP connect probes, which trigger per-minute connect/disconnect log spam
+        # healthCmd = "nc -z -w 3 127.0.0.1 ${appCfg.meta.port} || exit 1";
+        healthCmd = "netstat -lnt | grep -q ':${appCfg.meta.port} '";
         healthInterval = "60s";
 
         publishPorts = ["${appCfg.meta.port}:1883"];
