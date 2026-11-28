@@ -146,6 +146,15 @@
         "/dexidp/dex/"
       ],
       "allowedVersions": "/^v?[0-9.]+-alpine$/"
+    },
+    {
+      "description": "Keep Nix-fetched npm packages separate from container updates and require manual SRI hash updates",
+      "matchDatasources": [
+        "npm"
+      ],
+      "groupName": "{{parentDir}} (npm)",
+      "automerge": false,
+      "dependencyDashboardApproval": true
     }
   ],
   "customManagers": [

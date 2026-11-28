@@ -13,18 +13,35 @@ with lib; let
   dataDir = "${stackCommon.stacksDataDir}/${stack}";
   authUrl = defaultTo "" stackCommon.authUrl;
 
-  passportOpenidconnect = pkgs.fetchurl {
-    url = "https://registry.npmjs.org/passport-openidconnect/-/passport-openidconnect-0.1.2.tgz";
+  fetchNpmTarball = {
+    name,
+    version,
+    hash,
+  }:
+    pkgs.fetchurl {
+      url = "https://registry.npmjs.org/${name}/-/${name}-${version}.tgz";
+      inherit hash;
+    };
+
+  # Renovate tracks npm versions below; update the Nix SRI hash manually when bumping.
+  passportOpenidconnect = fetchNpmTarball {
+    name = "passport-openidconnect";
+    # renovate: datasource=npm depName=passport-openidconnect
+    version = "0.1.2";
     hash = "sha256-G7ovKPq3mDlhFpZqia+po+HaXEIMQZCp1JmqljyM3bU=";
   };
 
-  oauth = pkgs.fetchurl {
-    url = "https://registry.npmjs.org/oauth/-/oauth-0.10.2.tgz";
+  oauth = fetchNpmTarball {
+    name = "oauth";
+    # renovate: datasource=npm depName=oauth
+    version = "0.10.2";
     hash = "sha256-hU11qnOIJ5Ui547OFzONhkU9YyrjWn2F2XnH5RqXDaA=";
   };
 
-  passportStrategy = pkgs.fetchurl {
-    url = "https://registry.npmjs.org/passport-strategy/-/passport-strategy-1.0.0.tgz";
+  passportStrategy = fetchNpmTarball {
+    name = "passport-strategy";
+    # renovate: datasource=npm depName=passport-strategy
+    version = "1.0.0";
     hash = "sha256-+RX+IK2hm5q8laDl8RPWZpZNkiyOyX8oOuAOzk3zySA=";
   };
 
