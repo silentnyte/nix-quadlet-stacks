@@ -48,7 +48,7 @@ wait_for_openobserve() {
     log_info "Waiting for OpenObserve to be ready at ${OPENOBSERVE_URL}..."
 
     local retries=0
-    while [ $retries -lt $MAX_RETRIES ]; do
+    while [ "$retries" -lt "$MAX_RETRIES" ]; do
         if curl -sf "${OPENOBSERVE_URL}/healthz" > /dev/null 2>&1; then
             log_info "OpenObserve is ready!"
             return 0
@@ -56,7 +56,7 @@ wait_for_openobserve() {
 
         retries=$((retries + 1))
         log_warn "OpenObserve not ready yet (attempt ${retries}/${MAX_RETRIES}), waiting ${RETRY_DELAY}s..."
-        sleep $RETRY_DELAY
+        sleep "$RETRY_DELAY"
     done
 
     log_error "OpenObserve did not become ready after ${MAX_RETRIES} attempts"
@@ -575,9 +575,8 @@ import_alert() {
         return 1
     fi
 
-    local name_in_file stream_type stream_name
+    local name_in_file stream_name
     name_in_file=$(jq -r '.name // empty' "$clean_file" 2>/dev/null || true)
-    stream_type=$(jq -r '.stream_type // "logs"' "$clean_file" 2>/dev/null || true)
     stream_name=$(jq -r '.stream_name // empty' "$clean_file" 2>/dev/null || true)
     local lookup_name="${name_in_file:-$alert_filename}"
 
@@ -592,7 +591,7 @@ import_alert() {
     existing_id=$(find_existing_alert "$lookup_name" 2>/dev/null)
     local alert_exists=$?
 
-    if [ $alert_exists -eq 0 ] && [ -n "$existing_id" ]; then
+    if [ "$alert_exists" -eq 0 ] && [ -n "$existing_id" ]; then
         # Alert exists — update via PUT using its ID
         log_info "Alert '${lookup_name}' exists (id: ${existing_id}), updating via PUT..."
         local response_file="/tmp/alert_${alert_filename}.response"
