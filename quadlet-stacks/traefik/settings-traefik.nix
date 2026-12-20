@@ -132,9 +132,10 @@ in {
             propagation = {
               delayBeforeChecks = lib.mkDefault "60s";
             };
-            resolvers = [
+            # Public resolvers required so split-horizon customDNS does not shadow SOA/TXT _acme-challenge records
+            resolvers = lib.mkDefault [
+              "9.9.9.9:53"
               "1.1.1.1:53"
-              "8.8.8.8:53"
             ];
           };
         }

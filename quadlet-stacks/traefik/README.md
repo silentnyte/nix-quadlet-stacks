@@ -108,7 +108,7 @@ hmStacks.traefik = {
 | `edgeIngress.services.<name>.scheme` | `one of "https", "http"` | `"https"` | Protocol scheme to use when proxying to the remote node. |
 | `edgeIngress.services.<name>.subdomain` | `str` | `"‹name›"` | Subdomain prefix for this service (e.g. 'auth' -> 'auth.example.com'). |
 | `extraDynamicConfig` | `attrsOf anything` | `{ }` | Extra dynamic configuration to merge cleanly with the default dynamicConfig. Useful for importing remote routes without wiping out natively defined middlewares. |
-| `internalAllowedRanges` | `listOf str` | `[ "127.0.0.1/32" "::1/128" "10.0.10.0/24" "fd00:ci:10::/64" ]` | List of IP ranges allowed by the internal whitelist middleware (private-chain). |
+| `internalAllowedRanges` | `listOf str` | `[ ]` | List of IP ranges allowed by the internal whitelist middleware (`private-chain`). Appends to the module's loopback and internal LAN base CIDRs; use `lib.mkForce` to replace them. |
 | `network.name` | `str` | `"traefik-proxy"` | Network name for Podman bridge network. Will be used by the Traefik proxy |
 | `network.subnet` | `str` | `"10.0.1"` | First 3 octets of the subnet for the podman traefik proxy network (e.g. '10.42.1'). |
 | `provider` | `one of "docker", "file"` | `"file"` | How services are registered in Traefik. "file" (recommended): routes and services are generated directly into the dynamic config file. This disables the Docker provider and Podman socket exposure. "docker": routes are created via container labels (Docker provider via socket-proxy). |
