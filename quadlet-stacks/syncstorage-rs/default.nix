@@ -1,12 +1,17 @@
 # Stack docs: <https://mozilla-services.github.io/syncstorage-rs/>
 #
-# ### Enable Sync in Firefox:
-# - Go to about:config in Firefox
-# - Find the identity.sync.tokenserver.uri configuration
-# - Change the value to https://<appCfg.meta.externalUrl>/1.0/sync/1.5
+# ### Enable Sync in Firefox (Desktop):
+# - Go to `about:config` in Firefox
+# - Find `identity.sync.tokenserver.uri`
+# - Set the value to `<appCfg.meta.externalUrl>/1.0/sync/1.5` (e.g., `https://fxsync.example.com/1.0/sync/1.5`)
 # - Restart Firefox
-# - Go to about:preferences#sync
-# - Create Mozilla account and login
+# - Go to `about:preferences#sync` and sign in to your Mozilla account
+#
+# ### Enable Sync in Firefox (Android):
+# - Go to **Settings -> About Firefox** and tap the Firefox logo 5 times to enable the debug menu
+# - Go back to **Settings -> Sync Debug -> Custom Sync server**
+# - Set the value to `<appCfg.meta.externalUrl>/1.0/sync/1.5` (e.g., `https://fxsync.example.com/1.0/sync/1.5`)
+# - Force-stop and reopen Firefox, then sign into Mozilla account (or pair via QR code)
 {
   config,
   lib,
