@@ -60,15 +60,57 @@ in {
 
   config = mkIf cfg.enable {
     hmStacks.${stack}.settings = let
-      defaultSettings = import ./settings-config.nix;
+      defaultSettings = import ./settings-config.nix {inherit lib systemInfo;};
+      # Bind explicit loopback/LAN/IoT/IPv6 addresses in host network mode:
+      # - 127.0.0.1:53 serves rootless Podman containers (host.containers.internal / pasta) without colliding with systemd-resolved (127.0.0.53:53)
+      # - Omits tailscale0 intentionally
+      dnsListenAddrs =
+        [
+          "127.0.0.1:53"
+          "${hostIP}:53"
+        ]
+        ++ optional ((systemInfo.iotSubnet or null) != null) "${systemInfo.iotIP}:53"
+        ++ optional ((systemInfo.hostIPv6 or null) != null && systemInfo.hostIPv6 != "") "[${systemInfo.hostIPv6}]:53";
     in
-      (mapAttrs (_: mkDefault) defaultSettings)
-      // {
+      # Apply mkDefault to leaves and merge recursively so customDNS.mapping doesn't clobber customDNS.zone/customTTL
+      recursiveUpdate
+      (mapAttrsRecursive (_: mkDefault) defaultSettings)
+      {
+        ports = {
+          dns = mkDefault dnsListenAddrs;
+          # Avoid startup race if IPv6/VLAN addresses finish DAD after network-online
+          freeBind = mkDefault true;
+        };
         customDNS.mapping = mkIf config.hmStacks.traefik.enable (mkDefault {
           "${config.hmStacks.traefik.domain}" = hostIP;
         });
         prometheus.enable = mkIf appCfg.alloy-ext.metricsEnabled (mkDefault true);
       };
+
+    # Host-networked containers are not on traefik-proxy, so route the Blocky API via Traefik file provider
+    hmStacks.traefik.extraDynamicConfig = mkIf config.hmStacks.traefik.enable {
+      http = {
+        routers.${stack} = {
+          rule = "Host(`${appCfg.meta.subdomain}.${config.hmStacks.traefik.domain}`)";
+          service = stack;
+          entryPoints = [
+            "websecure"
+            "websecure-internal"
+          ];
+          tls = {};
+          middlewares =
+            ["private-chain@file"]
+            ++ optional config.hmStacks.grafana.enable "cors-blocky@file";
+        };
+        services.${stack} = {
+          loadBalancer = {
+            servers = [
+              {url = "http://host.containers.internal:${appCfg.meta.port}";}
+            ];
+          };
+        };
+      };
+    };
 
     # Inject CORS middleware into Traefik's dynamic config so the Grafana canvas
     # buttons (which run browser-side) can call the Blocky API cross-origin.
@@ -96,6 +138,9 @@ in {
             "[STATUS] == 200"
             "[BODY].enabled == true"
           ];
+          # Host networking preserves real client source IPs for per-VLAN upstreams, clientGroupsBlock, and clientLookup
+          internalHost = "host.containers.internal";
+          hostNetwork = true;
         };
 
       unitConfig = {
@@ -122,18 +167,6 @@ in {
         # Dockerfile HEALTHCHECK "/app/blocky healthcheck"
         healthCmd = null;
 
-        publishPorts =
-          [
-            "${hostIP}:53:53/udp"
-            "${hostIP}:53:53/tcp"
-          ]
-          ++ lib.optional ((systemInfo.iotSubnet or null) != null) "${systemInfo.iotIP}:53:53/udp"
-          ++ lib.optional ((systemInfo.iotSubnet or null) != null) "${systemInfo.iotIP}:53:53/tcp"
-          ++ lib.optional ((systemInfo.hostIPv6 or null) != null && systemInfo.hostIPv6 != "")
-          "[${systemInfo.hostIPv6}]:53:53/udp"
-          ++ lib.optional ((systemInfo.hostIPv6 or null) != null && systemInfo.hostIPv6 != "")
-          "[${systemInfo.hostIPv6}]:53:53/tcp";
-
         volumes = [
           "${pkgs.tzdata}/share/zoneinfo:/usr/share/zoneinfo:ro"
           "${configDir}:/config:rw"
@@ -144,13 +177,13 @@ in {
         };
       };
 
-      traefik-ext.extraMiddleware = optional config.hmStacks.grafana.enable "cors-blocky";
+      traefik-ext.enable = false;
 
       gatus-ext.extraEndpoints = [
         {
           displayName = "Blocky DNS Resolution";
           group = "Networking";
-          url = "blocky";
+          url = "host.containers.internal";
           extraConfig = {
             dns = {
               query-name = "google.com";
