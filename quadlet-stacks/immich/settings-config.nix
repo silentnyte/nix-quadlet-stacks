@@ -74,37 +74,49 @@ in {
 
   job = {
     backgroundTask = {
-      concurrency = 5;
+      concurrency = lib.mkDefault 5;
+    };
+    editor = {
+      concurrency = lib.mkDefault 2;
     };
     faceDetection = {
-      concurrency = 2;
+      concurrency = lib.mkDefault 2;
+    };
+    integrityCheck = {
+      concurrency = lib.mkDefault 1;
     };
     library = {
-      concurrency = 5;
+      concurrency = lib.mkDefault 5;
     };
     metadataExtraction = {
-      concurrency = 5;
+      concurrency = lib.mkDefault 5;
     };
     migration = {
-      concurrency = 5;
+      concurrency = lib.mkDefault 5;
     };
     notifications = {
-      concurrency = 5;
+      concurrency = lib.mkDefault 5;
+    };
+    ocr = {
+      concurrency = lib.mkDefault 1;
     };
     search = {
-      concurrency = 5;
+      concurrency = lib.mkDefault 5;
     };
     sidecar = {
-      concurrency = 5;
+      concurrency = lib.mkDefault 5;
     };
     smartSearch = {
-      concurrency = 2;
+      concurrency = lib.mkDefault 2;
     };
     thumbnailGeneration = {
-      concurrency = 3;
+      concurrency = lib.mkDefault 3;
     };
     videoConversion = {
-      concurrency = 1;
+      concurrency = lib.mkDefault 1;
+    };
+    workflow = {
+      concurrency = lib.mkDefault 5;
     };
   };
 
