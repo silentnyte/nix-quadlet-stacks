@@ -1,7 +1,11 @@
 # Immich config.json settings
 # When OIDC is enabled, the config is templated with gomplate at runtime.
 # We use custom delimiters [[ ]] for gomplate to avoid conflict with Immich's {{ }} syntax.
-{stackCommon, ...}: let
+{
+  lib,
+  stackCommon,
+  ...
+}: let
   storageTemplate = "{{y}}/{{y}}-{{MM}}-{{dd}}/{{filename}}";
 in {
   backup = {
@@ -136,7 +140,7 @@ in {
       minScore = 0.7;
       modelName = "buffalo_l";
     };
-    urls = ["http://immich-machine-learning:3003"];
+    urls = lib.mkDefault ["http://immich-machine-learning:3003"];
   };
 
   map = {

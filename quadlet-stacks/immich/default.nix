@@ -70,9 +70,42 @@ in {
     };
 
     dbPassword = mkOption {
-      type = types.path;
+      type = types.nullOr types.path;
+      default = null;
       example = config.sops.secrets."${stack}/db_password".path;
-      description = "Path to a sensitive file (e.g., API key or cert) to be mounted into the container.";
+      description = "Path to the sops-managed PostgreSQL password file. Required unless `mlOnly` is enabled.";
+    };
+
+    mlOnly = mkEnableOption "machine-learning-only mode (deploys only the standalone `immich-machine-learning` container without server, database, or Redis)";
+
+    machineLearning = {
+      backend = mkOption {
+        type = types.enum [
+          "cpu"
+          "cuda"
+          "openvino"
+          "rocm"
+          "armnn"
+          "rknn"
+        ];
+        default = "cpu";
+        description = "Hardware acceleration image variant for `immich-machine-learning` (`cpu`, `cuda`, `openvino`, `rocm`, `armnn`, or `rknn`).";
+      };
+
+      devices = mkOption {
+        type = types.listOf types.str;
+        default = [];
+        example = [
+          "/dev/dri:/dev/dri"
+        ];
+        description = "List of host GPU/accelerator devices to pass to `immich-machine-learning` (e.g., `/dev/dri:/dev/dri`, `nvidia.com/gpu=all`, `/dev/kfd`).";
+      };
+
+      extraEnv = mkOption {
+        type = types.attrsOf types.str;
+        default = {};
+        description = "Extra environment variables to pass to the `immich-machine-learning` container.";
+      };
     };
 
     settings = mkSettingsOption {
@@ -88,162 +121,208 @@ in {
   };
 
   config = mkIf cfg.enable {
-    hmStacks.${stack}.settings = import ./settings-config.nix {inherit stackCommon;};
+    assertions = [
+      {
+        assertion = cfg.mlOnly || cfg.dbPassword != null;
+        message = "hmStacks.immich: `dbPassword` must be set when `mlOnly` is false.";
+      }
+      {
+        assertion = !(cfg.mlOnly && cfg.oidc.enable);
+        message = "hmStacks.immich: `oidc.enable` cannot be enabled when `mlOnly` is true.";
+      }
+    ];
+
+    hmStacks.${stack}.settings = mkIf (!cfg.mlOnly) (import ./settings-config.nix {inherit lib stackCommon;});
 
     virtualisation.quadlet = {
-      pods.${stack} = {
-        serviceConfig.ExecStartPre = getExe provisionConfigScript;
+      pods = mkIf (!cfg.mlOnly) {
+        ${stack} = {
+          serviceConfig.ExecStartPre = getExe provisionConfigScript;
 
-        podConfig = {
-          userns = "keep-id";
+          podConfig = {
+            userns = "keep-id";
 
-          volumes = [
-            "${cfg.dbPassword}:/run/secrets/db_password:ro"
-          ];
+            volumes = [
+              "${cfg.dbPassword}:/run/secrets/db_password:ro"
+            ];
+          };
         };
       };
 
-      containers = {
-        ${stackMain} = {
-          meta =
-            stackMeta
-            // {
-              alertTier = mkDefault 5;
-              port = mkDefault "2283";
-              subdomain = mkDefault "photos";
-              healthPath = mkDefault "/api/server/ping";
-              healthConditions = mkDefault [
-                "[STATUS] == 200"
-                "[BODY].res == pong"
+      containers = mkMerge [
+        (mkIf (!cfg.mlOnly) {
+          ${stackMain} = {
+            meta =
+              stackMeta
+              // {
+                alertTier = mkDefault 5;
+                port = mkDefault "2283";
+                subdomain = mkDefault "photos";
+                healthPath = mkDefault "/api/server/ping";
+                healthConditions = mkDefault [
+                  "[STATUS] == 200"
+                  "[BODY].res == pong"
+                ];
+              };
+
+            unitConfig = {
+              Requires = [
+                "${stackRedis}.service"
+                "${stackDb}.service"
+              ];
+              After = [
+                "${stackRedis}.service"
+                "${stackDb}.service"
               ];
             };
 
-          unitConfig = {
-            Requires = [
-              "${stackRedis}.service"
-              "${stackDb}.service"
-            ];
-            After = [
-              "${stackRedis}.service"
-              "${stackDb}.service"
-            ];
-          };
-
-          stack-files = [
-            "${runtimeConfigPath}:${configDir}/config.json"
-          ];
-
-          containerConfig = {
-            image = "ghcr.io/immich-app/immich-server:${cfg.imageVersion}";
-            pod = "${stack}.pod";
-
-            user = "1000:100";
-
-            # Dockerfile HEALTHCHECK "immich-healthcheck"
-            # healthStartupCmd = "curl -fsS -o /dev/null --connect-timeout 2 --max-time 3 --noproxy '*' http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
-            healthStartupRetries = 30;
-            healthCmd = "immich-healthcheck";
-
-            volumes = [
-              "${mediaDir}/upload:/usr/src/app/upload:rw"
-              "${configDir}:/usr/src/app/config:rw"
+            stack-files = [
+              "${runtimeConfigPath}:${configDir}/config.json"
             ];
 
-            environments = {
-              DB_HOSTNAME = stackDb;
-              DB_USERNAME = "${dbUser}";
-              DB_DATABASE_NAME = stack;
-              REDIS_HOSTNAME = stackRedis;
-              NODE_ENV = "production";
-              DB_PASSWORD_FILE = "/run/secrets/db_password";
-              IMMICH_CONFIG_FILE = "/usr/src/app/config/config.json";
-              IMMICH_NOTIFICATION_SMTP_ENABLED = mkIf (stackCommon.smtp.host != null) "true";
+            containerConfig = {
+              image = "ghcr.io/immich-app/immich-server:${cfg.imageVersion}";
+              pod = "${stack}.pod";
+
+              user = "1000:100";
+
+              # Dockerfile HEALTHCHECK "immich-healthcheck"
+              # healthStartupCmd = "curl -fsS -o /dev/null --connect-timeout 2 --max-time 3 --noproxy '*' http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
+              healthStartupRetries = 30;
+              healthCmd = "immich-healthcheck";
+
+              volumes = [
+                "${mediaDir}/upload:/usr/src/app/upload:rw"
+                "${configDir}:/usr/src/app/config:rw"
+              ];
+
+              environments = {
+                DB_HOSTNAME = stackDb;
+                DB_USERNAME = "${dbUser}";
+                DB_DATABASE_NAME = stack;
+                REDIS_HOSTNAME = stackRedis;
+                NODE_ENV = "production";
+                DB_PASSWORD_FILE = "/run/secrets/db_password";
+                IMMICH_CONFIG_FILE = "/usr/src/app/config/config.json";
+                IMMICH_NOTIFICATION_SMTP_ENABLED = mkIf (stackCommon.smtp.host != null) "true";
+              };
             };
           };
-        };
 
-        ${stackRedis} = {
-          meta = {
-            parent = stack;
-            displayName = "${stackMeta.displayName} Redis";
-            description = "In-memory cache for ${stackMeta.displayName}";
-          };
+          ${stackRedis} = {
+            meta = {
+              parent = stack;
+              displayName = "${stackMeta.displayName} Redis";
+              description = "In-memory cache for ${stackMeta.displayName}";
+            };
 
-          containerConfig = {
-            image = "docker.io/valkey/valkey:${cfg.imageVersionRedisValkey}";
-            pod = "${stack}.pod";
+            containerConfig = {
+              image = "docker.io/valkey/valkey:${cfg.imageVersionRedisValkey}";
+              pod = "${stack}.pod";
 
-            healthCmd = "valkey-cli ping || exit 1";
-            healthInterval = "20s";
+              healthCmd = "valkey-cli ping || exit 1";
+              healthInterval = "20s";
 
-            exec = "valkey-server --bind 127.0.0.1";
+              exec = "valkey-server --bind 127.0.0.1";
 
-            volumes = [
-              "${dataDir}/redis:/data:rw,U"
-            ];
-          };
-        };
-
-        ${stackDb} = {
-          backup-ext.type = "postgres";
-
-          meta = {
-            parent = stack;
-            displayName = "${stackMeta.displayName} Database";
-            description = "PostgreSQL database for ${stackMeta.displayName}";
-          };
-
-          containerConfig = {
-            image = "ghcr.io/immich-app/postgres:${cfg.imageVersionDb}";
-            pod = "${stack}.pod";
-
-            # Dockerfile HEALTHCHECK "/usr/local/bin/healthcheck.sh"
-            healthCmd = "pg_isready -d ${stack} -U ${dbUser}";
-            healthInterval = "20s";
-
-            volumes = [
-              "${dataDir}/db:/var/lib/postgresql:rw,U"
-            ];
-
-            environments = {
-              POSTGRES_DB = stack;
-              POSTGRES_USER = "${dbUser}";
-              POSTGRES_PASSWORD_FILE = "/run/secrets/db_password";
+              volumes = [
+                "${dataDir}/redis:/data:rw,U"
+              ];
             };
           };
-        };
 
-        ${stackML} = {
-          meta = {
-            parent = stack;
-            displayName = "${stackMeta.displayName} Machine Learning";
-            description = "Machine learning engine for ${stackMeta.displayName}";
-          };
+          ${stackDb} = {
+            backup-ext.type = "postgres";
 
-          containerConfig = {
-            image = "ghcr.io/immich-app/immich-machine-learning:${cfg.imageVersion}";
-            pod = "${stack}.pod";
+            meta = {
+              parent = stack;
+              displayName = "${stackMeta.displayName} Database";
+              description = "PostgreSQL database for ${stackMeta.displayName}";
+            };
 
-            # Dockerfile HEALTHCHECK "python3 healthcheck.py"
-            healthCmd = "python3 healthcheck.py";
+            containerConfig = {
+              image = "ghcr.io/immich-app/postgres:${cfg.imageVersionDb}";
+              pod = "${stack}.pod";
 
-            volumes = [
-              "${dataDir}/model-cache:/cache:rw"
-              # "tmpfs:/run"
-              # "tmpfs:/tmp"
-            ];
+              # Dockerfile HEALTHCHECK "/usr/local/bin/healthcheck.sh"
+              healthCmd = "pg_isready -d ${stack} -U ${dbUser}";
+              healthInterval = "20s";
 
-            environments = {
-              # FIXME(immich): machine-learning GUNICORN run time socket permissions
-              # Point the runtime directory to a writable path
-              XDG_RUNTIME_DIR = "/tmp";
-              # Set the Gunicorn control socket explicitly to the writable path
-              GUNICORN_CMD_ARGS = "--control-socket /tmp/gunicorn.ctl";
-              MPLCONFIGDIR = "/cache/matplotlib";
+              volumes = [
+                "${dataDir}/db:/var/lib/postgresql:rw,U"
+              ];
+
+              environments = {
+                POSTGRES_DB = stack;
+                POSTGRES_USER = "${dbUser}";
+                POSTGRES_PASSWORD_FILE = "/run/secrets/db_password";
+              };
             };
           };
-        };
-      };
+        })
+
+        {
+          ${stackML} = {
+            meta =
+              if cfg.mlOnly
+              then {
+                displayName = "${stackMeta.displayName} Machine Learning";
+                inherit (stackMeta) group;
+                icon = stack;
+                description = "Machine learning engine for ${stackMeta.displayName}";
+                port = mkDefault "3003";
+                subdomain = mkDefault "immich-ml";
+                healthPath = mkDefault "/ping";
+                healthConditions = mkDefault [
+                  "[STATUS] == 200"
+                  "[BODY] == pong"
+                ];
+                # Remote ML has no built-in authentication — keep off public edge ingress discovery
+                edge.enable = mkDefault false;
+              }
+              else {
+                parent = stack;
+                displayName = "${stackMeta.displayName} Machine Learning";
+                description = "Machine learning engine for ${stackMeta.displayName}";
+              };
+
+            homepage-ext = mkIf cfg.mlOnly {
+              hideVisitURL = mkDefault true;
+            };
+
+            containerConfig = {
+              image = "ghcr.io/immich-app/immich-machine-learning:${cfg.imageVersion}${optionalString (cfg.machineLearning.backend != "cpu") "-${cfg.machineLearning.backend}"}";
+              pod = mkIf (!cfg.mlOnly) "${stack}.pod";
+
+              # Dockerfile HEALTHCHECK "python3 healthcheck.py"
+              healthCmd = "python3 healthcheck.py";
+              # Allow extra startup headroom for GPU/OpenVINO runtime initialization
+              healthStartupRetries = 24;
+
+              devices = mkIf (cfg.machineLearning.devices != []) cfg.machineLearning.devices;
+              # Preserve host supplementary groups (e.g., render/video) for rootless GPU device access
+              addGroups = mkIf (cfg.machineLearning.devices != []) ["keep-groups"];
+
+              volumes = [
+                "${dataDir}/model-cache:/cache:rw"
+                # "tmpfs:/run"
+                # "tmpfs:/tmp"
+              ];
+
+              environments =
+                {
+                  # FIXME(immich): machine-learning GUNICORN run time socket permissions
+                  # Point the runtime directory to a writable path
+                  XDG_RUNTIME_DIR = "/tmp";
+                  # Set the Gunicorn control socket explicitly to the writable path
+                  GUNICORN_CMD_ARGS = "--control-socket /tmp/gunicorn.ctl";
+                  MPLCONFIGDIR = "/cache/matplotlib";
+                }
+                // cfg.machineLearning.extraEnv;
+            };
+          };
+        }
+      ];
     };
   };
 }

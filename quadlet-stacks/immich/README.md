@@ -15,6 +15,14 @@ hmStacks.immich = {
   dbPassword = config.sops.secrets."immich/db_password".path;
   imageVersionDb = "x.y.z"; # Replace with desired version tag
   imageVersionRedisValkey = "x.y.z"; # Replace with desired version tag
+  machineLearning = {
+    backend = "cpu";
+    devices = [ ];
+    extraEnv = {
+        # settings
+      };
+  };
+  mlOnly = false;
   settings = {
       # settings
     };
@@ -32,9 +40,13 @@ hmStacks.immich = {
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `dbPassword` | `path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
+| `dbPassword` | `null or path` | `null` | Path to the sops-managed PostgreSQL password file. Required unless `mlOnly` is enabled. |
 | `imageVersionDb` | `str` | - | The specific container image tag/version to deploy for database. |
 | `imageVersionRedisValkey` | `str` | - | The specific container image tag/version to deploy for redis. |
+| `machineLearning.backend` | `one of "cpu", "cuda", "openvino", "rocm", "armnn", "rknn"` | `"cpu"` | Hardware acceleration image variant for `immich-machine-learning` (`cpu`, `cuda`, `openvino`, `rocm`, `armnn`, or `rknn`). |
+| `machineLearning.devices` | `listOf str` | `[ ]` | List of host GPU/accelerator devices to pass to `immich-machine-learning` (e.g., `/dev/dri:/dev/dri`, `nvidia.com/gpu=all`, `/dev/kfd`). |
+| `machineLearning.extraEnv` | `attrsOf str` | `{ }` | Extra environment variables to pass to the `immich-machine-learning` container. |
+| `mlOnly` | `bool` | `false` | Whether to enable machine-learning-only mode (deploys only the standalone `immich-machine-learning` container without server, database, or Redis). |
 | `settings` | `path or JSON value` | `{ }` | Structured configuration settings for Immich. Serialized to JSON, rendered at startup via gomplate, and mounted via `stack-files`. Override with a custom path to supply an external template file. <https://docs.immich.app/install/config-file> |
 
 ## OIDC SSO Integration
