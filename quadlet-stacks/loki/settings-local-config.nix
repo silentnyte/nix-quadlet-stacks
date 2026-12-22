@@ -91,6 +91,8 @@
   limits_config = {
     retention_period = "14d";
     max_query_series = 100000;
+    allow_structured_metadata = true;
+    volume_enabled = true;
     # Accommodate 4h Alloy journal backfills on cold start without rate-limit errors
     ingestion_rate_mb = 16;
     ingestion_burst_size_mb = 32;
