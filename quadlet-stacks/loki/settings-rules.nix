@@ -53,7 +53,7 @@ in {
         {
           alert = "SustainedErrorLogSpike";
           # Lookback [3m] is strictly shorter than `for = 5m` so brief reboot/restart bursts cannot satisfy `for`
-          expr = ''sum by (instance, service_name, log_source, alert_tier) (count_over_time({alert_tier=~"5|4|3", level=~"error|err|crit|alert|emerg"} !~ "Failed to forward alert to ntfy.*(connection refused|no route to host|i/o timeout|502 Bad Gateway|503 Service Unavailable)" [3m])) >= 5'';
+          expr = ''sum by (instance, service_name, log_source, alert_tier) (count_over_time({job!~"traefik-access|blocky-queries", alert_tier=~"5|4|3", level=~"error|err|crit|alert|emerg"} !~ "Failed to forward alert to ntfy.*(connection refused|no route to host|i/o timeout|502 Bad Gateway|503 Service Unavailable)" [3m])) >= 5'';
           "for" = "5m";
           keep_firing_for = "15m";
           labels = {
@@ -110,7 +110,7 @@ in {
         {
           alert = "SustainedWarningLogSpike";
           # Lookback [5m] is strictly shorter than `for = 10m` so brief bursts cannot satisfy `for`
-          expr = ''sum by (instance, service_name, log_source, alert_tier) (count_over_time({alert_tier=~"5|4", level=~"warn|warning"} [5m])) >= 15'';
+          expr = ''sum by (instance, service_name, log_source, alert_tier) (count_over_time({job!~"traefik-access|blocky-queries", alert_tier=~"5|4", level=~"warn|warning"} [5m])) >= 15'';
           "for" = "10m";
           keep_firing_for = "30m";
           labels = {
