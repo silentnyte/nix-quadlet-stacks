@@ -149,13 +149,6 @@
       }
     '')
     cfg.extraDropPatterns;
-
-  hasFileLogs = cfg.scrapeBlockyQueryLogs || cfg.scrapeTraefikAccessLogs;
-  hasFileDropPatterns = cfg.extraDropPatterns != [];
-  fileLogForwardTo =
-    if hasFileDropPatterns
-    then "loki.process.file_logs_process.receiver,"
-    else logReceivers;
 in ''
   livedebugging {
       enabled = false
@@ -201,14 +194,6 @@ in ''
             action        = "drop"
         }
 
-        // Drop transient Podman healthcheck/startup systemd-run units before creating log entries
-        rule {
-            source_labels = ["__journal_unit", "__journal_user_unit", "__journal__systemd_unit", "__journal__systemd_user_unit"]
-            separator     = ";"
-            regex         = ".*[0-9a-f]{64}-(startup|healthcheck)-.*"
-            action        = "drop"
-        }
-
         // Global priority floor (defaults to 6, dropping 7/debug)
         rule {
             source_labels = ["__journal_priority"]
@@ -221,9 +206,26 @@ in ''
             target_label  = "log_source"
         }
 
+        // Capture diagnostic fields for Structured Metadata (dropped from index in journal_process)
         rule {
-            source_labels = ["__journal__transport"]
-            target_label  = "transport"
+            source_labels = ["__journal__systemd_unit"]
+            target_label  = "systemd_unit"
+        }
+
+        rule {
+            source_labels = ["__journal__systemd_user_unit"]
+            regex         = "(.+)"
+            target_label  = "systemd_unit"
+        }
+
+        rule {
+            source_labels = ["__journal__pid"]
+            target_label  = "pid"
+        }
+
+        rule {
+            source_labels = ["__journal_syslog_identifier"]
+            target_label  = "syslog_id"
         }
 
         rule {
@@ -356,6 +358,15 @@ in ''
           replacement   = "podman"
       }
 
+      // Collapse Podman 5+ transient healthcheck units (<64-hex container ID>-<1..16-hex>) into a bounded service name
+      rule {
+          source_labels = ["__tmp_scope", "service_name"]
+          separator     = ";"
+          regex         = "host;[0-9a-f]{64}-[0-9a-f]{1,16}"
+          target_label  = "service_name"
+          replacement   = "podman-healthcheck"
+      }
+
       rule {
           source_labels = ["__tmp_scope"]
           regex         = "host"
@@ -422,7 +433,40 @@ in ''
             drop_counter_reason = "podman_transient_healthcheck"
         }
 
+        // Drop routine healthy Podman 5+ transient healthcheck notices (preserves unhealthy events under podman-healthcheck)
+        stage.match {
+            selector = "{service_name=\"podman-healthcheck\", log_source=\"host\", level!~\"warn|error|crit|alert|emerg\"}"
+
+            stage.drop {
+                expression          = "health_status=healthy"
+                drop_counter_reason = "podman_healthy_status"
+            }
+        }
+
+        // Drop routine HTTP 200 Podman API socket polling noise from Alloy, podman-exporter, Homepage, and Dynacat
+        stage.match {
+            selector = "{service_name=\"podman\", log_source=\"host\", level!~\"warn|error|crit|alert|emerg\"}"
+
+            stage.drop {
+                expression          = "(GET /v[0-9.]+/(containers|networks|images|info|events|libpod/).*HTTP/1\\.1\" 200 |List containers: received `last` parameter)"
+                drop_counter_reason = "podman_api_polling"
+            }
+        }
+
         ${extraDropStages}
+
+        // Promote diagnostic journal metadata out of the inverted index into Structured Metadata
+        stage.structured_metadata {
+            values = {
+                systemd_unit = "systemd_unit",
+                pid          = "pid",
+                syslog_id    = "syslog_id",
+            }
+        }
+
+        stage.label_drop {
+            values = ["systemd_unit", "pid", "syslog_id"]
+        }
 
         // Collapse indented stack trace frames into a single container log event (host journal entries are single-line)
         stage.match {
@@ -435,17 +479,6 @@ in ''
             }
         }
     }
-
-    ${lib.optionalString (hasFileLogs && hasFileDropPatterns) ''
-      // Dedicated lightweight pipeline for file logs when custom drop patterns are configured
-      loki.process "file_logs_process" {
-          forward_to = [
-              ${logReceivers}
-          ]
-
-          ${extraDropStages}
-      }
-    ''}
 
     ${lib.optionalString cfg.scrapeBlockyQueryLogs ''
       // Ignore historical daily Blocky CSV files (>25h covers midnight rollover)
@@ -469,9 +502,57 @@ in ''
               min_poll_frequency = "1s"
               max_poll_frequency = "30s"
           }
-          forward_to    = [
-              ${fileLogForwardTo}
+          forward_to = [loki.process.blocky_query_process.receiver]
+      }
+
+      // Parse Blocky 10-column TSV once at ingest; keep only low-cardinality enums as stream labels (no `level` -> no alert storm)
+      loki.process "blocky_query_process" {
+          forward_to = [
+              ${logReceivers}
           ]
+
+          stage.drop {
+              older_than          = "24h"
+              drop_counter_reason = "timestamp_too_old"
+          }
+
+          ${extraDropStages}
+
+          // Answer column is CSV-quoted and may contain embedded tabs (e.g. HTTPS/SVCB records); trailing instance column is optional
+          stage.regex {
+              expression = "^(?P<ts>[^\\t]+)\\t(?P<client_ip>[^\\t]+)\\t(?P<raw_client>[^\\t]+)\\t(?P<duration_ms>[^\\t]+)\\t(?P<reason>[^\\t]+)\\t(?P<question>[^\\t]+)\\t(?:\"(?:[^\"]|\"\")*\"|[^\\t]*)\\t(?P<response_code>[^\\t]+)\\t(?P<response_type>[^\\t]+)\\t(?P<query_type>[^\\t]+)(?:\\t[^\\t]*)?$"
+          }
+
+          // Extract denylist group name only (stops before `: <rule>` suffix in `BLOCKED (telemetry: *.example.com)`)
+          stage.regex {
+              source     = "reason"
+              expression = "^BLOCKED \\((?P<block_group>[^:),]+)"
+          }
+
+          stage.template {
+              source   = "client"
+              template = "{{ if and .raw_client (ne .raw_client \"-\") }}{{ .raw_client }}{{ else }}{{ .client_ip }}{{ end }}"
+          }
+
+          stage.labels {
+              values = {
+                  response_type = "",
+                  response_code = "",
+              }
+          }
+
+          // Omit `answer` from Structured Metadata to avoid large-TXT max_structured_metadata_size rejections
+          stage.structured_metadata {
+              values = {
+                  client      = "client",
+                  client_ip   = "client_ip",
+                  duration_ms = "duration_ms",
+                  reason      = "reason",
+                  block_group = "block_group",
+                  question    = "question",
+                  query_type  = "query_type",
+              }
+          }
       }
     ''}
 
@@ -491,9 +572,84 @@ in ''
               min_poll_frequency = "1s"
               max_poll_frequency = "30s"
           }
-          forward_to    = [
-              ${fileLogForwardTo}
+          forward_to = [loki.process.traefik_access_process.receiver]
+      }
+
+      // Parse Traefik JSON access logs once at ingest; keep only low-cardinality fields as stream labels (no `level` -> no alert storm)
+      loki.process "traefik_access_process" {
+          forward_to = [
+              ${logReceivers}
           ]
+
+          stage.drop {
+              older_than          = "24h"
+              drop_counter_reason = "timestamp_too_old"
+          }
+
+          ${extraDropStages}
+
+          stage.json {
+              expressions = {
+                  router      = "RouterName",
+                  service     = "ServiceName",
+                  entrypoint  = "entryPointName",
+                  status_code = "DownstreamStatus",
+                  client_ip   = "ClientHost",
+                  http_method = "RequestMethod",
+                  http_host   = "RequestHost",
+                  raw_path    = "RequestPath",
+                  duration_ns = "Duration",
+              }
+          }
+
+          // Strip query string (avoids leaking tokens/OAuth callbacks) and cap length for Loki structured metadata limits
+          stage.template {
+              source   = "url_path"
+              template = "{{ if .raw_path }}{{ trunc 256 (first (splitList \"?\" .raw_path)) }}{{ end }}"
+          }
+
+          stage.template {
+              source   = "status_class"
+              template = "{{ if .status_code }}{{ substr 0 1 .status_code }}xx{{ else }}unknown{{ end }}"
+          }
+
+          // Preserve sub-millisecond precision for local LAN/Podman requests
+          stage.template {
+              source   = "duration_ms"
+              template = "{{ if .duration_ns }}{{ printf \"%.2f\" (divf (float64 .duration_ns) 1000000.0) }}{{ end }}"
+          }
+
+          // Classify RFC1918, loopback, CGNAT/Tailscale, ULA, and link-local IPv6 as internal
+          stage.regex {
+              source     = "client_ip"
+              expression = "^(?P<is_internal>(?:10\\.|127\\.|172\\.(?:1[6-9]|2[0-9]|3[0-1])\\.|192\\.168\\.|100\\.(?:6[4-9]|[7-9][0-9]|1[0-1][0-9]|12[0-7])\\.|::1$|f[cd][0-9a-f]{2}:|fe80:))"
+          }
+
+          stage.template {
+              source   = "traffic_scope"
+              template = "{{ if .is_internal }}internal{{ else }}external{{ end }}"
+          }
+
+          stage.labels {
+              values = {
+                  entrypoint    = "",
+                  status_class  = "",
+                  traffic_scope = "",
+              }
+          }
+
+          stage.structured_metadata {
+              values = {
+                  router      = "router",
+                  service     = "service",
+                  status_code = "status_code",
+                  client_ip   = "client_ip",
+                  http_method = "http_method",
+                  http_host   = "http_host",
+                  url_path    = "url_path",
+                  duration_ms = "duration_ms",
+              }
+          }
       }
     ''}
   ''}
