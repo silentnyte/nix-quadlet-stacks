@@ -145,25 +145,25 @@ in
           "${hagezi}/social.txt"
           # "${StevenBlack}/alternates/social-only/hosts"
         ];
+
+        # External file mounted via stack-files so manual blocks can be live-reloaded via POST /api/lists/refresh
+        custom = ["/config/denylist.txt"];
       };
 
-      # Entries here override the matching denylist group above.
+      # External file mounted via stack-files so edits can be live-reloaded via POST /api/lists/refresh without restarting Blocky.
       allowlists = {
-        ads = [
-          ''
-            # Add false positives here, one per line
-            # example-site.com
-          ''
-        ];
+        ads = ["/config/allowlist.txt"];
+        iot = ["/config/allowlist.txt"];
+        telemetry = ["/config/allowlist.txt"];
       };
 
       clientGroupsBlock =
         {
-          default = ["ads" "telemetry" "security" "doh" "nsfw" "gambling"];
+          default = ["ads" "telemetry" "security" "doh" "nsfw" "gambling" "custom"];
         }
         // lib.optionalAttrs ((systemInfo.iotSubnet or null) != null) {
           # Per-client / per-subnet blocklist overrides (independent of upstreams.groups; use [] to disable blocking)
-          "${systemInfo.iotSubnet}.0/24" = ["ads" "telemetry" "security" "vpn-bypass" "nsfw" "gambling" "iot" "nosafesearch" "social"];
+          "${systemInfo.iotSubnet}.0/24" = ["ads" "telemetry" "security" "vpn-bypass" "nsfw" "gambling" "iot" "nosafesearch" "social" "custom"];
         };
     };
 

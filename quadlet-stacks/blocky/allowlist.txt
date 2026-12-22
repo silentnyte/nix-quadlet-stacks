@@ -1,0 +1,8 @@
+# Blocky allowlist (overrides ads, iot, and telemetry denylists).
+# Live-reload without restarting Blocky: blocky-sync (pushes file + POST /api/lists/refresh)
+
+# Amazon Prime Video (Xbox / Roku / Smart TVs)
+*.unagi-na.amazon.com
+*.unagi-fe.amazon.com
+*.insights.video.a2z.com
+*.minerva.devices.a2z.com

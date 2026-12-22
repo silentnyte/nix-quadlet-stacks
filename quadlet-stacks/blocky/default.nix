@@ -154,6 +154,8 @@ in {
 
       stack-files = [
         "${cfg.settings}:${configDir}/config.yml"
+        "${./allowlist.txt}:${configDir}/allowlist.txt"
+        "${./denylist.txt}:${configDir}/denylist.txt"
       ];
 
       containerConfig = {
