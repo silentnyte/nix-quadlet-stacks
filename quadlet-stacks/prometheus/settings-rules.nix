@@ -79,7 +79,8 @@ in {
         }
         {
           alert = "DiskSpaceCritical";
-          expr = ''(node_filesystem_avail_bytes{mountpoint="/", fstype!~"rootfs|overlay"} / node_filesystem_size_bytes{mountpoint="/", fstype!~"rootfs|overlay"}) < 0.10'';
+          # Allowlist real persistent mounts (skip bind mounts from nsPersistence to avoid duplicate alerts)
+          expr = ''(node_filesystem_avail_bytes{mountpoint=~"/|/boot|/persist/state|/persist/storage", fstype!~"rootfs|overlay"} / node_filesystem_size_bytes{mountpoint=~"/|/boot|/persist/state|/persist/storage", fstype!~"rootfs|overlay"}) < 0.10'';
           "for" = "5m";
           labels = {
             severity = "critical";
@@ -87,12 +88,13 @@ in {
           };
           annotations = {
             summary = "Disk Space Critical (<10%)";
-            description = "Root partition on {{ $labels.instance }} has less than 10% free space remaining.";
+            description = "Filesystem {{ $labels.mountpoint }} on {{ $labels.instance }} has less than 10% free space remaining.";
           };
         }
         {
           alert = "DiskFillingFast";
-          expr = ''(predict_linear(node_filesystem_free_bytes{mountpoint="/", fstype!~"rootfs|overlay"}[4h], 24 * 3600) < 0) and (node_filesystem_avail_bytes{mountpoint="/", fstype!~"rootfs|overlay"} / node_filesystem_size_bytes{mountpoint="/", fstype!~"rootfs|overlay"} < 0.25)'';
+          # Exclude /boot because NixOS rebuilds write bursts onto the small vfat partition and trip predict_linear
+          expr = ''(predict_linear(node_filesystem_free_bytes{mountpoint=~"/|/persist/state|/persist/storage", fstype!~"rootfs|overlay"}[4h], 24 * 3600) < 0) and (node_filesystem_avail_bytes{mountpoint=~"/|/persist/state|/persist/storage", fstype!~"rootfs|overlay"} / node_filesystem_size_bytes{mountpoint=~"/|/persist/state|/persist/storage", fstype!~"rootfs|overlay"} < 0.25)'';
           "for" = "15m";
           labels = {
             severity = "warning";
@@ -100,7 +102,7 @@ in {
           };
           annotations = {
             summary = "Disk Filling Fast (<24h)";
-            description = "At the current 4-hour write rate, root filesystem on {{ $labels.instance }} is predicted to fill within 24 hours.";
+            description = "At the current 4-hour write rate, filesystem {{ $labels.mountpoint }} on {{ $labels.instance }} is predicted to fill within 24 hours.";
           };
         }
         {
