@@ -65,6 +65,12 @@ in {
       default = 5;
       description = "Alert promotion/demotion tier (5, 4, 3, 2, 0) for Alloy/Loki log pipeline health rules.";
     };
+
+    grafanaDashboards = mkOption {
+      type = types.listOf types.path;
+      default = optional (builtins.pathExists ./grafana_pipeline_metrics_dashboard.json) ./grafana_pipeline_metrics_dashboard.json;
+      description = "List of Grafana dashboard JSON files to provision for this stack.";
+    };
   };
 
   config = mkIf cfg.enable {
@@ -103,6 +109,7 @@ in {
         // {
           alertTier = mkDefault 5;
           port = mkDefault "9090";
+          metricsPort = mkDefault "9090";
           ip = mkDefault "${config.hmStacks.traefik.network.subnet}.14";
           healthPath = mkDefault "/-/ready";
           healthConditions = [
