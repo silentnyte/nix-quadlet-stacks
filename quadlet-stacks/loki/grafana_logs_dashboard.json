@@ -184,45 +184,6 @@
     "to": "now"
   },
   "refresh": "",
-  "links": [
-    {
-      "title": "Traefik Access",
-      "type": "link",
-      "icon": "doc",
-      "tooltip": "",
-      "tags": [],
-      "asDropdown": false,
-      "targetBlank": false,
-      "includeVars": false,
-      "keepTime": false,
-      "url": "/d/logs-traefik?${__url_time_range}&${instance:queryparam}"
-    },
-    {
-      "title": "Blocky DNS",
-      "type": "link",
-      "icon": "doc",
-      "tooltip": "",
-      "tags": [],
-      "asDropdown": false,
-      "targetBlank": false,
-      "includeVars": false,
-      "keepTime": false,
-      "url": "/d/logs-blocky?${__url_time_range}&${instance:queryparam}"
-    },
-    {
-      "title": "All Suites",
-      "type": "dashboards",
-      "icon": "",
-      "tooltip": "",
-      "tags": [
-        "suite-v1"
-      ],
-      "asDropdown": true,
-      "targetBlank": false,
-      "includeVars": false,
-      "keepTime": true
-    }
-  ],
   "panels": [
     {
       "type": "stat",

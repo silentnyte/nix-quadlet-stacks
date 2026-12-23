@@ -72,69 +72,6 @@
     "to": "now"
   },
   "refresh": "",
-  "links": [
-    {
-      "title": "Traefik",
-      "type": "link",
-      "icon": "doc",
-      "tooltip": "",
-      "tags": [],
-      "asDropdown": false,
-      "targetBlank": false,
-      "includeVars": false,
-      "keepTime": false,
-      "url": "/d/metrics-traefik?${__url_time_range}&${instance:queryparam}"
-    },
-    {
-      "title": "Blocky DNS",
-      "type": "link",
-      "icon": "doc",
-      "tooltip": "",
-      "tags": [],
-      "asDropdown": false,
-      "targetBlank": false,
-      "includeVars": false,
-      "keepTime": false,
-      "url": "/d/metrics-blocky?${__url_time_range}&${instance:queryparam}"
-    },
-    {
-      "title": "ntfy",
-      "type": "link",
-      "icon": "doc",
-      "tooltip": "",
-      "tags": [],
-      "asDropdown": false,
-      "targetBlank": false,
-      "includeVars": false,
-      "keepTime": false,
-      "url": "/d/metrics-ntfy?${__url_time_range}&${instance:queryparam}"
-    },
-    {
-      "title": "System & Containers",
-      "type": "link",
-      "icon": "dashboard",
-      "tooltip": "",
-      "tags": [],
-      "asDropdown": false,
-      "targetBlank": false,
-      "includeVars": false,
-      "keepTime": false,
-      "url": "/d/logs-system?${__url_time_range}&${instance:queryparam}"
-    },
-    {
-      "title": "All Suites",
-      "type": "dashboards",
-      "icon": "",
-      "tooltip": "",
-      "tags": [
-        "suite-v1"
-      ],
-      "asDropdown": true,
-      "targetBlank": false,
-      "includeVars": false,
-      "keepTime": true
-    }
-  ],
   "panels": [
     {
       "type": "stat",
@@ -932,7 +869,20 @@
                 "id": "links",
                 "value": [
                   {
-                    "title": "View CrowdSec logs",
+                    "title": "Filter by host",
+                    "type": "link",
+                    "icon": "",
+                    "tooltip": "",
+                    "tags": [],
+                    "asDropdown": false,
+                    "placement": "inControlsMenu",
+                    "targetBlank": false,
+                    "includeVars": false,
+                    "keepTime": false,
+                    "url": "/d/${__dashboard.uid}?${__url_time_range}&var-instance=${__data.fields.Host:percentencode}"
+                  },
+                  {
+                    "title": "Inspect CrowdSec logs",
                     "type": "link",
                     "icon": "",
                     "tooltip": "",
@@ -1082,7 +1032,7 @@
           }
         }
       ],
-      "description": "Parsed vs. unparsed line counts per host and acquisition source over the selected range. Click a host to inspect CrowdSec logs.",
+      "description": "Parsed vs. unparsed line counts per host and acquisition source over the selected range. Click a host to filter this dashboard or inspect CrowdSec logs.",
       "gridPos": {
         "x": 0,
         "y": 13,

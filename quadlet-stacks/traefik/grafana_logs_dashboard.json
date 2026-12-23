@@ -316,57 +316,6 @@
     "to": "now"
   },
   "refresh": "",
-  "links": [
-    {
-      "title": "System & Containers",
-      "type": "link",
-      "icon": "doc",
-      "tooltip": "",
-      "tags": [],
-      "asDropdown": false,
-      "targetBlank": false,
-      "includeVars": false,
-      "keepTime": false,
-      "url": "/d/logs-system?${__url_time_range}&${instance:queryparam}"
-    },
-    {
-      "title": "Blocky DNS",
-      "type": "link",
-      "icon": "doc",
-      "tooltip": "",
-      "tags": [],
-      "asDropdown": false,
-      "targetBlank": false,
-      "includeVars": false,
-      "keepTime": false,
-      "url": "/d/logs-blocky?${__url_time_range}&${instance:queryparam}"
-    },
-    {
-      "title": "Traefik",
-      "type": "link",
-      "icon": "dashboard",
-      "tooltip": "",
-      "tags": [],
-      "asDropdown": false,
-      "targetBlank": false,
-      "includeVars": false,
-      "keepTime": false,
-      "url": "/d/metrics-traefik?${__url_time_range}&${instance:queryparam}"
-    },
-    {
-      "title": "All Suites",
-      "type": "dashboards",
-      "icon": "",
-      "tooltip": "",
-      "tags": [
-        "suite-v1"
-      ],
-      "asDropdown": true,
-      "targetBlank": false,
-      "includeVars": false,
-      "keepTime": true
-    }
-  ],
   "panels": [
     {
       "type": "stat",

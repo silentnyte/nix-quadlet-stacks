@@ -162,69 +162,6 @@
     "to": "now"
   },
   "refresh": "",
-  "links": [
-    {
-      "title": "Blocky DNS",
-      "type": "link",
-      "icon": "doc",
-      "tooltip": "",
-      "tags": [],
-      "asDropdown": false,
-      "targetBlank": false,
-      "includeVars": false,
-      "keepTime": false,
-      "url": "/d/metrics-blocky?${__url_time_range}&${instance:queryparam}"
-    },
-    {
-      "title": "CrowdSec",
-      "type": "link",
-      "icon": "doc",
-      "tooltip": "",
-      "tags": [],
-      "asDropdown": false,
-      "targetBlank": false,
-      "includeVars": false,
-      "keepTime": false,
-      "url": "/d/metrics-crowdsec?${__url_time_range}&${instance:queryparam}"
-    },
-    {
-      "title": "ntfy",
-      "type": "link",
-      "icon": "doc",
-      "tooltip": "",
-      "tags": [],
-      "asDropdown": false,
-      "targetBlank": false,
-      "includeVars": false,
-      "keepTime": false,
-      "url": "/d/metrics-ntfy?${__url_time_range}&${instance:queryparam}"
-    },
-    {
-      "title": "Traefik Access",
-      "type": "link",
-      "icon": "dashboard",
-      "tooltip": "",
-      "tags": [],
-      "asDropdown": false,
-      "targetBlank": false,
-      "includeVars": false,
-      "keepTime": false,
-      "url": "/d/logs-traefik?${__url_time_range}&${instance:queryparam}"
-    },
-    {
-      "title": "All Suites",
-      "type": "dashboards",
-      "icon": "",
-      "tooltip": "",
-      "tags": [
-        "suite-v1"
-      ],
-      "asDropdown": true,
-      "targetBlank": false,
-      "includeVars": false,
-      "keepTime": true
-    }
-  ],
   "panels": [
     {
       "type": "stat",
@@ -1273,7 +1210,7 @@
                     "url": "/d/${__dashboard.uid}?${__url_time_range}&${entrypoint:queryparam}&${router:queryparam}&${service:queryparam}&var-instance=${__data.fields.Host:percentencode}"
                   },
                   {
-                    "title": "View Traefik access logs (host)",
+                    "title": "Inspect host access logs",
                     "type": "link",
                     "icon": "",
                     "tooltip": "",
@@ -1312,7 +1249,7 @@
                     "url": "/d/metrics-traefik?${__url_time_range}&${entrypoint:queryparam}&${service:queryparam}&var-instance=${__data.fields.Host:percentencode}&var-router=${__data.fields.Router:percentencode}"
                   },
                   {
-                    "title": "View router access logs",
+                    "title": "Inspect router access logs",
                     "type": "link",
                     "icon": "",
                     "tooltip": "",

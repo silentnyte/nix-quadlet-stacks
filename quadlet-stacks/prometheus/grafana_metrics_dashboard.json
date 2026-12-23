@@ -72,57 +72,6 @@
     "to": "now"
   },
   "refresh": "",
-  "links": [
-    {
-      "title": "Host Resources",
-      "type": "link",
-      "icon": "doc",
-      "tooltip": "",
-      "tags": [],
-      "asDropdown": false,
-      "targetBlank": false,
-      "includeVars": false,
-      "keepTime": false,
-      "url": "/d/metrics-host?${__url_time_range}"
-    },
-    {
-      "title": "Containers",
-      "type": "link",
-      "icon": "doc",
-      "tooltip": "",
-      "tags": [],
-      "asDropdown": false,
-      "targetBlank": false,
-      "includeVars": false,
-      "keepTime": false,
-      "url": "/d/metrics-containers?${__url_time_range}&${instance:queryparam}"
-    },
-    {
-      "title": "System & Containers",
-      "type": "link",
-      "icon": "dashboard",
-      "tooltip": "",
-      "tags": [],
-      "asDropdown": false,
-      "targetBlank": false,
-      "includeVars": false,
-      "keepTime": false,
-      "url": "/d/logs-system?${__url_time_range}&${instance:queryparam}"
-    },
-    {
-      "title": "All Suites",
-      "type": "dashboards",
-      "icon": "",
-      "tooltip": "",
-      "tags": [
-        "suite-v1"
-      ],
-      "asDropdown": true,
-      "targetBlank": false,
-      "includeVars": false,
-      "keepTime": true
-    }
-  ],
   "panels": [
     {
       "type": "stat",
@@ -1836,7 +1785,7 @@
                     "url": "/d/metrics-host?${__url_time_range}&var-instance=${__data.fields.Host:percentencode}"
                   },
                   {
-                    "title": "View host logs",
+                    "title": "Inspect host logs",
                     "type": "link",
                     "icon": "",
                     "tooltip": "",
@@ -1862,7 +1811,7 @@
                 "id": "links",
                 "value": [
                   {
-                    "title": "Filter pipeline by host",
+                    "title": "Filter by host",
                     "type": "link",
                     "icon": "",
                     "tooltip": "",
@@ -1875,7 +1824,7 @@
                     "url": "/d/${__dashboard.uid}?${__url_time_range}&var-instance=${__data.fields.Host:percentencode}"
                   },
                   {
-                    "title": "View service logs",
+                    "title": "Inspect service logs",
                     "type": "link",
                     "icon": "",
                     "tooltip": "",
