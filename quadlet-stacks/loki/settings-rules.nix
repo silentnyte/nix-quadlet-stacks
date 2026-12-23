@@ -4,7 +4,10 @@
   ...
 }: let
   clickAnnotations = lib.optionalAttrs (stackCommon.grafanaUrl != null) {
-    click_url = "${stackCommon.grafanaUrl}/explore?orgId=1&left=%5B%22now-1h%22,%22now%22,%22loki%22,%7B%22expr%22:%22%7Binstance%3D%5C%22{{ $labels.instance }}%5C%22,service_name%3D%5C%22{{ $labels.service_name }}%5C%22%7D%22%7D%5D";
+    click_url = "${stackCommon.grafanaUrl}/d/logs-system?from=now-1h&to=now&var-instance={{ $labels.instance }}&var-service_name={{ $labels.service_name }}";
+  };
+  traefikClickAnnotations = lib.optionalAttrs (stackCommon.grafanaUrl != null) {
+    click_url = "${stackCommon.grafanaUrl}/d/logs-traefik?from=now-1h&to=now&var-instance={{ $labels.instance }}&var-service={{ $labels.service }}";
   };
 in {
   groups = [
@@ -85,7 +88,7 @@ in {
               summary = "Upstream 5xx Spike ({{ $labels.service }})";
               description = "Traefik on {{ $labels.instance }} returned {{ $value }} HTTP 5xx responses for service {{ $labels.service }} in 3 minutes.";
             }
-            // clickAnnotations;
+            // traefikClickAnnotations;
         }
         {
           alert = "AuthFailureBurst";

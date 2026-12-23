@@ -3,10 +3,38 @@
     hostAlertTier = 5;
     pipelineAlertTier = 5;
   },
+  stackCommon ? {
+    grafanaUrl = null;
+  },
   ...
 }: let
   hostTier = toString (cfg.hostAlertTier or 5);
   pipelineTier = toString (cfg.pipelineAlertTier or 5);
+  hasGrafana = (stackCommon.grafanaUrl or null) != null;
+  hostClick =
+    if hasGrafana
+    then {
+      click_url = "${stackCommon.grafanaUrl}/d/metrics-host?from=now-3h&to=now&var-instance={{ $labels.instance }}";
+    }
+    else {};
+  pipelineClick =
+    if hasGrafana
+    then {
+      click_url = "${stackCommon.grafanaUrl}/d/metrics-pipeline?from=now-3h&to=now&var-instance={{ $labels.instance }}";
+    }
+    else {};
+  lokiLogsClick =
+    if hasGrafana
+    then {
+      click_url = "${stackCommon.grafanaUrl}/d/logs-system?from=now-1h&to=now&var-instance={{ $labels.instance }}&var-service_name=loki";
+    }
+    else {};
+  jobLogsClick =
+    if hasGrafana
+    then {
+      click_url = "${stackCommon.grafanaUrl}/d/logs-system?from=now-1h&to=now&var-instance={{ $labels.instance }}&var-service_name={{ $labels.job }}";
+    }
+    else {};
 in {
   groups = [
     {
@@ -20,10 +48,12 @@ in {
             severity = "warning";
             alert_tier = hostTier;
           };
-          annotations = {
-            summary = "High Temperature (>75°C)";
-            description = "Hardware temperature sensor on {{ $labels.instance }} is above 75°C for 5 minutes.";
-          };
+          annotations =
+            {
+              summary = "High Temperature (>75°C)";
+              description = "Hardware temperature sensor on {{ $labels.instance }} is above 75°C for 5 minutes.";
+            }
+            // hostClick;
         }
         {
           alert = "HostTemperatureCritical";
@@ -33,10 +63,12 @@ in {
             severity = "critical";
             alert_tier = hostTier;
           };
-          annotations = {
-            summary = "Critical Temperature (>85°C)";
-            description = "Hardware temperature sensor on {{ $labels.instance }} reached critical threshold (>85°C).";
-          };
+          annotations =
+            {
+              summary = "Critical Temperature (>85°C)";
+              description = "Hardware temperature sensor on {{ $labels.instance }} reached critical threshold (>85°C).";
+            }
+            // hostClick;
         }
         {
           alert = "HostCpuStarvation";
@@ -46,10 +78,12 @@ in {
             severity = "warning";
             alert_tier = hostTier;
           };
-          annotations = {
-            summary = "High CPU Load";
-            description = "15-minute load average on {{ $labels.instance }} is more than 2x the available CPU cores.";
-          };
+          annotations =
+            {
+              summary = "High CPU Load";
+              description = "15-minute load average on {{ $labels.instance }} is more than 2x the available CPU cores.";
+            }
+            // hostClick;
         }
         {
           alert = "HostSustainedCpuSaturation";
@@ -59,10 +93,12 @@ in {
             severity = "warning";
             alert_tier = hostTier;
           };
-          annotations = {
-            summary = "Sustained CPU Saturation (>95%)";
-            description = "CPU utilization on {{ $labels.instance }} has been above 95% continuously for more than 30 minutes.";
-          };
+          annotations =
+            {
+              summary = "Sustained CPU Saturation (>95%)";
+              description = "CPU utilization on {{ $labels.instance }} has been above 95% continuously for more than 30 minutes.";
+            }
+            // hostClick;
         }
         {
           alert = "HostMemoryExhausted";
@@ -72,10 +108,12 @@ in {
             severity = "critical";
             alert_tier = hostTier;
           };
-          annotations = {
-            summary = "Memory Exhausted (<5%)";
-            description = "Available RAM on {{ $labels.instance }} is below 5% for more than 5 minutes.";
-          };
+          annotations =
+            {
+              summary = "Memory Exhausted (<5%)";
+              description = "Available RAM on {{ $labels.instance }} is below 5% for more than 5 minutes.";
+            }
+            // hostClick;
         }
         {
           alert = "DiskSpaceCritical";
@@ -86,10 +124,12 @@ in {
             severity = "critical";
             alert_tier = hostTier;
           };
-          annotations = {
-            summary = "Disk Space Critical (<10%)";
-            description = "Filesystem {{ $labels.mountpoint }} on {{ $labels.instance }} has less than 10% free space remaining.";
-          };
+          annotations =
+            {
+              summary = "Disk Space Critical (<10%)";
+              description = "Filesystem {{ $labels.mountpoint }} on {{ $labels.instance }} has less than 10% free space remaining.";
+            }
+            // hostClick;
         }
         {
           alert = "DiskFillingFast";
@@ -100,10 +140,12 @@ in {
             severity = "warning";
             alert_tier = hostTier;
           };
-          annotations = {
-            summary = "Disk Filling Fast (<24h)";
-            description = "At the current 4-hour write rate, filesystem {{ $labels.mountpoint }} on {{ $labels.instance }} is predicted to fill within 24 hours.";
-          };
+          annotations =
+            {
+              summary = "Disk Filling Fast (<24h)";
+              description = "At the current 4-hour write rate, filesystem {{ $labels.mountpoint }} on {{ $labels.instance }} is predicted to fill within 24 hours.";
+            }
+            // hostClick;
         }
         {
           alert = "HostRecentlyRebooted";
@@ -128,10 +170,12 @@ in {
             severity = "warning";
             alert_tier = hostTier;
           };
-          annotations = {
-            summary = "High FD Usage ({{ $labels.job }})";
-            description = "{{ $labels.job }} on {{ $labels.instance }} is using {{ $value | humanizePercentage }} of its file descriptor limit.";
-          };
+          annotations =
+            {
+              summary = "High FD Usage ({{ $labels.job }})";
+              description = "{{ $labels.job }} on {{ $labels.instance }} is using {{ $value | humanizePercentage }} of its file descriptor limit.";
+            }
+            // jobLogsClick;
         }
       ];
     }
@@ -147,10 +191,12 @@ in {
             alert_tier = pipelineTier;
             service_name = "loki";
           };
-          annotations = {
-            summary = "Service Down";
-            description = "Central Loki instance on {{ $labels.instance }} is unreachable or failing metrics scrapes for 3 minutes.";
-          };
+          annotations =
+            {
+              summary = "Service Down";
+              description = "Central Loki instance on {{ $labels.instance }} is unreachable or failing metrics scrapes for 3 minutes.";
+            }
+            // pipelineClick;
         }
         {
           alert = "AlloyTargetDown";
@@ -162,10 +208,12 @@ in {
             alert_tier = pipelineTier;
             service_name = "alloy";
           };
-          annotations = {
-            summary = "Collector Down";
-            description = "Grafana Alloy on {{ $labels.instance }} stopped reporting metrics or failed self-scrape for 5 minutes.";
-          };
+          annotations =
+            {
+              summary = "Collector Down";
+              description = "Grafana Alloy on {{ $labels.instance }} stopped reporting metrics or failed self-scrape for 5 minutes.";
+            }
+            // pipelineClick;
         }
         {
           alert = "AlloyDroppingLogs";
@@ -176,10 +224,12 @@ in {
             alert_tier = pipelineTier;
             service_name = "alloy";
           };
-          annotations = {
-            summary = "Dropping Logs";
-            description = "Grafana Alloy on {{ $labels.instance }} permanently dropped {{ $value | printf \"%.0f\" }} log entries over the last 10 minutes.";
-          };
+          annotations =
+            {
+              summary = "Dropping Logs";
+              description = "Grafana Alloy on {{ $labels.instance }} permanently dropped {{ $value | printf \"%.0f\" }} log entries over the last 10 minutes.";
+            }
+            // pipelineClick;
         }
         {
           alert = "AlloyRemoteWriteFailures";
@@ -190,10 +240,12 @@ in {
             alert_tier = pipelineTier;
             service_name = "alloy";
           };
-          annotations = {
-            summary = "Remote Write Failures";
-            description = "Grafana Alloy on {{ $labels.instance }} failed to remote-write {{ $value | printf \"%.0f\" }} metric samples over the last 10 minutes.";
-          };
+          annotations =
+            {
+              summary = "Remote Write Failures";
+              description = "Grafana Alloy on {{ $labels.instance }} failed to remote-write {{ $value | printf \"%.0f\" }} metric samples over the last 10 minutes.";
+            }
+            // pipelineClick;
         }
         {
           alert = "AlloyLogScrapingStalled";
@@ -204,10 +256,12 @@ in {
             alert_tier = pipelineTier;
             service_name = "alloy";
           };
-          annotations = {
-            summary = "Log Scraping Stalled";
-            description = "Alloy is running on {{ $labels.instance }} but shipped zero log entries to Loki over 15 minutes.";
-          };
+          annotations =
+            {
+              summary = "Log Scraping Stalled";
+              description = "Alloy is running on {{ $labels.instance }} but shipped zero log entries to Loki over 15 minutes.";
+            }
+            // pipelineClick;
         }
         {
           alert = "LokiRulerEvalFailures";
@@ -218,10 +272,12 @@ in {
             alert_tier = pipelineTier;
             service_name = "loki";
           };
-          annotations = {
-            summary = "Ruler Eval Failures";
-            description = "Loki Ruler on {{ $labels.instance }} failed {{ $value | printf \"%.0f\" }} LogQL rule evaluations in 15 minutes.";
-          };
+          annotations =
+            {
+              summary = "Ruler Eval Failures";
+              description = "Loki Ruler on {{ $labels.instance }} failed {{ $value | printf \"%.0f\" }} LogQL rule evaluations in 15 minutes.";
+            }
+            // lokiLogsClick;
         }
         {
           alert = "LokiDiscardingLogs";
@@ -232,10 +288,12 @@ in {
             alert_tier = pipelineTier;
             service_name = "loki";
           };
-          annotations = {
-            summary = "Discarding Logs ({{ $labels.reason }})";
-            description = "Loki on {{ $labels.instance }} is rejecting incoming log samples (reason: {{ $labels.reason }}).";
-          };
+          annotations =
+            {
+              summary = "Discarding Logs ({{ $labels.reason }})";
+              description = "Loki on {{ $labels.instance }} is rejecting incoming log samples (reason: {{ $labels.reason }}).";
+            }
+            // lokiLogsClick;
         }
       ];
     }

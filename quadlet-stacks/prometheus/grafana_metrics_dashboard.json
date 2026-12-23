@@ -60,7 +60,7 @@
   "annotations": {},
   "title": "Metrics — Observability Pipeline",
   "uid": "metrics-pipeline",
-  "description": "Self-health dashboard for Alloy collectors, Loki ingestion/discards/ruler, and Prometheus TSDB storage (TSDB row populates once Prometheus metricsPort is deployed).",
+  "description": "Self-health dashboard for Alloy collectors, Loki ingestion/discards/ruler, and Prometheus TSDB storage.",
   "tags": [
     "metrics",
     "pipeline",

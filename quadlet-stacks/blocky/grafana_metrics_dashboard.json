@@ -392,7 +392,7 @@
         },
         "overrides": []
       },
-      "description": "Percentage of responses blocked by denylists over the selected range.",
+      "description": "Percentage of responses blocked by denylists over the selected range (all clients).",
       "gridPos": {
         "x": 8,
         "y": 0,
@@ -459,7 +459,7 @@
         },
         "overrides": []
       },
-      "description": "Percentage of cache lookups served directly from Blocky cache over the selected range.",
+      "description": "Percentage of cache lookups served directly from Blocky cache over the selected range (all clients).",
       "gridPos": {
         "x": 12,
         "y": 0,
@@ -532,7 +532,7 @@
         },
         "overrides": []
       },
-      "description": "95th-percentile duration of upstream-resolved (RESOLVED) DNS queries over the last 5m.",
+      "description": "95th-percentile duration of upstream-resolved (RESOLVED) DNS queries over the last 5m (all clients).",
       "gridPos": {
         "x": 16,
         "y": 0,
@@ -605,7 +605,7 @@
         },
         "overrides": []
       },
-      "description": "Total Blocky resolver errors over the selected time range.",
+      "description": "Total Blocky resolver errors over the selected time range (all clients).",
       "gridPos": {
         "x": 20,
         "y": 0,

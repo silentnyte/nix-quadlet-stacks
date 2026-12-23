@@ -102,7 +102,7 @@ in {
             ];
           };
         };
-      rules = mkDefault (import ./settings-rules.nix {inherit cfg;});
+      rules = mkDefault (import ./settings-rules.nix {inherit cfg stackCommon;});
     };
 
     virtualisation.quadlet.containers.${stack} = {
