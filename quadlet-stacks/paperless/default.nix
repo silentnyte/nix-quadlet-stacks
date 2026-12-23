@@ -266,8 +266,6 @@ in {
                   PAPERLESS_SECRET_KEY_FILE = "/run/secrets/secret_key";
                   PAPERLESS_URL = appCfg.meta.externalUrl;
                   PAPERLESS_TIME_ZONE = config.time.timeZone or "UTC";
-                  USERMAP_UID = toString hmUser.uid;
-                  USERMAP_GID = toString hmUser.gid;
                   # Required for paperless-ngx s6 init-wait-for-db (runs `pg_isready -U <user>` without -d;
                   # libpq falls back to PGDATABASE, avoiding spurious FATAL: database "<dbUser>" does not exist).
                   PGDATABASE = stack;
