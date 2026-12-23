@@ -54,7 +54,7 @@ in {
     # renovate: datasource=docker depName=docker.io/crowdsecurity/crowdsec
     imageVersion = mkOption {
       type = types.str;
-      default = "v1.8.2";
+      default = "v1.8.3";
       description = "The specific container image tag/version to deploy.";
     };
 
@@ -138,7 +138,7 @@ in {
       # renovate: datasource=github-releases depName=maxlerebourg/crowdsec-bouncer-traefik-plugin
       pluginVersion = mkOption {
         type = types.str;
-        default = "v1.8.1";
+        default = "v1.8.5";
         description = "The specific Traefik bouncer plugin version to deploy.";
       };
 
