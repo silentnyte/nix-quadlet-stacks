@@ -89,35 +89,6 @@ with lib; let
     };
   '';
 
-  seedSettingsJs = pkgs.writeText "settings.js" ''
-    module.exports = {
-      flowFile: "flows.json",
-      flowFilePretty: true,
-      uiPort: process.env.PORT || 1880,
-      diagnostics: {
-        enabled: true,
-        ui: true
-      },
-      runtimeState: {
-        enabled: false,
-        ui: false
-      },
-      logging: {
-        console: {
-          level: "info",
-          metrics: false,
-          audit: false
-        }
-      },
-      editorTheme: {
-        projects: {
-          enabled: false
-        },
-        tours: false
-      }
-    };
-  '';
-
   provisionOidcSettingsScript = pkgs.writeShellApplication {
     name = "node-red-provision-oidc";
     runtimeInputs = [
@@ -127,9 +98,6 @@ with lib; let
     ];
     text = ''
       SETTINGS="${dataDir}/settings.js"
-      if [ ! -f "$SETTINGS" ]; then
-        install -D -m 0640 "${seedSettingsJs}" "$SETTINGS"
-      fi
       if grep -q "^// BEGIN NIX OIDC$" "$SETTINGS"; then
         sed -i '/^\/\/ BEGIN NIX OIDC$/,/^\/\/ END NIX OIDC$/d' "$SETTINGS"
       fi
