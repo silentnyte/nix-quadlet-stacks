@@ -74,7 +74,7 @@ in {
         {
           alert = "TraefikUpstream5xxSpike";
           # Lookback [3m] is strictly shorter than `for = 5m` so brief restart/deploy 502 bursts cannot satisfy `for`
-          expr = ''sum by (instance, service_name, log_source, alert_tier, ServiceName) (count_over_time({job="traefik-access", alert_tier=~"5|4|3"} | json | DownstreamStatus >= 500 [3m])) >= 15'';
+          expr = ''sum by (instance, service_name, log_source, alert_tier, service) (count_over_time({job="traefik-access", alert_tier=~"5|4|3", status_class="5xx"} | service != "" [3m])) >= 15'';
           "for" = "5m";
           keep_firing_for = "10m";
           labels = {
@@ -82,8 +82,8 @@ in {
           };
           annotations =
             {
-              summary = "Upstream 5xx Spike ({{ $labels.ServiceName }})";
-              description = "Traefik on {{ $labels.instance }} returned {{ $value }} HTTP 5xx responses for service {{ $labels.ServiceName }} in 3 minutes.";
+              summary = "Upstream 5xx Spike ({{ $labels.service }})";
+              description = "Traefik on {{ $labels.instance }} returned {{ $value }} HTTP 5xx responses for service {{ $labels.service }} in 3 minutes.";
             }
             // clickAnnotations;
         }
