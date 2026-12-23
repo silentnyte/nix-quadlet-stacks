@@ -144,10 +144,17 @@ in {
               ];
             };
 
-          unitConfig = mkIf (cfg.sessionProvider == "redis") {
-            Requires = ["${stackRedis}.service"];
-            After = ["${stackRedis}.service"];
-          };
+          unitConfig =
+            {
+              # Authelia's SMTP startup check fails fatally if outbound DNS isn't ready yet
+              Wants = ["wait-for-dns.service"];
+              After =
+                ["wait-for-dns.service"]
+                ++ optional (cfg.sessionProvider == "redis") "${stackRedis}.service";
+            }
+            // optionalAttrs (cfg.sessionProvider == "redis") {
+              Requires = ["${stackRedis}.service"];
+            };
 
           stack-secrets =
             {
