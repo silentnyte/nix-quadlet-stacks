@@ -1,0 +1,1396 @@
+{
+  "timezone": "browser",
+  "editable": false,
+  "graphTooltip": 1,
+  "fiscalYearStartMonth": 0,
+  "schemaVersion": 42,
+  "templating": {
+    "list": [
+      {
+        "type": "datasource",
+        "name": "ds_loki",
+        "skipUrlSync": false,
+        "multi": false,
+        "allowCustomValue": true,
+        "includeAll": false,
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30,
+        "label": "Loki",
+        "query": "loki",
+        "hide": 2,
+        "current": {
+          "selected": true,
+          "text": "Loki",
+          "value": "loki"
+        }
+      },
+      {
+        "type": "datasource",
+        "name": "ds_prometheus",
+        "skipUrlSync": false,
+        "multi": false,
+        "allowCustomValue": true,
+        "includeAll": false,
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30,
+        "label": "Prometheus",
+        "query": "prometheus",
+        "hide": 2,
+        "current": {
+          "selected": true,
+          "text": "Prometheus",
+          "value": "prometheus"
+        }
+      },
+      {
+        "type": "query",
+        "name": "instance",
+        "skipUrlSync": false,
+        "multi": true,
+        "allowCustomValue": false,
+        "includeAll": true,
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30,
+        "label": "Host",
+        "datasource": {
+          "type": "loki",
+          "uid": "${ds_loki}"
+        },
+        "query": {
+          "refId": "LokiVariableQueryEditor-VariableQuery",
+          "type": 1,
+          "label": "instance",
+          "stream": "{job=\"traefik-access\"}"
+        },
+        "definition": "label_values({job=\"traefik-access\"}, instance)",
+        "refresh": 2,
+        "sort": 1,
+        "allValue": ".+",
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        }
+      },
+      {
+        "type": "query",
+        "name": "traffic_scope",
+        "skipUrlSync": false,
+        "multi": true,
+        "allowCustomValue": false,
+        "includeAll": true,
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30,
+        "label": "Scope",
+        "datasource": {
+          "type": "loki",
+          "uid": "${ds_loki}"
+        },
+        "query": {
+          "refId": "LokiVariableQueryEditor-VariableQuery",
+          "type": 1,
+          "label": "traffic_scope",
+          "stream": "{job=\"traefik-access\", instance=~\"$instance\"}"
+        },
+        "definition": "label_values({job=\"traefik-access\", instance=~\"$instance\"}, traffic_scope)",
+        "refresh": 2,
+        "sort": 1,
+        "allValue": ".+",
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        }
+      },
+      {
+        "type": "query",
+        "name": "entrypoint",
+        "skipUrlSync": false,
+        "multi": true,
+        "allowCustomValue": false,
+        "includeAll": true,
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30,
+        "label": "Entrypoint",
+        "datasource": {
+          "type": "loki",
+          "uid": "${ds_loki}"
+        },
+        "query": {
+          "refId": "LokiVariableQueryEditor-VariableQuery",
+          "type": 1,
+          "label": "entrypoint",
+          "stream": "{job=\"traefik-access\", instance=~\"$instance\"}"
+        },
+        "definition": "label_values({job=\"traefik-access\", instance=~\"$instance\"}, entrypoint)",
+        "refresh": 2,
+        "sort": 1,
+        "allValue": ".+",
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        }
+      },
+      {
+        "type": "query",
+        "name": "status_class",
+        "skipUrlSync": false,
+        "multi": true,
+        "allowCustomValue": false,
+        "includeAll": true,
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30,
+        "label": "Status",
+        "datasource": {
+          "type": "loki",
+          "uid": "${ds_loki}"
+        },
+        "query": {
+          "refId": "LokiVariableQueryEditor-VariableQuery",
+          "type": 1,
+          "label": "status_class",
+          "stream": "{job=\"traefik-access\", instance=~\"$instance\"}"
+        },
+        "definition": "label_values({job=\"traefik-access\", instance=~\"$instance\"}, status_class)",
+        "refresh": 2,
+        "sort": 1,
+        "allValue": ".+",
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        }
+      },
+      {
+        "type": "query",
+        "name": "service",
+        "skipUrlSync": false,
+        "multi": true,
+        "allowCustomValue": true,
+        "includeAll": true,
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30,
+        "label": "Service",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${ds_prometheus}"
+        },
+        "query": {
+          "qryType": 1,
+          "query": "label_values(traefik_service_requests_total{instance=~\"$instance\"}, service)",
+          "refId": "PrometheusVariableQuery"
+        },
+        "definition": "label_values(traefik_service_requests_total{instance=~\"$instance\"}, service)",
+        "refresh": 2,
+        "sort": 1,
+        "allValue": ".*",
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        }
+      },
+      {
+        "type": "query",
+        "name": "router",
+        "skipUrlSync": false,
+        "multi": true,
+        "allowCustomValue": true,
+        "includeAll": true,
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30,
+        "label": "Router",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${ds_prometheus}"
+        },
+        "query": {
+          "qryType": 1,
+          "query": "label_values(traefik_router_requests_total{instance=~\"$instance\"}, router)",
+          "refId": "PrometheusVariableQuery"
+        },
+        "definition": "label_values(traefik_router_requests_total{instance=~\"$instance\"}, router)",
+        "refresh": 2,
+        "sort": 1,
+        "allValue": ".*",
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        }
+      },
+      {
+        "type": "custom",
+        "name": "router_exclude",
+        "skipUrlSync": false,
+        "multi": false,
+        "allowCustomValue": false,
+        "includeAll": false,
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30,
+        "label": "Noise Filter",
+        "query": "All traffic : __NONE__, Hide Prometheus & Loki : .*(prometheus|loki).*, Hide Telemetry & Health : .*(prometheus|loki|gatus|alloy|ping|metrics).*",
+        "options": [
+          {
+            "selected": true,
+            "text": "All traffic",
+            "value": "__NONE__"
+          },
+          {
+            "selected": false,
+            "text": "Hide Prometheus & Loki",
+            "value": ".*(prometheus|loki).*"
+          },
+          {
+            "selected": false,
+            "text": "Hide Telemetry & Health",
+            "value": ".*(prometheus|loki|gatus|alloy|ping|metrics).*"
+          }
+        ],
+        "current": {
+          "selected": true,
+          "text": "All traffic",
+          "value": "__NONE__"
+        }
+      },
+      {
+        "type": "textbox",
+        "name": "client_ip",
+        "skipUrlSync": false,
+        "multi": false,
+        "allowCustomValue": true,
+        "includeAll": false,
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30,
+        "label": "Client IP",
+        "query": ".*",
+        "current": {
+          "selected": true,
+          "text": ".*",
+          "value": ".*"
+        }
+      },
+      {
+        "type": "textbox",
+        "name": "search",
+        "skipUrlSync": false,
+        "multi": false,
+        "allowCustomValue": true,
+        "includeAll": false,
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30,
+        "label": "Search / Regex",
+        "query": "",
+        "current": {
+          "selected": true,
+          "text": "",
+          "value": ""
+        }
+      }
+    ]
+  },
+  "annotations": {},
+  "title": "Logs — Traefik Access",
+  "uid": "logs-traefik",
+  "description": "Ingest-parsed Traefik HTTP access logs with structured metadata drilldowns and Prometheus-backed service/router selectors.",
+  "tags": [
+    "logs",
+    "traefik",
+    "log-suite-v1",
+    "suite-v1"
+  ],
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "refresh": "",
+  "panels": [
+    {
+      "type": "stat",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "percentChangeColorMode": "standard",
+        "orientation": "horizontal"
+      },
+      "title": "Total Requests",
+      "datasource": {
+        "type": "loki",
+        "uid": "${ds_loki}"
+      },
+      "targets": [
+        {
+          "expr": "sum(count_over_time({job=\"traefik-access\", instance=~\"$instance\", traffic_scope=~\"$traffic_scope\", entrypoint=~\"$entrypoint\", status_class=~\"$status_class\"} | service =~ \"$service\" | router =~ \"$router\" | router !~ \"$router_exclude\" | client_ip =~ \"$client_ip\" |~ \"(?i)$search\"[$__range])) or vector(0)",
+          "datasource": {
+            "type": "loki",
+            "uid": "${ds_loki}"
+          },
+          "editorMode": "code",
+          "queryType": "instant",
+          "instant": true,
+          "direction": "backward",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "0",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0072B2",
+                "value": null
+              }
+            ]
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "description": "Exact count of matching HTTP requests over the selected time range.",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "id": 1
+    },
+    {
+      "type": "stat",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "percentChangeColorMode": "standard",
+        "orientation": "horizontal"
+      },
+      "title": "5xx Server Errors",
+      "datasource": {
+        "type": "loki",
+        "uid": "${ds_loki}"
+      },
+      "targets": [
+        {
+          "expr": "sum(count_over_time({job=\"traefik-access\", instance=~\"$instance\", traffic_scope=~\"$traffic_scope\", entrypoint=~\"$entrypoint\", status_class=~\"$status_class\", status_class=\"5xx\"} | service =~ \"$service\" | router =~ \"$router\" | router !~ \"$router_exclude\" | client_ip =~ \"$client_ip\" |~ \"(?i)$search\"[$__range])) or vector(0)",
+          "datasource": {
+            "type": "loki",
+            "uid": "${ds_loki}"
+          },
+          "editorMode": "code",
+          "queryType": "instant",
+          "instant": true,
+          "direction": "backward",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "0",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0072B2",
+                "value": null
+              },
+              {
+                "color": "#E69F00",
+                "value": 1
+              },
+              {
+                "color": "#D55E00",
+                "value": 15
+              }
+            ]
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "description": "Exact count of requests returning HTTP 500–599 over the selected time range.",
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "percentChangeColorMode": "standard",
+        "orientation": "horizontal"
+      },
+      "title": "P95 Latency",
+      "datasource": {
+        "type": "loki",
+        "uid": "${ds_loki}"
+      },
+      "targets": [
+        {
+          "expr": "quantile_over_time(0.95, {job=\"traefik-access\", instance=~\"$instance\", traffic_scope=~\"$traffic_scope\", entrypoint=~\"$entrypoint\", status_class=~\"$status_class\"} | service =~ \"$service\" | router =~ \"$router\" | router !~ \"$router_exclude\" | client_ip =~ \"$client_ip\" |~ \"(?i)$search\" | unwrap duration_ms | __error__=\"\" [$__range]) by ()",
+          "datasource": {
+            "type": "loki",
+            "uid": "${ds_loki}"
+          },
+          "editorMode": "code",
+          "queryType": "instant",
+          "instant": true,
+          "direction": "backward",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "noValue": "0",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0072B2",
+                "value": null
+              },
+              {
+                "color": "#E69F00",
+                "value": 250
+              },
+              {
+                "color": "#D55E00",
+                "value": 1000
+              }
+            ]
+          },
+          "min": 0,
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "description": "Global 95th-percentile request duration across all matching requests over the selected range.",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "id": 3
+    },
+    {
+      "type": "stat",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "percentChangeColorMode": "standard",
+        "orientation": "horizontal"
+      },
+      "title": "External Traffic Share",
+      "datasource": {
+        "type": "loki",
+        "uid": "${ds_loki}"
+      },
+      "targets": [
+        {
+          "expr": "(sum(count_over_time({job=\"traefik-access\", instance=~\"$instance\", traffic_scope=~\"$traffic_scope\", entrypoint=~\"$entrypoint\", status_class=~\"$status_class\", traffic_scope=\"external\"} | service =~ \"$service\" | router =~ \"$router\" | router !~ \"$router_exclude\" | client_ip =~ \"$client_ip\" |~ \"(?i)$search\"[$__range])) or vector(0)) * 100 / sum(count_over_time({job=\"traefik-access\", instance=~\"$instance\", traffic_scope=~\"$traffic_scope\", entrypoint=~\"$entrypoint\", status_class=~\"$status_class\"} | service =~ \"$service\" | router =~ \"$router\" | router !~ \"$router_exclude\" | client_ip =~ \"$client_ip\" |~ \"(?i)$search\"[$__range]))",
+          "datasource": {
+            "type": "loki",
+            "uid": "${ds_loki}"
+          },
+          "editorMode": "code",
+          "queryType": "instant",
+          "instant": true,
+          "direction": "backward",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "0%",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#56B4E9",
+                "value": null
+              }
+            ]
+          },
+          "min": 0,
+          "max": 100,
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "description": "Exact percentage of matching requests originating outside RFC1918/Tailscale/ULA ranges.",
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "id": 4
+    },
+    {
+      "type": "timeseries",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "sum"
+          ],
+          "sortBy": "Total",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 85,
+            "lineWidth": 0,
+            "barWidthFactor": 0.85,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "axisLabel": "requests"
+          },
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "2xx"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#0072B2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "3xx"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#56B4E9"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "4xx"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E69F00"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "5xx"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#D55E00"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "unknown"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8E9297"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "title": "Requests by Status Class",
+      "datasource": {
+        "type": "loki",
+        "uid": "${ds_loki}"
+      },
+      "targets": [
+        {
+          "expr": "sum by (status_class) (count_over_time({job=\"traefik-access\", instance=~\"$instance\", traffic_scope=~\"$traffic_scope\", entrypoint=~\"$entrypoint\", status_class=~\"$status_class\"} | service =~ \"$service\" | router =~ \"$router\" | router !~ \"$router_exclude\" | client_ip =~ \"$client_ip\" |~ \"(?i)$search\"[$__auto]))",
+          "datasource": {
+            "type": "loki",
+            "uid": "${ds_loki}"
+          },
+          "editorMode": "code",
+          "queryType": "range",
+          "direction": "backward",
+          "refId": "A",
+          "legendFormat": "{{status_class}}"
+        }
+      ],
+      "maxDataPoints": 60,
+      "description": "Stacked request volume grouped by HTTP status class (2xx/3xx/4xx/5xx).",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 10
+      },
+      "id": 5
+    },
+    {
+      "type": "timeseries",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "sum"
+          ],
+          "sortBy": "Total",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 85,
+            "lineWidth": 0,
+            "barWidthFactor": 0.85,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "axisLabel": "requests"
+          },
+          "unit": "short",
+          "min": 0,
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "title": "Top 8 Service Requests",
+      "datasource": {
+        "type": "loki",
+        "uid": "${ds_loki}"
+      },
+      "targets": [
+        {
+          "expr": "sum by (service) (count_over_time({job=\"traefik-access\", instance=~\"$instance\", traffic_scope=~\"$traffic_scope\", entrypoint=~\"$entrypoint\", status_class=~\"$status_class\"} | service =~ \"$service\" | router =~ \"$router\" | router !~ \"$router_exclude\" | client_ip =~ \"$client_ip\" |~ \"(?i)$search\" | service != \"\" [$__auto])) and on (service) topk(8, sum by (service) (count_over_time({job=\"traefik-access\", instance=~\"$instance\", traffic_scope=~\"$traffic_scope\", entrypoint=~\"$entrypoint\", status_class=~\"$status_class\"} | service =~ \"$service\" | router =~ \"$router\" | router !~ \"$router_exclude\" | client_ip =~ \"$client_ip\" |~ \"(?i)$search\" | service != \"\" [$__range])))",
+          "datasource": {
+            "type": "loki",
+            "uid": "${ds_loki}"
+          },
+          "editorMode": "code",
+          "queryType": "range",
+          "direction": "backward",
+          "refId": "A",
+          "legendFormat": "{{service}}"
+        }
+      ],
+      "maxDataPoints": 60,
+      "description": "Shows services while they rank in the top 8 over the preceding range-length window. Gaps don't necessarily mean no logs.",
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 10
+      },
+      "id": 6
+    },
+    {
+      "type": "row",
+      "collapsed": false,
+      "id": 7,
+      "panels": [],
+      "title": "Breakdowns & Top Offenders",
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "table",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "frameIndex": 0,
+        "showHeader": true,
+        "showTypeIcons": false,
+        "footer": {
+          "show": false,
+          "reducer": [],
+          "countRows": false
+        },
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Count",
+            "desc": true
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "inspect": false,
+            "filterable": false
+          },
+          "filterable": false
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/.*/"
+            },
+            "properties": [
+              {
+                "id": "filterable",
+                "value": false
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Router"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Filter by router",
+                    "type": "link",
+                    "icon": "",
+                    "tooltip": "",
+                    "tags": [],
+                    "asDropdown": false,
+                    "placement": "inControlsMenu",
+                    "targetBlank": false,
+                    "includeVars": false,
+                    "keepTime": false,
+                    "url": "/d/${__dashboard.uid}?${__url_time_range}&${instance:queryparam}&${traffic_scope:queryparam}&${entrypoint:queryparam}&${status_class:queryparam}&${service:queryparam}&${router_exclude:queryparam}&${client_ip:queryparam}&${search:queryparam}&var-router=${__data.fields.Router:percentencode}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Count"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 80
+              },
+              {
+                "id": "noValue",
+                "value": "0"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "P95 ms"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 85
+              },
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "title": "Top 15 Routers",
+      "datasource": {
+        "type": "loki",
+        "uid": "${ds_loki}"
+      },
+      "targets": [
+        {
+          "expr": "topk(15, sum by (router) (count_over_time({job=\"traefik-access\", instance=~\"$instance\", traffic_scope=~\"$traffic_scope\", entrypoint=~\"$entrypoint\", status_class=~\"$status_class\"} | service =~ \"$service\" | router =~ \"$router\" | router !~ \"$router_exclude\" | client_ip =~ \"$client_ip\" |~ \"(?i)$search\" | router != \"\" [$__range])))",
+          "datasource": {
+            "type": "loki",
+            "uid": "${ds_loki}"
+          },
+          "editorMode": "code",
+          "queryType": "instant",
+          "instant": true,
+          "direction": "backward",
+          "refId": "A"
+        },
+        {
+          "expr": "quantile_over_time(0.95, {job=\"traefik-access\", instance=~\"$instance\", traffic_scope=~\"$traffic_scope\", entrypoint=~\"$entrypoint\", status_class=~\"$status_class\"} | service =~ \"$service\" | router =~ \"$router\" | router !~ \"$router_exclude\" | client_ip =~ \"$client_ip\" |~ \"(?i)$search\" | router != \"\" | unwrap duration_ms | __error__=\"\" [$__range]) by (router) and on (router) topk(15, sum by (router) (count_over_time({job=\"traefik-access\", instance=~\"$instance\", traffic_scope=~\"$traffic_scope\", entrypoint=~\"$entrypoint\", status_class=~\"$status_class\"} | service =~ \"$service\" | router =~ \"$router\" | router !~ \"$router_exclude\" | client_ip =~ \"$client_ip\" |~ \"(?i)$search\" | router != \"\" [$__range])))",
+          "datasource": {
+            "type": "loki",
+            "uid": "${ds_loki}"
+          },
+          "editorMode": "code",
+          "queryType": "instant",
+          "instant": true,
+          "direction": "backward",
+          "refId": "B"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "labelsToFields",
+          "options": {
+            "mode": "columns"
+          }
+        },
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true
+            },
+            "indexByName": {
+              "router": 0,
+              "Value #A": 1,
+              "Value #B": 2
+            },
+            "renameByName": {
+              "router": "Router",
+              "Value #A": "Count",
+              "Value #B": "P95 ms"
+            }
+          }
+        }
+      ],
+      "description": "Busiest Traefik routers with 95th-percentile (P95) response latency. Click a router to isolate it.",
+      "gridPos": {
+        "x": 0,
+        "y": 15,
+        "w": 8,
+        "h": 7
+      },
+      "id": 8
+    },
+    {
+      "type": "table",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "frameIndex": 0,
+        "showHeader": true,
+        "showTypeIcons": false,
+        "footer": {
+          "show": false,
+          "reducer": [],
+          "countRows": false
+        },
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Count",
+            "desc": true
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "inspect": false,
+            "filterable": false
+          },
+          "filterable": false
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/.*/"
+            },
+            "properties": [
+              {
+                "id": "filterable",
+                "value": false
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Service"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Filter by service",
+                    "type": "link",
+                    "icon": "",
+                    "tooltip": "",
+                    "tags": [],
+                    "asDropdown": false,
+                    "placement": "inControlsMenu",
+                    "targetBlank": false,
+                    "includeVars": false,
+                    "keepTime": false,
+                    "url": "/d/${__dashboard.uid}?${__url_time_range}&${instance:queryparam}&${traffic_scope:queryparam}&${entrypoint:queryparam}&${status_class:queryparam}&${router:queryparam}&${router_exclude:queryparam}&${client_ip:queryparam}&${search:queryparam}&var-service=${__data.fields.Service:percentencode}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Status"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 85
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Count"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 85
+              }
+            ]
+          }
+        ]
+      },
+      "title": "Top 15 Error Services",
+      "datasource": {
+        "type": "loki",
+        "uid": "${ds_loki}"
+      },
+      "targets": [
+        {
+          "expr": "topk(15, sum by (service, status_code) (count_over_time({job=\"traefik-access\", instance=~\"$instance\", traffic_scope=~\"$traffic_scope\", entrypoint=~\"$entrypoint\", status_class=~\"$status_class\", status_class=~\"4xx|5xx\"} | service =~ \"$service\" | router =~ \"$router\" | router !~ \"$router_exclude\" | client_ip =~ \"$client_ip\" |~ \"(?i)$search\" | service != \"\" [$__range])))",
+          "datasource": {
+            "type": "loki",
+            "uid": "${ds_loki}"
+          },
+          "editorMode": "code",
+          "queryType": "instant",
+          "instant": true,
+          "direction": "backward",
+          "refId": "A"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "labelsToFields",
+          "options": {
+            "mode": "columns"
+          }
+        },
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true
+            },
+            "indexByName": {
+              "service": 0,
+              "status_code": 1,
+              "Value": 2,
+              "Value #A": 2
+            },
+            "renameByName": {
+              "service": "Service",
+              "status_code": "Status",
+              "Value": "Count",
+              "Value #A": "Count"
+            }
+          }
+        }
+      ],
+      "description": "Services returning HTTP 4xx/5xx responses. Click a service to isolate it.",
+      "gridPos": {
+        "x": 8,
+        "y": 15,
+        "w": 8,
+        "h": 7
+      },
+      "id": 9
+    },
+    {
+      "type": "table",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "frameIndex": 0,
+        "showHeader": true,
+        "showTypeIcons": false,
+        "footer": {
+          "show": false,
+          "reducer": [],
+          "countRows": false
+        },
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Count",
+            "desc": true
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "inspect": false,
+            "filterable": false
+          },
+          "filterable": false
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/.*/"
+            },
+            "properties": [
+              {
+                "id": "filterable",
+                "value": false
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Client IP"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Filter by client IP",
+                    "type": "link",
+                    "icon": "",
+                    "tooltip": "",
+                    "tags": [],
+                    "asDropdown": false,
+                    "placement": "inControlsMenu",
+                    "targetBlank": false,
+                    "includeVars": false,
+                    "keepTime": false,
+                    "url": "/d/${__dashboard.uid}?${__url_time_range}&${instance:queryparam}&${traffic_scope:queryparam}&${entrypoint:queryparam}&${status_class:queryparam}&${service:queryparam}&${router:queryparam}&${router_exclude:queryparam}&${search:queryparam}&var-client_ip=${__data.fields.Client IP:percentencode}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Scope"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Filter by scope",
+                    "type": "link",
+                    "icon": "",
+                    "tooltip": "",
+                    "tags": [],
+                    "asDropdown": false,
+                    "placement": "inControlsMenu",
+                    "targetBlank": false,
+                    "includeVars": false,
+                    "keepTime": false,
+                    "url": "/d/${__dashboard.uid}?${__url_time_range}&${instance:queryparam}&${entrypoint:queryparam}&${status_class:queryparam}&${service:queryparam}&${router:queryparam}&${router_exclude:queryparam}&${client_ip:queryparam}&${search:queryparam}&var-traffic_scope=${__data.fields.Scope:percentencode}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Count"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 85
+              }
+            ]
+          }
+        ]
+      },
+      "title": "Top 15 Client IPs",
+      "datasource": {
+        "type": "loki",
+        "uid": "${ds_loki}"
+      },
+      "targets": [
+        {
+          "expr": "topk(15, sum by (client_ip, traffic_scope) (count_over_time({job=\"traefik-access\", instance=~\"$instance\", traffic_scope=~\"$traffic_scope\", entrypoint=~\"$entrypoint\", status_class=~\"$status_class\"} | service =~ \"$service\" | router =~ \"$router\" | router !~ \"$router_exclude\" | client_ip =~ \"$client_ip\" |~ \"(?i)$search\" | client_ip != \"\" [$__range])))",
+          "datasource": {
+            "type": "loki",
+            "uid": "${ds_loki}"
+          },
+          "editorMode": "code",
+          "queryType": "instant",
+          "instant": true,
+          "direction": "backward",
+          "refId": "A"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "labelsToFields",
+          "options": {
+            "mode": "columns"
+          }
+        },
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true
+            },
+            "indexByName": {
+              "client_ip": 0,
+              "traffic_scope": 1,
+              "Value": 2,
+              "Value #A": 2
+            },
+            "renameByName": {
+              "client_ip": "Client IP",
+              "traffic_scope": "Scope",
+              "Value": "Count",
+              "Value #A": "Count"
+            }
+          }
+        }
+      ],
+      "description": "Busiest clients across internal and external traffic. Click an IP or scope to isolate.",
+      "gridPos": {
+        "x": 16,
+        "y": 15,
+        "w": 8,
+        "h": 7
+      },
+      "id": 10
+    },
+    {
+      "type": "row",
+      "collapsed": false,
+      "id": 11,
+      "panels": [],
+      "title": "Live Log Stream",
+      "gridPos": {
+        "x": 0,
+        "y": 22,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "logs",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "showLabels": false,
+        "showCommonLabels": false,
+        "showTime": true,
+        "showLogContextToggle": false,
+        "wrapLogMessage": true,
+        "prettifyLogMessage": false,
+        "enableLogDetails": true,
+        "sortOrder": "Descending",
+        "dedupStrategy": "none",
+        "enableInfiniteScrolling": true,
+        "showControls": true,
+        "syntaxHighlighting": true,
+        "detailsMode": "sidebar"
+      },
+      "title": "Logs — Traefik Access — Stream",
+      "datasource": {
+        "type": "loki",
+        "uid": "${ds_loki}"
+      },
+      "targets": [
+        {
+          "expr": "{job=\"traefik-access\", instance=~\"$instance\", traffic_scope=~\"$traffic_scope\", entrypoint=~\"$entrypoint\", status_class=~\"$status_class\"} | service =~ \"$service\" | router =~ \"$router\" | router !~ \"$router_exclude\" | client_ip =~ \"$client_ip\" |~ \"(?i)$search\" | line_format \"{{.status_code}} [{{.traffic_scope}}] {{.client_ip}} {{.http_method}} {{.http_host}}{{.url_path}} ({{.router}}, {{.duration_ms}}ms)\"",
+          "datasource": {
+            "type": "loki",
+            "uid": "${ds_loki}"
+          },
+          "editorMode": "code",
+          "queryType": "range",
+          "direction": "backward",
+          "refId": "A"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 23,
+        "w": 24,
+        "h": 14
+      },
+      "id": 12
+    }
+  ]
+}

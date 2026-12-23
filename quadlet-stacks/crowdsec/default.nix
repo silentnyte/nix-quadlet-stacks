@@ -112,7 +112,9 @@ in {
 
     grafanaDashboards = mkOption {
       type = types.listOf types.path;
-      default = optional (builtins.pathExists ./grafana_dashboard.json) ./grafana_dashboard.json;
+      default = [
+        ./grafana_metrics_dashboard.json
+      ];
       description = "List of Grafana dashboard JSON files to provision for this stack.";
     };
 
@@ -204,7 +206,7 @@ in {
         '';
       };
 
-      settingsAcquisFile = mkOption {
+      sources = mkOption {
         type = types.attrsOf (
           types.submodule {
             freeformType = yaml.type;
@@ -302,7 +304,7 @@ in {
           ["crowdsecurity/http-cve" "crowdsecurity/whitelist-good-actors"]
           ++ optional cfg.firewallBouncer.enable "crowdsecurity/sshd"
           ++ optional cfg.firewallBouncer.enable "crowdsecurity/linux";
-        settingsAcquisFile = mkIf cfg.firewallBouncer.enable {
+        sources = mkIf cfg.firewallBouncer.enable {
           journal = {
             source = "journalctl";
             journalctl_filter = cfg.firewallBouncer.filters;
@@ -389,6 +391,7 @@ in {
       meta =
         stackMeta
         // {
+          alertTier = mkDefault 5;
           ip = mkDefault "${config.hmStacks.traefik.network.subnet}.12";
           port = mkDefault "8080";
           socketProxy = mkDefault true;
@@ -442,7 +445,7 @@ in {
           "${cfg.settings}:${configDir}/config.yaml.local"
         ]
         ++ optional (cfg.whitelistCIDRs != []) "${whitelistParserFile}:${configDir}/parsers/s02-enrich/00-whitelist-admin.yaml"
-        ++ (mapAttrsToList (acquisName: file: "${file}:${configDir}/acquis.d/${acquisName}.yaml") cfg.acquis.settingsAcquisFile);
+        ++ (mapAttrsToList (acquisName: file: "${file}:${configDir}/acquis.d/${acquisName}.yaml") cfg.acquis.sources);
 
       containerConfig = {
         image = "docker.io/crowdsecurity/crowdsec:${cfg.imageVersion}";
@@ -475,6 +478,8 @@ in {
           {
             COLLECTIONS = builtins.concatStringsSep " " cfg.acquis.collections;
             LOCAL_API_URL = mkDefault "http://0.0.0.0:8080/"; # Will be correctly overridden by remote-agent module if enabled
+            # Suppress Gin debug/startup output on LAPI stdout
+            GIN_MODE = "release";
             # CAPI_WHITELISTS_PATH = ; # TODO(crowdsec): add whitelist for remote agents
             # UID = toString hmUser.uid;
             # GID = toString hmUser.gid;
@@ -496,7 +501,7 @@ in {
         hideVisitURL = stackCommon.grafanaUrl == null;
         href =
           if stackCommon.grafanaUrl != null
-          then "${stackCommon.grafanaUrl}/d/${stack}"
+          then "${stackCommon.grafanaUrl}/d/metrics-crowdsec"
           else "";
         # FIXME(crowdsec): homepage api shows `cscli alerts list -a` it should not use `-a`
         widget = mkDefault (

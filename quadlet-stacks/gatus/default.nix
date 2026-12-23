@@ -27,7 +27,8 @@ with lib; let
     {inherit (alert) type;}
     // optionalAttrs (alert.description != "") {inherit (alert) description;}
     // optionalAttrs (alert.failureThreshold != null) {"failure-threshold" = alert.failureThreshold;}
-    // optionalAttrs (alert.sendOnResolved != null) {"send-on-resolved" = alert.sendOnResolved;};
+    // optionalAttrs (alert.sendOnResolved != null) {"send-on-resolved" = alert.sendOnResolved;}
+    // optionalAttrs (alert.providerOverride != {}) {"provider-override" = alert.providerOverride;};
 
   mkEndpoint = ext:
     {
@@ -93,16 +94,17 @@ in {
 
   config = mkIf cfg.enable (let
     extEndpoints = mkGatusEndpoints config.virtualisation.quadlet.containers;
+    hasSmtp = stackCommon.smtp.host != null && stackCommon.smtp.password != null;
   in {
     hmStacks.${stack}.settings = mkDefault (let
-      baseSettings = import ./settings-config.nix;
+      baseSettings = import ./settings-config.nix {inherit lib stackCommon systemInfo;};
     in
       baseSettings
       // {
         endpoints =
           (baseSettings.endpoints or [])
           ++ extEndpoints
-          ++ (map (ep: {interval = "60s";} // ep) cfg.extraEndpoints);
+          ++ (map (ep: {interval = "2m";} // ep) cfg.extraEndpoints);
       });
 
     virtualisation.quadlet.containers.${stack} = {
@@ -115,6 +117,7 @@ in {
       meta =
         stackMeta
         // {
+          alertTier = mkDefault 5;
           port = mkDefault "8080";
           socketProxy = mkDefault true;
           subdomain = mkDefault "${stack}.${systemInfo.subdomain}";
@@ -130,13 +133,35 @@ in {
         "${cfg.settings}:${configDir}/config.yaml"
       ];
 
-      stack-secrets = mkIf (stackCommon.ntfyUrl != null && cfg.ntfyAlertToken != null) {
-        "ntfy_alert_token" = {
-          source = cfg.ntfyAlertToken;
-          type = "env";
-          target = "NTFY_ALERT_TOKEN";
+      stack-secrets =
+        optionalAttrs (stackCommon.ntfyUrl != null && cfg.ntfyAlertToken != null) {
+          "ntfy_alert_token" = {
+            source = cfg.ntfyAlertToken;
+            type = "env";
+            target = "NTFY_ALERT_TOKEN";
+          };
+        }
+        // optionalAttrs (hasSmtp && stackCommon.smtp.username != null) {
+          "smtp_username" = {
+            source = stackCommon.smtp.username;
+            type = "env";
+            target = "SMTP_USERNAME";
+          };
+        }
+        // optionalAttrs hasSmtp {
+          "smtp_password" = {
+            source = stackCommon.smtp.password;
+            type = "env";
+            target = "SMTP_PASSWORD";
+          };
+        }
+        // optionalAttrs (hasSmtp && stackCommon.smtp.fromAddress != null) {
+          "smtp_from" = {
+            source = stackCommon.smtp.fromAddress;
+            type = "env";
+            target = "SMTP_FROM";
+          };
         };
-      };
 
       containerConfig = {
         image = "ghcr.io/twin/gatus:${cfg.imageVersion}";

@@ -93,39 +93,8 @@ in {
     hmStacks.common.alertmanagerUrl = mkDefault appCfg.meta.internalUrl;
 
     hmStacks.${stack} = {
-      settings = mkIf cfg.ntfy.enable (mkDefault {
-        route = {
-          receiver = "ntfy";
-          group_by = mkDefault ["alertname" "grafana_folder" "container_name"];
-          group_wait = mkDefault "5m";
-          group_interval = mkDefault "10m";
-          repeat_interval = mkDefault "4h";
-        };
-        receivers = [
-          {
-            name = "ntfy";
-            webhook_configs = [
-              {
-                url = "http://127.0.0.1:8000/hook";
-              }
-            ];
-          }
-        ];
-      });
-
-      ntfy.settings = mkIf cfg.ntfy.enable (mkDefault {
-        ntfy = {
-          baseurl = stackCommon.ntfyUrl;
-          notification = {
-            topic = mkDefault "alerts-alertmanager";
-            priority = mkDefault "default";
-            templates = {
-              title = mkDefault ''{{ if eq .Status "resolved" }}Resolved: {{ end }}{{ index .Annotations "summary" }}'';
-              description = mkDefault ''{{ index .Annotations "description" }}'';
-            };
-          };
-        };
-      });
+      settings = mkIf cfg.ntfy.enable (mkDefault (import ./settings-alertmanager.nix {inherit lib;}));
+      ntfy.settings = mkIf cfg.ntfy.enable (mkDefault (import ./settings-ntfy.nix {inherit lib stackCommon;}));
     };
 
     virtualisation.quadlet = {
@@ -145,6 +114,7 @@ in {
           meta =
             stackMeta
             // {
+              alertTier = mkDefault 5;
               port = mkDefault "9093";
               healthPath = mkDefault "/-/ready";
               healthConditions = mkDefault [

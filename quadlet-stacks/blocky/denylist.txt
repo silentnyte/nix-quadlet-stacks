@@ -1,0 +1,3 @@
+# Blocky custom denylist (applied to both default and IoT client groups as "custom").
+# Live-reload without restarting Blocky: blocky-sync (pushes files + POST /api/lists/refresh)
+# Use *.example.com to block a domain and all subdomains.

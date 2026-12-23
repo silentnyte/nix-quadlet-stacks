@@ -12,6 +12,14 @@ Collects, processes, and routes telemetry data
 hmStacks.alloy = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
+  extraDropPatterns = [ ];
+  hostLogging = {
+    alertTier = 5;
+    enable = true;
+    unitAlertTiers = {
+        # settings
+      };
+  };
   openobserveToken = config.sops.secrets."alloy/openobserve_token".path;
   scrapeBlockyQueryLogs = true;
   scrapeTraefikAccessLogs = true;
@@ -25,6 +33,10 @@ hmStacks.alloy = {
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
+| `extraDropPatterns` | `listOf str` | `[ ]` | Additional regex patterns dropped in Alloy `loki.process` to suppress noisy log lines. |
+| `hostLogging.alertTier` | `one of 5, 4, 3, 2, 0` | `5` | Default alert promotion/demotion tier (5, 4, 3, 2, 0) for host systemd and kernel logs. |
+| `hostLogging.enable` | `bool` | `true` | Whether to scrape host systemd and kernel journal logs alongside container logs. |
+| `hostLogging.unitAlertTiers` | `attrsOf (one of 5, 4, 3, 2, 0)` | `{ }` | Per-unit `service_name` regex/name overrides for host log alert tiers (5, 4, 3, 2, 0). |
 | `openobserveToken` | `null or path` | `null` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
 | `scrapeBlockyQueryLogs` | `bool` | `true` | Whether to mount and scrape Blocky CSV query logs. |
 | `scrapeTraefikAccessLogs` | `bool` | `true` | Whether to mount and scrape Traefik JSON access logs. |

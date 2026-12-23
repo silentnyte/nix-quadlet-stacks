@@ -1,0 +1,1282 @@
+{
+  "timezone": "browser",
+  "editable": false,
+  "graphTooltip": 1,
+  "fiscalYearStartMonth": 0,
+  "schemaVersion": 42,
+  "templating": {
+    "list": [
+      {
+        "type": "datasource",
+        "name": "ds_prometheus",
+        "skipUrlSync": false,
+        "multi": false,
+        "allowCustomValue": true,
+        "includeAll": false,
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30,
+        "label": "Prometheus",
+        "query": "prometheus",
+        "hide": 2,
+        "current": {
+          "selected": true,
+          "text": "Prometheus",
+          "value": "prometheus"
+        }
+      },
+      {
+        "type": "query",
+        "name": "instance",
+        "skipUrlSync": false,
+        "multi": true,
+        "allowCustomValue": true,
+        "includeAll": true,
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30,
+        "label": "Host",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${ds_prometheus}"
+        },
+        "query": {
+          "qryType": 1,
+          "query": "label_values(ntfy_messages_published_success, instance)",
+          "refId": "PrometheusVariableQuery"
+        },
+        "definition": "label_values(ntfy_messages_published_success, instance)",
+        "refresh": 2,
+        "sort": 1,
+        "allValue": ".*",
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        }
+      }
+    ]
+  },
+  "annotations": {},
+  "title": "Metrics — ntfy",
+  "uid": "metrics-ntfy",
+  "description": "ntfy notification server metrics: published messages, HTTP API status/errors, subscribers/topics/cache, delivery channels, and Go runtime internals.",
+  "tags": [
+    "metrics",
+    "ntfy",
+    "metrics-suite-v1",
+    "suite-v1"
+  ],
+  "time": {
+    "from": "now-3h",
+    "to": "now"
+  },
+  "refresh": "",
+  "panels": [
+    {
+      "type": "stat",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "percentChangeColorMode": "standard",
+        "orientation": "horizontal"
+      },
+      "title": "Published (Range)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds_prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "sum(increase(ntfy_messages_published_success{instance=~\"$instance\"}[$__range])) or vector(0)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "0",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0072B2",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "description": "Messages successfully published over the selected time range.",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "id": 1
+    },
+    {
+      "type": "stat",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "percentChangeColorMode": "standard",
+        "orientation": "horizontal"
+      },
+      "title": "Publish Failures (Range)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds_prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "sum(increase(ntfy_messages_published_failure{instance=~\"$instance\"}[$__range])) or vector(0)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "0",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0072B2",
+                "value": null
+              },
+              {
+                "color": "#E69F00",
+                "value": 1
+              },
+              {
+                "color": "#D55E00",
+                "value": 5
+              }
+            ]
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "description": "Failed message publish attempts over the selected time range.",
+      "gridPos": {
+        "x": 4,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "percentChangeColorMode": "standard",
+        "orientation": "horizontal"
+      },
+      "title": "Cached Messages",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds_prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "sum(ntfy_messages_cached_total{instance=~\"$instance\"}) or vector(0)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "0",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#56B4E9",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "description": "Messages currently stored in the ntfy SQLite cache.",
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "id": 3
+    },
+    {
+      "type": "stat",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "percentChangeColorMode": "standard",
+        "orientation": "horizontal"
+      },
+      "title": "Subscribers",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds_prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "sum(ntfy_subscribers_total{instance=~\"$instance\"}) or vector(0)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "0",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#009E73",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "description": "Active client subscriptions connected to ntfy topics.",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "id": 4
+    },
+    {
+      "type": "stat",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "percentChangeColorMode": "standard",
+        "orientation": "horizontal"
+      },
+      "title": "Topics",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds_prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "sum(ntfy_topics_total{instance=~\"$instance\"}) or vector(0)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "0",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0072B2",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "description": "Active topics tracked by ntfy.",
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "id": 5
+    },
+    {
+      "type": "stat",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "percentChangeColorMode": "standard",
+        "orientation": "horizontal"
+      },
+      "title": "Attachments Cache",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds_prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "sum(ntfy_attachments_total_size{instance=~\"$instance\"}) or vector(0)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "noValue": "0",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#56B4E9",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "description": "Total disk size of cached message attachments.",
+      "gridPos": {
+        "x": 20,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "id": 6
+    },
+    {
+      "type": "row",
+      "collapsed": false,
+      "id": 7,
+      "panels": [],
+      "title": "Messages & HTTP API",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "timeseries",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "sum"
+          ],
+          "sortBy": "Total",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 85,
+            "lineWidth": 0,
+            "barWidthFactor": 0.85,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "axisLabel": "msgs / bucket"
+          },
+          "unit": "short",
+          "min": 0,
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Published"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#0072B2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Failed"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#D55E00"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "title": "Messages Published & Failures",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds_prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "sum(((ntfy_messages_published_success{instance=~\"$instance\"} - (ntfy_messages_published_success{instance=~\"$instance\"} offset $__interval)) >= 0) or ((ntfy_messages_published_success{instance=~\"$instance\"} + 0) and ((ntfy_messages_published_success{instance=~\"$instance\"} - (ntfy_messages_published_success{instance=~\"$instance\"} offset $__interval)) < 0)))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prometheus}"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "refId": "A",
+          "legendFormat": "Published"
+        },
+        {
+          "expr": "sum(((ntfy_messages_published_failure{instance=~\"$instance\"} - (ntfy_messages_published_failure{instance=~\"$instance\"} offset $__interval)) >= 0) or ((ntfy_messages_published_failure{instance=~\"$instance\"} + 0) and ((ntfy_messages_published_failure{instance=~\"$instance\"} - (ntfy_messages_published_failure{instance=~\"$instance\"} offset $__interval)) < 0))) > 0",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prometheus}"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "refId": "B",
+          "legendFormat": "Failed"
+        }
+      ],
+      "maxDataPoints": 60,
+      "interval": "5m",
+      "description": "Whole-number message counts per bucket (min 5m interval). Uses counter delta via offset $__interval (omits a new series' first bucket and undercounts across resets).",
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 12,
+        "h": 8
+      },
+      "id": 8
+    },
+    {
+      "type": "timeseries",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          },
+          "unit": "reqps",
+          "min": 0,
+          "decimals": 3
+        },
+        "overrides": []
+      },
+      "title": "HTTP Requests by Status Code",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds_prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "sum by (http_code, http_method) (rate(ntfy_http_requests_total{instance=~\"$instance\"}[$__interval]))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prometheus}"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "refId": "A",
+          "legendFormat": "{{http_method}} {{http_code}}"
+        }
+      ],
+      "interval": "5m",
+      "description": "HTTP request rate grouped by status code and method (min 5m interval with thin unfilled line to smooth low-rate variance without skipping data at long ranges).",
+      "gridPos": {
+        "x": 12,
+        "y": 5,
+        "w": 12,
+        "h": 8
+      },
+      "id": 9
+    },
+    {
+      "type": "timeseries",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "sum"
+          ],
+          "sortBy": "Total",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 85,
+            "lineWidth": 0,
+            "barWidthFactor": 0.85,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "axisLabel": "errors / bucket"
+          },
+          "unit": "short",
+          "min": 0,
+          "noValue": "No events in results",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "title": "HTTP Errors by ntfy Code",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds_prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "sum by (http_code, ntfy_code) (((ntfy_http_requests_total{instance=~\"$instance\", http_code!=\"200\"} - (last_over_time(ntfy_http_requests_total{instance=~\"$instance\", http_code!=\"200\"}[1d] offset $__interval) or (ntfy_http_requests_total{instance=~\"$instance\", http_code!=\"200\"} * 0))) >= 0) or (ntfy_http_requests_total{instance=~\"$instance\", http_code!=\"200\"} + 0)) > 0",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prometheus}"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "refId": "A",
+          "legendFormat": "HTTP {{http_code}} (ntfy {{ntfy_code}})"
+        }
+      ],
+      "maxDataPoints": 60,
+      "interval": "5m",
+      "description": "Non-200 HTTP error counts per bucket (min 5m interval). Uses 1d lookback with 0-baseline fallback so rare first-bucket bursts (401/429/500) are captured; cross-check exact totals in logs.",
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 12,
+        "h": 7
+      },
+      "id": 10
+    },
+    {
+      "type": "timeseries",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "auto",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          },
+          "unit": "ms",
+          "min": 0,
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "title": "Message Publish Duration",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds_prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "ntfy_message_publish_duration_ms{instance=~\"$instance\"}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prometheus}"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "refId": "A",
+          "legendFormat": "{{instance}}"
+        }
+      ],
+      "description": "Duration reported for message publish operations (ms).",
+      "gridPos": {
+        "x": 12,
+        "y": 13,
+        "w": 12,
+        "h": 7
+      },
+      "id": 11
+    },
+    {
+      "type": "row",
+      "collapsed": false,
+      "id": 12,
+      "panels": [],
+      "title": "Audience & Delivery Channels",
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "timeseries",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          },
+          "unit": "short",
+          "min": 0,
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Subscribers"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#009E73"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Topics"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#0072B2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Visitors"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#56B4E9"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Cached"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E69F00"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "title": "Subscribers, Topics, Visitors & Cached",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds_prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "sum(ntfy_subscribers_total{instance=~\"$instance\"})",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prometheus}"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "refId": "A",
+          "legendFormat": "Subscribers"
+        },
+        {
+          "expr": "sum(ntfy_topics_total{instance=~\"$instance\"})",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prometheus}"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "refId": "B",
+          "legendFormat": "Topics"
+        },
+        {
+          "expr": "sum(ntfy_visitors_total{instance=~\"$instance\"})",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prometheus}"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "refId": "C",
+          "legendFormat": "Visitors"
+        },
+        {
+          "expr": "sum(ntfy_messages_cached_total{instance=~\"$instance\"})",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prometheus}"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "refId": "D",
+          "legendFormat": "Cached"
+        }
+      ],
+      "description": "Active audience and message cache counts over time.",
+      "gridPos": {
+        "x": 0,
+        "y": 21,
+        "w": 12,
+        "h": 7
+      },
+      "id": 13
+    },
+    {
+      "type": "timeseries",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "sum"
+          ],
+          "sortBy": "Total",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 85,
+            "lineWidth": 0,
+            "barWidthFactor": 0.85,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "axisLabel": "events / bucket"
+          },
+          "unit": "short",
+          "min": 0,
+          "noValue": "No events in results",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "title": "Delivery Channels (Email / UnifiedPush / Push)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds_prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "sum(((ntfy_emails_sent_success{instance=~\"$instance\"} - (ntfy_emails_sent_success{instance=~\"$instance\"} offset $__interval)) >= 0) or ((ntfy_emails_sent_success{instance=~\"$instance\"} + 0) and ((ntfy_emails_sent_success{instance=~\"$instance\"} - (ntfy_emails_sent_success{instance=~\"$instance\"} offset $__interval)) < 0))) > 0",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prometheus}"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "refId": "A",
+          "legendFormat": "Email Sent"
+        },
+        {
+          "expr": "sum(((ntfy_emails_received_success{instance=~\"$instance\"} - (ntfy_emails_received_success{instance=~\"$instance\"} offset $__interval)) >= 0) or ((ntfy_emails_received_success{instance=~\"$instance\"} + 0) and ((ntfy_emails_received_success{instance=~\"$instance\"} - (ntfy_emails_received_success{instance=~\"$instance\"} offset $__interval)) < 0))) > 0",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prometheus}"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "refId": "B",
+          "legendFormat": "Email Received"
+        },
+        {
+          "expr": "sum(((ntfy_unifiedpush_published_success{instance=~\"$instance\"} - (ntfy_unifiedpush_published_success{instance=~\"$instance\"} offset $__interval)) >= 0) or ((ntfy_unifiedpush_published_success{instance=~\"$instance\"} + 0) and ((ntfy_unifiedpush_published_success{instance=~\"$instance\"} - (ntfy_unifiedpush_published_success{instance=~\"$instance\"} offset $__interval)) < 0))) > 0",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prometheus}"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "refId": "C",
+          "legendFormat": "UnifiedPush"
+        },
+        {
+          "expr": "sum(((ntfy_firebase_published_success{instance=~\"$instance\"} - (ntfy_firebase_published_success{instance=~\"$instance\"} offset $__interval)) >= 0) or ((ntfy_firebase_published_success{instance=~\"$instance\"} + 0) and ((ntfy_firebase_published_success{instance=~\"$instance\"} - (ntfy_firebase_published_success{instance=~\"$instance\"} offset $__interval)) < 0))) > 0",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prometheus}"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "refId": "D",
+          "legendFormat": "Firebase"
+        },
+        {
+          "expr": "sum(((ntfy_matrix_published_success{instance=~\"$instance\"} - (ntfy_matrix_published_success{instance=~\"$instance\"} offset $__interval)) >= 0) or ((ntfy_matrix_published_success{instance=~\"$instance\"} + 0) and ((ntfy_matrix_published_success{instance=~\"$instance\"} - (ntfy_matrix_published_success{instance=~\"$instance\"} offset $__interval)) < 0))) > 0",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prometheus}"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "refId": "E",
+          "legendFormat": "Matrix"
+        }
+      ],
+      "maxDataPoints": 60,
+      "interval": "5m",
+      "description": "Whole-number event counts per bucket across email, UnifiedPush, Firebase, and Matrix integrations (min 5m interval).",
+      "gridPos": {
+        "x": 12,
+        "y": 21,
+        "w": 12,
+        "h": 7
+      },
+      "id": 14
+    },
+    {
+      "type": "row",
+      "collapsed": true,
+      "id": 15,
+      "panels": [
+        {
+          "type": "timeseries",
+          "transparent": false,
+          "repeatDirection": "h",
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true,
+              "calcs": [
+                "mean",
+                "max"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "fillOpacity": 10,
+                "showPoints": "never",
+                "stacking": {
+                  "mode": "none",
+                  "group": "A"
+                }
+              },
+              "unit": "short",
+              "min": 0,
+              "decimals": 0
+            },
+            "overrides": []
+          },
+          "title": "Go Routines & Open File Descriptors",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prometheus}"
+          },
+          "targets": [
+            {
+              "expr": "sum by (instance) (go_goroutines{job=\"ntfy\", instance=~\"$instance\"})",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${ds_prometheus}"
+              },
+              "editorMode": "code",
+              "range": true,
+              "instant": false,
+              "refId": "A",
+              "legendFormat": "Goroutines {{instance}}"
+            },
+            {
+              "expr": "sum by (instance) (process_open_fds{job=\"ntfy\", instance=~\"$instance\"})",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${ds_prometheus}"
+              },
+              "editorMode": "code",
+              "range": true,
+              "instant": false,
+              "refId": "B",
+              "legendFormat": "Open FDs {{instance}}"
+            }
+          ],
+          "description": "Active goroutines and open file descriptors for the ntfy process.",
+          "gridPos": {
+            "x": 0,
+            "y": 29,
+            "w": 12,
+            "h": 7
+          },
+          "id": 16
+        },
+        {
+          "type": "timeseries",
+          "transparent": false,
+          "repeatDirection": "h",
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true,
+              "calcs": [
+                "mean",
+                "max"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "fillOpacity": 10,
+                "showPoints": "never",
+                "stacking": {
+                  "mode": "none",
+                  "group": "A"
+                }
+              },
+              "unit": "percent",
+              "min": 0,
+              "decimals": 1
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "/^RSS /"
+                },
+                "properties": [
+                  {
+                    "id": "custom.axisPlacement",
+                    "value": "right"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "bytes"
+                  }
+                ]
+              }
+            ]
+          },
+          "title": "ntfy CPU & Memory",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prometheus}"
+          },
+          "targets": [
+            {
+              "expr": "sum by (instance) (rate(process_cpu_seconds_total{job=\"ntfy\", instance=~\"$instance\"}[$__rate_interval])) * 100",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${ds_prometheus}"
+              },
+              "editorMode": "code",
+              "range": true,
+              "instant": false,
+              "refId": "A",
+              "legendFormat": "CPU {{instance}}"
+            },
+            {
+              "expr": "sum by (instance) (process_resident_memory_bytes{job=\"ntfy\", instance=~\"$instance\"})",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${ds_prometheus}"
+              },
+              "editorMode": "code",
+              "range": true,
+              "instant": false,
+              "refId": "B",
+              "legendFormat": "RSS {{instance}}"
+            }
+          ],
+          "description": "ntfy process CPU % (left axis) and resident memory (right axis).",
+          "gridPos": {
+            "x": 12,
+            "y": 29,
+            "w": 12,
+            "h": 7
+          },
+          "id": 17
+        }
+      ],
+      "title": "Runtime Internals",
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 24,
+        "h": 1
+      }
+    }
+  ]
+}

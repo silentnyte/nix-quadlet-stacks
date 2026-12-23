@@ -145,7 +145,7 @@ in {
     grafanaDashboards = mkOption {
       type = types.listOf types.path;
       default = [
-        ./grafana_access_log_dashboard.json
+        ./grafana_logs_dashboard.json
         ./grafana_metrics_dashboard.json
       ];
       description = "List of Grafana dashboard JSON files to provision for this stack.";
@@ -159,19 +159,8 @@ in {
 
     internalAllowedRanges = mkOption {
       type = types.listOf types.str;
-      default = [
-        "127.0.0.1/32"
-        "::1/128"
-        # "172.16.0.0/12" # Local container bridge fallback
-        # "${systemInfo.containerSubnet}.0/24" # Local container subnet
-        "${systemInfo.ipv4Prefix}.10.0/24" # Internal LAN
-        "${systemInfo.ulaPrefix}:10::/64" # Internal LAN ULA IPv6
-        # "${systemInfo.wgSubnet}.0/24" # Wireguard
-        # "${systemInfo.ulaPrefix}:100::/64" # Wireguard ULA IPv6
-        # "100.64.0.0/10" # Tailscale
-        # "fd7a:115c:a1e0::/48" # Tailscale
-      ];
-      description = "List of IP ranges allowed by the internal whitelist middleware (private-chain).";
+      default = [];
+      description = "List of IP ranges allowed by the internal whitelist middleware (`private-chain`). Appends to the module's loopback and internal LAN base CIDRs; use `lib.mkForce` to replace them.";
     };
 
     trustedProxies = mkOption {
@@ -219,6 +208,25 @@ in {
 
     # Set the static configuration with conditional merging
     hmStacks.${stack} = {
+      # Base loopback + internal LAN CIDRs in config (not option default) so host entries append; use mkForce to replace
+      internalAllowedRanges = [
+        "127.0.0.1/32"
+        "::1/128"
+        "${systemInfo.ipv4Prefix}.10.0/24" # Internal LAN
+        "${systemInfo.ulaPrefix}:10::/64" # Internal LAN ULA IPv6
+        # Disabled: WireGuard subnet unused; append per-host if enabled
+        # "${systemInfo.wgSubnet}.0/24" # Wireguard
+        # "${systemInfo.ulaPrefix}:100::/64" # Wireguard ULA IPv6
+        #
+        # Disabled: prevents compromised internet-facing containers on traefik-proxy from reaching unauthenticated private-chain endpoints (loki/prometheus)
+        # "172.16.0.0/12" # Local container bridge fallback
+        # "${systemInfo.containerSubnet}.0/24" # Local container subnet
+        #
+        # Disabled: broad CGNAT/ULA includes untrusted edge vps and edge-guests; pin individual admin /32s per host instead
+        # "100.64.0.0/10" # Tailscale
+        # "fd7a:115c:a1e0::/48" # Tailscale
+      ];
+
       settings = mkMerge [
         (import ./settings-traefik.nix {inherit lib cfg subdomain;})
 
@@ -234,6 +242,7 @@ in {
           };
           metrics.prometheus = {
             entryPoint = "metrics";
+            addRoutersLabels = true;
           };
         })
       ];
@@ -246,7 +255,7 @@ in {
     };
 
     hmStacks.crowdsec.acquis = mkIf config.hmStacks.crowdsec.acquis.enable {
-      settingsAcquisFile.traefik = {
+      sources.traefik = {
         source = "file";
         filenames = ["/var/log/traefik/access.log"];
         labels = {
@@ -267,6 +276,7 @@ in {
       meta =
         stackMeta
         // {
+          alertTier = mkDefault 5;
           ip = mkIf (!(config.hmStacks.pangolin.enable or false)) (mkDefault "${cfg.network.subnet}.11");
           port = mkDefault "8082";
           socketProxy = mkDefault (cfg.provider == "docker");

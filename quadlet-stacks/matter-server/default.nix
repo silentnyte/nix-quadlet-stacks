@@ -109,7 +109,7 @@ in {
           {
             STORAGE_PATH = "/data";
             PORT = appCfg.meta.port;
-            LOG_LEVEL = "info";
+            LOG_LEVEL = "warn";
             MATTER_LOG_FORMAT = "ansi";
             PRODUCTION_MODE = "true";
           }

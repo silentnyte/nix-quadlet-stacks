@@ -72,7 +72,9 @@ in {
 
     grafanaDashboards = mkOption {
       type = types.listOf types.path;
-      default = optional (builtins.pathExists ./grafana_dashboard.json) ./grafana_dashboard.json;
+      default = [
+        ./grafana_metrics_dashboard.json
+      ];
       description = "List of Grafana dashboard JSON files to provision for this stack.";
     };
 
@@ -153,6 +155,13 @@ in {
           NTFY_LOG_LEVEL = "warn";
         };
       };
+
+      # ntfy cannot deliver alerts about itself being down; fall back to email when SMTP is configured
+      gatus-ext.alerts = mkIf (stackCommon.smtp.host != null && stackCommon.smtp.password != null) (mkDefault [
+        {
+          type = "email";
+        }
+      ]);
     };
   };
 }

@@ -65,8 +65,8 @@ in {
     };
   };
 
-  config = mkIf (cfg.enable && cfg.oidc.enable) {
-    # Inject OIDC settings and override the settingsFile path
+  config = mkIf (cfg.enable && !cfg.mlOnly && cfg.oidc.enable) {
+    # Inject OIDC oauth settings into config.json template
     hmStacks.${stack} = {
       settings.oauth = {
         enabled = true;
@@ -78,7 +78,8 @@ in {
         buttonText = "Login with Authelia";
         autoRegister = cfg.oidc.autoRegister;
         autoLaunch = cfg.oidc.autoLaunch;
-        defaultStorageQuota = 0;
+        # null = unlimited fallback when immich_quota claim is unset (0 blocks uploads in Immich)
+        defaultStorageQuota = mkDefault null;
         mobileOverrideEnabled = false;
         mobileRedirectUri = "";
         storageLabelClaim = "preferred_username";

@@ -13,6 +13,8 @@
   lib,
   pkgs,
   stackCommon,
+  mkSettingsOption,
+  linesFormat,
   ...
 }:
 with lib; let
@@ -64,16 +66,18 @@ in {
       };
     };
 
-    settingsBrandingFile = mkOption {
-      type = types.path;
-      description = "Path to the branding.xml file.";
-      default = pkgs.callPackage ./settings-branding.nix {inherit appCfg;};
+    branding = mkSettingsOption {
+      format = linesFormat;
+      fileName = "branding.xml";
+      default = import ./settings-branding.nix {inherit appCfg;};
+      description = "XML content or file path for Jellyfin `branding.xml`.";
     };
 
-    settingsSsoAuthFile = mkOption {
-      type = types.path;
-      description = "Path to the SSO-Auth.xml file.";
-      default = pkgs.callPackage ./settings-sso-auth.nix {inherit stack cfg stackCommon;};
+    ssoAuth = mkSettingsOption {
+      format = linesFormat;
+      fileName = "SSO-Auth.xml";
+      default = import ./settings-sso-auth.nix {inherit stack cfg stackCommon;};
+      description = "XML content or file path for Jellyfin `SSO-Auth.xml`.";
     };
   };
 
@@ -112,9 +116,9 @@ in {
       serviceConfig = {
         ExecStartPre = [
           "${pkgs.coreutils}/bin/mkdir -p ${dataDir}/data/plugins/configurations"
-          "${pkgs.coreutils}/bin/cp -f ${cfg.oidc.settingsBrandingFile} ${dataDir}/branding.xml"
+          "${pkgs.coreutils}/bin/cp -f ${cfg.oidc.branding} ${dataDir}/branding.xml"
           "${pkgs.coreutils}/bin/chmod 644 ${dataDir}/branding.xml"
-          "${pkgs.coreutils}/bin/cp -f ${cfg.oidc.settingsSsoAuthFile} ${dataDir}/data/plugins/configurations/SSO-Auth.xml"
+          "${pkgs.coreutils}/bin/cp -f ${cfg.oidc.ssoAuth} ${dataDir}/data/plugins/configurations/SSO-Auth.xml"
           "${pkgs.coreutils}/bin/chmod 644 ${dataDir}/data/plugins/configurations/SSO-Auth.xml"
           "${pkgs.bash}/bin/sh -c 'secret=$(${pkgs.coreutils}/bin/cat ${cfg.oidc.clientSecret}); ${pkgs.gnused}/bin/sed -i \"s|__OIDC_SECRET__|$secret|g\" ${dataDir}/data/plugins/configurations/SSO-Auth.xml'"
         ];

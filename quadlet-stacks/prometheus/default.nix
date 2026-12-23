@@ -53,6 +53,26 @@ in {
         <https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/>
       '';
     };
+
+    hostAlertTier = mkOption {
+      type = types.enum [5 4 3 2 0];
+      default = 5;
+      description = "Alert promotion/demotion tier (5, 4, 3, 2, 0) for host resource alerting rules.";
+    };
+
+    pipelineAlertTier = mkOption {
+      type = types.enum [5 4 3 2 0];
+      default = 5;
+      description = "Alert promotion/demotion tier (5, 4, 3, 2, 0) for Alloy/Loki log pipeline health rules.";
+    };
+
+    grafanaDashboards = mkOption {
+      type = types.listOf types.path;
+      default = [
+        ./grafana_metrics_dashboard.json
+      ];
+      description = "List of Grafana dashboard JSON files to provision for this stack.";
+    };
   };
 
   config = mkIf cfg.enable {
@@ -82,14 +102,16 @@ in {
             ];
           };
         };
-      rules = mkDefault (import ./settings-rules.nix);
+      rules = mkDefault (import ./settings-rules.nix {inherit cfg stackCommon;});
     };
 
     virtualisation.quadlet.containers.${stack} = {
       meta =
         stackMeta
         // {
+          alertTier = mkDefault 5;
           port = mkDefault "9090";
+          metricsPort = mkDefault "9090";
           ip = mkDefault "${config.hmStacks.traefik.network.subnet}.14";
           healthPath = mkDefault "/-/ready";
           healthConditions = [

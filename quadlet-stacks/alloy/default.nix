@@ -51,6 +51,38 @@ in {
       description = "Whether to mount and scrape Traefik JSON access logs.";
     };
 
+    hostLogging = {
+      enable = mkOption {
+        type = types.bool;
+        default = true;
+        description = "Whether to scrape host systemd and kernel journal logs alongside container logs.";
+      };
+
+      alertTier = mkOption {
+        type = types.enum [5 4 3 2 0];
+        default = 5;
+        description = "Default alert promotion/demotion tier (5, 4, 3, 2, 0) for host systemd and kernel logs.";
+      };
+
+      unitAlertTiers = mkOption {
+        type = types.attrsOf (types.enum [5 4 3 2 0]);
+        default = {};
+        example = {
+          "nix-gc" = 0;
+          "cups" = 0;
+          "borgbackup-local" = 3;
+        };
+        description = "Per-unit `service_name` regex/name overrides for host log alert tiers (5, 4, 3, 2, 0).";
+      };
+    };
+
+    extraDropPatterns = mkOption {
+      type = types.listOf types.str;
+      default = [];
+      example = [".*routine background sync.*"];
+      description = "Additional regex patterns dropped in Alloy `loki.process` to suppress noisy log lines.";
+    };
+
     settings = mkSettingsOption {
       format = linesFormat;
       fileName = "config.alloy";
@@ -65,19 +97,36 @@ in {
   };
 
   config = mkIf cfg.enable (let
-    # Compute list of container names that actually have logging enabled
-    loggingContainerNames = mapAttrsToList (containerName: _c: containerName) (
+    loggingContainers =
       filterAttrs (
         _: container: container.alloy-ext.loggingEnable
       )
-      config.virtualisation.quadlet.containers
-    );
+      config.virtualisation.quadlet.containers;
+
+    # Compute list of container names that actually have logging enabled
+    loggingContainerNames = mapAttrsToList (containerName: _c: containerName) loggingContainers;
 
     # Create a regex to match only the precisely explicitly enabled containers
     loggingContainerRegex =
       if loggingContainerNames == []
       then "_NONE_ENABLED_"
-      else builtins.concatStringsSep "|" loggingContainerNames;
+      else builtins.concatStringsSep "|" (map lib.escapeRegex loggingContainerNames);
+
+    # Group enabled logging containers by resolved meta.alertTier ("0"-"3")
+    containersByTier =
+      foldlAttrs (
+        acc: containerName: container: let
+          t = toString container.meta.alertTier;
+        in
+          acc // {${t} = (acc.${t} or []) ++ [containerName];}
+      ) {}
+      loggingContainers;
+
+    containerTierRegexes = mapAttrs (_: names: builtins.concatStringsSep "|" (map lib.escapeRegex names)) containersByTier;
+
+    traefikAlertTier = toString (config.virtualisation.quadlet.containers.traefik.meta.alertTier or 5);
+    blockyAlertTier = toString (config.virtualisation.quadlet.containers.blocky.meta.alertTier or 5);
+    anchoredUnitTierKeys = filter (k: hasPrefix "^" k || hasSuffix "$" k) (attrNames cfg.hostLogging.unitAlertTiers);
   in {
     assertions = [
       {
@@ -92,11 +141,15 @@ in {
         assertion = !cfg.scrapeTraefikAccessLogs || (config.hmStacks.traefik.enable or false);
         message = "hmStacks.alloy.scrapeTraefikAccessLogs is enabled, but hmStacks.traefik.enable is false.";
       }
+      {
+        assertion = anchoredUnitTierKeys == [];
+        message = "hmStacks.alloy.hostLogging.unitAlertTiers keys are already full-string anchored; remove leading '^' or trailing '$' from: ${concatStringsSep ", " anchoredUnitTierKeys}.";
+      }
     ];
 
     hmStacks.${stack}.settings = mkDefault (
       import ./settings-config-journal.nix {
-        inherit lib cfg stackCommon systemInfo loggingContainerRegex osConfig appCfg;
+        inherit lib cfg stackCommon systemInfo loggingContainerRegex containerTierRegexes traefikAlertTier blockyAlertTier osConfig appCfg;
       }
     );
 
@@ -104,6 +157,7 @@ in {
       meta =
         stackMeta
         // {
+          alertTier = mkDefault 5;
           port = mkDefault "12345";
           subdomain = mkDefault "${stack}.${systemInfo.subdomain}";
           healthPath = mkDefault "/-/ready";
@@ -111,7 +165,7 @@ in {
             "[STATUS] == 200"
             "[BODY] == Alloy is ready."
           ];
-          metricsPort = mkDefault "12345";
+          # Self-scraped in-memory via prometheus.exporter.self (avoids socket-proxy dependency and duplicate series)
           socketProxy = mkDefault true;
         };
 

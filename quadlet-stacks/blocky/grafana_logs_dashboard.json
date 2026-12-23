@@ -1,0 +1,1394 @@
+{
+  "timezone": "browser",
+  "editable": false,
+  "graphTooltip": 1,
+  "fiscalYearStartMonth": 0,
+  "schemaVersion": 42,
+  "templating": {
+    "list": [
+      {
+        "type": "datasource",
+        "name": "ds_loki",
+        "skipUrlSync": false,
+        "multi": false,
+        "allowCustomValue": true,
+        "includeAll": false,
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30,
+        "label": "Loki",
+        "query": "loki",
+        "hide": 2,
+        "current": {
+          "selected": true,
+          "text": "Loki",
+          "value": "loki"
+        }
+      },
+      {
+        "type": "datasource",
+        "name": "ds_prometheus",
+        "skipUrlSync": false,
+        "multi": false,
+        "allowCustomValue": true,
+        "includeAll": false,
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30,
+        "label": "Prometheus",
+        "query": "prometheus",
+        "hide": 2,
+        "current": {
+          "selected": true,
+          "text": "Prometheus",
+          "value": "prometheus"
+        }
+      },
+      {
+        "type": "query",
+        "name": "instance",
+        "skipUrlSync": false,
+        "multi": true,
+        "allowCustomValue": false,
+        "includeAll": true,
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30,
+        "label": "Host",
+        "datasource": {
+          "type": "loki",
+          "uid": "${ds_loki}"
+        },
+        "query": {
+          "refId": "LokiVariableQueryEditor-VariableQuery",
+          "type": 1,
+          "label": "instance",
+          "stream": "{job=\"blocky-queries\"}"
+        },
+        "definition": "label_values({job=\"blocky-queries\"}, instance)",
+        "refresh": 2,
+        "sort": 1,
+        "allValue": ".+",
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        }
+      },
+      {
+        "type": "query",
+        "name": "response_type",
+        "skipUrlSync": false,
+        "multi": true,
+        "allowCustomValue": false,
+        "includeAll": true,
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30,
+        "label": "Response Type",
+        "datasource": {
+          "type": "loki",
+          "uid": "${ds_loki}"
+        },
+        "query": {
+          "refId": "LokiVariableQueryEditor-VariableQuery",
+          "type": 1,
+          "label": "response_type",
+          "stream": "{job=\"blocky-queries\", instance=~\"$instance\"}"
+        },
+        "definition": "label_values({job=\"blocky-queries\", instance=~\"$instance\"}, response_type)",
+        "refresh": 2,
+        "sort": 1,
+        "allValue": ".+",
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        }
+      },
+      {
+        "type": "query",
+        "name": "response_code",
+        "skipUrlSync": false,
+        "multi": true,
+        "allowCustomValue": false,
+        "includeAll": true,
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30,
+        "label": "RCODE",
+        "datasource": {
+          "type": "loki",
+          "uid": "${ds_loki}"
+        },
+        "query": {
+          "refId": "LokiVariableQueryEditor-VariableQuery",
+          "type": 1,
+          "label": "response_code",
+          "stream": "{job=\"blocky-queries\", instance=~\"$instance\"}"
+        },
+        "definition": "label_values({job=\"blocky-queries\", instance=~\"$instance\"}, response_code)",
+        "refresh": 2,
+        "sort": 1,
+        "allValue": ".+",
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        }
+      },
+      {
+        "type": "query",
+        "name": "client",
+        "skipUrlSync": false,
+        "multi": true,
+        "allowCustomValue": true,
+        "includeAll": true,
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30,
+        "label": "Client",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${ds_prometheus}"
+        },
+        "query": {
+          "qryType": 1,
+          "query": "label_values(blocky_query_total{instance=~\"$instance\"}, client)",
+          "refId": "PrometheusVariableQuery"
+        },
+        "definition": "label_values(blocky_query_total{instance=~\"$instance\"}, client)",
+        "refresh": 2,
+        "sort": 1,
+        "allValue": ".*",
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        }
+      },
+      {
+        "type": "query",
+        "name": "query_type",
+        "skipUrlSync": false,
+        "multi": true,
+        "allowCustomValue": true,
+        "includeAll": true,
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30,
+        "label": "Query Type",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${ds_prometheus}"
+        },
+        "query": {
+          "qryType": 1,
+          "query": "label_values(blocky_query_total{instance=~\"$instance\"}, type)",
+          "refId": "PrometheusVariableQuery"
+        },
+        "definition": "label_values(blocky_query_total{instance=~\"$instance\"}, type)",
+        "refresh": 2,
+        "sort": 1,
+        "allValue": ".*",
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        }
+      },
+      {
+        "type": "query",
+        "name": "block_group",
+        "skipUrlSync": false,
+        "multi": true,
+        "allowCustomValue": true,
+        "includeAll": true,
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30,
+        "label": "Block Group",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${ds_prometheus}"
+        },
+        "query": {
+          "qryType": 1,
+          "query": "label_values(blocky_denylist_cache_entries{instance=~\"$instance\"}, group)",
+          "refId": "PrometheusVariableQuery"
+        },
+        "definition": "label_values(blocky_denylist_cache_entries{instance=~\"$instance\"}, group)",
+        "refresh": 2,
+        "sort": 1,
+        "allValue": ".*",
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        }
+      },
+      {
+        "type": "textbox",
+        "name": "search",
+        "skipUrlSync": false,
+        "multi": false,
+        "allowCustomValue": true,
+        "includeAll": false,
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30,
+        "label": "Domain / Regex",
+        "query": "",
+        "current": {
+          "selected": true,
+          "text": "",
+          "value": ""
+        }
+      }
+    ]
+  },
+  "annotations": {},
+  "title": "Logs — Blocky DNS",
+  "uid": "logs-blocky",
+  "description": "Ingest-parsed Blocky DNS query logs with denylist group breakdowns and Prometheus-backed client/query_type/block_group selectors.",
+  "tags": [
+    "logs",
+    "blocky",
+    "log-suite-v1",
+    "suite-v1"
+  ],
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "refresh": "",
+  "panels": [
+    {
+      "type": "stat",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "percentChangeColorMode": "standard",
+        "orientation": "horizontal"
+      },
+      "title": "Total DNS Queries",
+      "datasource": {
+        "type": "loki",
+        "uid": "${ds_loki}"
+      },
+      "targets": [
+        {
+          "expr": "sum(count_over_time({job=\"blocky-queries\", instance=~\"$instance\", response_type=~\"$response_type\", response_code=~\"$response_code\"} | client =~ \"$client\" | query_type =~ \"$query_type\" | block_group =~ \"$block_group\" | question =~ \"(?i).*(?:$search).*\"[$__range])) or vector(0)",
+          "datasource": {
+            "type": "loki",
+            "uid": "${ds_loki}"
+          },
+          "editorMode": "code",
+          "queryType": "instant",
+          "instant": true,
+          "direction": "backward",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "0",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0072B2",
+                "value": null
+              }
+            ]
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "description": "Exact count of matching DNS queries over the selected time range.",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "id": 1
+    },
+    {
+      "type": "stat",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "percentChangeColorMode": "standard",
+        "orientation": "horizontal"
+      },
+      "title": "Blocked Share",
+      "datasource": {
+        "type": "loki",
+        "uid": "${ds_loki}"
+      },
+      "targets": [
+        {
+          "expr": "(sum(count_over_time({job=\"blocky-queries\", instance=~\"$instance\", response_type=~\"$response_type\", response_code=~\"$response_code\", response_type=\"BLOCKED\"} | client =~ \"$client\" | query_type =~ \"$query_type\" | block_group =~ \"$block_group\" | question =~ \"(?i).*(?:$search).*\"[$__range])) or vector(0)) * 100 / sum(count_over_time({job=\"blocky-queries\", instance=~\"$instance\", response_type=~\"$response_type\", response_code=~\"$response_code\"} | client =~ \"$client\" | query_type =~ \"$query_type\" | block_group =~ \"$block_group\" | question =~ \"(?i).*(?:$search).*\"[$__range]))",
+          "datasource": {
+            "type": "loki",
+            "uid": "${ds_loki}"
+          },
+          "editorMode": "code",
+          "queryType": "instant",
+          "instant": true,
+          "direction": "backward",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "0%",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#E69F00",
+                "value": null
+              }
+            ]
+          },
+          "min": 0,
+          "max": 100,
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "description": "Exact percentage of matching queries blocked by Blocky denylists over the selected range.",
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "percentChangeColorMode": "standard",
+        "orientation": "horizontal"
+      },
+      "title": "Cache Hit Share",
+      "datasource": {
+        "type": "loki",
+        "uid": "${ds_loki}"
+      },
+      "targets": [
+        {
+          "expr": "(sum(count_over_time({job=\"blocky-queries\", instance=~\"$instance\", response_type=~\"$response_type\", response_code=~\"$response_code\", response_type=\"CACHED\"} | client =~ \"$client\" | query_type =~ \"$query_type\" | block_group =~ \"$block_group\" | question =~ \"(?i).*(?:$search).*\"[$__range])) or vector(0)) * 100 / sum(count_over_time({job=\"blocky-queries\", instance=~\"$instance\", response_type=~\"$response_type\", response_code=~\"$response_code\"} | client =~ \"$client\" | query_type =~ \"$query_type\" | block_group =~ \"$block_group\" | question =~ \"(?i).*(?:$search).*\"[$__range]))",
+          "datasource": {
+            "type": "loki",
+            "uid": "${ds_loki}"
+          },
+          "editorMode": "code",
+          "queryType": "instant",
+          "instant": true,
+          "direction": "backward",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "0%",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#56B4E9",
+                "value": null
+              }
+            ]
+          },
+          "min": 0,
+          "max": 100,
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "description": "Exact percentage of matching queries served directly from cache over the selected range.",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "id": 3
+    },
+    {
+      "type": "stat",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "percentChangeColorMode": "standard",
+        "orientation": "horizontal"
+      },
+      "title": "Upstream P95 Latency",
+      "datasource": {
+        "type": "loki",
+        "uid": "${ds_loki}"
+      },
+      "targets": [
+        {
+          "expr": "quantile_over_time(0.95, {job=\"blocky-queries\", instance=~\"$instance\", response_type=~\"$response_type\", response_code=~\"$response_code\", response_type=\"RESOLVED\"} | client =~ \"$client\" | query_type =~ \"$query_type\" | block_group =~ \"$block_group\" | question =~ \"(?i).*(?:$search).*\" | unwrap duration_ms | __error__=\"\" [$__range]) by ()",
+          "datasource": {
+            "type": "loki",
+            "uid": "${ds_loki}"
+          },
+          "editorMode": "code",
+          "queryType": "instant",
+          "instant": true,
+          "direction": "backward",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "noValue": "0",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0072B2",
+                "value": null
+              },
+              {
+                "color": "#E69F00",
+                "value": 50
+              },
+              {
+                "color": "#D55E00",
+                "value": 150
+              }
+            ]
+          },
+          "min": 0,
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "description": "95th-percentile response time for upstream-resolved (RESOLVED) queries, excluding local cache and blocklist hits.",
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "id": 4
+    },
+    {
+      "type": "timeseries",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "sum"
+          ],
+          "sortBy": "Total",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 85,
+            "lineWidth": 0,
+            "barWidthFactor": 0.85,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "axisLabel": "queries"
+          },
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "RESOLVED"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#0072B2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "CACHED"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#56B4E9"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "BLOCKED"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E69F00"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "CONDITIONAL"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#009E73"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "CUSTOMDNS"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8E9297"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "SPECIAL"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#CC79A7"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "title": "Queries by Response Type",
+      "datasource": {
+        "type": "loki",
+        "uid": "${ds_loki}"
+      },
+      "targets": [
+        {
+          "expr": "sum by (response_type) (count_over_time({job=\"blocky-queries\", instance=~\"$instance\", response_type=~\"$response_type\", response_code=~\"$response_code\"} | client =~ \"$client\" | query_type =~ \"$query_type\" | block_group =~ \"$block_group\" | question =~ \"(?i).*(?:$search).*\"[$__auto]))",
+          "datasource": {
+            "type": "loki",
+            "uid": "${ds_loki}"
+          },
+          "editorMode": "code",
+          "queryType": "range",
+          "direction": "backward",
+          "refId": "A",
+          "legendFormat": "{{response_type}}"
+        }
+      ],
+      "maxDataPoints": 60,
+      "description": "Stacked DNS query volume over time grouped by Blocky response type.",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 10
+      },
+      "id": 5
+    },
+    {
+      "type": "timeseries",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "sum"
+          ],
+          "sortBy": "Total",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 85,
+            "lineWidth": 0,
+            "barWidthFactor": 0.85,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "axisLabel": "queries"
+          },
+          "unit": "short",
+          "min": 0,
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "NOERROR"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#0072B2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "NXDOMAIN"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E69F00"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "SERVFAIL"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#D55E00"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "REFUSED"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#CC79A7"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "title": "Non-NOERROR Response Codes Over Time",
+      "datasource": {
+        "type": "loki",
+        "uid": "${ds_loki}"
+      },
+      "targets": [
+        {
+          "expr": "sum by (response_code) (count_over_time({job=\"blocky-queries\", instance=~\"$instance\", response_type=~\"$response_type\", response_code=~\"$response_code\", response_type!=\"BLOCKED\", response_code=~\"SERVFAIL|REFUSED|NXDOMAIN\"} | client =~ \"$client\" | query_type =~ \"$query_type\" | block_group =~ \"$block_group\" | question =~ \"(?i).*(?:$search).*\" [$__auto]))",
+          "datasource": {
+            "type": "loki",
+            "uid": "${ds_loki}"
+          },
+          "editorMode": "code",
+          "queryType": "range",
+          "direction": "backward",
+          "refId": "A",
+          "legendFormat": "{{response_code}}"
+        }
+      ],
+      "maxDataPoints": 60,
+      "description": "Genuine NXDOMAIN, SERVFAIL, and REFUSED responses over time (excludes intentional ad-blocks).",
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 10
+      },
+      "id": 6
+    },
+    {
+      "type": "row",
+      "collapsed": false,
+      "id": 7,
+      "panels": [],
+      "title": "Breakdowns & Top Offenders",
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "table",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "frameIndex": 0,
+        "showHeader": true,
+        "showTypeIcons": false,
+        "footer": {
+          "show": false,
+          "reducer": [],
+          "countRows": false
+        },
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Count",
+            "desc": true
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "inspect": false,
+            "filterable": false
+          },
+          "filterable": false
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/.*/"
+            },
+            "properties": [
+              {
+                "id": "filterable",
+                "value": false
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Domain"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Filter by domain",
+                    "type": "link",
+                    "icon": "",
+                    "tooltip": "",
+                    "tags": [],
+                    "asDropdown": false,
+                    "placement": "inControlsMenu",
+                    "targetBlank": false,
+                    "includeVars": false,
+                    "keepTime": false,
+                    "url": "/d/${__dashboard.uid}?${__url_time_range}&${instance:queryparam}&${response_type:queryparam}&${response_code:queryparam}&${client:queryparam}&${query_type:queryparam}&${block_group:queryparam}&var-search=${__data.fields.Domain:percentencode}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Group"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 115
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Filter by block group",
+                    "type": "link",
+                    "icon": "",
+                    "tooltip": "",
+                    "tags": [],
+                    "asDropdown": false,
+                    "placement": "inControlsMenu",
+                    "targetBlank": false,
+                    "includeVars": false,
+                    "keepTime": false,
+                    "url": "/d/${__dashboard.uid}?${__url_time_range}&${instance:queryparam}&${response_type:queryparam}&${response_code:queryparam}&${client:queryparam}&${query_type:queryparam}&${search:queryparam}&var-block_group=${__data.fields.Group:percentencode}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Count"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 85
+              }
+            ]
+          }
+        ]
+      },
+      "title": "Top 15 Blocked Domains",
+      "datasource": {
+        "type": "loki",
+        "uid": "${ds_loki}"
+      },
+      "targets": [
+        {
+          "expr": "topk(15, sum by (question, block_group) (count_over_time({job=\"blocky-queries\", instance=~\"$instance\", response_type=~\"$response_type\", response_code=~\"$response_code\", response_type=\"BLOCKED\"} | client =~ \"$client\" | query_type =~ \"$query_type\" | block_group =~ \"$block_group\" | question =~ \"(?i).*(?:$search).*\" | question != \"\" [$__range])))",
+          "datasource": {
+            "type": "loki",
+            "uid": "${ds_loki}"
+          },
+          "editorMode": "code",
+          "queryType": "instant",
+          "instant": true,
+          "direction": "backward",
+          "refId": "A"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "labelsToFields",
+          "options": {
+            "mode": "columns"
+          }
+        },
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true
+            },
+            "indexByName": {
+              "question": 0,
+              "block_group": 1,
+              "Value": 2,
+              "Value #A": 2
+            },
+            "renameByName": {
+              "question": "Domain",
+              "block_group": "Group",
+              "Value": "Count",
+              "Value #A": "Count"
+            }
+          }
+        }
+      ],
+      "description": "Most frequently blocked domains and their matched denylist group. Click a domain or group to filter.",
+      "gridPos": {
+        "x": 0,
+        "y": 15,
+        "w": 8,
+        "h": 7
+      },
+      "id": 8
+    },
+    {
+      "type": "table",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "frameIndex": 0,
+        "showHeader": true,
+        "showTypeIcons": false,
+        "footer": {
+          "show": false,
+          "reducer": [],
+          "countRows": false
+        },
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Count",
+            "desc": true
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "inspect": false,
+            "filterable": false
+          },
+          "filterable": false
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/.*/"
+            },
+            "properties": [
+              {
+                "id": "filterable",
+                "value": false
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Client"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Filter by client",
+                    "type": "link",
+                    "icon": "",
+                    "tooltip": "",
+                    "tags": [],
+                    "asDropdown": false,
+                    "placement": "inControlsMenu",
+                    "targetBlank": false,
+                    "includeVars": false,
+                    "keepTime": false,
+                    "url": "/d/${__dashboard.uid}?${__url_time_range}&${instance:queryparam}&${response_type:queryparam}&${response_code:queryparam}&${query_type:queryparam}&${block_group:queryparam}&${search:queryparam}&var-client=${__data.fields.Client:percentencode}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Count"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          }
+        ]
+      },
+      "title": "Top 15 Noisy Clients",
+      "datasource": {
+        "type": "loki",
+        "uid": "${ds_loki}"
+      },
+      "targets": [
+        {
+          "expr": "topk(15, sum by (client) (count_over_time({job=\"blocky-queries\", instance=~\"$instance\", response_type=~\"$response_type\", response_code=~\"$response_code\"} | client =~ \"$client\" | query_type =~ \"$query_type\" | block_group =~ \"$block_group\" | question =~ \"(?i).*(?:$search).*\" | client != \"\" [$__range])))",
+          "datasource": {
+            "type": "loki",
+            "uid": "${ds_loki}"
+          },
+          "editorMode": "code",
+          "queryType": "instant",
+          "instant": true,
+          "direction": "backward",
+          "refId": "A"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "labelsToFields",
+          "options": {
+            "mode": "columns"
+          }
+        },
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true
+            },
+            "indexByName": {
+              "client": 0,
+              "Value": 1,
+              "Value #A": 1
+            },
+            "renameByName": {
+              "client": "Client",
+              "Value": "Count",
+              "Value #A": "Count"
+            }
+          }
+        }
+      ],
+      "description": "Busiest DNS clients over the selected range. Click a client to isolate it.",
+      "gridPos": {
+        "x": 8,
+        "y": 15,
+        "w": 8,
+        "h": 7
+      },
+      "id": 9
+    },
+    {
+      "type": "table",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "frameIndex": 0,
+        "showHeader": true,
+        "showTypeIcons": false,
+        "footer": {
+          "show": false,
+          "reducer": [],
+          "countRows": false
+        },
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Count",
+            "desc": true
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "inspect": false,
+            "filterable": false
+          },
+          "filterable": false
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/.*/"
+            },
+            "properties": [
+              {
+                "id": "filterable",
+                "value": false
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Domain"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Filter by domain",
+                    "type": "link",
+                    "icon": "",
+                    "tooltip": "",
+                    "tags": [],
+                    "asDropdown": false,
+                    "placement": "inControlsMenu",
+                    "targetBlank": false,
+                    "includeVars": false,
+                    "keepTime": false,
+                    "url": "/d/${__dashboard.uid}?${__url_time_range}&${instance:queryparam}&${response_type:queryparam}&${response_code:queryparam}&${client:queryparam}&${query_type:queryparam}&${block_group:queryparam}&var-search=${__data.fields.Domain:percentencode}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "RCODE"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 95
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Filter by RCODE",
+                    "type": "link",
+                    "icon": "",
+                    "tooltip": "",
+                    "tags": [],
+                    "asDropdown": false,
+                    "placement": "inControlsMenu",
+                    "targetBlank": false,
+                    "includeVars": false,
+                    "keepTime": false,
+                    "url": "/d/${__dashboard.uid}?${__url_time_range}&${instance:queryparam}&${response_type:queryparam}&${client:queryparam}&${query_type:queryparam}&${block_group:queryparam}&${search:queryparam}&var-response_code=${__data.fields.RCODE:percentencode}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Count"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 80
+              }
+            ]
+          }
+        ]
+      },
+      "title": "Top Error Domains (Non-Blocked)",
+      "datasource": {
+        "type": "loki",
+        "uid": "${ds_loki}"
+      },
+      "targets": [
+        {
+          "expr": "topk(15, sum by (question, response_code) (count_over_time({job=\"blocky-queries\", instance=~\"$instance\", response_type=~\"$response_type\", response_code=~\"$response_code\", response_type!=\"BLOCKED\", response_code=~\"SERVFAIL|REFUSED|NXDOMAIN\"} | client =~ \"$client\" | query_type =~ \"$query_type\" | block_group =~ \"$block_group\" | question =~ \"(?i).*(?:$search).*\" | question != \"\" [$__range])))",
+          "datasource": {
+            "type": "loki",
+            "uid": "${ds_loki}"
+          },
+          "editorMode": "code",
+          "queryType": "instant",
+          "instant": true,
+          "direction": "backward",
+          "refId": "A"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "labelsToFields",
+          "options": {
+            "mode": "columns"
+          }
+        },
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true
+            },
+            "indexByName": {
+              "question": 0,
+              "response_code": 1,
+              "Value": 2,
+              "Value #A": 2
+            },
+            "renameByName": {
+              "question": "Domain",
+              "response_code": "RCODE",
+              "Value": "Count",
+              "Value #A": "Count"
+            }
+          }
+        }
+      ],
+      "description": "Genuine SERVFAIL, REFUSED, and NXDOMAIN responses (excludes intentional ad-blocks where blockType=nxDomain). Click to filter.",
+      "gridPos": {
+        "x": 16,
+        "y": 15,
+        "w": 8,
+        "h": 7
+      },
+      "id": 10
+    },
+    {
+      "type": "row",
+      "collapsed": false,
+      "id": 11,
+      "panels": [],
+      "title": "Live Log Stream",
+      "gridPos": {
+        "x": 0,
+        "y": 22,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "logs",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "showLabels": false,
+        "showCommonLabels": false,
+        "showTime": true,
+        "showLogContextToggle": false,
+        "wrapLogMessage": true,
+        "prettifyLogMessage": false,
+        "enableLogDetails": true,
+        "sortOrder": "Descending",
+        "dedupStrategy": "none",
+        "enableInfiniteScrolling": true,
+        "showControls": true,
+        "syntaxHighlighting": true,
+        "detailsMode": "sidebar"
+      },
+      "title": "Logs — Blocky DNS — Stream",
+      "datasource": {
+        "type": "loki",
+        "uid": "${ds_loki}"
+      },
+      "targets": [
+        {
+          "expr": "{job=\"blocky-queries\", instance=~\"$instance\", response_type=~\"$response_type\", response_code=~\"$response_code\"} | client =~ \"$client\" | query_type =~ \"$query_type\" | block_group =~ \"$block_group\" | question =~ \"(?i).*(?:$search).*\" | line_format \"{{.response_type}} {{.response_code}} | {{.client}} ({{.client_ip}}) | {{.query_type}} {{.question}} [{{.reason}}, {{.duration_ms}}ms]\"",
+          "datasource": {
+            "type": "loki",
+            "uid": "${ds_loki}"
+          },
+          "editorMode": "code",
+          "queryType": "range",
+          "direction": "backward",
+          "refId": "A"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 23,
+        "w": 24,
+        "h": 14
+      },
+      "id": 12
+    }
+  ]
+}

@@ -225,6 +225,15 @@ with lib; let
     calcIntervalSec = max 180 (
       startLimitBurst * (startupWindowSec + restartSec) * 12 / 10
     );
+
+    alertTiers = systemConfig.hmStacks.common.alertTiers or {};
+    hasNameTier = alertTiers ? ${name};
+    hasStackTier = alertTiers ? ${stackName};
+    hasTierOverride = hasNameTier || hasStackTier;
+    resolvedTierOverride =
+      if hasNameTier
+      then alertTiers.${name}
+      else alertTiers.${stackName};
   in {
     options.meta = {
       # 1. Identity & Presentation
@@ -362,6 +371,44 @@ with lib; let
         description = "Enable centralized log scraping with Alloy/Loki for this container.";
       };
 
+      alertTier = mkOption {
+        type = types.enum [5 4 3 2 0];
+        default = let
+          parentMain = "${config.meta.parent}-main";
+        in
+          if config.meta.parent != null && config.meta.parent != name
+          then
+            if systemConfig.virtualisation.quadlet.containers ? ${parentMain}
+            then systemConfig.virtualisation.quadlet.containers.${parentMain}.meta.alertTier
+            else if systemConfig.virtualisation.quadlet.containers ? ${config.meta.parent}
+            then systemConfig.virtualisation.quadlet.containers.${config.meta.parent}.meta.alertTier
+            else 4
+          else 4;
+        description = ''
+          Alert promotion/demotion tier (5, 4, 3, 2, 0) aligned with ntfy priorities:
+          - 5: Urgent / immediate (critical -> 5, warning -> 4, info -> 3)
+          - 4: High / hourly (critical -> 4, warning -> 3, info -> 2)
+          - 3: Default / daily (critical -> 3, warning -> 2, info -> dropped)
+          - 2: Low / weekly (critical -> 2, warning -> dropped, info -> dropped)
+          - 0: Silenced (log alerts disabled; Gatus uptime remains active at priority 3)
+        '';
+      };
+
+      gatusAlertTier = mkOption {
+        type = types.enum [5 4 3];
+        visible = false;
+        default =
+          if config.meta.alertTier >= 5
+          then 5
+          else if config.meta.alertTier == 4
+          then 4
+          else 3;
+        description = ''
+          Gatus uptime alert priority (5, 4, 3).
+          Defaults to `meta.alertTier` clamped to a minimum floor of 3 so container downtime always alerts even when logs are silenced (0).
+        '';
+      };
+
       socketProxy = mkOption {
         type = types.bool;
         default = false;
@@ -434,6 +481,16 @@ with lib; let
 
     config = mkMerge [
       {
+        # Exact container name (850) beats stack/pod name (900), which beats stack module mkDefault (1000)
+        meta.alertTier = mkIf hasTierOverride (
+          mkOverride (
+            if hasNameTier
+            then 850
+            else 900
+          )
+          resolvedTierOverride
+        );
+
         alloy-ext.loggingEnable = mkDefault (config.meta.logging && (systemConfig.hmStacks.alloy.enable or false));
 
         autoStart = mkDefault isNotPOD;

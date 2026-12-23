@@ -29,7 +29,7 @@ with lib; let
     };
     description = mkOption {
       type = types.str;
-      default = "\n${defaultDescription} on ${systemInfo.hostName or "unknown-host"}";
+      default = "\n${defaultDescription} (${systemInfo.hostName or "unknown-host"})";
       description = "Human-readable description sent with the alert.";
     };
     failureThreshold = mkOption {
@@ -48,6 +48,11 @@ with lib; let
         null falls back to the provider's default-alert.
       '';
     };
+    providerOverride = mkOption {
+      type = types.attrsOf types.anything;
+      default = {};
+      description = "Provider-specific override fields (e.g., `topic`, `priority`) emitted as `provider-override`.";
+    };
   };
 
   mkEndpointOptions = {
@@ -55,6 +60,7 @@ with lib; let
       displayName = "";
       group = null;
     },
+    defaultAlertDescription ? meta.displayName,
   }: {
     displayName = mkOption {
       type = types.str;
@@ -99,9 +105,9 @@ with lib; let
 
     interval = mkOption {
       type = types.str;
-      default = "5m";
+      default = "2m";
       description = ''
-        How often Gatus checks this endpoint (e.g. "30s", "5m").
+        How often Gatus checks this endpoint (e.g. "30s", "2m", "5m").
       '';
     };
 
@@ -117,11 +123,27 @@ with lib; let
 
     alerts = mkOption {
       type = types.listOf (types.submodule {
-        options = mkAlertOptions {defaultDescription = meta.displayName;};
+        options = mkAlertOptions {defaultDescription = defaultAlertDescription;};
       });
-      default =
+      default = let
+        gatusTier = meta.gatusAlertTier or 4;
+        tierTopic =
+          if gatusTier == 5
+          then "alerts-urgent"
+          else if gatusTier == 4
+          then "alerts-high"
+          else "alerts-default";
+      in
         if outerConfig.hmStacks.common.ntfyUrl != null
-        then [{type = "ntfy";}]
+        then [
+          {
+            type = "ntfy";
+            providerOverride = {
+              topic = tierTopic;
+              priority = gatusTier;
+            };
+          }
+        ]
         else [];
       description = ''
         List of alert configurations for this endpoint.
@@ -158,7 +180,9 @@ with lib; let
 
         extraEndpoints = mkOption {
           type = types.listOf (types.submodule ({config, ...}: {
-            options = mkEndpointOptions {}; # default name to empty, must be specified
+            options = mkEndpointOptions {
+              defaultAlertDescription = config.displayName;
+            }; # default name to empty, must be specified
             config = {
               baseUrl = mkDefault config.meta.internalUrl;
               url = mkDefault (

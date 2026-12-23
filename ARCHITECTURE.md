@@ -62,6 +62,7 @@ All stacks define common service metadata under `meta.*`. These options cascade 
 | `meta.healthConditions` | `gatus-ext.nix` | Overrides default Gatus health evaluation conditions (e.g. `[ "[STATUS] == 200" "[BODY] == OK" ]`). |
 | `meta.metricsPort = "9090"` | `stack-defaults.nix`<br>`alloy-ext.nix` | Auto-enables metrics scraping: injects `alloy.metrics-target = "<internalHost>:9090"` and `alloy.metrics-path = meta.metricsPath` (default `/metrics`). |
 | `meta.logging = true` | `stack-defaults.nix`<br>`alloy-ext.nix` | Sets `alloy-ext.loggingEnable = true`, enabling centralized Alloy/Loki journald log collection for the container. |
+| `meta.alertTier = 5` | `stack-defaults.nix`<br>`alloy` | Sets ntfy-aligned alert tier (`5`, `4`, `3`, `2`, `0`; default `4`, `5` for core infra/`gatus`/`immich`) for Alloy/Loki logs and seeds `meta.gatusAlertTier` (clamped `5`–`3` so Gatus never silences downtime). Pod sidecars inherit via `meta.parent`. |
 | `meta.socketProxy = true` | `stack-defaults.nix`<br>`socket-proxy-ext.nix` | Auto-enables `socket-proxy-ext.enable = true`. Injects `socket-proxy` network or mounts host Docker/Podman socket directly. |
 
 ---

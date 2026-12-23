@@ -97,7 +97,7 @@ in {
     );
 
     hmStacks.crowdsec.acquis = mkIf config.hmStacks.crowdsec.acquis.enable {
-      settingsAcquisFile.authelia = {
+      sources.authelia = {
         source = "docker";
         container_name = [stackMain];
         labels = {
@@ -134,6 +134,7 @@ in {
           meta =
             stackMeta
             // {
+              alertTier = mkDefault 5;
               port = mkDefault "9091";
               subdomain = mkDefault "auth";
               healthPath = mkDefault "/api/health";
@@ -143,10 +144,17 @@ in {
               ];
             };
 
-          unitConfig = mkIf (cfg.sessionProvider == "redis") {
-            Requires = ["${stackRedis}.service"];
-            After = ["${stackRedis}.service"];
-          };
+          unitConfig =
+            {
+              # Authelia's SMTP startup check fails fatally if outbound DNS isn't ready yet
+              Wants = ["wait-for-dns.service"];
+              After =
+                ["wait-for-dns.service"]
+                ++ optional (cfg.sessionProvider == "redis") "${stackRedis}.service";
+            }
+            // optionalAttrs (cfg.sessionProvider == "redis") {
+              Requires = ["${stackRedis}.service"];
+            };
 
           stack-secrets =
             {

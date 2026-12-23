@@ -159,7 +159,7 @@ in {
 
   config = mkIf cfg.enable {
     hmStacks.${stack}.settings = mkDefault (import ./settings-config.nix {
-      inherit cfg appCfg stackCommon lib;
+      inherit cfg appCfg systemInfo stackCommon lib;
     });
 
     virtualisation.quadlet.containers.${stack} = {
@@ -171,6 +171,7 @@ in {
       meta =
         stackMeta
         // {
+          alertTier = mkDefault 5;
           port = mkDefault "8080";
           subdomain = mkDefault "hs";
           expose = mkDefault true;

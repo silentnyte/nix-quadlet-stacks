@@ -180,7 +180,7 @@ in {
     };
 
     # hmStacks.crowdsec.acquis = mkIf (config.hmStacks.crowdsec.enable && config.hmStacks.crowdsec.acquis.enable) {
-    #   settingsAcquisFile.pangolin-traefik = {
+    #   sources.pangolin-traefik = {
     #     source = "file";
     #     filenames = [
     #       "/var/log/pangolin-traefik/access.log"

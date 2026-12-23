@@ -1,6 +1,7 @@
 {
   cfg,
   appCfg,
+  systemInfo ? null,
   stackCommon ? null,
   lib ? null,
   ...
@@ -19,15 +20,22 @@
     v6 = "fd7a:115c:a1e0::/48";
   };
   derp = {
-    server = {
-      enabled = true;
-      region_id = 999;
-      region_code = "headscale";
-      region_name = "Headscale Embedded DERP";
-      stun_listen_addr = "0.0.0.0:${toString cfg.stunPort}";
-      private_key_path = "/var/lib/headscale/derp_server_private.key";
-      automatically_add_embedded_derp_region = true;
-    };
+    server =
+      {
+        enabled = true;
+        region_id = 999;
+        region_code = "headscale";
+        region_name = "Headscale Embedded DERP";
+        stun_listen_addr = "0.0.0.0:${toString cfg.stunPort}";
+        private_key_path = "/var/lib/headscale/derp_server_private.key";
+        automatically_add_embedded_derp_region = true;
+        # Tailscale sentinel disables IPv6 netcheck probing for region 999
+        ipv6 = "none";
+      }
+      // lib.optionalAttrs (systemInfo != null && (systemInfo.hostIP or null) != null && systemInfo.hostIP != "") {
+        # Skip client DNS lookups for region 999 to prevent netcheck probe-cancellation races
+        ipv4 = systemInfo.hostIP;
+      };
     urls = [
       "https://controlplane.tailscale.com/derpmap/default"
     ];
@@ -50,7 +58,7 @@
     {
       magic_dns = true;
       base_domain = cfg.baseDomain;
-      # Keep each node's own resolvers (blocky on m1s/pveVM, public DNS on the VPS).
+      # Keep each node's own resolvers (blocky on m1s/nixvm, public DNS on the VPS).
       # MagicDNS then only answers the tailnet base domain (split DNS) instead of
       # becoming the `~.` default route for every query.
       override_local_dns = false;

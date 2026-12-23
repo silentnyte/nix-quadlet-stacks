@@ -1,0 +1,1264 @@
+{
+  "timezone": "browser",
+  "editable": false,
+  "graphTooltip": 1,
+  "fiscalYearStartMonth": 0,
+  "schemaVersion": 42,
+  "templating": {
+    "list": [
+      {
+        "type": "datasource",
+        "name": "ds_loki",
+        "skipUrlSync": false,
+        "multi": false,
+        "allowCustomValue": true,
+        "includeAll": false,
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30,
+        "label": "Loki",
+        "query": "loki",
+        "hide": 2,
+        "current": {
+          "selected": true,
+          "text": "Loki",
+          "value": "loki"
+        }
+      },
+      {
+        "type": "query",
+        "name": "instance",
+        "skipUrlSync": false,
+        "multi": true,
+        "allowCustomValue": false,
+        "includeAll": true,
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30,
+        "label": "Host",
+        "datasource": {
+          "type": "loki",
+          "uid": "${ds_loki}"
+        },
+        "query": {
+          "refId": "LokiVariableQueryEditor-VariableQuery",
+          "type": 1,
+          "label": "instance",
+          "stream": "{instance=~\".+\", job!~\"traefik-access|blocky-queries\"}"
+        },
+        "definition": "label_values({instance=~\".+\", job!~\"traefik-access|blocky-queries\"}, instance)",
+        "refresh": 2,
+        "sort": 1,
+        "allValue": ".+",
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        }
+      },
+      {
+        "type": "query",
+        "name": "log_source",
+        "skipUrlSync": false,
+        "multi": true,
+        "allowCustomValue": false,
+        "includeAll": true,
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30,
+        "label": "Source",
+        "datasource": {
+          "type": "loki",
+          "uid": "${ds_loki}"
+        },
+        "query": {
+          "refId": "LokiVariableQueryEditor-VariableQuery",
+          "type": 1,
+          "label": "log_source",
+          "stream": "{instance=~\"$instance\", job!~\"traefik-access|blocky-queries\"}"
+        },
+        "definition": "label_values({instance=~\"$instance\", job!~\"traefik-access|blocky-queries\"}, log_source)",
+        "refresh": 2,
+        "sort": 1,
+        "allValue": ".+",
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        }
+      },
+      {
+        "type": "query",
+        "name": "service_name",
+        "skipUrlSync": false,
+        "multi": true,
+        "allowCustomValue": false,
+        "includeAll": true,
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30,
+        "label": "Service",
+        "datasource": {
+          "type": "loki",
+          "uid": "${ds_loki}"
+        },
+        "query": {
+          "refId": "LokiVariableQueryEditor-VariableQuery",
+          "type": 1,
+          "label": "service_name",
+          "stream": "{instance=~\"$instance\", log_source=~\"$log_source\", job!~\"traefik-access|blocky-queries\"}"
+        },
+        "definition": "label_values({instance=~\"$instance\", log_source=~\"$log_source\", job!~\"traefik-access|blocky-queries\"}, service_name)",
+        "refresh": 2,
+        "sort": 1,
+        "allValue": ".+",
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        }
+      },
+      {
+        "type": "query",
+        "name": "level",
+        "skipUrlSync": false,
+        "multi": true,
+        "allowCustomValue": false,
+        "includeAll": true,
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30,
+        "label": "Level",
+        "datasource": {
+          "type": "loki",
+          "uid": "${ds_loki}"
+        },
+        "query": {
+          "refId": "LokiVariableQueryEditor-VariableQuery",
+          "type": 1,
+          "label": "level",
+          "stream": "{instance=~\"$instance\", log_source=~\"$log_source\", service_name=~\"$service_name\", job!~\"traefik-access|blocky-queries\"}"
+        },
+        "definition": "label_values({instance=~\"$instance\", log_source=~\"$log_source\", service_name=~\"$service_name\", job!~\"traefik-access|blocky-queries\"}, level)",
+        "refresh": 2,
+        "sort": 1,
+        "allValue": ".+",
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        }
+      },
+      {
+        "type": "textbox",
+        "name": "search",
+        "skipUrlSync": false,
+        "multi": false,
+        "allowCustomValue": true,
+        "includeAll": false,
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30,
+        "label": "Search / Regex",
+        "query": "",
+        "current": {
+          "selected": true,
+          "text": "",
+          "value": ""
+        }
+      }
+    ]
+  },
+  "annotations": {},
+  "title": "Logs — System & Containers",
+  "uid": "logs-system",
+  "description": "Unified systemd journal and container log dashboard (excludes high-volume Traefik access and Blocky DNS query files).",
+  "tags": [
+    "logs",
+    "system",
+    "log-suite-v1",
+    "suite-v1"
+  ],
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "refresh": "",
+  "panels": [
+    {
+      "type": "stat",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "percentChangeColorMode": "standard",
+        "orientation": "horizontal"
+      },
+      "title": "Total Log Lines",
+      "datasource": {
+        "type": "loki",
+        "uid": "${ds_loki}"
+      },
+      "targets": [
+        {
+          "expr": "sum(count_over_time({instance=~\"$instance\", log_source=~\"$log_source\", service_name=~\"$service_name\", level=~\"$level\", job!~\"traefik-access|blocky-queries\"} |~ \"(?i)$search\"[$__range])) or vector(0)",
+          "datasource": {
+            "type": "loki",
+            "uid": "${ds_loki}"
+          },
+          "editorMode": "code",
+          "queryType": "instant",
+          "instant": true,
+          "direction": "backward",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "0",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0072B2",
+                "value": null
+              }
+            ]
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "description": "Exact count of matching log entries over the selected time range.",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "id": 1
+    },
+    {
+      "type": "stat",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "percentChangeColorMode": "standard",
+        "orientation": "horizontal"
+      },
+      "title": "Errors & Criticals",
+      "datasource": {
+        "type": "loki",
+        "uid": "${ds_loki}"
+      },
+      "targets": [
+        {
+          "expr": "sum(count_over_time({instance=~\"$instance\", log_source=~\"$log_source\", service_name=~\"$service_name\", level=~\"$level\", job!~\"traefik-access|blocky-queries\", level=~\"emerg|alert|crit|error|err\"} |~ \"(?i)$search\"[$__range])) or vector(0)",
+          "datasource": {
+            "type": "loki",
+            "uid": "${ds_loki}"
+          },
+          "editorMode": "code",
+          "queryType": "instant",
+          "instant": true,
+          "direction": "backward",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "0",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0072B2",
+                "value": null
+              },
+              {
+                "color": "#E69F00",
+                "value": 1
+              },
+              {
+                "color": "#D55E00",
+                "value": 25
+              }
+            ]
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "description": "Exact count of entries at level emerg, alert, crit, or error over the selected range.",
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "percentChangeColorMode": "standard",
+        "orientation": "horizontal"
+      },
+      "title": "Warnings",
+      "datasource": {
+        "type": "loki",
+        "uid": "${ds_loki}"
+      },
+      "targets": [
+        {
+          "expr": "sum(count_over_time({instance=~\"$instance\", log_source=~\"$log_source\", service_name=~\"$service_name\", level=~\"$level\", job!~\"traefik-access|blocky-queries\", level=~\"warn|warning\"} |~ \"(?i)$search\"[$__range])) or vector(0)",
+          "datasource": {
+            "type": "loki",
+            "uid": "${ds_loki}"
+          },
+          "editorMode": "code",
+          "queryType": "instant",
+          "instant": true,
+          "direction": "backward",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "0",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#E69F00",
+                "value": null
+              }
+            ]
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "description": "Exact count of entries at level warn/warning over the selected range.",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "id": 3
+    },
+    {
+      "type": "stat",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "percentChangeColorMode": "standard",
+        "orientation": "horizontal"
+      },
+      "title": "Affected Services (Error+)",
+      "datasource": {
+        "type": "loki",
+        "uid": "${ds_loki}"
+      },
+      "targets": [
+        {
+          "expr": "count(sum by (service_name) (count_over_time({instance=~\"$instance\", log_source=~\"$log_source\", service_name=~\"$service_name\", level=~\"$level\", job!~\"traefik-access|blocky-queries\", level=~\"emerg|alert|crit|error|err\"} |~ \"(?i)$search\"[$__range])) > 0) or vector(0)",
+          "datasource": {
+            "type": "loki",
+            "uid": "${ds_loki}"
+          },
+          "editorMode": "code",
+          "queryType": "instant",
+          "instant": true,
+          "direction": "backward",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "0",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0072B2",
+                "value": null
+              },
+              {
+                "color": "#E69F00",
+                "value": 1
+              },
+              {
+                "color": "#D55E00",
+                "value": 5
+              }
+            ]
+          },
+          "min": 0,
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "description": "Distinct count of services logging at least one error or critical entry over the selected range (excludes warning-only services).",
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "id": 4
+    },
+    {
+      "type": "timeseries",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "sum"
+          ],
+          "sortBy": "Total",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 85,
+            "lineWidth": 0,
+            "barWidthFactor": 0.85,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "axisLabel": "lines"
+          },
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "title": "Top 8 Services Over Time",
+      "datasource": {
+        "type": "loki",
+        "uid": "${ds_loki}"
+      },
+      "targets": [
+        {
+          "expr": "sum by (service_name) (count_over_time({instance=~\"$instance\", log_source=~\"$log_source\", service_name=~\"$service_name\", level=~\"$level\", job!~\"traefik-access|blocky-queries\"} |~ \"(?i)$search\"[$__auto])) and on (service_name) topk(8, sum by (service_name) (count_over_time({instance=~\"$instance\", log_source=~\"$log_source\", service_name=~\"$service_name\", level=~\"$level\", job!~\"traefik-access|blocky-queries\"} |~ \"(?i)$search\"[$__range])))",
+          "datasource": {
+            "type": "loki",
+            "uid": "${ds_loki}"
+          },
+          "editorMode": "code",
+          "queryType": "range",
+          "direction": "backward",
+          "refId": "A",
+          "legendFormat": "{{service_name}}"
+        }
+      ],
+      "maxDataPoints": 60,
+      "description": "Shows services while they rank in the top 8 over the preceding range-length window. Gaps don't necessarily mean no logs.",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 10
+      },
+      "id": 5
+    },
+    {
+      "type": "timeseries",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "sum"
+          ],
+          "sortBy": "Total",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 85,
+            "lineWidth": 0,
+            "barWidthFactor": 0.85,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "axisLabel": "errors"
+          },
+          "unit": "short",
+          "min": 0,
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "title": "Top 8 Error+ Services Over Time",
+      "datasource": {
+        "type": "loki",
+        "uid": "${ds_loki}"
+      },
+      "targets": [
+        {
+          "expr": "sum by (service_name) (count_over_time({instance=~\"$instance\", log_source=~\"$log_source\", service_name=~\"$service_name\", level=~\"$level\", job!~\"traefik-access|blocky-queries\", level=~\"emerg|alert|crit|error|err\"} |~ \"(?i)$search\"[$__auto])) and on (service_name) topk(8, sum by (service_name) (count_over_time({instance=~\"$instance\", log_source=~\"$log_source\", service_name=~\"$service_name\", level=~\"$level\", job!~\"traefik-access|blocky-queries\", level=~\"emerg|alert|crit|error|err\"} |~ \"(?i)$search\"[$__range])))",
+          "datasource": {
+            "type": "loki",
+            "uid": "${ds_loki}"
+          },
+          "editorMode": "code",
+          "queryType": "range",
+          "direction": "backward",
+          "refId": "A",
+          "legendFormat": "{{service_name}}"
+        }
+      ],
+      "maxDataPoints": 60,
+      "description": "Shows services while they rank in the top 8 for error and critical entries over the preceding range-length window. Gaps don't necessarily mean no errors.",
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 10
+      },
+      "id": 6
+    },
+    {
+      "type": "row",
+      "collapsed": false,
+      "id": 7,
+      "panels": [],
+      "title": "Breakdowns & Top Offenders",
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "table",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "frameIndex": 0,
+        "showHeader": true,
+        "showTypeIcons": false,
+        "footer": {
+          "show": false,
+          "reducer": [],
+          "countRows": false
+        },
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Errors",
+            "desc": true
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "inspect": false,
+            "filterable": false
+          },
+          "filterable": false
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/.*/"
+            },
+            "properties": [
+              {
+                "id": "filterable",
+                "value": false
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Service"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Filter by service",
+                    "type": "link",
+                    "icon": "",
+                    "tooltip": "",
+                    "tags": [],
+                    "asDropdown": false,
+                    "placement": "inControlsMenu",
+                    "targetBlank": false,
+                    "includeVars": false,
+                    "keepTime": false,
+                    "url": "/d/${__dashboard.uid}?${__url_time_range}&${instance:queryparam}&${log_source:queryparam}&${level:queryparam}&${search:queryparam}&var-service_name=${__data.fields.Service:percentencode}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Errors"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 70
+              },
+              {
+                "id": "noValue",
+                "value": "0"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Warnings"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 80
+              },
+              {
+                "id": "noValue",
+                "value": "0"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Total"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 75
+              },
+              {
+                "id": "noValue",
+                "value": "0"
+              }
+            ]
+          }
+        ]
+      },
+      "title": "Services — Log Summary",
+      "datasource": {
+        "type": "loki",
+        "uid": "${ds_loki}"
+      },
+      "targets": [
+        {
+          "expr": "sum by (service_name) (count_over_time({instance=~\"$instance\", log_source=~\"$log_source\", service_name=~\"$service_name\", level=~\"$level\", job!~\"traefik-access|blocky-queries\", level=~\"emerg|alert|crit|error|err\"} |~ \"(?i)$search\"[$__range]))",
+          "datasource": {
+            "type": "loki",
+            "uid": "${ds_loki}"
+          },
+          "editorMode": "code",
+          "queryType": "instant",
+          "instant": true,
+          "direction": "backward",
+          "refId": "A"
+        },
+        {
+          "expr": "sum by (service_name) (count_over_time({instance=~\"$instance\", log_source=~\"$log_source\", service_name=~\"$service_name\", level=~\"$level\", job!~\"traefik-access|blocky-queries\", level=~\"warn|warning\"} |~ \"(?i)$search\"[$__range]))",
+          "datasource": {
+            "type": "loki",
+            "uid": "${ds_loki}"
+          },
+          "editorMode": "code",
+          "queryType": "instant",
+          "instant": true,
+          "direction": "backward",
+          "refId": "B"
+        },
+        {
+          "expr": "sum by (service_name) (count_over_time({instance=~\"$instance\", log_source=~\"$log_source\", service_name=~\"$service_name\", level=~\"$level\", job!~\"traefik-access|blocky-queries\"} |~ \"(?i)$search\"[$__range]))",
+          "datasource": {
+            "type": "loki",
+            "uid": "${ds_loki}"
+          },
+          "editorMode": "code",
+          "queryType": "instant",
+          "instant": true,
+          "direction": "backward",
+          "refId": "C"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "labelsToFields",
+          "options": {
+            "mode": "columns"
+          }
+        },
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true
+            },
+            "indexByName": {
+              "service_name": 0,
+              "Value #A": 1,
+              "Value #B": 2,
+              "Value #C": 3
+            },
+            "renameByName": {
+              "service_name": "Service",
+              "Value #A": "Errors",
+              "Value #B": "Warnings",
+              "Value #C": "Total"
+            }
+          }
+        }
+      ],
+      "description": "Error, warning, and total log counts per service. Click a service to isolate it, or click column headers to sort by Errors, Warnings, or Total.",
+      "gridPos": {
+        "x": 0,
+        "y": 15,
+        "w": 8,
+        "h": 7
+      },
+      "id": 8
+    },
+    {
+      "type": "table",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "frameIndex": 0,
+        "showHeader": true,
+        "showTypeIcons": false,
+        "footer": {
+          "show": false,
+          "reducer": [],
+          "countRows": false
+        },
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Count",
+            "desc": true
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "inspect": false,
+            "filterable": false
+          },
+          "filterable": false
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/.*/"
+            },
+            "properties": [
+              {
+                "id": "filterable",
+                "value": false
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Source"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 95
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Filter by source",
+                    "type": "link",
+                    "icon": "",
+                    "tooltip": "",
+                    "tags": [],
+                    "asDropdown": false,
+                    "placement": "inControlsMenu",
+                    "targetBlank": false,
+                    "includeVars": false,
+                    "keepTime": false,
+                    "url": "/d/${__dashboard.uid}?${__url_time_range}&${instance:queryparam}&${service_name:queryparam}&${level:queryparam}&${search:queryparam}&var-log_source=${__data.fields.Source:percentencode}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Level"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Filter by level",
+                    "type": "link",
+                    "icon": "",
+                    "tooltip": "",
+                    "tags": [],
+                    "asDropdown": false,
+                    "placement": "inControlsMenu",
+                    "targetBlank": false,
+                    "includeVars": false,
+                    "keepTime": false,
+                    "url": "/d/${__dashboard.uid}?${__url_time_range}&${instance:queryparam}&${log_source:queryparam}&${service_name:queryparam}&${search:queryparam}&var-level=${__data.fields.Level:percentencode}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Count"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 85
+              }
+            ]
+          }
+        ]
+      },
+      "title": "Volume by Source & Level",
+      "datasource": {
+        "type": "loki",
+        "uid": "${ds_loki}"
+      },
+      "targets": [
+        {
+          "expr": "sum by (log_source, level) (count_over_time({instance=~\"$instance\", log_source=~\"$log_source\", service_name=~\"$service_name\", level=~\"$level\", job!~\"traefik-access|blocky-queries\"} |~ \"(?i)$search\"[$__range]))",
+          "datasource": {
+            "type": "loki",
+            "uid": "${ds_loki}"
+          },
+          "editorMode": "code",
+          "queryType": "instant",
+          "instant": true,
+          "direction": "backward",
+          "refId": "A"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "labelsToFields",
+          "options": {
+            "mode": "columns"
+          }
+        },
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true
+            },
+            "indexByName": {
+              "log_source": 0,
+              "level": 1,
+              "Value": 2,
+              "Value #A": 2
+            },
+            "renameByName": {
+              "log_source": "Source",
+              "level": "Level",
+              "Value": "Count",
+              "Value #A": "Count"
+            }
+          }
+        }
+      ],
+      "description": "Log distribution across container vs. host journal sources and severity levels. Click a source or level to filter.",
+      "gridPos": {
+        "x": 8,
+        "y": 15,
+        "w": 8,
+        "h": 7
+      },
+      "id": 9
+    },
+    {
+      "type": "table",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "frameIndex": 0,
+        "showHeader": true,
+        "showTypeIcons": false,
+        "footer": {
+          "show": false,
+          "reducer": [],
+          "countRows": false
+        },
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Errors",
+            "desc": true
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "inspect": false,
+            "filterable": false
+          },
+          "filterable": false
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/.*/"
+            },
+            "properties": [
+              {
+                "id": "filterable",
+                "value": false
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Host"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Filter by host",
+                    "type": "link",
+                    "icon": "",
+                    "tooltip": "",
+                    "tags": [],
+                    "asDropdown": false,
+                    "placement": "inControlsMenu",
+                    "targetBlank": false,
+                    "includeVars": false,
+                    "keepTime": false,
+                    "url": "/d/${__dashboard.uid}?${__url_time_range}&${log_source:queryparam}&${service_name:queryparam}&${level:queryparam}&${search:queryparam}&var-instance=${__data.fields.Host:percentencode}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Errors"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 75
+              },
+              {
+                "id": "noValue",
+                "value": "0"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Warnings"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 85
+              },
+              {
+                "id": "noValue",
+                "value": "0"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Total"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 80
+              },
+              {
+                "id": "noValue",
+                "value": "0"
+              }
+            ]
+          }
+        ]
+      },
+      "title": "Hosts — Log Summary",
+      "datasource": {
+        "type": "loki",
+        "uid": "${ds_loki}"
+      },
+      "targets": [
+        {
+          "expr": "sum by (instance) (count_over_time({instance=~\"$instance\", log_source=~\"$log_source\", service_name=~\"$service_name\", level=~\"$level\", job!~\"traefik-access|blocky-queries\", level=~\"emerg|alert|crit|error|err\"} |~ \"(?i)$search\"[$__range]))",
+          "datasource": {
+            "type": "loki",
+            "uid": "${ds_loki}"
+          },
+          "editorMode": "code",
+          "queryType": "instant",
+          "instant": true,
+          "direction": "backward",
+          "refId": "A"
+        },
+        {
+          "expr": "sum by (instance) (count_over_time({instance=~\"$instance\", log_source=~\"$log_source\", service_name=~\"$service_name\", level=~\"$level\", job!~\"traefik-access|blocky-queries\", level=~\"warn|warning\"} |~ \"(?i)$search\"[$__range]))",
+          "datasource": {
+            "type": "loki",
+            "uid": "${ds_loki}"
+          },
+          "editorMode": "code",
+          "queryType": "instant",
+          "instant": true,
+          "direction": "backward",
+          "refId": "B"
+        },
+        {
+          "expr": "sum by (instance) (count_over_time({instance=~\"$instance\", log_source=~\"$log_source\", service_name=~\"$service_name\", level=~\"$level\", job!~\"traefik-access|blocky-queries\"} |~ \"(?i)$search\"[$__range]))",
+          "datasource": {
+            "type": "loki",
+            "uid": "${ds_loki}"
+          },
+          "editorMode": "code",
+          "queryType": "instant",
+          "instant": true,
+          "direction": "backward",
+          "refId": "C"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "labelsToFields",
+          "options": {
+            "mode": "columns"
+          }
+        },
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true
+            },
+            "indexByName": {
+              "instance": 0,
+              "Value #A": 1,
+              "Value #B": 2,
+              "Value #C": 3
+            },
+            "renameByName": {
+              "instance": "Host",
+              "Value #A": "Errors",
+              "Value #B": "Warnings",
+              "Value #C": "Total"
+            }
+          }
+        }
+      ],
+      "description": "Error, warning, and total log counts per host. Click a host to isolate it.",
+      "gridPos": {
+        "x": 16,
+        "y": 15,
+        "w": 8,
+        "h": 7
+      },
+      "id": 10
+    },
+    {
+      "type": "row",
+      "collapsed": false,
+      "id": 11,
+      "panels": [],
+      "title": "Live Log Stream",
+      "gridPos": {
+        "x": 0,
+        "y": 22,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "logs",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "showLabels": false,
+        "showCommonLabels": false,
+        "showTime": true,
+        "showLogContextToggle": false,
+        "wrapLogMessage": true,
+        "prettifyLogMessage": false,
+        "enableLogDetails": true,
+        "sortOrder": "Descending",
+        "dedupStrategy": "none",
+        "enableInfiniteScrolling": true,
+        "showControls": true,
+        "syntaxHighlighting": true,
+        "detailsMode": "sidebar"
+      },
+      "title": "Logs — System & Containers — Stream",
+      "datasource": {
+        "type": "loki",
+        "uid": "${ds_loki}"
+      },
+      "targets": [
+        {
+          "expr": "{instance=~\"$instance\", log_source=~\"$log_source\", service_name=~\"$service_name\", level=~\"$level\", job!~\"traefik-access|blocky-queries\"} |~ \"(?i)$search\"",
+          "datasource": {
+            "type": "loki",
+            "uid": "${ds_loki}"
+          },
+          "editorMode": "code",
+          "queryType": "range",
+          "direction": "backward",
+          "refId": "A"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 23,
+        "w": 24,
+        "h": 14
+      },
+      "id": 12
+    }
+  ]
+}

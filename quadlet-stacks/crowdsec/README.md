@@ -28,7 +28,7 @@ hmStacks.crowdsec = {
   acquis = {
     collections = [ ];
     enable = false;
-    settingsAcquisFile = {
+    sources = {
       "entry-name" = {
         labels = {
           type = "value";
@@ -74,11 +74,11 @@ hmStacks.crowdsec = {
 | :--- | :--- | :--- | :--- |
 | `acquis.collections` | `listOf str` | `[ ]` | Collections to install. These will be joined by spaces and passed as the `COLLECTIONS` environment variable. <https://app.crowdsec.net/hub/collections> |
 | `acquis.enable` | `bool` | `false` | Enable CrowdSec acquis log collection. |
-| `acquis.settingsAcquisFile` | `attrsOf submodule` | `{ }` | Acquisitions settings for CrowdSec. Each attribute set value will be mapped to an acquis configuration. <https://docs.crowdsec.net/docs/next/log_processor/data_sources/intro> |
-| `acquis.settingsAcquisFile.<name>.labels` | `submodule` | `{ }` | A map of labels to add to the event. The type label is mandatory, and used by the Security Engine to choose which parser to use. <https://docs.crowdsec.net/docs/next/log_processor/data_sources/intro#labels> |
-| `acquis.settingsAcquisFile.<name>.labels.type` | `str` | `None` |  |
-| `acquis.settingsAcquisFile.<name>.log_level` | `str` | `"info"` | Log level to use in the datasource |
-| `acquis.settingsAcquisFile.<name>.source` | `str` | `None` | Which type of datasource to use |
+| `acquis.sources` | `attrsOf submodule` | `{ }` | Acquisitions settings for CrowdSec. Each attribute set value will be mapped to an acquis configuration. <https://docs.crowdsec.net/docs/next/log_processor/data_sources/intro> |
+| `acquis.sources.<name>.labels` | `submodule` | `{ }` | A map of labels to add to the event. The type label is mandatory, and used by the Security Engine to choose which parser to use. <https://docs.crowdsec.net/docs/next/log_processor/data_sources/intro#labels> |
+| `acquis.sources.<name>.labels.type` | `str` | `None` |  |
+| `acquis.sources.<name>.log_level` | `str` | `"info"` | Log level to use in the datasource |
+| `acquis.sources.<name>.source` | `str` | `None` | Which type of datasource to use |
 | `agentPassword` | `path` | `None` | Agent password for API access |
 | `agentUsername` | `path` | `None` | Agent username for API access |
 | `firewallBouncer.enable` | `bool` | `false` | Enable CrowdSec bouncer for host firewall (nftables). This auto-registers the bouncer key in CrowdSec and publishes LAPI on 127.0.0.1 for the host service. |
