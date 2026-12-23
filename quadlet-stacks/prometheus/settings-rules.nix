@@ -119,6 +119,20 @@ in {
             description = "Inhibits transient shutdown and boot log alerts on {{ $labels.instance }} for 10 minutes after boot.";
           };
         }
+        {
+          alert = "ProcessFileDescriptorsHigh";
+          # Catches FD leaks before EMFILE crashes across Prometheus-scraped processes (and low-ulimit regressions)
+          expr = ''process_open_fds / (process_max_fds > 0) > 0.8'';
+          "for" = "10m";
+          labels = {
+            severity = "warning";
+            alert_tier = hostTier;
+          };
+          annotations = {
+            summary = "High FD Usage ({{ $labels.job }})";
+            description = "{{ $labels.job }} on {{ $labels.instance }} is using {{ $value | humanizePercentage }} of its file descriptor limit.";
+          };
+        }
       ];
     }
     {
