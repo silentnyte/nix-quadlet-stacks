@@ -145,7 +145,7 @@ in {
     grafanaDashboards = mkOption {
       type = types.listOf types.path;
       default = [
-        ./grafana_access_log_dashboard.json
+        ./grafana_logs_dashboard.json
         ./grafana_metrics_dashboard.json
       ];
       description = "List of Grafana dashboard JSON files to provision for this stack.";
@@ -242,6 +242,7 @@ in {
           };
           metrics.prometheus = {
             entryPoint = "metrics";
+            addRoutersLabels = true;
           };
         })
       ];

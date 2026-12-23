@@ -1,0 +1,1777 @@
+{
+  "timezone": "browser",
+  "editable": false,
+  "graphTooltip": 1,
+  "fiscalYearStartMonth": 0,
+  "schemaVersion": 42,
+  "templating": {
+    "list": [
+      {
+        "type": "datasource",
+        "name": "ds_prometheus",
+        "skipUrlSync": false,
+        "multi": false,
+        "allowCustomValue": true,
+        "includeAll": false,
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30,
+        "label": "Prometheus",
+        "query": "prometheus",
+        "hide": 2,
+        "current": {
+          "selected": true,
+          "text": "Prometheus",
+          "value": "prometheus"
+        }
+      },
+      {
+        "type": "constant",
+        "name": "blocky_url",
+        "skipUrlSync": false,
+        "multi": false,
+        "allowCustomValue": true,
+        "includeAll": false,
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30,
+        "hide": 2,
+        "query": "https://blocky.example.com",
+        "label": "Blocky API URL",
+        "current": {
+          "selected": true,
+          "text": "https://blocky.example.com",
+          "value": "https://blocky.example.com"
+        }
+      },
+      {
+        "type": "query",
+        "name": "instance",
+        "skipUrlSync": false,
+        "multi": true,
+        "allowCustomValue": true,
+        "includeAll": true,
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30,
+        "label": "Host",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${ds_prometheus}"
+        },
+        "query": {
+          "qryType": 1,
+          "query": "label_values(blocky_blocking_enabled, instance)",
+          "refId": "PrometheusVariableQuery"
+        },
+        "definition": "label_values(blocky_blocking_enabled, instance)",
+        "refresh": 2,
+        "sort": 1,
+        "allValue": ".*",
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        }
+      },
+      {
+        "type": "query",
+        "name": "client",
+        "skipUrlSync": false,
+        "multi": true,
+        "allowCustomValue": true,
+        "includeAll": true,
+        "auto": false,
+        "auto_min": "10s",
+        "auto_count": 30,
+        "label": "Client",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${ds_prometheus}"
+        },
+        "query": {
+          "qryType": 1,
+          "query": "label_values(blocky_query_total{instance=~\"$instance\"}, client)",
+          "refId": "PrometheusVariableQuery"
+        },
+        "definition": "label_values(blocky_query_total{instance=~\"$instance\"}, client)",
+        "refresh": 2,
+        "sort": 1,
+        "allValue": ".*",
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        }
+      }
+    ]
+  },
+  "annotations": {},
+  "title": "Metrics — Blocky DNS",
+  "uid": "metrics-blocky",
+  "description": "Blocky DNS Prometheus metrics: blocking status & controls, upstream latency heatmap, cache/prefetch efficiency, denylist groups, and 1-click drilldowns to Logs — Blocky DNS.",
+  "tags": [
+    "metrics",
+    "blocky",
+    "metrics-suite-v1",
+    "suite-v1"
+  ],
+  "time": {
+    "from": "now-3h",
+    "to": "now"
+  },
+  "refresh": "",
+  "links": [
+    {
+      "title": "Traefik",
+      "type": "link",
+      "icon": "doc",
+      "tooltip": "",
+      "tags": [],
+      "asDropdown": false,
+      "targetBlank": false,
+      "includeVars": false,
+      "keepTime": false,
+      "url": "/d/metrics-traefik?${__url_time_range}&${instance:queryparam}"
+    },
+    {
+      "title": "CrowdSec",
+      "type": "link",
+      "icon": "doc",
+      "tooltip": "",
+      "tags": [],
+      "asDropdown": false,
+      "targetBlank": false,
+      "includeVars": false,
+      "keepTime": false,
+      "url": "/d/metrics-crowdsec?${__url_time_range}&${instance:queryparam}"
+    },
+    {
+      "title": "ntfy",
+      "type": "link",
+      "icon": "doc",
+      "tooltip": "",
+      "tags": [],
+      "asDropdown": false,
+      "targetBlank": false,
+      "includeVars": false,
+      "keepTime": false,
+      "url": "/d/metrics-ntfy?${__url_time_range}&${instance:queryparam}"
+    },
+    {
+      "title": "Blocky DNS",
+      "type": "link",
+      "icon": "dashboard",
+      "tooltip": "",
+      "tags": [],
+      "asDropdown": false,
+      "targetBlank": false,
+      "includeVars": false,
+      "keepTime": false,
+      "url": "/d/logs-blocky?${__url_time_range}&${instance:queryparam}"
+    },
+    {
+      "title": "All Suites",
+      "type": "dashboards",
+      "icon": "",
+      "tooltip": "",
+      "tags": [
+        "suite-v1"
+      ],
+      "asDropdown": true,
+      "targetBlank": false,
+      "includeVars": false,
+      "keepTime": true
+    }
+  ],
+  "panels": [
+    {
+      "type": "stat",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "percentChangeColorMode": "standard",
+        "orientation": "horizontal"
+      },
+      "title": "Blocking Status",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds_prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "min(blocky_blocking_enabled{instance=~\"$instance\"})",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "DOWN",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#E69F00",
+                "value": null
+              },
+              {
+                "color": "#0072B2",
+                "value": 1
+              }
+            ]
+          },
+          "decimals": 0,
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "PAUSED",
+                  "color": "#E69F00"
+                },
+                "1": {
+                  "text": "ENABLED",
+                  "color": "#0072B2"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "description": "Current Blocky ad-blocking state (1 = ENABLED, 0 = PAUSED).",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "id": 1
+    },
+    {
+      "type": "stat",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "percentChangeColorMode": "standard",
+        "orientation": "horizontal"
+      },
+      "title": "Queries (Range)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds_prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "sum(increase(blocky_query_total{instance=~\"$instance\", client=~\"$client\"}[$__range])) or vector(0)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "0",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0072B2",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "description": "Total DNS queries processed over the selected time range.",
+      "gridPos": {
+        "x": 4,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "percentChangeColorMode": "standard",
+        "orientation": "horizontal"
+      },
+      "title": "Blocked Share",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds_prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "(sum(increase(blocky_response_total{instance=~\"$instance\", response_type=\"BLOCKED\"}[$__range])) or vector(0)) * 100 / (sum(increase(blocky_response_total{instance=~\"$instance\"}[$__range])) > 0)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "0%",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#E69F00",
+                "value": null
+              }
+            ]
+          },
+          "min": 0,
+          "max": 100,
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "description": "Percentage of responses blocked by denylists over the selected range.",
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "id": 3
+    },
+    {
+      "type": "stat",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "percentChangeColorMode": "standard",
+        "orientation": "horizontal"
+      },
+      "title": "Cache Hit Ratio",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds_prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "(sum(increase(blocky_cache_hits_total{instance=~\"$instance\"}[$__range])) or vector(0)) * 100 / ((sum(increase(blocky_cache_hits_total{instance=~\"$instance\"}[$__range])) + sum(increase(blocky_cache_misses_total{instance=~\"$instance\"}[$__range]))) > 0)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "0%",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#56B4E9",
+                "value": null
+              }
+            ]
+          },
+          "min": 0,
+          "max": 100,
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "description": "Percentage of cache lookups served directly from Blocky cache over the selected range.",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "id": 4
+    },
+    {
+      "type": "stat",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "percentChangeColorMode": "standard",
+        "orientation": "horizontal"
+      },
+      "title": "Upstream P95 Latency",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds_prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(blocky_request_duration_seconds_bucket{instance=~\"$instance\", response_type=\"RESOLVED\"}[5m]))) > 0",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "—",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0072B2",
+                "value": null
+              },
+              {
+                "color": "#E69F00",
+                "value": 0.05
+              },
+              {
+                "color": "#D55E00",
+                "value": 0.15
+              }
+            ]
+          },
+          "decimals": 3
+        },
+        "overrides": []
+      },
+      "description": "95th-percentile duration of upstream-resolved (RESOLVED) DNS queries over the last 5m.",
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "id": 5
+    },
+    {
+      "type": "stat",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "percentChangeColorMode": "standard",
+        "orientation": "horizontal"
+      },
+      "title": "DNS Errors (Range)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds_prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "sum(increase(blocky_error_total{instance=~\"$instance\"}[$__range])) or vector(0)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "0",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0072B2",
+                "value": null
+              },
+              {
+                "color": "#E69F00",
+                "value": 1
+              },
+              {
+                "color": "#D55E00",
+                "value": 10
+              }
+            ]
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "description": "Total Blocky resolver errors over the selected time range.",
+      "gridPos": {
+        "x": 20,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "id": 6
+    },
+    {
+      "type": "row",
+      "collapsed": false,
+      "id": 7,
+      "panels": [],
+      "title": "Query Volume & Upstream Latency",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "timeseries",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 45,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "axisLabel": "queries/min"
+          },
+          "unit": "short",
+          "min": 0,
+          "decimals": 1
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "RESOLVED"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#0072B2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "CACHED"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#56B4E9"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "BLOCKED"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E69F00"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "CONDITIONAL"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#009E73"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "CUSTOMDNS"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8E9297"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "SPECIAL"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#CC79A7"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "title": "Queries by Response Type",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds_prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "sum by (response_type) (rate(blocky_response_total{instance=~\"$instance\"}[$__rate_interval]) * 60)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prometheus}"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "refId": "A",
+          "legendFormat": "{{response_type}}"
+        }
+      ],
+      "description": "Stacked DNS query rate (queries/min) grouped by Blocky response type.",
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 12,
+        "h": 8
+      },
+      "id": 8
+    },
+    {
+      "type": "heatmap",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "calculate": false,
+        "color": {
+          "scheme": "Spectral",
+          "fill": "",
+          "exponent": 0.5,
+          "steps": 64,
+          "reverse": false,
+          "mode": "scheme",
+          "scale": "exponential"
+        },
+        "filterValues": {
+          "le": 1e-9
+        },
+        "showValue": "never",
+        "cellGap": 1,
+        "yAxis": {
+          "unit": "s"
+        },
+        "legend": {
+          "show": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "yHistogram": true,
+          "showColorScale": false
+        },
+        "exemplars": {
+          "color": "rgba(255,0,255,0.7)"
+        },
+        "selectionMode": "x",
+        "cellValues": {
+          "unit": "short"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "title": "Upstream Resolution Latency Heatmap",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds_prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "sum by (le) (increase(blocky_request_duration_seconds_bucket{instance=~\"$instance\", response_type=\"RESOLVED\"}[$__rate_interval]))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prometheus}"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "refId": "A",
+          "legendFormat": "{{le}}",
+          "format": "heatmap"
+        }
+      ],
+      "description": "Distribution of upstream-resolved (RESOLVED) DNS query durations from native Prometheus buckets.",
+      "gridPos": {
+        "x": 12,
+        "y": 5,
+        "w": 12,
+        "h": 8
+      },
+      "id": 9
+    },
+    {
+      "type": "timeseries",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "mean",
+            "max"
+          ],
+          "sortBy": "Mean",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "axisLabel": "queries/min"
+          },
+          "unit": "short",
+          "min": 0,
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "title": "Top 10 Clients — Query Rate",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds_prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "sum by (client) (rate(blocky_query_total{instance=~\"$instance\", client=~\"$client\"}[$__rate_interval]) * 60) and on (client) topk(10, sum by (client) (increase(blocky_query_total{instance=~\"$instance\", client=~\"$client\"}[$__range] @ end())))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prometheus}"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "refId": "A",
+          "legendFormat": "{{client}}"
+        }
+      ],
+      "description": "Query rate (queries/min) for the 10 busiest DNS clients over the selected range (pinned via @ end()).",
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 12,
+        "h": 7
+      },
+      "id": 10
+    },
+    {
+      "type": "timeseries",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "mean",
+            "max"
+          ],
+          "sortBy": "Mean",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "axisLabel": "queries/min"
+          },
+          "unit": "short",
+          "min": 0,
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "title": "Queries by Record Type",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds_prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "sum by (type) (rate(blocky_query_total{instance=~\"$instance\", client=~\"$client\"}[$__rate_interval]) * 60)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prometheus}"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "refId": "A",
+          "legendFormat": "{{type}}"
+        }
+      ],
+      "description": "DNS query rate (queries/min) grouped by query record type (A, AAAA, HTTPS, PTR, SRV, etc.).",
+      "gridPos": {
+        "x": 12,
+        "y": 13,
+        "w": 12,
+        "h": 7
+      },
+      "id": 11
+    },
+    {
+      "type": "row",
+      "collapsed": false,
+      "id": 12,
+      "panels": [],
+      "title": "Controls, Lists & Response Breakdown",
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "canvas",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "inlineEditing": false,
+        "showAdvancedTypes": false,
+        "panZoom": false,
+        "infinitePan": false,
+        "root": {
+          "name": "Element 1",
+          "type": "frame",
+          "elements": [
+            {
+              "type": "button",
+              "name": "Enable Blocking",
+              "placement": {
+                "top": 16,
+                "left": 16,
+                "width": 220,
+                "height": 56,
+                "rotation": 0
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "Enable Blocking"
+                },
+                "align": "center",
+                "size": 16,
+                "api": {
+                  "endpoint": "${blocky_url}/api/blocking/enable",
+                  "method": "GET",
+                  "data": "",
+                  "contentType": "application/json",
+                  "queryParams": [],
+                  "headerParams": []
+                },
+                "style": {
+                  "variant": "success"
+                }
+              }
+            },
+            {
+              "type": "button",
+              "name": "Pause 5m",
+              "placement": {
+                "top": 88,
+                "left": 16,
+                "width": 104,
+                "height": 56,
+                "rotation": 0
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "Pause 5m"
+                },
+                "align": "center",
+                "size": 15,
+                "api": {
+                  "endpoint": "${blocky_url}/api/blocking/disable?duration=300s",
+                  "method": "GET",
+                  "data": "",
+                  "contentType": "application/json",
+                  "queryParams": [],
+                  "headerParams": []
+                },
+                "style": {
+                  "variant": "destructive"
+                }
+              }
+            },
+            {
+              "type": "button",
+              "name": "Pause 15m",
+              "placement": {
+                "top": 88,
+                "left": 132,
+                "width": 104,
+                "height": 56,
+                "rotation": 0
+              },
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "Pause 15m"
+                },
+                "align": "center",
+                "size": 15,
+                "api": {
+                  "endpoint": "${blocky_url}/api/blocking/disable?duration=900s",
+                  "method": "GET",
+                  "data": "",
+                  "contentType": "application/json",
+                  "queryParams": [],
+                  "headerParams": []
+                },
+                "style": {
+                  "variant": "destructive"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "title": "Blocky Blocking Controls",
+      "description": "Pause or re-enable Blocky DNS ad-blocking directly from Grafana (requires browser reachability and CORS on the Blocky endpoint).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds_prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "min(blocky_blocking_enabled{instance=~\"$instance\"})",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "refId": "A",
+          "legendFormat": "Blocking Status"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 21,
+        "w": 6,
+        "h": 7
+      },
+      "id": 13
+    },
+    {
+      "type": "table",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "frameIndex": 0,
+        "showHeader": true,
+        "showTypeIcons": false,
+        "footer": {
+          "show": false,
+          "reducer": [],
+          "countRows": false
+        },
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Denylist",
+            "desc": true
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "inspect": false,
+            "filterable": false
+          },
+          "filterable": false
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/.*/"
+            },
+            "properties": [
+              {
+                "id": "filterable",
+                "value": false
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Group"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "View blocked queries for group",
+                    "type": "link",
+                    "icon": "",
+                    "tooltip": "",
+                    "tags": [],
+                    "asDropdown": false,
+                    "placement": "inControlsMenu",
+                    "targetBlank": false,
+                    "includeVars": false,
+                    "keepTime": false,
+                    "url": "/d/logs-blocky?${__url_time_range}&${instance:queryparam}&var-block_group=${__data.fields.Group:percentencode}&var-response_type=BLOCKED"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Denylist"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "noValue",
+                "value": "0"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Allowlist"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "noValue",
+                "value": "0"
+              }
+            ]
+          }
+        ]
+      },
+      "title": "Denylist & Allowlist Groups",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds_prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "max by (group) (blocky_denylist_cache_entries{instance=~\"$instance\"})",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "refId": "A",
+          "format": "table"
+        },
+        {
+          "expr": "max by (group) (blocky_allowlist_cache_entries{instance=~\"$instance\"})",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "refId": "B",
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true
+            },
+            "indexByName": {
+              "group": 0,
+              "Value #A": 1,
+              "Value #B": 2
+            },
+            "renameByName": {
+              "group": "Group",
+              "Value #A": "Denylist",
+              "Value #B": "Allowlist"
+            }
+          }
+        }
+      ],
+      "description": "Cached rule counts per blocklist group. Click a group to inspect matching blocked queries in Logs — Blocky DNS.",
+      "gridPos": {
+        "x": 6,
+        "y": 21,
+        "w": 9,
+        "h": 7
+      },
+      "id": 14
+    },
+    {
+      "type": "table",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "frameIndex": 0,
+        "showHeader": true,
+        "showTypeIcons": false,
+        "footer": {
+          "show": false,
+          "reducer": [],
+          "countRows": false
+        },
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Count",
+            "desc": true
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "inspect": false,
+            "filterable": false
+          },
+          "filterable": false
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/.*/"
+            },
+            "properties": [
+              {
+                "id": "filterable",
+                "value": false
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Type"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 95
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "RCODE"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 85
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Count"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 80
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "title": "Responses by Type, RCODE & Reason",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds_prometheus}"
+      },
+      "targets": [
+        {
+          "expr": "sum by (response_type, response_code, reason) (increase(blocky_response_total{instance=~\"$instance\"}[$__range])) > 0",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prometheus}"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "refId": "A",
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true
+            },
+            "indexByName": {
+              "response_type": 0,
+              "response_code": 1,
+              "reason": 2,
+              "Value": 3,
+              "Value #A": 3
+            },
+            "renameByName": {
+              "response_type": "Type",
+              "response_code": "RCODE",
+              "reason": "Reason",
+              "Value": "Count",
+              "Value #A": "Count"
+            }
+          }
+        }
+      ],
+      "description": "Aggregated response breakdown over the selected time range.",
+      "gridPos": {
+        "x": 15,
+        "y": 21,
+        "w": 9,
+        "h": 7
+      },
+      "id": 15
+    },
+    {
+      "type": "row",
+      "collapsed": true,
+      "id": 16,
+      "panels": [
+        {
+          "type": "timeseries",
+          "transparent": false,
+          "repeatDirection": "h",
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true,
+              "calcs": [
+                "mean",
+                "max"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "fillOpacity": 10,
+                "showPoints": "never",
+                "stacking": {
+                  "mode": "none",
+                  "group": "A"
+                }
+              },
+              "unit": "short",
+              "min": 0,
+              "decimals": 0
+            },
+            "overrides": []
+          },
+          "title": "Cache & Prefetch Entries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prometheus}"
+          },
+          "targets": [
+            {
+              "expr": "sum(blocky_cache_entries{instance=~\"$instance\"})",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${ds_prometheus}"
+              },
+              "editorMode": "code",
+              "range": true,
+              "instant": false,
+              "refId": "A",
+              "legendFormat": "Cache Entries"
+            },
+            {
+              "expr": "sum(blocky_prefetch_domain_name_cache_entries{instance=~\"$instance\"})",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${ds_prometheus}"
+              },
+              "editorMode": "code",
+              "range": true,
+              "instant": false,
+              "refId": "B",
+              "legendFormat": "Prefetch Domains"
+            }
+          ],
+          "description": "Current entries held in Blocky response cache and prefetch domain cache.",
+          "gridPos": {
+            "x": 0,
+            "y": 29,
+            "w": 12,
+            "h": 7
+          },
+          "id": 17
+        },
+        {
+          "type": "stat",
+          "transparent": false,
+          "repeatDirection": "h",
+          "options": {
+            "graphMode": "none",
+            "colorMode": "value",
+            "justifyMode": "auto",
+            "textMode": "auto",
+            "wideLayout": true,
+            "showPercentChange": false,
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "percentChangeColorMode": "standard",
+            "orientation": "horizontal"
+          },
+          "title": "Last List Refresh Age",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prometheus}"
+          },
+          "targets": [
+            {
+              "expr": "max(time() - blocky_last_list_group_refresh_timestamp_seconds{instance=~\"$instance\"})",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${ds_prometheus}"
+              },
+              "editorMode": "code",
+              "instant": true,
+              "range": false,
+              "refId": "A"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "noValue": "0",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "#0072B2",
+                    "value": null
+                  },
+                  {
+                    "color": "#E69F00",
+                    "value": 86400
+                  },
+                  {
+                    "color": "#D55E00",
+                    "value": 172800
+                  }
+                ]
+              },
+              "decimals": 0
+            },
+            "overrides": []
+          },
+          "description": "Elapsed time since Blocky last refreshed denylist/allowlist groups.",
+          "gridPos": {
+            "x": 12,
+            "y": 29,
+            "w": 4,
+            "h": 7
+          },
+          "id": 18
+        },
+        {
+          "type": "stat",
+          "transparent": false,
+          "repeatDirection": "h",
+          "options": {
+            "graphMode": "none",
+            "colorMode": "value",
+            "justifyMode": "auto",
+            "textMode": "auto",
+            "wideLayout": true,
+            "showPercentChange": false,
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "percentChangeColorMode": "standard",
+            "orientation": "horizontal"
+          },
+          "title": "Failed List Downloads",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prometheus}"
+          },
+          "targets": [
+            {
+              "expr": "sum(blocky_failed_downloads_total{instance=~\"$instance\"}) or vector(0)",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${ds_prometheus}"
+              },
+              "editorMode": "code",
+              "instant": true,
+              "range": false,
+              "refId": "A"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "0",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "#0072B2",
+                    "value": null
+                  },
+                  {
+                    "color": "#E69F00",
+                    "value": 1
+                  },
+                  {
+                    "color": "#D55E00",
+                    "value": 3
+                  }
+                ]
+              },
+              "decimals": 0
+            },
+            "overrides": []
+          },
+          "description": "Cumulative failed denylist/allowlist download attempts.",
+          "gridPos": {
+            "x": 16,
+            "y": 29,
+            "w": 4,
+            "h": 7
+          },
+          "id": 19
+        },
+        {
+          "type": "stat",
+          "transparent": false,
+          "repeatDirection": "h",
+          "options": {
+            "graphMode": "none",
+            "colorMode": "value",
+            "justifyMode": "auto",
+            "textMode": "auto",
+            "wideLayout": true,
+            "showPercentChange": false,
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "percentChangeColorMode": "standard",
+            "orientation": "horizontal"
+          },
+          "title": "Blocky Memory (RSS)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prometheus}"
+          },
+          "targets": [
+            {
+              "expr": "sum(process_resident_memory_bytes{job=\"blocky\", instance=~\"$instance\"})",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${ds_prometheus}"
+              },
+              "editorMode": "code",
+              "instant": true,
+              "range": false,
+              "refId": "A"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "bytes",
+              "noValue": "0",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "#56B4E9",
+                    "value": null
+                  }
+                ]
+              },
+              "decimals": 1
+            },
+            "overrides": []
+          },
+          "description": "Resident memory footprint of the Blocky process.",
+          "gridPos": {
+            "x": 20,
+            "y": 29,
+            "w": 4,
+            "h": 7
+          },
+          "id": 20
+        }
+      ],
+      "title": "Cache, Prefetch & Runtime",
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 24,
+        "h": 1
+      }
+    }
+  ]
+}

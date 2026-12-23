@@ -44,10 +44,12 @@ in {
       '';
     };
 
-    # TODO(grafana): find a way to assign the blocky URL in the grafana dashboard https://github.com/VolkovLabs/volkovlabs-env-datasource
     grafanaDashboards = mkOption {
       type = types.listOf types.path;
-      default = optional (builtins.pathExists ./grafana_dashboard.json) ./grafana_dashboard.json;
+      default = [
+        ./grafana_logs_dashboard.json
+        ./grafana_metrics_dashboard.json
+      ];
       description = "List of Grafana dashboard JSON files to provision for this stack.";
     };
 
@@ -59,72 +61,86 @@ in {
   };
 
   config = mkIf cfg.enable {
-    hmStacks.${stack}.settings = let
-      defaultSettings = import ./settings-config.nix {inherit lib systemInfo;};
-      # Bind explicit loopback/LAN/IoT/IPv6 addresses in host network mode:
-      # - 127.0.0.1:53 serves rootless Podman containers (host.containers.internal / pasta) without colliding with systemd-resolved (127.0.0.53:53)
-      # - Omits tailscale0 intentionally
-      dnsListenAddrs =
-        [
-          "127.0.0.1:53"
-          "${hostIP}:53"
-        ]
-        ++ optional ((systemInfo.iotSubnet or null) != null) "${systemInfo.iotIP}:53"
-        ++ optional ((systemInfo.hostIPv6 or null) != null && systemInfo.hostIPv6 != "") "[${systemInfo.hostIPv6}]:53";
-    in
-      # Apply mkDefault to leaves and merge recursively so customDNS.mapping doesn't clobber customDNS.zone/customTTL
-      recursiveUpdate
-      (mapAttrsRecursive (_: mkDefault) defaultSettings)
-      {
-        ports = {
-          dns = mkDefault dnsListenAddrs;
-          # Avoid startup race if IPv6/VLAN addresses finish DAD after network-online
-          freeBind = mkDefault true;
-        };
-        customDNS.mapping = mkIf config.hmStacks.traefik.enable (mkDefault {
-          "${config.hmStacks.traefik.domain}" = hostIP;
-        });
-        prometheus.enable = mkIf appCfg.alloy-ext.metricsEnabled (mkDefault true);
-      };
+    hmStacks.${stack} = {
+      # Inject this host's live Blocky URL into the Canvas controls without committing private domains;
+      # writeTextDir preserves the exact filename (no store-hash prefix) for Grafana stack-files.
+      grafanaDashboards = let
+        metricsDashboardDir = pkgs.writeTextDir "grafana_metrics_dashboard.json" (
+          builtins.replaceStrings
+          ["https://blocky.example.com"]
+          [appCfg.meta.externalUrl]
+          (builtins.readFile ./grafana_metrics_dashboard.json)
+        );
+      in
+        mkDefault [
+          ./grafana_logs_dashboard.json
+          "${metricsDashboardDir}/grafana_metrics_dashboard.json"
+        ];
 
-    # Host-networked containers are not on traefik-proxy, so route the Blocky API via Traefik file provider
-    hmStacks.traefik.extraDynamicConfig = mkIf config.hmStacks.traefik.enable {
-      http = {
-        routers.${stack} = {
-          rule = "Host(`${appCfg.meta.subdomain}.${config.hmStacks.traefik.domain}`)";
-          service = stack;
-          entryPoints = [
-            "websecure"
-            "websecure-internal"
-          ];
-          tls = {};
-          middlewares =
-            ["private-chain@file"]
-            ++ optional config.hmStacks.grafana.enable "cors-blocky@file";
-        };
-        services.${stack} = {
-          loadBalancer = {
-            servers = [
-              {url = "http://host.containers.internal:${appCfg.meta.port}";}
-            ];
+      settings = let
+        defaultSettings = import ./settings-config.nix {inherit lib systemInfo;};
+        # Bind explicit loopback/LAN/IoT/IPv6 addresses in host network mode:
+        # - 127.0.0.1:53 serves rootless Podman containers (host.containers.internal / pasta) without colliding with systemd-resolved (127.0.0.53:53)
+        # - Omits tailscale0 intentionally
+        dnsListenAddrs =
+          [
+            "127.0.0.1:53"
+            "${hostIP}:53"
+          ]
+          ++ optional ((systemInfo.iotSubnet or null) != null) "${systemInfo.iotIP}:53"
+          ++ optional ((systemInfo.hostIPv6 or null) != null && systemInfo.hostIPv6 != "") "[${systemInfo.hostIPv6}]:53";
+      in
+        # Apply mkDefault to leaves and merge recursively so customDNS.mapping doesn't clobber customDNS.zone/customTTL
+        recursiveUpdate
+        (mapAttrsRecursive (_: mkDefault) defaultSettings)
+        {
+          ports = {
+            dns = mkDefault dnsListenAddrs;
+            # Avoid startup race if IPv6/VLAN addresses finish DAD after network-online
+            freeBind = mkDefault true;
           };
+          customDNS.mapping = mkIf config.hmStacks.traefik.enable (mkDefault {
+            "${config.hmStacks.traefik.domain}" = hostIP;
+          });
+          prometheus.enable = mkIf appCfg.alloy-ext.metricsEnabled (mkDefault true);
         };
-      };
     };
 
-    # Inject CORS middleware into Traefik's dynamic config so the Grafana canvas
-    # buttons (which run browser-side) can call the Blocky API cross-origin.
-    hmStacks.traefik.dynamicConfig = mkIf (config.hmStacks.traefik.enable && config.hmStacks.grafana.enable) (
-      mkDefault {
-        http.middlewares.cors-blocky.headers = {
-          accessControlAllowOriginList = [stackCommon.grafanaUrl];
-          accessControlAllowMethods = ["GET" "OPTIONS"];
-          accessControlAllowHeaders = ["*"];
-          accessControlMaxAge = 100;
-          addVaryHeader = true;
+    # Host-networked containers are not on traefik-proxy, so route the Blocky API via Traefik file provider.
+    # Also inject CORS middleware here when Grafana is configured so browser-side Canvas buttons can call Blocky.
+    hmStacks.traefik.extraDynamicConfig = mkIf config.hmStacks.traefik.enable {
+      http =
+        {
+          routers.${stack} = {
+            rule = "Host(`${appCfg.meta.subdomain}.${config.hmStacks.traefik.domain}`)";
+            service = stack;
+            entryPoints = [
+              "websecure"
+              "websecure-internal"
+            ];
+            tls = {};
+            middlewares =
+              ["private-chain@file"]
+              ++ optional (stackCommon.grafanaUrl != null) "cors-blocky@file";
+          };
+          services.${stack} = {
+            loadBalancer = {
+              servers = [
+                {url = "http://host.containers.internal:${appCfg.meta.port}";}
+              ];
+            };
+          };
+        }
+        // optionalAttrs (stackCommon.grafanaUrl != null) {
+          middlewares.cors-blocky.headers = {
+            accessControlAllowOriginList = [stackCommon.grafanaUrl];
+            accessControlAllowMethods = ["GET" "OPTIONS"];
+            accessControlAllowHeaders = ["*"];
+            accessControlMaxAge = 100;
+            addVaryHeader = true;
+          };
         };
-      }
-    );
+    };
 
     virtualisation.quadlet.containers.${stack} = {
       meta =

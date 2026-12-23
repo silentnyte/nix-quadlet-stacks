@@ -28,7 +28,9 @@ in {
 
     grafanaDashboards = mkOption {
       type = types.listOf types.path;
-      default = optional (builtins.pathExists ./grafana_dashboard.json) ./grafana_dashboard.json;
+      default = [
+        ./grafana_metrics_dashboard.json
+      ];
       description = "List of Grafana dashboard JSON files to provision for this stack.";
     };
 
@@ -90,11 +92,9 @@ in {
           HOME = "/tmp";
         };
 
-        # Enhance all metrics with container name and other info fields
-        # (same fields as podman_container_info), so Grafana can identify
-        # containers by name instead of just the short hex ID.
+        # Enhance all metrics with container name and other info fields natively (removes need for group_left joins)
         # <https://github.com/containers/prometheus-podman-exporter#usage-and-options>
-        # exec = "--collector.enhance-metrics";
+        exec = "--collector.enhance-metrics";
 
         labels = {
         };
@@ -106,7 +106,7 @@ in {
         hideVisitURL = stackCommon.grafanaUrl == null;
         href =
           if stackCommon.grafanaUrl != null
-          then "${stackCommon.grafanaUrl}/d/${stack}"
+          then "${stackCommon.grafanaUrl}/d/metrics-containers"
           else "";
       };
     };

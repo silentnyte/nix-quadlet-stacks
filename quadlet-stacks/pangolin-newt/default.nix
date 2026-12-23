@@ -28,7 +28,9 @@ in {
 
     grafanaDashboards = mkOption {
       type = types.listOf types.path;
-      default = optional (builtins.pathExists ./grafana_dashboard.json) ./grafana_dashboard.json;
+      default = [
+        ./grafana_metrics_dashboard.json
+      ];
       description = "List of Grafana dashboard JSON files to provision for this stack.";
     };
 
@@ -120,7 +122,7 @@ in {
         hideVisitURL = stackCommon.grafanaUrl == null;
         href =
           if stackCommon.grafanaUrl != null
-          then "${stackCommon.grafanaUrl}/d/${stack}"
+          then "${stackCommon.grafanaUrl}/d/metrics-pangolin"
           else "";
       };
     };
