@@ -43,7 +43,7 @@ in {
     # renovate: datasource=docker depName=data.forgejo.org/forgejo/runner
     imageVersion = mkOption {
       type = types.str;
-      default = "12.13.3";
+      default = "13.3.0";
       description = "The specific container image tag/version to deploy.";
     };
 
