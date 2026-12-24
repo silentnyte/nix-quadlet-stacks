@@ -30,7 +30,7 @@ in {
     # renovate: datasource=docker depName=docker.io/prom/alertmanager
     imageVersion = mkOption {
       type = types.str;
-      default = "v0.34.2";
+      default = "v0.35.1";
       description = "The specific container image tag/version to deploy.";
     };
 
