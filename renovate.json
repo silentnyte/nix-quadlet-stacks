@@ -123,14 +123,14 @@
         },
         {
             "matchDatasources": ["docker"],
-            "matchPackageNames": ["*linuxserver/jellyfin"],
-            "allowedVersions": "<1000"
-        },
-        {
-            "matchDatasources": ["docker"],
             "matchPackageNames": ["*lldap/lldap"],
             "allowedVersions": "/^.+-alpine-rootless$/",
             "dependencyDashboardApproval": true
+        },
+        {
+            "matchDatasources": ["docker"],
+            "matchPackageNames": ["*linuxserver/jellyfin"],
+            "allowedVersions": "<1000"
         },
         {
             "matchDatasources": ["docker"],
@@ -141,7 +141,20 @@
             "description": "Keep Nix-fetched npm packages separate from container updates and require manual SRI hash updates",
             "matchDatasources": ["npm"],
             "groupName": "{{parentDir}} (npm)",
-            "automerge": false
+            "labels": ["needs-sri-hash"],
+            "prBodyNotes": [
+                "**Manual step required:** Update the Nix SRI `hash` in this file alongside the version bump (Renovate does not update `pkgs.fetchurl` hashes)."
+            ]
+        },
+        {
+            "description": "Keep Home Assistant custom components separate from container updates and require manual SRI hash updates",
+            "matchDatasources": ["github-releases"],
+            "matchFileNames": ["quadlet-stacks/homeassistant/**"],
+            "groupName": "{{parentDir}} (custom components)",
+            "labels": ["needs-sri-hash"],
+            "prBodyNotes": [
+                "**Manual step required:** Update the Nix SRI `hash` for each bumped custom component (`pkgs.fetchzip` hash)."
+            ]
         },
         {
             "description": "Group and label GitHub Actions workflows",
