@@ -80,7 +80,7 @@ in {
     # renovate: datasource=docker depName=docker.io/fosrl/gerbil
     imageVersionGerbil = mkOption {
       type = types.str;
-      default = "1.5.2";
+      default = "1.6.1";
       description = "The specific container image tag/version to deploy for gerbil.";
     };
 
