@@ -33,7 +33,7 @@ in {
     # renovate: datasource=docker depName=docker.io/zwavejs/zwave-js-ui
     imageVersion = mkOption {
       type = types.str;
-      default = "11.25.2";
+      default = "11.28.1";
       description = "The specific container image tag/version to deploy.";
     };
 
