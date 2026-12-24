@@ -149,6 +149,12 @@
             "groupName": "GitHub Actions",
             "groupSlug": "github-actions",
             "labels": ["github-actions"]
+        },
+        {
+            "description": "Show full from/to versions on Docker major updates",
+            "matchDatasources": ["docker"],
+            "matchUpdateTypes": ["major"],
+            "commitMessageExtra": "from {{currentValue}} to {{newValue}}"
         }
     ],
     "customManagers": [
