@@ -12,7 +12,10 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  NIX_CONFIG: "extra-experimental-features = nix-command flakes pipe-operators"
+  NIX_CONFIG: |
+    extra-experimental-features = nix-command flakes pipe-operators
+    extra-substituters = file:///nix-cache
+    require-sigs = false
 
 jobs:
   lint-and-format:
@@ -34,6 +37,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Flake Check
         run: nix flake check --keep-going
+      - name: Save Check Outputs to Local Cache
+        run: |
+          nix copy --no-check-sigs --to file:///nix-cache \
+            .#checks.x86_64-linux.ci-eval \
+            .#checks.x86_64-linux.ci-oidc-eval
 
   evaluate-config:
     name: Evaluate CI Configuration (Dummy Secrets)
