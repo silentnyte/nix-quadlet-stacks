@@ -25,7 +25,7 @@ in {
     # renovate: datasource=docker depName=ghcr.io/esphome/esphome
     imageVersion = mkOption {
       type = types.str;
-      default = "2026.10.2";
+      default = "2026.12.2";
       description = "The specific container image tag/version to deploy.";
     };
 
