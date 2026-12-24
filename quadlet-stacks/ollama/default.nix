@@ -90,7 +90,7 @@ in {
     # renovate: datasource=docker depName=docker.io/ollama/ollama
     imageVersion = mkOption {
       type = types.str;
-      default = "0.40.16";
+      default = "0.40.25";
       description = "The specific container image tag/version to deploy.";
     };
 
