@@ -29,7 +29,7 @@ in {
     # renovate: datasource=docker depName=ghcr.io/0xerr0r/blocky
     imageVersion = mkOption {
       type = types.str;
-      default = "v0.35.0";
+      default = "v0.39.0";
       description = "The specific container image tag/version to deploy.";
     };
 

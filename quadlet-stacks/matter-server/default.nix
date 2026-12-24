@@ -24,7 +24,7 @@ in {
     # renovate: datasource=docker depName=ghcr.io/matter-js/matterjs-server
     imageVersion = mkOption {
       type = types.str;
-      default = "1.5.5";
+      default = "1.6.2";
       description = "The specific container image tag/version to deploy.";
     };
 
