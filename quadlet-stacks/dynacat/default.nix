@@ -58,7 +58,7 @@ in {
     # renovate: datasource=docker depName=ghcr.io/panonim/dynacat
     imageVersion = mkOption {
       type = types.str;
-      default = "3.0.2";
+      default = "3.0.4";
       description = "The specific container image tag/version to deploy.";
     };
 
