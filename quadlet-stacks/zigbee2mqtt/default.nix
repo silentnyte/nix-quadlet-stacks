@@ -28,7 +28,7 @@ in {
     # renovate: datasource=docker depName=docker.io/koenkk/zigbee2mqtt
     imageVersion = mkOption {
       type = types.str;
-      default = "2.14.3";
+      default = "2.14.4";
       description = "The specific container image tag/version to deploy.";
     };
 
