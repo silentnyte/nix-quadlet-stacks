@@ -1,183 +1,144 @@
 {
-  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "commitMessageExtra": "from {{currentValue}} to {{newValue}}",
-  "osvVulnerabilityAlerts": true,
-  "vulnerabilityAlerts": {
-    "enabled": true,
-    "labels": [
-      "security"
+    "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+    "commitMessageExtra": "from {{currentValue}} to {{newValue}}",
+    "osvVulnerabilityAlerts": true,
+    "vulnerabilityAlerts": {
+        "enabled": true,
+        "labels": ["security"],
+        "commitMessageSuffix": "[SECURITY]"
+    },
+    "extends": [
+        "config:recommended",
+        ":prHourlyLimitNone",
+        ":prConcurrentLimitNone",
+        "docker:enableMajor"
     ],
-    "commitMessageSuffix": "[SECURITY]"
-  },
-  "extends": [
-    "config:recommended",
-    ":prHourlyLimitNone",
-    ":prConcurrentLimitNone",
-    "docker:enableMajor"
-  ],
-  "timezone": "America/New_York",
-  "lockFileMaintenance": {
-    "enabled": true,
-    "schedule": [
-      "* 0-3 * * 0"
+    "timezone": "America/New_York",
+    "lockFileMaintenance": {
+        "enabled": true,
+        "schedule": ["* 0-3 * * 0"],
+        "automergeType": "pr",
+        "automerge": true,
+        "ignoreTests": true
+    },
+    "nix": {
+        "enabled": false
+    },
+    "rebaseWhen": "conflicted",
+    "platformAutomerge": true,
+    "packageRules": [
+        {
+            "matchUpdateTypes": ["minor", "patch", "digest"],
+            // Uncomment to prevent automerging pre-1.0 dependencies (where minor versions can have breaking changes):
+            // "matchCurrentVersion": "!/^v?0\\./",
+            "automergeType": "pr",
+            "automerge": true,
+            "ignoreTests": true
+        },
+        {
+            "description": "Disable automerge for critical infrastructure and complex apps",
+            "matchPackageNames": [
+                "/traefik/",
+                "/authelia/",
+                "/vaultwarden/",
+                "/headscale/",
+                "/crowdsec/",
+                "/immich-app/",
+                "/home-assistant/"
+            ],
+            "automerge": false
+        },
+        {
+            "description": "Flag major updates",
+            "matchUpdateTypes": ["major"],
+            "labels": ["major"],
+            "dependencyDashboardApproval": true
+        },
+        {
+            "description": "Flag minor, patch, and digest updates",
+            "matchUpdateTypes": ["minor", "patch", "digest"],
+            "labels": ["minor-patch"]
+        },
+        {
+            "description": "Group major updates per stack",
+            "matchFileNames": ["quadlet-stacks/*/**"],
+            "matchUpdateTypes": ["major"],
+            "groupName": "{{parentDir}} (major)",
+            "labels": ["major"],
+            "dependencyDashboardApproval": true
+        },
+        {
+            "description": "Group non-major updates per stack",
+            "matchFileNames": ["quadlet-stacks/*/**"],
+            "matchUpdateTypes": ["minor", "patch", "digest"],
+            "groupName": "{{parentDir}}",
+            "labels": ["minor-patch"]
+        },
+        {
+            "description": "Group and label GitHub Actions workflows",
+            "matchManagers": ["github-actions"],
+            "groupName": "GitHub Actions",
+            "groupSlug": "github-actions",
+            "labels": ["github-actions"]
+        },
+        {
+            "description": "Track database updates on dashboard without generating PRs",
+            "matchDatasources": ["docker"],
+            "matchPackageNames": [
+                "/postgres/",
+                "/pgvector/",
+                "/mysql/",
+                "/mariadb/",
+                "/pgvecto-rs/",
+                "/redis/",
+                "/valkey/",
+                "/meilisearch/",
+                "!/syncserver-postgres/"
+            ],
+            "groupName": null,
+            "dependencyDashboardApproval": true
+        },
+        {
+            "matchDatasources": ["docker"],
+            "matchPackageNames": ["*linuxserver/jellyfin"],
+            "allowedVersions": "<1000"
+        },
+        {
+            "matchDatasources": ["docker"],
+            "matchPackageNames": ["*lldap/lldap"],
+            "allowedVersions": "/^.+-alpine-rootless$/",
+            "automerge": false
+        },
+        {
+            "matchDatasources": ["docker"],
+            "matchPackageNames": ["*dexidp/dex"],
+            "allowedVersions": "/^v?[0-9.]+-alpine$/"
+        },
+        {
+            "description": "Keep Nix-fetched npm packages separate from container updates and require manual SRI hash updates",
+            "matchDatasources": ["npm"],
+            "groupName": "{{parentDir}} (npm)",
+            "automerge": false,
+            "dependencyDashboardApproval": true
+        }
     ],
-    "automergeType": "pr",
-    "automerge": true,
-    "ignoreTests": true
-  },
-  "nix": {
-    "enabled": false
-  },
-  "platformAutomerge": true,
-  "packageRules": [
-    {
-      "matchUpdateTypes": [
-        "minor",
-        "patch",
-        "digest"
-      ],
-      // Uncomment to prevent automerging pre-1.0 dependencies (where minor versions can have breaking changes):
-      // "matchCurrentVersion": "!/^v?0\\./",
-      "automergeType": "pr",
-      "automerge": true,
-      "ignoreTests": true
-    },
-    {
-      "description": "Disable automerge for critical infrastructure and complex apps",
-      "matchPackageNames": [
-        "/traefik/",
-        "/authelia/",
-        "/vaultwarden/",
-        "/headscale/",
-        "/crowdsec/",
-        "/immich-app/",
-        "/home-assistant/"
-      ],
-      "automerge": false
-    },
-    {
-      "matchDatasources": [
-        "docker"
-      ],
-      "commitMessageExtra": "from {{currentValue}} to {{newValue}}"
-    },
-    {
-      "description": "Flag major updates",
-      "matchUpdateTypes": [
-        "major"
-      ],
-      "labels": [
-        "major"
-      ],
-      "dependencyDashboardApproval": true
-    },
-    {
-      "description": "Flag minor, patch, and digest updates",
-      "matchUpdateTypes": [
-        "minor",
-        "patch",
-        "digest"
-      ],
-      "labels": [
-        "minor-patch"
-      ]
-    },
-    {
-      "description": "Group each stack",
-      "matchFileNames": [
-        "quadlet-stacks/*/**"
-      ],
-      "groupName": "{{parentDir}}",
-      "dependencyDashboardApproval": true
-    },
-    {
-      "description": "Group and label GitHub Actions workflows",
-      "matchManagers": [
-        "github-actions"
-      ],
-      "groupName": "GitHub Actions",
-      "groupSlug": "github-actions",
-      "labels": [
-        "github-actions"
-      ]
-    },
-    {
-      "description": "Track database updates on dashboard without generating PRs",
-      "matchDatasources": [
-        "docker"
-      ],
-      "matchPackageNames": [
-        "/postgres/",
-        "/pgvector/",
-        "/mysql/",
-        "/mariadb/",
-        "/pgvecto-rs/",
-        "/redis/",
-        "/valkey/",
-        "/meilisearch/",
-        "!/syncserver-postgres/"
-      ],
-      "dependencyDashboardApproval": true
-    },
-    {
-      "matchDatasources": [
-        "docker"
-      ],
-      "matchPackageNames": [
-        "/linuxserver/jellyfin/"
-      ],
-      "allowedVersions": "<1000"
-    },
-    {
-      "matchDatasources": [
-        "docker"
-      ],
-      "matchPackageNames": [
-        "/lldap/lldap/"
-      ],
-      "allowedVersions": "/^.+-alpine-rootless$/",
-      "automerge": false
-    },
-    {
-      "matchDatasources": [
-        "docker"
-      ],
-      "matchPackageNames": [
-        "/dexidp/dex/"
-      ],
-      "allowedVersions": "/^v?[0-9.]+-alpine$/"
-    },
-    {
-      "description": "Keep Nix-fetched npm packages separate from container updates and require manual SRI hash updates",
-      "matchDatasources": [
-        "npm"
-      ],
-      "groupName": "{{parentDir}} (npm)",
-      "automerge": false,
-      "dependencyDashboardApproval": true
-    }
-  ],
-  "customManagers": [
-    {
-      "customType": "regex",
-      "managerFilePatterns": [
-        "/.*\\.nix$/"
-      ],
-      "matchStrings": [
-        "#\\s*renovate:\\s*datasource=(?<datasource>[a-z-]+?)\\s+depName=(?<depName>[^\\s]+?)(?:\\s+versioning=(?<versioning>[^\\s]+?))?\\s*\\n\\s*(?:(?:[a-zA-Z0-9_]+\\s*=\\s*mkOption\\s*\\{[^}]*?)?default\\s*=\\s*|[a-zA-Z0-9_]+\\s*=\\s*(?:mkDefault\\s+)?)\"(?<currentValue>[^\"]+?)\";"
-      ]
-    },
-    {
-      "customType": "regex",
-      "managerFilePatterns": [
-        "/.*\\.nix$/"
-      ],
-      "matchStrings": [
-        "(?:# renovate: (?:versioning=(?<versioning>[^\\s]+)\\s+)?(?:extractVersion=(?<extractVersion>[^\\s]+)\\s*)?)?image\\s*=\\s*\"(?<depName>[^:\"]+):(?<currentValue>[^\"\\s]+)\"\\s*;"
-      ],
-      "datasourceTemplate": "docker",
-      "versioningTemplate": "{{#if versioning}}{{{versioning}}}{{else}}docker{{/if}}",
-      "extractVersionTemplate": "{{#if extractVersion}}{{{extractVersion}}}{{/if}}"
-    }
-  ]
+    "customManagers": [
+        {
+            "customType": "regex",
+            "managerFilePatterns": ["/.*\\.nix$/"],
+            "matchStrings": [
+                "#\\s*renovate:\\s*datasource=(?<datasource>[a-z-]+?)\\s+depName=(?<depName>[^\\s]+?)(?:\\s+versioning=(?<versioning>[^\\s]+?))?\\s*\\n\\s*(?:(?:[a-zA-Z0-9_]+\\s*=\\s*mkOption\\s*\\{[^}]*?)?default\\s*=\\s*|[a-zA-Z0-9_]+\\s*=\\s*(?:mkDefault\\s+)?)\"(?<currentValue>[^\"]+?)\";"
+            ]
+        },
+        {
+            "customType": "regex",
+            "managerFilePatterns": ["/.*\\.nix$/"],
+            "matchStrings": [
+                "(?:# renovate: (?:versioning=(?<versioning>[^\\s]+)\\s+)?(?:extractVersion=(?<extractVersion>[^\\s]+)\\s*)?)?image\\s*=\\s*\"(?<depName>[^:\"]+):(?<currentValue>[^\"\\s]+)\"\\s*;"
+            ],
+            "datasourceTemplate": "docker",
+            "versioningTemplate": "{{#if versioning}}{{{versioning}}}{{else}}docker{{/if}}",
+            "extractVersionTemplate": "{{#if extractVersion}}{{{extractVersion}}}{{/if}}"
+        }
+    ]
 }
