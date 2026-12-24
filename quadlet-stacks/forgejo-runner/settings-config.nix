@@ -1,6 +1,7 @@
 {
   stack,
   cfg,
+  nixCacheDir,
   hasPrimaryConnection,
 }: {
   log = {
@@ -35,7 +36,11 @@
     network = "";
     enable_ipv6 = false;
     privileged = false;
-    valid_volumes = [];
+    # Persist Nix fetcher/tarball/eval cache across job runs (path is resolved on host by Podman)
+    options = "--volume ${nixCacheDir}:/root/.cache/nix:rw";
+    valid_volumes = [
+      nixCacheDir
+    ];
     # Keep "-" so daemon reads DOCKER_HOST without mounting the host socket into job containers
     docker_host = "-";
     force_pull = false;
