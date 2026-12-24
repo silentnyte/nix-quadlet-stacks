@@ -26,7 +26,7 @@ in {
     # renovate: datasource=docker depName=docker.io/library/eclipse-mosquitto
     imageVersion = mkOption {
       type = types.str;
-      default = "2.1.2-alpine";
+      default = "2.1.4-alpine";
       description = "The specific container image tag/version to deploy.";
     };
 
