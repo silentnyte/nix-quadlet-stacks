@@ -146,6 +146,11 @@ in {
         "dbPassword"
       ];
 
+    forgejo-runner = {
+      uuid = dummySecretFile;
+      token = dummySecretFile;
+    };
+
     frpc = {
       serverAddr = "127.0.0.1";
       token = dummySecretFile;
