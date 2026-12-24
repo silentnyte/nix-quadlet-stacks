@@ -22,7 +22,7 @@ in {
     # renovate: datasource=docker depName=quay.io/navidys/prometheus-podman-exporter
     imageVersion = mkOption {
       type = types.str;
-      default = "v2.0.0";
+      default = "v2.1.0";
       description = "The specific container image tag/version to deploy.";
     };
 
