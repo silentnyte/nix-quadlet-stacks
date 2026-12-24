@@ -22,7 +22,7 @@ jobs:
     name: Lint & Format Check
     runs-on: nix-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Check Formatting (alejandra)
         run: nix fmt -- --check .
       - name: Check Dead Code (deadnix)
@@ -34,7 +34,7 @@ jobs:
     name: Flake Check
     runs-on: nix-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Flake Check
         run: nix flake check --keep-going
       - name: Save Check Outputs to Local Cache
@@ -47,7 +47,7 @@ jobs:
     name: Evaluate CI Configuration (Dummy Secrets)
     runs-on: nix-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Evaluate Activation Package Dry-Run
         run: |
           nix build .#homeConfigurations.ci.activationPackage --dry-run
