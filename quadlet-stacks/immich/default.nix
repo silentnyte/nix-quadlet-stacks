@@ -52,7 +52,7 @@ in {
     # renovate: datasource=docker depName=ghcr.io/immich-app/immich-server
     imageVersion = mkOption {
       type = types.str;
-      default = "v3.4.3";
+      default = "v4.0.1";
       description = "The specific container image tag/version to deploy.";
     };
 
