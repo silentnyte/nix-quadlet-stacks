@@ -50,19 +50,6 @@
             "ignoreTests": false
         },
         {
-            "description": "Disable automerge for critical infrastructure and complex apps",
-            "matchPackageNames": [
-                "/traefik/",
-                "/authelia/",
-                "/vaultwarden/",
-                "/headscale/",
-                "/crowdsec/",
-                "/immich-app/",
-                "/home-assistant/"
-            ],
-            "automerge": false
-        },
-        {
             "description": "Flag major updates",
             "matchUpdateTypes": ["major"],
             "labels": ["major"],
@@ -74,6 +61,19 @@
             "labels": ["minor-patch"]
         },
         {
+            "description": "Critical infrastructure and complex apps",
+            "matchPackageNames": [
+                "/traefik/",
+                "/authelia/",
+                "/vaultwarden/",
+                "/headscale/",
+                "/crowdsec/",
+                "/immich-app/",
+                "/home-assistant/"
+            ],
+            "dependencyDashboardApproval": true
+        },
+        {
             "description": "Group major updates per stack",
             "matchFileNames": ["quadlet-stacks/*/**"],
             "matchUpdateTypes": ["major"],
@@ -82,18 +82,27 @@
             "dependencyDashboardApproval": true
         },
         {
-            "description": "Group non-major updates per stack",
+            "description": "Group non-major auto-mergeable updates into a single PR",
             "matchFileNames": ["quadlet-stacks/*/**"],
             "matchUpdateTypes": ["minor", "patch", "digest"],
-            "groupName": "{{parentDir}}",
-            "labels": ["minor-patch"]
+            "groupName": "minor and patch stack updates"
         },
         {
-            "description": "Group and label GitHub Actions workflows",
-            "matchManagers": ["github-actions"],
-            "groupName": "GitHub Actions",
-            "groupSlug": "github-actions",
-            "labels": ["github-actions"]
+            "description": "Keep critical infrastructure updates in separate per-stack PRs",
+            "matchFileNames": ["quadlet-stacks/*/**"],
+            "matchUpdateTypes": ["minor", "patch", "digest"],
+            "matchPackageNames": [
+                "/traefik/",
+                "/authelia/",
+                "/vaultwarden/",
+                "/headscale/",
+                "/crowdsec/",
+                "/immich-app/",
+                "/home-assistant/",
+                "*lldap/lldap"
+            ],
+            "groupName": "{{parentDir}}",
+            "dependencyDashboardApproval": true
         },
         {
             "description": "Track database updates on dashboard without generating PRs",
@@ -121,7 +130,7 @@
             "matchDatasources": ["docker"],
             "matchPackageNames": ["*lldap/lldap"],
             "allowedVersions": "/^.+-alpine-rootless$/",
-            "automerge": false
+            "dependencyDashboardApproval": true
         },
         {
             "matchDatasources": ["docker"],
@@ -132,8 +141,14 @@
             "description": "Keep Nix-fetched npm packages separate from container updates and require manual SRI hash updates",
             "matchDatasources": ["npm"],
             "groupName": "{{parentDir}} (npm)",
-            "automerge": false,
-            "dependencyDashboardApproval": true
+            "automerge": false
+        },
+        {
+            "description": "Group and label GitHub Actions workflows",
+            "matchManagers": ["github-actions"],
+            "groupName": "GitHub Actions",
+            "groupSlug": "github-actions",
+            "labels": ["github-actions"]
         }
     ],
     "customManagers": [
