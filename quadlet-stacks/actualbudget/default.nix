@@ -33,7 +33,7 @@ in {
     # renovate: datasource=docker depName=ghcr.io/actualbudget/actual-server
     imageVersion = mkOption {
       type = types.str;
-      default = "26.11.0";
+      default = "26.12.0";
       description = "The container image tag for actual-server.";
     };
 
