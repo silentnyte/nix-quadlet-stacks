@@ -28,7 +28,7 @@ in {
     # renovate: datasource=docker depName=docker.io/binwiederhier/ntfy
     imageVersion = mkOption {
       type = types.str;
-      default = "v2.37.0";
+      default = "v2.39.0";
       description = "The specific container image tag/version to deploy.";
     };
 
