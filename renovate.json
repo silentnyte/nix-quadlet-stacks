@@ -19,7 +19,7 @@
         "schedule": ["* 0-3 * * 0"],
         "automergeType": "pr",
         "automerge": true,
-        "ignoreTests": true
+        "ignoreTests": false
     },
     "nix": {
         "enabled": false
@@ -47,7 +47,7 @@
             // "matchCurrentVersion": "!/^v?0\\./",
             "automergeType": "pr",
             "automerge": true,
-            "ignoreTests": true
+            "ignoreTests": false
         },
         {
             "description": "Disable automerge for critical infrastructure and complex apps",
