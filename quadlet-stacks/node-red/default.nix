@@ -117,7 +117,7 @@ in {
     # renovate: datasource=docker depName=docker.io/nodered/node-red
     imageVersion = mkOption {
       type = types.str;
-      default = "5.0.9";
+      default = "5.0.12";
       description = "The specific container image tag/version to deploy.";
     };
 
