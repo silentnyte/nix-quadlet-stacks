@@ -26,6 +26,20 @@
     },
     "rebaseWhen": "conflicted",
     "platformAutomerge": true,
+    "hostRules": [
+        {
+            "matchHost": "lscr.io",
+            "hostType": "docker",
+            "concurrentRequestLimit": 2,
+            "maxRequestsPerSecond": 2
+        },
+        {
+            "matchHost": "ghcr.io",
+            "hostType": "docker",
+            "concurrentRequestLimit": 2,
+            "maxRequestsPerSecond": 2
+        }
+    ],
     "packageRules": [
         {
             "matchUpdateTypes": ["minor", "patch", "digest"],
