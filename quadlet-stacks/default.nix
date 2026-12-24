@@ -25,6 +25,7 @@
     ./dynacat
     ./esphome
     ./forgejo
+    ./forgejo-runner
     ./frpc # NOTE: Unused stack
     ./frps # NOTE: Unused stack
     ./gatus
