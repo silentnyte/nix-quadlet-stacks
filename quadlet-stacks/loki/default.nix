@@ -28,7 +28,7 @@ in {
     # renovate: datasource=docker depName=docker.io/grafana/loki
     imageVersion = mkOption {
       type = types.str;
-      default = "3.7.9";
+      default = "3.7.11";
       description = "The specific container image tag/version to deploy.";
     };
 
