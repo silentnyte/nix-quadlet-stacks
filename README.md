@@ -9,10 +9,10 @@ See the [nix-platform README](../README.md) for overall architecture and [contai
 ## Repository Role & Relationships
 
 - **Depends on**:
-  - `nixpkgs` (stable NixOS 26.05 channel).
-  - [quadlet-nix](https://github.com/SEIAROTg/quadlet-nix) (Home Manager quadlet generator).
+    - `nixpkgs` (stable NixOS channel).
+    - [quadlet-nix](https://github.com/SEIAROTg/quadlet-nix) (Home Manager quadlet generator).
 - **Depended on by**:
-  - [nix-system-config](../nix-system-config/README.md) imports this repository as a flake input (`inputs.nix-quadlet-stacks.stackModules.default`), enabling stacks on target hosts via `stacks-<user>.nix`.
+    - [nix-system-config](../nix-system-config/README.md) imports this repository as a flake input (`inputs.nix-quadlet-stacks.stackModules.default`), enabling stacks on target hosts via `stacks-<user>.nix`.
 
 ---
 
@@ -32,7 +32,9 @@ quadlet-stacks/
 ```
 
 ### Standard Stack Extensions
+
 Cross-cutting concerns are factored into reusable container extension attributes (see [ARCHITECTURE.md](ARCHITECTURE.md#b-extension-modules--extnix-contract-summary) for full contracts):
+
 - **`traefik-ext`**: Automatic reverse-proxy routing, TLS certificates, middleware chains, and entrypoint binding.
 - **`homepage-ext`**: Dynamic card registration in the central Homepage dashboard.
 - **`dynacat-ext`**: Dynamic dashboard widget registration and category grouping.
@@ -43,6 +45,7 @@ Cross-cutting concerns are factored into reusable container extension attributes
 - **`socket-proxy-ext`**: Least-privilege Podman socket proxy attachment.
 
 ### Authoring & Provisioning
+
 New stacks follow the **4-Tier Provisioning Architecture** (`stack-files` → `ExecStartPre` → `ExecStartPost` → `oneshot` companion) documented in [create-stack](../.agents/skills/create-stack/SKILL.md). For complete `meta.*`, extension, common options, and OIDC mechanics, see [ARCHITECTURE.md](ARCHITECTURE.md). For the starter scaffold, see [quadlet-stacks/template/default.nix](quadlet-stacks/template/default.nix).
 
 ---
@@ -52,42 +55,43 @@ New stacks follow the **4-Tier Provisioning Architecture** (`stack-files` → `E
 All stacks are explicitly imported in `quadlet-stacks/default.nix`. This list is kept in sync automatically by `/nix-platform-documenter`:
 
 <!-- BEGIN:AUTO_LIST -->
-| Stack Name | Module Path | Purpose & Description |
-| :--- | :--- | :--- |
-| **[Actual Budget](quadlet-stacks/actualbudget/README.md)** | `actualbudget` | Privacy-first personal finance app and sync server. |
-| **[Alertmanager](quadlet-stacks/alertmanager/README.md)** | `alertmanager` | Handles and routes alerts. |
-| **[Alloy](quadlet-stacks/alloy/README.md)** | `alloy` | Collects, processes, and routes telemetry data. |
-| **[Authelia](quadlet-stacks/authelia/README.md)** | `authelia` | Provides Single Sign-On and user authentication. |
-| **[Blocky](quadlet-stacks/blocky/README.md)** | `blocky` | Proxies DNS requests and blocks ads. |
-| **[CrowdSec](quadlet-stacks/crowdsec/README.md)** | `crowdsec` | Provides collaborative threat prevention and IP blocking. |
-| **[Dynacat](quadlet-stacks/dynacat/README.md)** | `dynacat` | Dynamic dashboard for aggregating feeds, widgets, and services. |
-| **[Eclipse Mosquitto](quadlet-stacks/mosquitto/README.md)** | `mosquitto` | Lightweight MQTT message broker for IoT and home automation. |
-| **[ESPHome](quadlet-stacks/esphome/README.md)** | `esphome` | Control ESP8266 and ESP32 microcontrollers via simple configuration files. |
-| **[Firefox Sync](quadlet-stacks/syncstorage-rs/README.md)** | `syncstorage-rs` | Mozilla Firefox Syncstorage & Tokenserver (syncstorage-rs). |
-| **[Forgejo](quadlet-stacks/forgejo/README.md)** | `forgejo` | Git Server. |
-| **[Gatus](quadlet-stacks/gatus/README.md)** | `gatus` | Monitors service health and uptime dynamically. |
-| **[Grafana](quadlet-stacks/grafana/README.md)** | `grafana` | Visualizes metrics, logs, and traces interactively. |
-| **[Headscale](quadlet-stacks/headscale/README.md)** | `headscale` | An open source, self-hosted implementation of the Tailscale coordination server. |
-| **[Home Assistant](quadlet-stacks/homeassistant/README.md)** | `homeassistant` | Controls and automates smart home devices. |
-| **[Homepage](quadlet-stacks/homepage/README.md)** | `homepage` | Hosts a customizable application dashboard. |
-| **[Immich](quadlet-stacks/immich/README.md)** | `immich` | Manages, organizes, and backs up photos. |
-| **[Jellyfin](quadlet-stacks/jellyfin/README.md)** | `jellyfin` | Media Server. |
-| **[llama.cpp](quadlet-stacks/llama-cpp/README.md)** | `llama-cpp` | Local LLM inference server with OpenAI/Anthropic-compatible API and web UI. |
-| **[LLDAP](quadlet-stacks/lldap/README.md)** | `lldap` | Provides lightweight LDAP user directory services. |
-| **[Loki](quadlet-stacks/loki/README.md)** | `loki` | Aggregates and queries system application logs. |
-| **[Matter Server](quadlet-stacks/matter-server/README.md)** | `matter-server` | Matter Controller and server implementation in JavaScript. |
-| **[n8n](quadlet-stacks/n8n/README.md)** | `n8n` | Automates workflows using a visual editor. |
-| **[Node-RED](quadlet-stacks/node-red/README.md)** | `node-red` | Flow-based low-code programming for event-driven applications. |
-| **[Ntfy](quadlet-stacks/ntfy/README.md)** | `ntfy` | Sends push notifications to mobile and web. |
-| **[Ollama](quadlet-stacks/ollama/README.md)** | `ollama` | Local large language model runner and API server. |
-| **[Paperless](quadlet-stacks/paperless/README.md)** | `paperless` | Document Management System. |
-| **[Podman Exporter](quadlet-stacks/podman-exporter/README.md)** | `podman-exporter` | Exports Podman container metrics. |
-| **[Prometheus](quadlet-stacks/prometheus/README.md)** | `prometheus` | Collects and stores time-series monitoring metrics. |
-| **[Socket Proxy](quadlet-stacks/socket-proxy/README.md)** | `socket-proxy` | Security proxy for the Docker/Podman Socket. |
-| **[Traefik](quadlet-stacks/traefik/README.md)** | `traefik` | Routes and load-balances HTTP networking traffic. |
-| **[Vaultwarden](quadlet-stacks/vaultwarden/README.md)** | `vaultwarden` | Manages and secures user passwords. |
-| **[Z-Wave JS UI](quadlet-stacks/zwave-js-ui/README.md)** | `zwave-js-ui` | Z-Wave control panel and MQTT gateway. |
-| **[Zigbee2MQTT](quadlet-stacks/zigbee2mqtt/README.md)** | `zigbee2mqtt` | Zigbee to MQTT bridge. |
+
+| Stack Name                                                      | Module Path       | Purpose & Description                                                            |
+| :-------------------------------------------------------------- | :---------------- | :------------------------------------------------------------------------------- |
+| **[Actual Budget](quadlet-stacks/actualbudget/README.md)**      | `actualbudget`    | Privacy-first personal finance app and sync server.                              |
+| **[Alertmanager](quadlet-stacks/alertmanager/README.md)**       | `alertmanager`    | Handles and routes alerts.                                                       |
+| **[Alloy](quadlet-stacks/alloy/README.md)**                     | `alloy`           | Collects, processes, and routes telemetry data.                                  |
+| **[Authelia](quadlet-stacks/authelia/README.md)**               | `authelia`        | Provides Single Sign-On and user authentication.                                 |
+| **[Blocky](quadlet-stacks/blocky/README.md)**                   | `blocky`          | Proxies DNS requests and blocks ads.                                             |
+| **[CrowdSec](quadlet-stacks/crowdsec/README.md)**               | `crowdsec`        | Provides collaborative threat prevention and IP blocking.                        |
+| **[Dynacat](quadlet-stacks/dynacat/README.md)**                 | `dynacat`         | Dynamic dashboard for aggregating feeds, widgets, and services.                  |
+| **[Eclipse Mosquitto](quadlet-stacks/mosquitto/README.md)**     | `mosquitto`       | Lightweight MQTT message broker for IoT and home automation.                     |
+| **[ESPHome](quadlet-stacks/esphome/README.md)**                 | `esphome`         | Control ESP8266 and ESP32 microcontrollers via simple configuration files.       |
+| **[Firefox Sync](quadlet-stacks/syncstorage-rs/README.md)**     | `syncstorage-rs`  | Mozilla Firefox Syncstorage & Tokenserver (syncstorage-rs).                      |
+| **[Forgejo](quadlet-stacks/forgejo/README.md)**                 | `forgejo`         | Git Server.                                                                      |
+| **[Gatus](quadlet-stacks/gatus/README.md)**                     | `gatus`           | Monitors service health and uptime dynamically.                                  |
+| **[Grafana](quadlet-stacks/grafana/README.md)**                 | `grafana`         | Visualizes metrics, logs, and traces interactively.                              |
+| **[Headscale](quadlet-stacks/headscale/README.md)**             | `headscale`       | An open source, self-hosted implementation of the Tailscale coordination server. |
+| **[Home Assistant](quadlet-stacks/homeassistant/README.md)**    | `homeassistant`   | Controls and automates smart home devices.                                       |
+| **[Homepage](quadlet-stacks/homepage/README.md)**               | `homepage`        | Hosts a customizable application dashboard.                                      |
+| **[Immich](quadlet-stacks/immich/README.md)**                   | `immich`          | Manages, organizes, and backs up photos.                                         |
+| **[Jellyfin](quadlet-stacks/jellyfin/README.md)**               | `jellyfin`        | Media Server.                                                                    |
+| **[llama.cpp](quadlet-stacks/llama-cpp/README.md)**             | `llama-cpp`       | Local LLM inference server with OpenAI/Anthropic-compatible API and web UI.      |
+| **[LLDAP](quadlet-stacks/lldap/README.md)**                     | `lldap`           | Provides lightweight LDAP user directory services.                               |
+| **[Loki](quadlet-stacks/loki/README.md)**                       | `loki`            | Aggregates and queries system application logs.                                  |
+| **[Matter Server](quadlet-stacks/matter-server/README.md)**     | `matter-server`   | Matter Controller and server implementation in JavaScript.                       |
+| **[n8n](quadlet-stacks/n8n/README.md)**                         | `n8n`             | Automates workflows using a visual editor.                                       |
+| **[Node-RED](quadlet-stacks/node-red/README.md)**               | `node-red`        | Flow-based low-code programming for event-driven applications.                   |
+| **[Ntfy](quadlet-stacks/ntfy/README.md)**                       | `ntfy`            | Sends push notifications to mobile and web.                                      |
+| **[Ollama](quadlet-stacks/ollama/README.md)**                   | `ollama`          | Local large language model runner and API server.                                |
+| **[Paperless](quadlet-stacks/paperless/README.md)**             | `paperless`       | Document Management System.                                                      |
+| **[Podman Exporter](quadlet-stacks/podman-exporter/README.md)** | `podman-exporter` | Exports Podman container metrics.                                                |
+| **[Prometheus](quadlet-stacks/prometheus/README.md)**           | `prometheus`      | Collects and stores time-series monitoring metrics.                              |
+| **[Socket Proxy](quadlet-stacks/socket-proxy/README.md)**       | `socket-proxy`    | Security proxy for the Docker/Podman Socket.                                     |
+| **[Traefik](quadlet-stacks/traefik/README.md)**                 | `traefik`         | Routes and load-balances HTTP networking traffic.                                |
+| **[Vaultwarden](quadlet-stacks/vaultwarden/README.md)**         | `vaultwarden`     | Manages and secures user passwords.                                              |
+| **[Z-Wave JS UI](quadlet-stacks/zwave-js-ui/README.md)**        | `zwave-js-ui`     | Z-Wave control panel and MQTT gateway.                                           |
+| **[Zigbee2MQTT](quadlet-stacks/zigbee2mqtt/README.md)**         | `zigbee2mqtt`     | Zigbee to MQTT bridge.                                                           |
 
 ### Dormant, Reference & Retired Stacks
 
@@ -103,6 +107,7 @@ All stacks are explicitly imported in `quadlet-stacks/default.nix`. This list is
 - [`template`](quadlet-stacks/template/default.nix): Canonical starter template for authoring new stacks (validated in CI).
 - [`test`](quadlet-stacks/test/README.md): Provides a testing environment for stacks.
 - [`wireguard`](quadlet-stacks/wireguard/README.md): Fast, modern, secure VPN tunnel.
+
 <!-- END:AUTO_LIST -->
 
 ---
