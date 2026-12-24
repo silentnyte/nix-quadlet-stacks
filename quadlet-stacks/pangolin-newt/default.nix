@@ -22,7 +22,7 @@ in {
     # renovate: datasource=docker depName=ghcr.io/fosrl/newt
     imageVersion = mkOption {
       type = types.str;
-      default = "1.19.1";
+      default = "1.22.2";
       description = "The specific container image tag/version to deploy.";
     };
 
