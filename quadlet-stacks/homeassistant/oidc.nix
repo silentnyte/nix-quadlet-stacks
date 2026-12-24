@@ -112,7 +112,7 @@ in {
     hmStacks.${stack}.customComponents.auth_oidc = {
       # renovate: datasource=github-releases depName=christiaangoossens/hass-oidc-auth
       version = mkDefault "v1.4.0";
-      hash = mkDefault "sha256-zrOc7cRcME7v7dy4d+6kSyALdyKx+3LjetOc/cauN1c=";
+      hash = mkDefault "sha256-+t0U+X9gtHw4vuBY5ZccKU3Z+j/Kgqsr5XhTgk5hE7E=";
       manageVersion = mkDefault true;
       url = mkDefault "https://github.com/christiaangoossens/hass-oidc-auth/releases/download/${cfg.customComponents.auth_oidc.version}/hass-oidc-auth.zip";
     };
