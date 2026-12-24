@@ -20,7 +20,7 @@ in {
     # renovate: datasource=docker depName=ghcr.io/fosrl/cli
     imageVersion = mkOption {
       type = types.str;
-      default = "0.19.1";
+      default = "0.24.3";
       description = "The specific container image tag/version to deploy.";
     };
 

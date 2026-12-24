@@ -28,7 +28,7 @@ in {
     # renovate: datasource=docker depName=ghcr.io/gethomepage/homepage
     imageVersion = mkOption {
       type = types.str;
-      default = "v2.7.0";
+      default = "v2.11.0";
       description = "The specific container image tag/version to deploy.";
     };
 

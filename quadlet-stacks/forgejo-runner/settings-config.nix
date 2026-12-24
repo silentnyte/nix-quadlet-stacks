@@ -2,6 +2,7 @@
   stack,
   cfg,
   nixCacheDir,
+  nixBinaryCacheDir,
   hasPrimaryConnection,
 }: {
   log = {
@@ -36,10 +37,11 @@
     network = "";
     enable_ipv6 = false;
     privileged = false;
-    # Persist Nix fetcher/tarball/eval cache across job runs (path is resolved on host by Podman)
-    options = "--volume ${nixCacheDir}:/root/.cache/nix:rw";
+    # Persist Nix fetcher/eval cache (ghcr.io/joschi/forgejo-nix sets HOME=/) and local file:// binary cache
+    options = "--volume ${nixCacheDir}:/.cache/nix:rw --volume ${nixBinaryCacheDir}:/nix-cache:rw";
     valid_volumes = [
       nixCacheDir
+      nixBinaryCacheDir
     ];
     # Keep "-" so daemon reads DOCKER_HOST without mounting the host socket into job containers
     docker_host = "-";

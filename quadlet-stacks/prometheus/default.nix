@@ -28,7 +28,7 @@ in {
     # renovate: datasource=docker depName=docker.io/prom/prometheus
     imageVersion = mkOption {
       type = types.str;
-      default = "v3.15.1";
+      default = "v3.17.0";
       description = "The specific container image tag/version to deploy.";
     };
 
