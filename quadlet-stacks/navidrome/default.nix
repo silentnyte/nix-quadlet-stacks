@@ -24,7 +24,7 @@ in {
     # renovate: datasource=docker depName=docker.io/deluan/navidrome
     imageVersion = mkOption {
       type = types.str;
-      default = "0.64.2";
+      default = "0.66.0";
       description = "The specific container image tag/version to deploy.";
     };
   };
