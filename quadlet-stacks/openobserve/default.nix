@@ -27,7 +27,7 @@ in {
     # renovate: datasource=docker depName=public.ecr.aws/zinclabs/openobserve
     imageVersion = mkOption {
       type = types.str;
-      default = "v1.1.2";
+      default = "v1.3.0";
       description = "The specific container image tag/version to deploy.";
     };
 
