@@ -23,7 +23,7 @@ in {
     # renovate: datasource=docker depName=ghcr.io/wollomatic/socket-proxy
     imageVersion = mkOption {
       type = types.str;
-      default = "1.13.2";
+      default = "1.14.0";
       description = "The specific container image tag/version to deploy.";
     };
 
