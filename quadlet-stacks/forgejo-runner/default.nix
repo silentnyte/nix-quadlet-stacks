@@ -20,6 +20,7 @@ with lib; let
   appCfg = config.virtualisation.quadlet.containers.${stack};
   dataDir = "${stackCommon.stacksDataDir}/${stack}";
   nixCacheDir = "${dataDir}/nix-cache";
+  nixBinaryCacheDir = "${dataDir}/nix-binary-cache";
   runtimeConfigDir = "/run/user/${toString hmUser.uid}/${stack}";
   runtimeConfigPath = "${runtimeConfigDir}/config.yaml";
 
@@ -95,7 +96,7 @@ in {
     ];
 
     hmStacks.${stack}.settings = mkDefault (import ./settings-config.nix {
-      inherit stack cfg nixCacheDir hasPrimaryConnection;
+      inherit stack cfg nixCacheDir nixBinaryCacheDir hasPrimaryConnection;
     });
 
     # Dedicated egress bridge keeps the runner off traefik-proxy while allowing outbound Forgejo access
@@ -149,7 +150,7 @@ in {
       };
 
       serviceConfig.ExecStartPre = [
-        "${pkgs.coreutils}/bin/mkdir -p -m 0755 ${escapeShellArg nixCacheDir}"
+        "${pkgs.coreutils}/bin/mkdir -p -m 0755 ${escapeShellArgs [nixCacheDir nixBinaryCacheDir]}"
         (getExe provisionConfigScript)
       ];
 
