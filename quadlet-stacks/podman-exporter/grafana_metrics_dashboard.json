@@ -702,8 +702,8 @@
       "gridPos": {
         "x": 0,
         "y": 16,
-        "w": 12,
-        "h": 10
+        "w": 24,
+        "h": 9
       },
       "id": 10
     },
@@ -740,31 +740,19 @@
               "group": "A"
             }
           },
-          "unit": "Bps"
+          "unit": "Bps",
+          "min": 0
         },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byRegexp",
-              "options": "/^Write /"
-            },
-            "properties": [
-              {
-                "id": "custom.transform",
-                "value": "negative-Y"
-              }
-            ]
-          }
-        ]
+        "overrides": []
       },
-      "title": "Containers — Block I/O (Read ↑ / Write ↓, Top 12)",
+      "title": "Containers — Block Read (Top 12)",
       "datasource": {
         "type": "prometheus",
         "uid": "${ds_prometheus}"
       },
       "targets": [
         {
-          "expr": "sum by (instance, name) (rate(podman_container_block_input_total{instance=~\"$instance\", name=~\"$container\"}[$__rate_interval])) and on (instance, name) topk(12, sum by (instance, name) (rate(podman_container_block_input_total{instance=~\"$instance\", name=~\"$container\"}[$__range] @ end())) + sum by (instance, name) (rate(podman_container_block_output_total{instance=~\"$instance\", name=~\"$container\"}[$__range] @ end())))",
+          "expr": "sum by (instance, name) (rate(podman_container_block_input_total{instance=~\"$instance\", name=~\"$container\"}[$__rate_interval])) and on (instance, name) topk(12, sum by (instance, name) (rate(podman_container_block_input_total{instance=~\"$instance\", name=~\"$container\"}[$__range] @ end())))",
           "datasource": {
             "type": "prometheus",
             "uid": "${ds_prometheus}"
@@ -773,10 +761,64 @@
           "range": true,
           "instant": false,
           "refId": "A",
-          "legendFormat": "Read {{instance}}/{{name}}"
+          "legendFormat": "{{instance}}/{{name}}"
+        }
+      ],
+      "description": "Block device read rate for the top 12 containers over the selected range (pinned via @ end()).",
+      "gridPos": {
+        "x": 0,
+        "y": 25,
+        "w": 12,
+        "h": 10
+      },
+      "id": 11
+    },
+    {
+      "type": "timeseries",
+      "transparent": false,
+      "repeatDirection": "h",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "mean",
+            "max"
+          ],
+          "sortBy": "Max",
+          "sortDesc": true
         },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          },
+          "unit": "Bps",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "title": "Containers — Block Write (Top 12)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds_prometheus}"
+      },
+      "targets": [
         {
-          "expr": "sum by (instance, name) (rate(podman_container_block_output_total{instance=~\"$instance\", name=~\"$container\"}[$__rate_interval])) and on (instance, name) topk(12, sum by (instance, name) (rate(podman_container_block_input_total{instance=~\"$instance\", name=~\"$container\"}[$__range] @ end())) + sum by (instance, name) (rate(podman_container_block_output_total{instance=~\"$instance\", name=~\"$container\"}[$__range] @ end())))",
+          "expr": "sum by (instance, name) (rate(podman_container_block_output_total{instance=~\"$instance\", name=~\"$container\"}[$__rate_interval])) and on (instance, name) topk(12, sum by (instance, name) (rate(podman_container_block_output_total{instance=~\"$instance\", name=~\"$container\"}[$__range] @ end())))",
           "datasource": {
             "type": "prometheus",
             "uid": "${ds_prometheus}"
@@ -784,28 +826,28 @@
           "editorMode": "code",
           "range": true,
           "instant": false,
-          "refId": "B",
-          "legendFormat": "Write {{instance}}/{{name}}"
+          "refId": "A",
+          "legendFormat": "{{instance}}/{{name}}"
         }
       ],
-      "description": "Block device read (positive) and write (mirrored negative) rates for the top 12 containers by combined Read+Write rate over the selected range (pinned via @ end()).",
+      "description": "Block device write rate for the top 12 containers over the selected range (pinned via @ end()).",
       "gridPos": {
         "x": 12,
-        "y": 16,
+        "y": 25,
         "w": 12,
         "h": 10
       },
-      "id": 11
+      "id": 12
     },
     {
       "type": "row",
       "collapsed": false,
-      "id": 12,
+      "id": 13,
       "panels": [],
       "title": "Starts, Restarts & Reboots",
       "gridPos": {
         "x": 0,
-        "y": 26,
+        "y": 35,
         "w": 24,
         "h": 1
       }
@@ -874,21 +916,21 @@
       "description": "Stacked bar of container starts per bucket (shifted back 30s to eliminate scrape-delay blind spots; counts at most 1 start per container per bucket). Tall stacks indicate a host reboot.",
       "gridPos": {
         "x": 0,
-        "y": 27,
+        "y": 36,
         "w": 24,
         "h": 7
       },
-      "id": 13
+      "id": 14
     },
     {
       "type": "row",
       "collapsed": false,
-      "id": 14,
+      "id": 15,
       "panels": [],
       "title": "Container Inventory",
       "gridPos": {
         "x": 0,
-        "y": 34,
+        "y": 43,
         "w": 24,
         "h": 1
       }
@@ -1471,11 +1513,11 @@
       "description": "Live multi-host Podman container inventory. Click a container name to jump directly to its logs in Logs — System & Containers. Note: containers without an explicit cgroup memory limit report host RAM in Mem % (Limit/Host).",
       "gridPos": {
         "x": 0,
-        "y": 35,
+        "y": 44,
         "w": 24,
         "h": 11
       },
-      "id": 15
+      "id": 16
     }
   ]
 }
