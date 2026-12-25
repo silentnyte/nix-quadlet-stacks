@@ -4,6 +4,7 @@
 {
   lib,
   stackCommon,
+  localMlEnabled ? true,
   ...
 }: let
   storageTemplate = "{{y}}/{{y}}-{{MM}}-{{dd}}/{{filename}}";
@@ -144,7 +145,7 @@ in {
       enabled = true;
       maxDistance = 0.01;
     };
-    enabled = true;
+    enabled = lib.mkDefault true;
     facialRecognition = {
       enabled = true;
       maxDistance = 0.5;
@@ -152,7 +153,7 @@ in {
       minScore = 0.7;
       modelName = "buffalo_l";
     };
-    urls = lib.mkDefault ["http://immich-machine-learning:3003"];
+    urls = lib.mkDefault (lib.optional localMlEnabled "http://immich-machine-learning:3003");
   };
 
   map = {

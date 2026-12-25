@@ -79,6 +79,12 @@ in {
     mlOnly = mkEnableOption "machine-learning-only mode (deploys only the standalone `immich-machine-learning` container without server, database, or Redis)";
 
     machineLearning = {
+      enable = mkOption {
+        type = types.bool;
+        default = true;
+        description = "Whether to deploy the local `immich-machine-learning` container. Set to `false` when using a remote ML instance (e.g., via `settings.machineLearning.urls`).";
+      };
+
       backend = mkOption {
         type = types.enum [
           "cpu"
@@ -130,9 +136,16 @@ in {
         assertion = !(cfg.mlOnly && cfg.oidc.enable);
         message = "hmStacks.immich: `oidc.enable` cannot be enabled when `mlOnly` is true.";
       }
+      {
+        assertion = !(cfg.mlOnly && !cfg.machineLearning.enable);
+        message = "hmStacks.immich: `machineLearning.enable` cannot be false when `mlOnly` is true.";
+      }
     ];
 
-    hmStacks.${stack}.settings = mkIf (!cfg.mlOnly) (import ./settings-config.nix {inherit lib stackCommon;});
+    hmStacks.${stack}.settings = mkIf (!cfg.mlOnly) (import ./settings-config.nix {
+      inherit lib stackCommon;
+      localMlEnabled = cfg.machineLearning.enable;
+    });
 
     virtualisation.quadlet = {
       pods = mkIf (!cfg.mlOnly) {
@@ -223,7 +236,8 @@ in {
               healthCmd = "valkey-cli ping || exit 1";
               healthInterval = "20s";
 
-              exec = "valkey-server --bind 127.0.0.1";
+              # Save RDB at most once/hour (>=100 changes) and silence routine BullMQ snapshot logs
+              exec = "valkey-server --bind 127.0.0.1 --save 3600 100 --appendonly no --loglevel warning";
 
               volumes = [
                 "${dataDir}/redis:/data:rw,U"
@@ -261,7 +275,7 @@ in {
           };
         })
 
-        {
+        (mkIf (cfg.mlOnly || cfg.machineLearning.enable) {
           ${stackML} = {
             meta =
               if cfg.mlOnly
@@ -321,7 +335,7 @@ in {
                 // cfg.machineLearning.extraEnv;
             };
           };
-        }
+        })
       ];
     };
   };

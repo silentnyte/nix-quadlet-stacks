@@ -18,6 +18,7 @@ hmStacks.immich = {
   machineLearning = {
     backend = "cpu";
     devices = [ ];
+    enable = true;
     extraEnv = {
         # settings
       };
@@ -45,6 +46,7 @@ hmStacks.immich = {
 | `imageVersionRedisValkey` | `str` | - | The specific container image tag/version to deploy for redis. |
 | `machineLearning.backend` | `one of "cpu", "cuda", "openvino", "rocm", "armnn", "rknn"` | `"cpu"` | Hardware acceleration image variant for `immich-machine-learning` (`cpu`, `cuda`, `openvino`, `rocm`, `armnn`, or `rknn`). |
 | `machineLearning.devices` | `listOf str` | `[ ]` | List of host GPU/accelerator devices to pass to `immich-machine-learning` (e.g., `/dev/dri:/dev/dri`, `nvidia.com/gpu=all`, `/dev/kfd`). |
+| `machineLearning.enable` | `bool` | `true` | Whether to deploy the local `immich-machine-learning` container. Set to `false` when using a remote ML instance (e.g., via `settings.machineLearning.urls`). |
 | `machineLearning.extraEnv` | `attrsOf str` | `{ }` | Extra environment variables to pass to the `immich-machine-learning` container. |
 | `mlOnly` | `bool` | `false` | Whether to enable machine-learning-only mode (deploys only the standalone `immich-machine-learning` container without server, database, or Redis). |
 | `settings` | `path or JSON value` | `{ }` | Structured configuration settings for Immich. Serialized to JSON, rendered at startup via gomplate, and mounted via `stack-files`. Override with a custom path to supply an external template file. <https://docs.immich.app/install/config-file> |
