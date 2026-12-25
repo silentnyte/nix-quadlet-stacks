@@ -19,6 +19,14 @@
 #
 # > [!IMPORTANT]
 # > Always restart the container after enabling a new plugin.
+#
+# ### Database Optimization
+#
+# The built-in **Optimize database** scheduled task runs every 6 hours by default and
+# executes `VACUUM` on the full `jellyfin.db`. To reduce disk write churn, change its
+# schedule to daily or weekly in **Dashboard -> Scheduled Tasks -> Optimize database**,
+# or update it via Jellyfin's REST API (`POST /ScheduledTasks/{taskId}/Triggers`) using
+# an API key after startup.
 {
   config,
   lib,
