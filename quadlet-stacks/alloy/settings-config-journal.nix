@@ -358,11 +358,11 @@ in ''
           replacement   = "podman"
       }
 
-      // Collapse Podman 5+ transient healthcheck units (<64-hex container ID>-<1..16-hex>) into a bounded service name
+      // Collapse Podman 5+/6+ transient healthcheck units into a bounded service name
       rule {
           source_labels = ["__tmp_scope", "service_name"]
           separator     = ";"
-          regex         = "host;[0-9a-f]{64}-[0-9a-f]{1,16}"
+          regex         = "host;(?:libpod-healthcheck-)?[0-9a-f]{64}(?:-startup)?-[0-9a-f]{1,16}"
           target_label  = "service_name"
           replacement   = "podman-healthcheck"
       }
@@ -427,9 +427,9 @@ in ''
             drop_counter_reason = "routine_healthcheck"
         }
 
-        // Catch remaining Podman healthcheck wrapper messages logged under non-transient units
+        // Catch remaining Podman healthcheck wrapper messages (with or without intermediate CLI flags)
         stage.drop {
-            expression          = "podman-wrapped healthcheck"
+            expression          = "podman-wrapped(?: .*)? healthcheck"
             drop_counter_reason = "podman_transient_healthcheck"
         }
 
