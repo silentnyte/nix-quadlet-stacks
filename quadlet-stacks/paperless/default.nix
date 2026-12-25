@@ -85,7 +85,7 @@ in {
     # renovate: datasource=docker depName=docker.io/gotenberg/gotenberg
     imageVersionGotenberg = mkOption {
       type = types.str;
-      default = "8.40.0";
+      default = "9.16.0";
       description = "The specific container image tag/version to deploy for Gotenberg.";
     };
 
