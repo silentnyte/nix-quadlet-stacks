@@ -167,7 +167,7 @@
             "description": "Show full from/to versions on Docker major updates",
             "matchDatasources": ["docker"],
             "matchUpdateTypes": ["major"],
-            "commitMessageExtra": "from {{currentValue}} to {{newValue}}"
+            "commitMessageExtra": "from {{currentValue}} to **MAJOR** {{newValue}}"
         }
     ],
     "customManagers": [
