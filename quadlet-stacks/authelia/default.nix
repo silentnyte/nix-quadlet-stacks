@@ -226,7 +226,8 @@ in {
             healthCmd = "valkey-cli ping || exit 1";
             healthInterval = "20s";
 
-            exec = "valkey-server --bind 127.0.0.1";
+            # Ephemeral container storage (no /data mount); disable RDB saves and silence routine logs
+            exec = ''valkey-server --bind 127.0.0.1 --save "" --appendonly no --loglevel warning'';
           };
         };
       };
