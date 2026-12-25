@@ -265,6 +265,13 @@ in {
                   PAPERLESS_DBPASS_FILE = "/run/secrets/db_password";
                   PAPERLESS_SECRET_KEY_FILE = "/run/secrets/secret_key";
                   PAPERLESS_URL = appCfg.meta.externalUrl;
+                  # Allow Gatus/internal probes hitting meta.internalHost alongside external and loopback hosts
+                  PAPERLESS_ALLOWED_HOSTS = concatStringsSep "," (unique [
+                    appCfg.meta.externalHost
+                    appCfg.meta.internalHost
+                    "localhost"
+                    "127.0.0.1"
+                  ]);
                   PAPERLESS_TIME_ZONE = config.time.timeZone or "UTC";
                   # Required for paperless-ngx s6 init-wait-for-db (runs `pg_isready -U <user>` without -d;
                   # libpq falls back to PGDATABASE, avoiding spurious FATAL: database "<dbUser>" does not exist).
@@ -299,7 +306,8 @@ in {
               healthCmd = "valkey-cli ping || exit 1";
               healthInterval = "20s";
 
-              exec = "valkey-server --bind 127.0.0.1";
+              # Ephemeral container storage (no /data mount); disable RDB saves and silence routine logs
+              exec = ''valkey-server --bind 127.0.0.1 --save "" --appendonly no --loglevel warning'';
             };
           };
 
