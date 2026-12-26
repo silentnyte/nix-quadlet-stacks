@@ -137,6 +137,10 @@ in {
     forgejo =
       {
         adminProvisioning.password = dummySecretFile;
+        actionsSecrets = {
+          apiToken = dummySecretFile;
+          orgs.example.EXAMPLE_SECRET = dummySecretFile;
+        };
       }
       // dummySecrets [
         "jwtSecret"

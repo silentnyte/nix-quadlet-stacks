@@ -1,11 +1,21 @@
 {
     "$schema": "https://docs.renovatebot.com/renovate-schema.json",
     "commitMessageExtra": "from {{currentValue}} to {{newValue}}",
+    "timezone": "America/New_York",
+    // Saturday 04:00-06:59 local; aligns with daily 09:23 UTC (04:23 EST / 05:23 EDT) Forgejo cron
+    "schedule": ["* 4-6 * * 6"],
+    // Cooldown against freshly published/recalled or compromised releases
+    "minimumReleaseAge": "7 days",
+    // Queries OSV.dev on Forgejo (covers npm/language ecosystems, not most Docker tags)
     "osvVulnerabilityAlerts": true,
+    // Bypass schedule, cooldown, and dashboard approval; [SECURITY] / security label alerts via ntfy alerts-urgent
     "vulnerabilityAlerts": {
         "enabled": true,
-        "labels": ["security"],
-        "commitMessageSuffix": "[SECURITY]"
+        "schedule": ["at any time"],
+        "minimumReleaseAge": null,
+        "addLabels": ["security"],
+        "commitMessageSuffix": "[SECURITY]",
+        "dependencyDashboardApproval": false
     },
     "extends": [
         "config:recommended",
@@ -13,19 +23,24 @@
         ":prConcurrentLimitNone",
         "docker:enableMajor"
     ],
-    "timezone": "America/New_York",
     "lockFileMaintenance": {
         "enabled": true,
-        "schedule": ["* 0-3 * * 0"],
+        "schedule": ["* 4-6 * * 6"],
         "automergeType": "pr",
-        "automerge": true,
-        "ignoreTests": false
     },
+    // Opt-in beta manager; requires native `nix` binary on runner (runs-on: nix-latest)
     "nix": {
-        "enabled": false
+        "enabled": true
     },
     "rebaseWhen": "conflicted",
+    // Exclude template/test fixture stacks from dependency scanning
+    // "ignorePaths": [
+    //     "**/quadlet-stacks/template/**",
+    //     "**/quadlet-stacks/test/**"
+    // ],
+    // Let Forgejo merge once CI passes (requires v10+) so the runner doesn't block waiting
     "platformAutomerge": true,
+    // Throttle registries that rate-limit tag lookups (HTTP 429)
     "hostRules": [
         {
             "matchHost": "lscr.io",
@@ -42,50 +57,35 @@
     ],
     "packageRules": [
         {
-            "matchUpdateTypes": ["minor", "patch", "digest"],
-            // Uncomment to prevent automerging pre-1.0 dependencies (where minor versions can have breaking changes):
-            // "matchCurrentVersion": "!/^v?0\\./",
-            "automergeType": "pr",
-            "automerge": true,
-            "ignoreTests": false
+            // Prevent branch-name collisions when ungrouped custom.regex PRs share a dependency name across stacks
+            "matchManagers": ["custom.regex"],
+            "additionalBranchPrefix": "{{parentDir}}-"
         },
         {
             "description": "Flag major updates",
             "matchUpdateTypes": ["major"],
-            "labels": ["major"],
+            "addLabels": ["major"],
             "dependencyDashboardApproval": true
         },
         {
             "description": "Flag minor, patch, and digest updates",
             "matchUpdateTypes": ["minor", "patch", "digest"],
-            "labels": ["minor-patch"]
-        },
-        {
-            "description": "Critical infrastructure and complex apps",
-            "matchPackageNames": [
-                "/traefik/",
-                "/authelia/",
-                "/vaultwarden/",
-                "/headscale/",
-                "/crowdsec/",
-                "/immich-app/",
-                "/home-assistant/"
-            ],
-            "dependencyDashboardApproval": true
+            "addLabels": ["minor-patch"]
         },
         {
             "description": "Group major updates per stack",
             "matchFileNames": ["quadlet-stacks/*/**"],
             "matchUpdateTypes": ["major"],
             "groupName": "{{parentDir}} (major)",
-            "labels": ["major"],
             "dependencyDashboardApproval": true
         },
         {
             "description": "Group non-major auto-mergeable updates into a single PR",
             "matchFileNames": ["quadlet-stacks/*/**"],
             "matchUpdateTypes": ["minor", "patch", "digest"],
-            "groupName": "minor and patch stack updates"
+            "groupName": "minor and patch stack updates",
+            "automergeType": "pr",
+            "automerge": true,
         },
         {
             "description": "Keep critical infrastructure updates in separate per-stack PRs",
@@ -102,7 +102,8 @@
                 "*lldap/lldap"
             ],
             "groupName": "{{parentDir}}",
-            "dependencyDashboardApproval": true
+            "addLabels": ["critical"],
+            "automerge": false
         },
         {
             "description": "Track database updates on dashboard without generating PRs",
@@ -119,15 +120,17 @@
                 "!/syncserver-postgres/"
             ],
             "groupName": null,
+            "automerge": false,
             "dependencyDashboardApproval": true
         },
         {
             "matchDatasources": ["docker"],
             "matchPackageNames": ["*lldap/lldap"],
             "allowedVersions": "/^.+-alpine-rootless$/",
-            "dependencyDashboardApproval": true
+            "automerge": false,
         },
         {
+            // Ignore date-stamped/build-number tags (e.g. >1000)
             "matchDatasources": ["docker"],
             "matchPackageNames": ["*linuxserver/jellyfin"],
             "allowedVersions": "<1000"
@@ -141,52 +144,54 @@
             "description": "Keep Nix-fetched npm packages separate from container updates and require manual SRI hash updates",
             "matchDatasources": ["npm"],
             "groupName": "{{parentDir}} (npm)",
-            "labels": ["needs-sri-hash"],
+            "addLabels": ["needs-sri-hash"],
             "prBodyNotes": [
                 "**Manual step required:** Update the Nix SRI `hash` in this file alongside the version bump (Renovate does not update `pkgs.fetchurl` hashes)."
-            ]
+            ],
+            "automerge": false,
         },
         {
             "description": "Keep Home Assistant custom components separate from container updates and require manual SRI hash updates",
             "matchDatasources": ["github-releases"],
             "matchFileNames": ["quadlet-stacks/homeassistant/**"],
             "groupName": "{{parentDir}} (custom components)",
-            "labels": ["needs-sri-hash"],
+            "addLabels": ["needs-sri-hash"],
             "prBodyNotes": [
                 "**Manual step required:** Update the Nix SRI `hash` for each bumped custom component (`pkgs.fetchzip` hash)."
-            ]
+            ],
+            "automerge": false,
         },
         {
+            // Renovate's github-actions manager also parses .forgejo/workflows/*.yaml
             "description": "Group and label GitHub Actions workflows",
             "matchManagers": ["github-actions"],
             "groupName": "GitHub Actions",
             "groupSlug": "github-actions",
-            "labels": ["github-actions"]
+            "addLabels": ["github-actions"],
+            "automergeType": "pr",
+            "automerge": true,
         },
         {
             "description": "Show full from/to versions on Docker major updates",
             "matchDatasources": ["docker"],
             "matchUpdateTypes": ["major"],
             "commitMessageExtra": "from {{currentValue}} to **MAJOR** {{newValue}}"
+        },
+        {
+            "description": "Group Nix flake input updates and require manual review",
+            "matchManagers": ["nix"],
+            "groupName": "nix flake inputs",
+            "addLabels": ["nix"]
         }
     ],
     "customManagers": [
         {
+            // Matches `# renovate: datasource=... depName=...` comments above mkOption default or attr assignments
             "customType": "regex",
             "managerFilePatterns": ["/.*\\.nix$/"],
             "matchStrings": [
                 "#\\s*renovate:\\s*datasource=(?<datasource>[a-z-]+?)\\s+depName=(?<depName>[^\\s]+?)(?:\\s+versioning=(?<versioning>[^\\s]+?))?\\s*\\n\\s*(?:(?:[a-zA-Z0-9_]+\\s*=\\s*mkOption\\s*\\{[^}]*?)?default\\s*=\\s*|[a-zA-Z0-9_]+\\s*=\\s*(?:mkDefault\\s+)?)\"(?<currentValue>[^\"]+?)\";"
             ]
-        },
-        {
-            "customType": "regex",
-            "managerFilePatterns": ["/.*\\.nix$/"],
-            "matchStrings": [
-                "(?:# renovate: (?:versioning=(?<versioning>[^\\s]+)\\s+)?(?:extractVersion=(?<extractVersion>[^\\s]+)\\s*)?)?image\\s*=\\s*\"(?<depName>[^:\"]+):(?<currentValue>[^\"\\s]+)\"\\s*;"
-            ],
-            "datasourceTemplate": "docker",
-            "versioningTemplate": "{{#if versioning}}{{{versioning}}}{{else}}docker{{/if}}",
-            "extractVersionTemplate": "{{#if extractVersion}}{{{extractVersion}}}{{/if}}"
         }
     ]
 }
