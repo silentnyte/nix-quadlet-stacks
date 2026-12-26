@@ -33,7 +33,7 @@ in {
     stateVersion = "26.11";
   };
 
-  # Context normally passed from nix-system-config
+  # Context normally passed from nix-systems
   _module.args = {
     inherit dummySecretFile;
     systemInfo = {

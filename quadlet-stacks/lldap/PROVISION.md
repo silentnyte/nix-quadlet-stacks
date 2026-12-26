@@ -6,11 +6,11 @@ This guide details the declarative user and group provisioning system in the LLD
 
 ## Files
 
-| File | Purpose |
-|---|---|
-| `default.nix` | Stack options and container definition |
-| `settings-config.nix` | Generates `lldap_config.toml` from `cfg` |
-| `provision-users.nix` | `bootstrap.*` options + provisioning logic |
+| File                              | Purpose                                           |
+| --------------------------------- | ------------------------------------------------- |
+| `default.nix`                     | Stack options and container definition            |
+| `settings-config.nix`             | Generates `lldap_config.toml` from `cfg`          |
+| `provision-users.nix`             | `bootstrap.*` options + provisioning logic        |
 | `provision-bootstrap-wrapper.nix` | Shell script wrapper for `lldap`'s `bootstrap.sh` |
 
 ---
@@ -55,6 +55,7 @@ When `true`, deletes users, groups, and group memberships not defined in the con
 ### `bootstrap.userSchemas` / `bootstrap.groupSchemas`
 
 Define custom LDAP attributes on users or groups. Each schema entry must have:
+
 - `attributeType`: one of `STRING`, `INTEGER`, `JPEG`, `DATE_TIME`
 - `isEditable`, `isList`, `isVisible`: booleans (all default `false`/`true`)
 
@@ -95,7 +96,8 @@ hmStacks.lldap = {
 
 LDAP user passwords are stored in `nix-private/secrets/secrets-passwords.yaml` under `users/<username>/password` (and `services/<name>/password`).
 
-The `modules.sops` hub module in `nix-system-config` automatically loads:
+The `modules.sops` hub module in `nix-systems` automatically loads:
+
 - `nix-private/secrets/secrets-common.yaml` (always — the default file)
 - `nix-private/secrets/systems/secrets-<host>.yaml` (if it exists)
 - Any additional role secret files listed in `modules.sops.sopsFiles` in the host's `configuration.nix`:
