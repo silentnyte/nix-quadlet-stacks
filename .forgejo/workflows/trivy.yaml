@@ -1,0 +1,237 @@
+name: Trivy Container CVE Scan
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "quadlet-stacks/**/*.nix"
+  schedule:
+    # Weekly full scan on Sunday 10:23 UTC (05:23 EST / 06:23 EDT) to catch newly
+    # disclosed CVEs in already-pinned container images (beyond OSV coverage).
+    - cron: "23 10 * * 0"
+  workflow_dispatch:
+    inputs:
+      images:
+        description: "Comma-separated images to scan (leave empty to scan all pinned stack images)"
+        required: false
+        type: string
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NIX_CONFIG: |
+    extra-experimental-features = nix-command flakes pipe-operators
+    extra-substituters = file:///nix-cache
+    require-sigs = false
+
+jobs:
+  trivy-scan:
+    name: Trivy Image Scan
+    # Single job avoids per-image container startup and DB re-download on capacity=1 runner
+    runs-on: nix-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Cache and Run Trivy Scan
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          MANUAL_IMAGES: ${{ inputs.images }}
+          SERVER_URL: ${{ github.server_url }}
+          REPO_NAME: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          FORGEJO_TOKEN: ${{ github.token }}
+          NTFY_BASE_URL: ${{ secrets.NTFY_BASE_URL }}
+          NTFY_TOKEN: ${{ secrets.NTFY_TOKEN }}
+        run: |
+          set -euo pipefail
+          nix copy --no-check-sigs --to file:///nix-cache nixpkgs#trivy nixpkgs#python3
+
+          nix shell nixpkgs#trivy nixpkgs#python3 -c python3 - <<'PY'
+          import json
+          import os
+          import pathlib
+          import re
+          import subprocess
+          import sys
+          import urllib.error
+          import urllib.request
+
+          PATTERN = re.compile(
+              r'#\s*renovate:\s*datasource=docker\s+depName=(?P<dep>[^\s]+)(?:\s+versioning=[^\s]+)?\s*\n'
+              r'\s*(?:(?:[a-zA-Z0-9_]+\s*=\s*mkOption\s*\{[^}]*?)?default\s*=\s*|[a-zA-Z0-9_]+\s*=\s*(?:mkDefault\s+)?)'
+              r'"(?P<ver>[^"]+)";'
+          )
+          MARKER = "<!-- trivy-scan-report -->"
+          MAX_COMMENT = 60000
+
+          def extract_from_text(text: str) -> set[str]:
+              return {f"{m.group('dep')}:{m.group('ver')}" for m in PATTERN.finditer(text)}
+
+          def git_show(sha: str, path: str) -> str:
+              r = subprocess.run(["git", "show", f"{sha}:{path}"], capture_output=True, text=True)
+              return r.stdout if r.returncode == 0 else ""
+
+          def collect_all_images() -> list[str]:
+              root = pathlib.Path("quadlet-stacks")
+              imgs: set[str] = set()
+              for p in sorted(root.rglob("*.nix")):
+                  rel = p.relative_to(root)
+                  if rel.parts[0] in ("template", "test"):
+                      continue
+                  imgs |= extract_from_text(p.read_text())
+              return sorted(imgs)
+
+          def collect_pr_images(base_sha: str, head_sha: str) -> list[str]:
+              r = subprocess.run(
+                  ["git", "diff", "--name-only", base_sha, head_sha, "--", "quadlet-stacks"],
+                  check=True,
+                  capture_output=True,
+                  text=True,
+              )
+              changed_imgs: set[str] = set()
+              for rel_str in r.stdout.splitlines():
+                  if not rel_str.endswith(".nix"):
+                      continue
+                  parts = pathlib.Path(rel_str).parts
+                  if len(parts) >= 2 and parts[1] in ("template", "test"):
+                      continue
+                  old_imgs = extract_from_text(git_show(base_sha, rel_str))
+                  new_imgs = extract_from_text(git_show(head_sha, rel_str))
+                  changed_imgs |= (new_imgs - old_imgs)
+              return sorted(changed_imgs)
+
+          event = os.environ["EVENT_NAME"]
+          manual = os.environ.get("MANUAL_IMAGES", "").strip()
+          if manual:
+              images = sorted({i.strip() for i in manual.split(",") if i.strip()})
+          elif event == "pull_request":
+              images = collect_pr_images(os.environ["BASE_SHA"], os.environ["HEAD_SHA"])
+          else:
+              images = collect_all_images()
+
+          if not images:
+              print("No Docker images to scan.")
+              sys.exit(0)
+
+          print(f"Scanning {len(images)} image(s):")
+          for img in images:
+              print(f"  - {img}")
+
+          # Download vulnerability DB once, then scan all images without re-fetching DB
+          subprocess.run(["trivy", "image", "--download-db-only", "--no-progress"], check=True)
+
+          failed: list[str] = []
+          errored: list[str] = []
+          sections: list[str] = []
+
+          for img in images:
+              print(f"\n=== Scanning {img} ===")
+              # --ignore-unfixed prevents unpatchable upstream base-image CVEs from blocking PRs
+              r = subprocess.run(
+                  [
+                      "trivy",
+                      "image",
+                      "--skip-db-update",
+                      "--no-progress",
+                      "--ignore-unfixed",
+                      "--severity",
+                      "CRITICAL,HIGH",
+                      "--exit-code",
+                      "2",
+                      "--format",
+                      "table",
+                      img,
+                  ],
+                  capture_output=True,
+                  text=True,
+              )
+              out = (r.stdout or "").strip()
+              err = (r.stderr or "").strip()
+              if r.returncode == 0:
+                  print(f"PASS: {img}")
+                  sections.append(f"### `{img}`\nNo fixed CRITICAL/HIGH vulnerabilities detected.")
+              elif r.returncode == 2:
+                  print(out)
+                  failed.append(img)
+                  sections.append(
+                      f"### `{img}`\n<details><summary>CRITICAL/HIGH vulnerabilities found</summary>\n\n```\n{out}\n```\n</details>"
+                  )
+              else:
+                  print(f"ERROR scanning {img} (rc={r.returncode}):\n{err}", file=sys.stderr)
+                  errored.append(img)
+                  sections.append(
+                      f"### `{img}`\n<details><summary>Scan error (exit {r.returncode})</summary>\n\n```\n{err or out}\n```\n</details>"
+                  )
+
+          def api_req(method: str, url: str, token: str, payload: dict | None = None):
+              headers = {"Authorization": f"token {token}", "Accept": "application/json"}
+              data = None
+              if payload is not None:
+                  data = json.dumps(payload).encode()
+                  headers["Content-Type"] = "application/json"
+              req = urllib.request.Request(url, data=data, headers=headers, method=method)
+              with urllib.request.urlopen(req, timeout=15) as resp:
+                  body = resp.read().decode()
+                  return json.loads(body) if body else None
+
+          pr_num = os.environ.get("PR_NUMBER", "").strip()
+          if event == "pull_request" and pr_num:
+              status = "Failed" if (failed or errored) else "Passed"
+              header = f"{MARKER}\n## Trivy Container Image Scan {status}\n\nScanned {len(images)} updated image(s) for fixed `CRITICAL`/`HIGH` CVEs:\n"
+              comment = header + "\n\n".join(sections)
+              if len(comment) > MAX_COMMENT:
+                  suffix = "\n\n_(Output truncated due to comment size limit.)_"
+                  comment = comment[: MAX_COMMENT - len(suffix)] + suffix
+
+              base = f"{os.environ['SERVER_URL'].rstrip('/')}/api/v1/repos/{os.environ['REPO_NAME']}"
+              token = os.environ["FORGEJO_TOKEN"]
+              try:
+                  existing_id = None
+                  for c in api_req("GET", f"{base}/issues/{pr_num}/comments", token) or []:
+                      if MARKER in (c.get("body") or ""):
+                          existing_id = c["id"]
+                          break
+                  if existing_id is not None:
+                      api_req("PATCH", f"{base}/issues/comments/{existing_id}", token, {"body": comment})
+                  else:
+                      api_req("POST", f"{base}/issues/{pr_num}/comments", token, {"body": comment})
+              except urllib.error.URLError as exc:
+                  print(f"Warning: failed to post Forgejo PR comment: {exc}", file=sys.stderr)
+
+          ntfy_base = os.environ.get("NTFY_BASE_URL", "").strip().rstrip("/")
+          ntfy_token = os.environ.get("NTFY_TOKEN", "").strip()
+          if failed and ntfy_base and ntfy_token:
+              msg = "Fixed CRITICAL/HIGH CVEs found in:\n" + "\n".join(f"- {i}" for i in failed)
+              click = (
+                  f"{os.environ['SERVER_URL'].rstrip('/')}/{os.environ['REPO_NAME']}/pulls/{pr_num}"
+                  if (event == "pull_request" and pr_num)
+                  else os.environ["RUN_URL"]
+              )
+              req = urllib.request.Request(
+                  f"{ntfy_base}/alerts-urgent",
+                  data=msg.encode(),
+                  headers={
+                      "Authorization": f"Bearer {ntfy_token}",
+                      "Title": f"Trivy CVE Alert in {os.environ['REPO_NAME']}",
+                      "Priority": "urgent",
+                      "Tags": "rotating_light",
+                      "Click": click,
+                  },
+                  method="POST",
+              )
+              try:
+                  with urllib.request.urlopen(req, timeout=15):
+                      print("Sent ntfy urgent CVE alert.")
+              except urllib.error.URLError as exc:
+                  print(f"Warning: failed to send ntfy alert: {exc}", file=sys.stderr)
+
+          if failed or errored:
+              sys.exit(1)
+          PY

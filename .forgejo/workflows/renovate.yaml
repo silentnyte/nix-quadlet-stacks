@@ -1,0 +1,41 @@
+name: Renovate
+
+on:
+  schedule:
+    # Runs daily at 09:23 UTC (04:23 EST / 05:23 EDT) so Saturday runs land inside
+    # renovate.json5's 04:00-06:59 America/New_York window while checking security
+    # alerts and Dependency Dashboard approvals every day.
+    - cron: "23 9 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+env:
+  NIX_CONFIG: |
+    extra-experimental-features = nix-command flakes pipe-operators
+    extra-substituters = file:///nix-cache
+    require-sigs = false
+
+jobs:
+  renovate:
+    # Use nix-latest so native `nix` is in PATH (required by Renovate's nix manager
+    # to update flake.lock) and /.cache/nix + /nix-cache volumes stay warm across runs.
+    runs-on: nix-latest
+    steps:
+      - name: Run Renovate
+        run: |
+          nix copy --no-check-sigs --to file:///nix-cache nixpkgs#renovate
+          nix run nixpkgs#renovate
+        env:
+          RENOVATE_PLATFORM: forgejo
+          RENOVATE_ENDPOINT: ${{ github.server_url }}/api/v1
+          RENOVATE_TOKEN: ${{ secrets.RENOVATE_TOKEN }}
+          RENOVATE_GITHUB_COM_TOKEN: ${{ secrets.GITHUB_COM_TOKEN }}
+          RENOVATE_BINARY_SOURCE: global
+          # Autodiscover only repos that already opt in via renovate.json5
+          RENOVATE_AUTODISCOVER: "true"
+          RENOVATE_ONBOARDING: "false"
+          RENOVATE_REQUIRE_CONFIG: required
+          LOG_LEVEL: info
