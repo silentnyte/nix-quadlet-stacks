@@ -35,6 +35,16 @@ with lib; let
   provisionAdminScript = pkgs.callPackage ./provision-admin-user-create.nix {
     inherit cfg configDir stackMain;
   };
+
+  hasActionsSecrets =
+    cfg.actionsSecrets.user
+    != {}
+    || cfg.actionsSecrets.orgs != {}
+    || cfg.actionsSecrets.repos != {};
+
+  provisionActionsSecretsScript = pkgs.callPackage ./provision-actions-secrets.nix {
+    inherit cfg appCfg stackMain;
+  };
 in {
   imports = [./oidc.nix];
 
@@ -136,9 +146,62 @@ in {
       default = true;
       description = "Whether to require sign-in to view any pages or repositories in Forgejo.";
     };
+
+    actionsSecrets = {
+      apiToken = mkOption {
+        type = types.nullOr types.path;
+        default = null;
+        example = config.sops.secrets."forgejo/api_token".path;
+        description = "Path to a sops-managed Forgejo PAT (`write:organization`, `write:repository`, and/or `write:user`) used to declaratively upsert Actions secrets via the local API on startup.";
+      };
+
+      user = mkOption {
+        type = types.attrsOf types.path;
+        default = {};
+        example = literalExpression ''
+          {
+            NTFY_TOKEN = config.sops.secrets."ntfy/ntfy_alert_token".path;
+          }
+        '';
+        description = "User-scoped Actions secrets for the `apiToken` owner, mapping secret names to secret file paths.";
+      };
+
+      orgs = mkOption {
+        type = types.attrsOf (types.attrsOf types.path);
+        default = {};
+        example = literalExpression ''
+          {
+            my-org = {
+              NTFY_TOKEN = config.sops.secrets."ntfy/ntfy_alert_token".path;
+              RENOVATE_TOKEN = config.sops.secrets."forgejo/renovate_token".path;
+            };
+          }
+        '';
+        description = "Organization-scoped Actions secrets keyed by organization name, then secret name to secret file path.";
+      };
+
+      repos = mkOption {
+        type = types.attrsOf (types.attrsOf types.path);
+        default = {};
+        example = literalExpression ''
+          {
+            "my-org/my-repo" = {
+              DEPLOY_KEY = config.sops.secrets."myapp/deploy_key".path;
+            };
+          }
+        '';
+        description = "Repository-scoped Actions secrets keyed by `owner/repo`, then secret name to secret file path.";
+      };
+    };
   };
 
   config = mkIf cfg.enable {
+    assertions = [
+      {
+        assertion = !hasActionsSecrets || cfg.actionsSecrets.apiToken != null;
+        message = "forgejo.actionsSecrets requires `apiToken` when any `user`, `orgs`, or `repos` secrets are configured.";
+      }
+    ];
     hmStacks.${stack}.settings = mkDefault (import ./settings-config.nix {
       inherit cfg appCfg;
     });
@@ -215,9 +278,14 @@ in {
           ];
 
           serviceConfig = {
-            ExecStartPost = mkIf cfg.adminProvisioning.enable (mkBefore [
-              "-${getExe provisionAdminScript}"
-            ]);
+            ExecStartPost = mkMerge [
+              (mkIf cfg.adminProvisioning.enable (mkBefore [
+                "-${getExe provisionAdminScript}"
+              ]))
+              (mkIf hasActionsSecrets [
+                "-${getExe provisionActionsSecretsScript}"
+              ])
+            ];
           };
 
           stack-secrets = mkMerge [
