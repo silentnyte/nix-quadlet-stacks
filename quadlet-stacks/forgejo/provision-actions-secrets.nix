@@ -101,10 +101,16 @@ in
         fi
 
         # Pass token via inherited env and payload via stdin so neither appears in process argv
-        jq -n --rawfile val "$secret_file" '{data: ($val | sub("\r?\n$"; ""))}' \
-          | podman exec -i -u git -e FORGEJO_API_TOKEN "$CONTAINER_NAME" \
-              sh -c 'curl -fsS -o /dev/null --connect-timeout 5 --max-time 15 --noproxy "*" -X PUT -H "Authorization: token ''${FORGEJO_API_TOKEN}" -H "Content-Type: application/json" --data-binary @- "$1"' \
-              _ "''${BASE_URL}''${endpoint}"
+        local err
+        if ! err=$(
+          jq -n --rawfile val "$secret_file" '{data: ($val | sub("\r?\n$"; ""))}' \
+            | podman exec -i -u git -e FORGEJO_API_TOKEN "$CONTAINER_NAME" \
+                sh -c 'body=$(curl -sS --connect-timeout 5 --max-time 15 --noproxy "*" -w "\n%{http_code}" -X PUT -H "Authorization: token ''${FORGEJO_API_TOKEN}" -H "Content-Type: application/json" --data-binary @- "$1") || exit; code=$(printf "%s" "$body" | tail -n1); if [ "$code" -lt 200 ] || [ "$code" -ge 300 ]; then printf "HTTP %s: %s\n" "$code" "$(printf "%s" "$body" | sed "\$d")" >&2; exit 1; fi' \
+                _ "''${BASE_URL}''${endpoint}" 2>&1
+        ); then
+          echo "Error: Failed to sync Forgejo Actions secret '$label': $err" >&2
+          return 1
+        fi
 
         echo "Synced Forgejo Actions secret: $label"
       }

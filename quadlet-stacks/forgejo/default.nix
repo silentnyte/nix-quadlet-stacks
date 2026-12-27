@@ -258,17 +258,17 @@ in {
               {
                 USER_UID = "1000";
                 USER_GID = "100";
-                FORGEJO__server__LFS_JWT_SECRET_FILE = "/run/secrets/lfs_jwt_secret";
-                FORGEJO__security__SECRET_KEY_FILE = "/run/secrets/secret_key";
-                FORGEJO__security__INTERNAL_TOKEN_FILE = "/run/secrets/internal_token";
-                FORGEJO__oauth2__JWT_SECRET_FILE = "/run/secrets/jwt_secret";
+                FORGEJO__server__LFS_JWT_SECRET_URI = "file:/run/secrets/lfs_jwt_secret";
+                FORGEJO__security__SECRET_KEY_URI = "file:/run/secrets/secret_key";
+                FORGEJO__security__INTERNAL_TOKEN_URI = "file:/run/secrets/internal_token";
+                FORGEJO__oauth2__JWT_SECRET_URI = "file:/run/secrets/jwt_secret";
               }
               (mkIf (cfg.dbType == "postgres") {
                 FORGEJO__database__DB_TYPE = "postgres";
                 FORGEJO__database__HOST = "localhost:5432";
                 FORGEJO__database__NAME = stack;
                 FORGEJO__database__USER = "${dbUser}";
-                FORGEJO__database__PASSWD_FILE = "/run/secrets/db_password";
+                FORGEJO__database__PASSWD_URI = "file:/run/secrets/db_password";
               })
               (mkIf (cfg.dbType == "sqlite") {
                 FORGEJO__database__DB_TYPE = "sqlite3";
