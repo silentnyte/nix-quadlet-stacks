@@ -3,9 +3,9 @@
   config,
   lib,
   pkgs,
-  systemInfo,
   stackCommon,
   mkSettingsOption,
+  mkUserType,
   ...
 }:
 with lib; let
@@ -97,16 +97,20 @@ in {
         description = "Whether to automatically create an admin user on the first run.";
       };
 
-      user = mkOption {
-        type = types.attrs;
-        default = systemInfo.adminUser // {userName = "forgejo-admin";};
+      adminUser = mkOption {
+        type = mkUserType {
+          defaultUserName = "forgejo-admin";
+          defaultEmail = stackCommon.adminUser.email;
+          defaultDisplayName = stackCommon.adminUser.displayName;
+        };
+        default = {};
         description = "The administrative user record for initial setup or authentication. Cannot be `admin` as that username is reserved.";
       };
 
-      password = mkOption {
+      adminPassword = mkOption {
         type = types.path;
         example = config.sops.secrets."${stack}/admin_password".path;
-        description = "Path to a sensitive file (e.g., API key or cert) to be mounted into the container.";
+        description = "Path to the file containing the admin user password.";
       };
     };
 

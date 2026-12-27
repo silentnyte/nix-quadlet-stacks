@@ -4,7 +4,7 @@
 {
   lib,
   stackCommon,
-  localMlEnabled ? true,
+  localMlEnabled,
   ...
 }: let
   storageTemplate = "{{y}}/{{y}}-{{MM}}-{{dd}}/{{filename}}";

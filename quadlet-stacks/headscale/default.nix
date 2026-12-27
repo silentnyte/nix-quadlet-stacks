@@ -30,7 +30,6 @@
   config,
   lib,
   pkgs,
-  systemInfo,
   stackCommon,
   mkSettingsOption,
   ...
@@ -75,7 +74,7 @@ in {
 
     baseDomain = mkOption {
       type = types.str;
-      default = "ts.${systemInfo.domain}";
+      default = "ts.${stackCommon.domain}";
       description = "Base domain used for MagicDNS.";
     };
 
@@ -159,7 +158,7 @@ in {
 
   config = mkIf cfg.enable {
     hmStacks.${stack}.settings = mkDefault (import ./settings-config.nix {
-      inherit cfg appCfg systemInfo stackCommon lib;
+      inherit cfg appCfg stackCommon lib;
     });
 
     virtualisation.quadlet.containers.${stack} = {

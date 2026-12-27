@@ -20,7 +20,7 @@
   lib,
   pkgs,
   config,
-  osConfig,
+  options,
   ...
 }:
 with lib; let
@@ -29,10 +29,8 @@ with lib; let
   hasAuthRouting =
     (systemConfig.hmStacks.authelia.enable or false)
     || ((traefikConfig.edgeIngress.enable or false) && ((traefikConfig.edgeIngress.services.authelia.mode or "blocked") != "blocked"));
-  timeZone =
-    if osConfig != null && osConfig ? time && osConfig.time ? timeZone
-    then osConfig.time.timeZone
-    else "UTC";
+  timeZone = systemConfig.hmStacks.common.timeZone;
+  hasSops = options ? sops;
 
   # Safely parse systemd/podman duration strings ("10s", "2m", "2min", "1m30s", "500ms", "1h", "30", int) to seconds.
   # Uses regex matching before `toInt` so compound or millisecond strings never cause Nix evaluation errors.
@@ -116,7 +114,7 @@ with lib; let
         autoStart = mkDefault true;
 
         unitConfig = {
-          After = ["sops-nix.service"];
+          After = optional hasSops "sops-nix.service";
         };
 
         serviceConfig = {
@@ -496,7 +494,7 @@ with lib; let
         autoStart = mkDefault isNotPOD;
 
         unitConfig = {
-          After = ["sops-nix.service"];
+          After = optional hasSops "sops-nix.service";
 
           StartLimitBurst = mkDefault startLimitBurst;
           StartLimitIntervalSec = mkDefault (toString calcIntervalSec);

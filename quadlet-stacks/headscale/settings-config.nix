@@ -1,9 +1,8 @@
 {
   cfg,
   appCfg,
-  systemInfo ? null,
-  stackCommon ? null,
-  lib ? null,
+  stackCommon,
+  lib,
   ...
 }:
 {
@@ -32,9 +31,9 @@
         # Tailscale sentinel disables IPv6 netcheck probing for region 999
         ipv6 = "none";
       }
-      // lib.optionalAttrs (systemInfo != null && (systemInfo.hostIP or null) != null && systemInfo.hostIP != "") {
+      // lib.optionalAttrs (stackCommon.hostIP != null && stackCommon.hostIP != "" && stackCommon.hostIP != "127.0.0.1") {
         # Skip client DNS lookups for region 999 to prevent netcheck probe-cancellation races
-        ipv4 = systemInfo.hostIP;
+        ipv4 = stackCommon.hostIP;
       };
     urls = [
       "https://controlplane.tailscale.com/derpmap/default"

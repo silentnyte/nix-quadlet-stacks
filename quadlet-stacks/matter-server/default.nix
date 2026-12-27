@@ -2,7 +2,6 @@
 {
   config,
   lib,
-  systemInfo,
   stackCommon,
   ...
 }:
@@ -59,7 +58,7 @@ in {
     hmStacks.traefik.extraDynamicConfig = {
       http = {
         routers.${stack} = {
-          rule = "Host(`${appCfg.meta.subdomain}.${systemInfo.domain}`)";
+          rule = "Host(`${appCfg.meta.subdomain}.${config.hmStacks.traefik.domain}`)";
           service = stack;
           entryPoints = [
             "websecure"

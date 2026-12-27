@@ -6,7 +6,6 @@
   config,
   lib,
   pkgs,
-  systemInfo,
   stackCommon,
   mkSettingsOption,
   ...
@@ -47,7 +46,7 @@ in {
       type = types.listOf types.str;
       default = [
         "127.0.0.1"
-        "${systemInfo.containerSubnet}.11"
+        "${config.hmStacks.traefik.network.subnet}.11"
       ];
       description = "List of IP addresses or CIDR blocks for trusted reverse proxies.";
     };

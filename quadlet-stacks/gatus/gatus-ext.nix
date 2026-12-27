@@ -16,7 +16,6 @@
 {
   lib,
   config,
-  systemInfo,
   ...
 }:
 with lib; let
@@ -29,7 +28,7 @@ with lib; let
     };
     description = mkOption {
       type = types.str;
-      default = "\n${defaultDescription} (${systemInfo.hostName or "unknown-host"})";
+      default = "\n${defaultDescription} (${outerConfig.hmStacks.common.hostName})";
       description = "Human-readable description sent with the alert.";
     };
     failureThreshold = mkOption {

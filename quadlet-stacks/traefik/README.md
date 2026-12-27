@@ -13,6 +13,11 @@ hmStacks.traefik = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
   acmeChallenge = "dns";
+  adminUser = {
+    displayName = "value";
+    email = "admin@example.com";
+    userName = "admin";
+  };
   cfDnsApiToken = config.sops.secrets."traefik/cf_dns_api_token".path;
   domain = "example.com";
   dynamicConfig = {
@@ -88,6 +93,9 @@ hmStacks.traefik = {
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `acmeChallenge` | `one of "dns", "http", "tls"` | `"dns"` | ACME challenge type for Let's Encrypt certificates: - "dns": Wildcard DNS-01 challenge via Cloudflare (`cfDnsApiToken` required). - "http": Per-host HTTP-01 challenge on the `web` entrypoint (:80). - "tls": Per-host TLS-ALPN-01 challenge on the `websecure` entrypoint (:443). |
+| `adminUser.displayName` | `null or str` | `null` | Optional human-readable display name. |
+| `adminUser.email` | `str` | `"admin@example.com"` | Email address for account setup, notifications, or TLS certificates. |
+| `adminUser.userName` | `str` | `"admin"` | Login username. |
 | `cfDnsApiToken` | `null or path` | `null` | Path to the Cloudflare DNS API token secret file (CF_DNS_API_TOKEN_FILE). Required when `acmeChallenge = "dns"`. |
 | `domain` | `str` | `"example.com"` | Base domain for Traefik. <https://doc.traefik.io/traefik/routing/entrypoints/> |
 | `dynamicConfig` | `YAML 1.1 value` | `null` | Dynamic configuration (raw attrset; used for build-time validation and file generation). <https://doc.traefik.io/traefik/reference/install-configuration/providers/docker/> |
@@ -108,7 +116,7 @@ hmStacks.traefik = {
 | `edgeIngress.services.<name>.scheme` | `one of "https", "http"` | `"https"` | Protocol scheme to use when proxying to the remote node. |
 | `edgeIngress.services.<name>.subdomain` | `str` | `"‹name›"` | Subdomain prefix for this service (e.g. 'auth' -> 'auth.example.com'). |
 | `extraDynamicConfig` | `attrsOf anything` | `{ }` | Extra dynamic configuration to merge cleanly with the default dynamicConfig. Useful for importing remote routes without wiping out natively defined middlewares. |
-| `internalAllowedRanges` | `listOf str` | `[ ]` | List of IP ranges allowed by the internal whitelist middleware (`private-chain`). Appends to the module's loopback and internal LAN base CIDRs; use `lib.mkForce` to replace them. |
+| `internalAllowedRanges` | `listOf str` | `[ ]` | List of IP ranges allowed by the internal whitelist middleware (`private-chain`). Appends to the module's loopback base CIDRs and `hmStacks.common.internalCIDRs`; use `lib.mkForce` to replace them. |
 | `network.name` | `str` | `"traefik-proxy"` | Network name for Podman bridge network. Will be used by the Traefik proxy |
 | `network.subnet` | `str` | `"10.0.1"` | First 3 octets of the subnet for the podman traefik proxy network (e.g. '10.42.1'). |
 | `provider` | `one of "docker", "file"` | `"file"` | How services are registered in Traefik. "file" (recommended): routes and services are generated directly into the dynamic config file. This disables the Docker provider and Podman socket exposure. "docker": routes are created via container labels (Docker provider via socket-proxy). |

@@ -19,8 +19,8 @@ pkgs.writeShellApplication {
   text = ''
     CONTAINER_NAME="${stackMain}"
     CONFIG_PATH="${cfg.giteaPath}${configDir}/conf/app.ini"
-    ADMIN_USERNAME="${cfg.adminProvisioning.user.userName}"
-    ADMIN_EMAIL="${cfg.adminProvisioning.user.email}"
+    ADMIN_USERNAME="${cfg.adminProvisioning.adminUser.userName}"
+    ADMIN_EMAIL="${cfg.adminProvisioning.adminUser.email}"
 
     # Post-Start Readiness Check: Wait for Forgejo CLI to become responsive (up to 30s)
     echo "Waiting for Forgejo ($CONTAINER_NAME) database and CLI to become ready..."
@@ -45,7 +45,7 @@ pkgs.writeShellApplication {
       exit 0
     fi
 
-    ADMIN_PASSWORD=$(< "${cfg.adminProvisioning.password}")
+    ADMIN_PASSWORD=$(< "${cfg.adminProvisioning.adminPassword}")
 
     echo "Creating Forgejo admin user '$ADMIN_USERNAME'..."
     podman exec -u git "$CONTAINER_NAME" forgejo -c "$CONFIG_PATH" admin user create \

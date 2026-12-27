@@ -2,7 +2,7 @@
   lib,
   cfg,
   stack,
-  subdomain ? null,
+  subdomain,
   ...
 }: {
   tls = {
@@ -22,7 +22,7 @@
   };
 
   http = {
-    routers = lib.optionalAttrs (subdomain != null) {
+    routers = {
       dashboard = {
         rule = "Host(`${stack}.${subdomain}`)";
         service = "api@internal";

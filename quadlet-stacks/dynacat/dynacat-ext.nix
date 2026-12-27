@@ -16,7 +16,7 @@
   config,
   lib,
   pkgs,
-  systemInfo,
+  stackCommon,
   ...
 }:
 with lib; let
@@ -153,7 +153,7 @@ in {
   };
 
   config = mkIf ((cfg.enable or false) && widgets != []) {
-    hmStacks.${stack}.pages.${systemInfo.systemName} = {
+    hmStacks.${stack}.pages.${stackCommon.systemName} = {
       rank = mkDefault 100;
       columns.center = {
         size = mkDefault "full";

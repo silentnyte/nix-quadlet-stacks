@@ -3,12 +3,10 @@
   lib,
   cfg,
   stackCommon,
-  systemInfo,
   loggingContainerRegex,
-  containerTierRegexes ? {},
-  traefikAlertTier ? "5",
-  blockyAlertTier ? "5",
-  osConfig,
+  containerTierRegexes,
+  traefikAlertTier,
+  blockyAlertTier,
   appCfg,
   ...
 }: let
@@ -489,7 +487,7 @@ in ''
               job          = "blocky-queries",
               log_source   = "container",
               alert_tier   = "${blockyAlertTier}",
-              instance     = "${systemInfo.hostName}",
+              instance     = "${stackCommon.hostName}",
           }]
           ignore_older_than = "25h"
           sync_period       = "1m"
@@ -565,7 +563,7 @@ in ''
               job          = "traefik-access",
               log_source   = "container",
               alert_tier   = "${traefikAlertTier}",
-              instance     = "${systemInfo.hostName}",
+              instance     = "${stackCommon.hostName}",
           }]
           tail_from_end = true
           file_watch {
@@ -672,7 +670,7 @@ in ''
 
         rule {
             target_label = "instance"
-            replacement  = "${systemInfo.hostName}"
+            replacement  = "${stackCommon.hostName}"
         }
     }
 
@@ -723,7 +721,7 @@ in ''
 
         rule {
             target_label = "instance"
-            replacement  = "${systemInfo.hostName}"
+            replacement  = "${stackCommon.hostName}"
         }
     }
 
@@ -735,10 +733,10 @@ in ''
         ]
     }
 
-    ${lib.optionalString osConfig.nsModules.nsNodeExporter.enable ''
+    ${lib.optionalString cfg.scrapeNodeExporter ''
       prometheus.scrape "service_metrics" {
           targets = [
-              {__address__ = "host.containers.internal:9100", instance = "${systemInfo.hostName}", job = "node-exporter"},
+              {__address__ = "host.containers.internal:9100", instance = "${stackCommon.hostName}", job = "node-exporter"},
           ]
           honor_timestamps = false
           metrics_path     = "/metrics"

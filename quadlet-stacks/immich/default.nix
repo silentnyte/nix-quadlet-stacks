@@ -4,7 +4,6 @@
   lib,
   pkgs,
   stackCommon,
-  hmUser,
   mkSettingsOption,
   ...
 }:
@@ -32,7 +31,7 @@ with lib; let
   utils = pkgs.callPackage ../../lib {inherit config;};
 
   # Runtime path where the templated config.json will be written by ExecStartPre
-  runtimeConfigDir = "/run/user/${toString hmUser.uid}/${stack}";
+  runtimeConfigDir = "/run/user/${toString stackCommon.uid}/${stack}";
   runtimeConfigPath = "${runtimeConfigDir}/config.json";
 
   # Render the complete config.json at runtime with gomplate for secret substitution

@@ -12,6 +12,11 @@ Dynamic dashboard for aggregating feeds, widgets, and services
 hmStacks.dynacat = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
+  adminUser = {
+    displayName = "value";
+    email = "admin@example.com";
+    userName = "admin";
+  };
   authSecret = config.sops.secrets."dynacat/auth_secret".path;
   pages = {
     "entry-name" = {
@@ -37,6 +42,9 @@ hmStacks.dynacat = {
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
+| `adminUser.displayName` | `null or str` | `null` | Optional human-readable display name. |
+| `adminUser.email` | `str` | `"admin@example.com"` | Email address for account setup, notifications, or TLS certificates. |
+| `adminUser.userName` | `str` | `"admin"` | Login username. |
 | `authSecret` | `null or path` | `null` | Path to the secret key file used for authentication session encryption. |
 | `pages` | `attrsOf submodule` | `{ }` | Declarative Dynacat pages rendered to individual pages/<name>.yml files and included in dynacat.yml. |
 | `pages.<name>.columns` | `listOf submodule` | `None` | The columns to display on the page. |

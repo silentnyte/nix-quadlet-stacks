@@ -32,6 +32,11 @@ hmStacks.paperless = {
   port = "21";
   adminProvisioning = {
     adminPassword = config.sops.secrets."paperless/admin_password".path;
+    adminUser = {
+      displayName = "value";
+      email = "admin@example.com";
+      userName = "admin";
+    };
     enable = true;
   };
   dbPassword = config.sops.secrets."paperless/db_password".path;
@@ -67,7 +72,10 @@ hmStacks.paperless = {
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `adminProvisioning.adminPassword` | `path` | `None` | Path to the file containing the admin user password. |
-| `adminProvisioning.adminUser` | `attribute set` | `{ email = "admin@example.com"; userName = "admin"; }` | The administrative user record for initial setup or authentication. |
+| `adminProvisioning.adminUser` | `submodule` | `{ }` | The administrative user record for initial setup or authentication. |
+| `adminProvisioning.adminUser.displayName` | `null or str` | `null` | Optional human-readable display name. |
+| `adminProvisioning.adminUser.email` | `str` | `"admin@example.com"` | Email address for account setup, notifications, or TLS certificates. |
+| `adminProvisioning.adminUser.userName` | `str` | `"admin"` | Login username. |
 | `adminProvisioning.enable` | `bool` | `true` | Whether to automatically create an admin user on the first run. If set to false, an admin user can be manually created using the `createsuperuser` command. See <https://docs.paperless-ngx.com/administration/#create-superuser> |
 | `dbPassword` | `path` | `None` | Path to the file containing the database password for Paperless. |
 | `enableTika` | `bool` | `false` | Whether to enable Tika and Gotenberg to process Office and e-mail files with OCR. See <https://docs.paperless-ngx.com/configuration/#tika> |

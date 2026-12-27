@@ -1,40 +1,151 @@
 {
   config,
   lib,
-  systemInfo,
   pkgs,
-  hmUser,
   ...
 }:
 with lib; let
   cfg = config.hmStacks.common;
+  utils = pkgs.callPackage ../lib {inherit config;};
 in {
   options.hmStacks.common = {
     # package = mkPackageOption pkgs "podman" {};
 
+    hostName = mkOption {
+      type = types.str;
+      default = "localhost";
+      description = "Host name label used for observability, dashboards, and alerts.";
+    };
+
+    systemName = mkOption {
+      type = types.str;
+      default = cfg.hostName;
+      description = "Logical system identifier used for per-host pages and OIDC client naming.";
+    };
+
+    domain = mkOption {
+      type = types.str;
+      default = "example.com";
+      description = "Primary DNS base domain for stacks.";
+    };
+
+    subdomain = mkOption {
+      type = types.str;
+      default = cfg.hostName;
+      description = "Per-host subdomain label appended under `domain`.";
+    };
+
+    adminUser = mkOption {
+      type = utils.mkUserType {
+        defaultUserName = "admin";
+        defaultEmail = "admin@${cfg.domain}";
+      };
+      default = {};
+      description = "Default administrative user record (`userName`, `email`, `displayName`) for stack bootstrapping and alerts.";
+    };
+
+    uid = mkOption {
+      type = types.int;
+      default = 1000;
+      description = "POSIX UID of the rootless container operator user.";
+    };
+
+    gid = mkOption {
+      type = types.int;
+      default = 100;
+      description = "POSIX GID of the rootless container operator user.";
+    };
+
+    hostIP = mkOption {
+      type = types.nullOr types.str;
+      default = null;
+      description = "Optional primary routable IPv4 address of the host.";
+    };
+
+    hostIPv6 = mkOption {
+      type = types.nullOr types.str;
+      default = null;
+      description = "Optional primary IPv6 address of the host.";
+    };
+
+    containerSubnet = mkOption {
+      type = types.str;
+      default = "10.89.0";
+      description = "First 3 octets of the local Podman bridge subnet (e.g. `192.0.2`).";
+    };
+
+    internalCIDRs = mkOption {
+      type = types.listOf types.str;
+      default = [];
+      example = ["192.0.2.0/24" "2001:db8:10::/64"];
+      description = "Trusted LAN CIDRs allowed by internal middlewares (e.g. Traefik `private-chain`).";
+    };
+
+    trustedSiteCIDRs = mkOption {
+      type = types.listOf types.str;
+      default = cfg.internalCIDRs;
+      example = ["192.0.0.0/16" "2001:db8::/48"];
+      description = "Broader site CIDRs whitelisted by CrowdSec parsers and bouncers (defaults to `internalCIDRs`).";
+    };
+
+    reverseDnsZones = mkOption {
+      type = types.listOf types.str;
+      default = [];
+      example = ["2.0.192.in-addr.arpa"];
+      description = "Reverse DNS ARPA zones forwarded to `gateway` by Blocky.";
+    };
+
+    gateway = mkOption {
+      type = types.nullOr types.str;
+      default = null;
+      description = "Optional LAN gateway IPv4 address used by Blocky reverse DNS and client lookup.";
+    };
+
+    iotSubnet = mkOption {
+      type = types.nullOr types.str;
+      default = null;
+      description = "Optional IoT VLAN /24 prefix (first 3 octets) for Blocky per-subnet policies.";
+    };
+
+    iotIP = mkOption {
+      type = types.nullOr types.str;
+      default = null;
+      description = "Optional host IPv4 address on the IoT VLAN for Blocky listeners.";
+    };
+
+    trustedProxies = mkOption {
+      type = types.nullOr (types.listOf types.str);
+      default = null;
+      description = "Optional list of trusted reverse proxy CIDRs passed as the default to Traefik.";
+    };
+
+    timeZone = mkOption {
+      type = types.str;
+      default = "UTC";
+      description = "IANA timezone mounted into Quadlet containers and exported as `TZ`.";
+    };
+
     stacksConfigDir = mkOption {
       type = types.path;
-      # default = "${systemInfo.persistStorageDir}/home/vops/stacks/config";
       default = "${config.home.homeDirectory}/stacks/config";
       description = "Local directory for stack configs";
     };
 
     stacksDataDir = mkOption {
       type = types.path;
-      # default = "${systemInfo.persistStateDir}/home/vops/stacks/data";
       default = "${config.home.homeDirectory}/stacks/data";
       description = "Persistent directory for stack data";
     };
 
     stacksMediaDir = mkOption {
       type = types.path;
-      default = "${systemInfo.persistMediaDir}";
+      default = "${config.home.homeDirectory}/stacks/media";
       description = "Media directory for stacks";
     };
 
     socketLocation = mkOption {
       type = types.path;
-      default = "/run/user/${toString hmUser.uid}/podman/podman.sock";
+      default = "/run/user/${toString cfg.uid}/podman/podman.sock";
       description = "Socket location for stacks";
     };
 
@@ -181,7 +292,6 @@ in {
   };
 
   config = let
-    utils = pkgs.callPackage ../lib {inherit config;};
     anyStackEnabled =
       config.hmStacks
       |> attrValues
@@ -192,6 +302,12 @@ in {
         # Add stackCommon and helpers to _module.args so they can be used by all stacks
         _module.args.stackCommon = config.hmStacks.common;
         _module.args.mkSettingsOption = utils.mkSettingsOption;
+        _module.args.mkUserType = utils.mkUserType;
+        _module.args.userType = utils.mkUserType {
+          defaultUserName = cfg.adminUser.userName;
+          defaultEmail = cfg.adminUser.email;
+          defaultDisplayName = cfg.adminUser.displayName;
+        };
         _module.args.linesFormat = utils.linesFormat;
         _module.args.haYaml = utils.haYaml;
 

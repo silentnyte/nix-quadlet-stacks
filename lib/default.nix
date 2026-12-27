@@ -31,6 +31,36 @@
       '';
     };
 
+  # Reusable user record type for adminUser and provisioning options.
+  # Parameterized defaults allow partial overrides (e.g. overriding only `userName`)
+  # to still inherit `email` and `displayName` from `hmStacks.common.adminUser`.
+  # Uses freeformType so rich host user records (e.g. with uid/ldap metadata) merge cleanly.
+  mkUserType = {
+    defaultUserName ? "admin",
+    defaultEmail ? "admin@example.com",
+    defaultDisplayName ? null,
+  }:
+    lib.types.submodule {
+      freeformType = lib.types.attrsOf lib.types.anything;
+      options = {
+        userName = lib.mkOption {
+          type = lib.types.str;
+          default = defaultUserName;
+          description = "Login username.";
+        };
+        email = lib.mkOption {
+          type = lib.types.str;
+          default = defaultEmail;
+          description = "Email address for account setup, notifications, or TLS certificates.";
+        };
+        displayName = lib.mkOption {
+          type = lib.types.nullOr lib.types.str;
+          default = defaultDisplayName;
+          description = "Optional human-readable display name.";
+        };
+      };
+    };
+
   # Format helper for plain text / line-based config files (matches pkgs.formats.<name> interface)
   linesFormat = {
     type = lib.types.lines;

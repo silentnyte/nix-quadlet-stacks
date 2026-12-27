@@ -14,7 +14,6 @@
   config,
   lib,
   pkgs,
-  systemInfo,
   stackCommon,
   mkSettingsOption,
   ...
@@ -76,14 +75,14 @@ in {
 
     whitelistCIDRs = mkOption {
       type = types.listOf types.str;
-      default = [
-        "127.0.0.1/32"
-        "::1/128"
-        "100.64.0.0/10"
-        "fd7a:115c:a1e0::/48"
-        "${systemInfo.ipv4Prefix}.0.0/16"
-        "${systemInfo.ulaPrefix}::/48"
-      ];
+      default =
+        [
+          "127.0.0.1/32"
+          "::1/128"
+          "100.64.0.0/10"
+          "fd7a:115c:a1e0::/48"
+        ]
+        ++ stackCommon.trustedSiteCIDRs;
       description = "List of CIDRs to whitelist in CrowdSec parser.";
     };
 
@@ -150,17 +149,17 @@ in {
 
       clientTrustedIPs = mkOption {
         type = types.listOf types.str;
-        default = [
-          "127.0.0.1/32"
-          "::1/128"
-          "172.16.0.0/12"
-          "${systemInfo.ipv4Prefix}.0.0/16"
-          "${systemInfo.ulaPrefix}::/48"
-          # Omit Tailscale ranges by default so Tailscale-proxied edge traffic cannot bypass the bouncer;
-          # Tailscale peers are whitelisted in CrowdSec parsers via whitelistCIDRs (add per-host on edge nodes if needed).
-          # "100.64.0.0/10" # Tailscale
-          # "fd7a:115c:a1e0::/48" # Tailscale
-        ];
+        default =
+          [
+            "127.0.0.1/32"
+            "::1/128"
+            "172.16.0.0/12"
+            # Omit Tailscale ranges by default so Tailscale-proxied edge traffic cannot bypass the bouncer;
+            # Tailscale peers are whitelisted in CrowdSec parsers via whitelistCIDRs (add per-host on edge nodes if needed).
+            # "100.64.0.0/10" # Tailscale
+            # "fd7a:115c:a1e0::/48" # Tailscale
+          ]
+          ++ stackCommon.trustedSiteCIDRs;
         description = "List of trusted IPs for Traefik bouncer.";
       };
 
@@ -395,7 +394,7 @@ in {
           ip = mkDefault "${config.hmStacks.traefik.network.subnet}.12";
           port = mkDefault "8080";
           socketProxy = mkDefault true;
-          subdomain = mkDefault "${stack}.${systemInfo.subdomain}";
+          subdomain = mkDefault "${stack}.${stackCommon.subdomain}";
           metricsPort = mkDefault "6060";
           healthPath = mkDefault (
             if cfg.remoteAgent.enable
@@ -481,8 +480,6 @@ in {
             # Suppress Gin debug/startup output on LAPI stdout
             GIN_MODE = "release";
             # CAPI_WHITELISTS_PATH = ; # TODO(crowdsec): add whitelist for remote agents
-            # UID = toString hmUser.uid;
-            # GID = toString hmUser.gid;
           }
           // optionalAttrs (cfg.traefikBouncer.enable && !cfg.remoteAgent.enable) {
             BOUNCER_KEY_TRAEFIK_FILE = "/run/secrets/bouncer_key_traefik";

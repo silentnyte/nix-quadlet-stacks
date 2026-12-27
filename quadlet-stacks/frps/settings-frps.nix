@@ -55,7 +55,7 @@
   webServer = {
     addr = cfg.webServer.addr;
     port = cfg.webServer.port;
-    user = cfg.webServer.adminUser;
+    user = cfg.webServer.adminUser.userName;
     password = "{{ .Envs.FRPS_ADMIN_PASSWORD }}";
   };
 }

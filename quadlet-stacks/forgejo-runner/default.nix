@@ -3,7 +3,6 @@
   config,
   lib,
   pkgs,
-  hmUser,
   stackCommon,
   mkSettingsOption,
   ...
@@ -21,7 +20,7 @@ with lib; let
   dataDir = "${stackCommon.stacksDataDir}/${stack}";
   nixCacheDir = "${dataDir}/nix-cache";
   nixBinaryCacheDir = "${dataDir}/nix-binary-cache";
-  runtimeConfigDir = "/run/user/${toString hmUser.uid}/${stack}";
+  runtimeConfigDir = "/run/user/${toString stackCommon.uid}/${stack}";
   runtimeConfigPath = "${runtimeConfigDir}/config.yaml";
 
   yaml = pkgs.formats.yaml {};

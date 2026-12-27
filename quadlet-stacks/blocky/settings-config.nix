@@ -1,6 +1,6 @@
 {
   lib,
-  systemInfo,
+  stackCommon,
   ...
 }: let
   hagezi = "https://hagezi-mirror.dnsbunker.org/wildcard";
@@ -12,13 +12,7 @@
     use-application-dns.net
   '';
 
-  gateway = systemInfo.gateway or null;
-  ipv4Prefix = systemInfo.ipv4Prefix or null;
-  # Derive "<b.a>.in-addr.arpa" from systemInfo.ipv4Prefix so private octets stay in nix-private
-  reverseIpv4Zone =
-    if ipv4Prefix != null
-    then "${lib.concatStringsSep "." (lib.reverseList (lib.splitString "." ipv4Prefix))}.in-addr.arpa"
-    else null;
+  inherit (stackCommon) gateway reverseDnsZones;
 
   securityUpstreams = [
     "https://dns.quad9.net/dns-query"
@@ -59,8 +53,8 @@ in
         {
           default = securityUpstreams;
         }
-        # // lib.optionalAttrs ((systemInfo.iotSubnet or null) != null) {
-        #   "${systemInfo.iotSubnet}.0/24" = familyUpstreams;
+        # // lib.optionalAttrs (stackCommon.iotSubnet != null) {
+        #   "${stackCommon.iotSubnet}.0/24" = familyUpstreams;
         # }
         ;
     };
@@ -161,9 +155,9 @@ in
         {
           default = ["ads" "telemetry" "security" "doh" "nsfw" "gambling" "custom"];
         }
-        // lib.optionalAttrs ((systemInfo.iotSubnet or null) != null) {
+        // lib.optionalAttrs (stackCommon.iotSubnet != null) {
           # Per-client / per-subnet blocklist overrides (independent of upstreams.groups; use [] to disable blocking)
-          "${systemInfo.iotSubnet}.0/24" = ["ads" "telemetry" "security" "vpn-bypass" "nsfw" "gambling" "iot" "nosafesearch" "social" "custom"];
+          "${stackCommon.iotSubnet}.0/24" = ["ads" "telemetry" "security" "vpn-bypass" "nsfw" "gambling" "iot" "nosafesearch" "social" "custom"];
         };
     };
 
@@ -214,8 +208,6 @@ in
   // lib.optionalAttrs (gateway != null) {
     clientLookup.upstream = gateway;
   }
-  // lib.optionalAttrs (gateway != null && reverseIpv4Zone != null) {
-    conditional.mapping = {
-      "${reverseIpv4Zone}" = gateway;
-    };
+  // lib.optionalAttrs (gateway != null && reverseDnsZones != []) {
+    conditional.mapping = lib.genAttrs reverseDnsZones (_: gateway);
   }

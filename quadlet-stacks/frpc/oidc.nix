@@ -1,14 +1,14 @@
 {
   config,
   lib,
-  systemInfo,
+  stackCommon,
   ...
 }:
 with lib; let
   stack = "frpc";
   cfg = config.hmStacks.${stack};
   oidcCfg = config.hmStacks.authelia.oidc;
-  clientID = "frp-${systemInfo.systemName}";
+  clientID = "frp-${stackCommon.systemName}";
 in {
   options.hmStacks.${stack}.oidc = {
     enable = mkEnableOption "OIDC Client Credentials authentication with Authelia for FRP Client";
@@ -36,7 +36,7 @@ in {
     # Register the client in Authelia's OIDC provider
     hmStacks.authelia.oidc.clients.${cfg.oidc.clientID} = {
       client_id = cfg.oidc.clientID;
-      client_name = "FRP Client (${systemInfo.systemName})";
+      client_name = "FRP Client (${stackCommon.systemName})";
       client_secret = mkDefault cfg.oidc.clientSecretHash;
       public = false;
       authorization_policy = mkDefault "one_factor";

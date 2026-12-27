@@ -17,9 +17,8 @@
 {
   config,
   lib,
-  systemInfo,
   stackCommon,
-  hmUser,
+  userType,
   ...
 }:
 with lib; let
@@ -121,8 +120,8 @@ in {
         '';
       };
       adminUser = mkOption {
-        type = types.attrs;
-        default = systemInfo.adminUser;
+        type = userType;
+        default = {};
         description = "The administrative user record for initial setup or authentication.";
       };
       adminPassword = mkOption {
@@ -167,7 +166,7 @@ in {
       };
       publicIP = mkOption {
         type = types.nullOr types.str;
-        default = systemInfo.hostIP;
+        default = stackCommon.hostIP;
         description = "Public IP address for the FTP server (useful for passive mode NAT traversal).";
       };
     };
@@ -404,7 +403,7 @@ in {
               user = "0:0";
 
               podmanArgs = [
-                "--passwd-entry=${ftpUser}:x:${toString hmUser.uid}:${toString hmUser.gid}::/home/${ftpUser}:/bin/sh"
+                "--passwd-entry=${ftpUser}:x:${toString stackCommon.uid}:${toString stackCommon.gid}::/home/${ftpUser}:/bin/sh"
               ];
 
               # Dockerfile HEALTHCHECK "HEALTHCHECK &{["CMD-SHELL" "netstat -lnt | grep :21 || exit 1"]"
@@ -424,8 +423,8 @@ in {
               environments =
                 {
                   FTP_USER = ftpUser;
-                  UID = toString hmUser.uid;
-                  GID = toString hmUser.gid;
+                  UID = toString stackCommon.uid;
+                  GID = toString stackCommon.gid;
                 }
                 // optionalAttrs (cfg.ftp.publicIP != null) {
                   PUBLIC_IP = cfg.ftp.publicIP;

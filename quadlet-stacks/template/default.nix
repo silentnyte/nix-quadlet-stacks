@@ -3,9 +3,9 @@
   config,
   lib,
   pkgs,
-  systemInfo, # Remove if host metadata (domain, adminUser.email) is not needed
   stackCommon,
   mkSettingsOption,
+  userType,
   ...
 }:
 with lib; let
@@ -45,8 +45,8 @@ in {
 
     # Remove if the application does not require bootstrapping or an initial admin user
     adminUser = mkOption {
-      type = types.attrs;
-      default = systemInfo.adminUser;
+      type = userType;
+      default = {};
       description = "The administrative user record for initial setup or authentication.";
     };
 
@@ -94,7 +94,7 @@ in {
   config = mkIf cfg.enable {
     # Set default settings (can be overridden by consumer via lib.mkForce or key-level assignments).
     # For complex configs, delegate default attributes to a companion `settings-config.nix`:
-    #   hmStacks.${stack}.settings = mkDefault (import ./settings-config.nix { inherit lib cfg appCfg stackCommon systemInfo; });
+    #   hmStacks.${stack}.settings = mkDefault (import ./settings-config.nix { inherit lib cfg appCfg stackCommon; });
     hmStacks.${stack}.settings = mkDefault {
       # server.host = "0.0.0.0";
       # server.port = appCfg.meta.port;

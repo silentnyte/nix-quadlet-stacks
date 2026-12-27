@@ -1,7 +1,7 @@
 {
   lib,
   cfg,
-  subdomain ? null,
+  subdomain,
   ...
 }: let
   # Dedicated mTLS edge ingress (:8443) trusts only proxyValidation.edgeIP;
@@ -42,9 +42,10 @@
           domains = [
             {
               main = cfg.domain;
-              sans =
-                ["*.${cfg.domain}"]
-                ++ lib.optional (subdomain != null) "*.${subdomain}";
+              sans = [
+                "*.${cfg.domain}"
+                "*.${subdomain}"
+              ];
             }
           ];
         };

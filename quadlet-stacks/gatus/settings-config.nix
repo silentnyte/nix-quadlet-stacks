@@ -1,7 +1,6 @@
 {
   lib,
   stackCommon,
-  systemInfo,
   ...
 }: let
   hasNtfy = stackCommon.ntfyUrl != null;
@@ -35,7 +34,7 @@ in {
         password = "$SMTP_PASSWORD";
         host = stackCommon.smtp.host;
         port = stackCommon.smtp.port;
-        to = systemInfo.adminUser.email;
+        to = stackCommon.adminUser.email;
         "default-alert" = defaultAlert;
       };
     };

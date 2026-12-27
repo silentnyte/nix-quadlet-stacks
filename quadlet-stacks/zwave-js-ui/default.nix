@@ -4,7 +4,6 @@
   lib,
   pkgs,
   stackCommon,
-  systemInfo,
   mkSettingsOption,
   ...
 }:
@@ -254,7 +253,7 @@ in {
           {
             PORT = appCfg.meta.port;
             TRUST_PROXY = "1";
-            DEFAULT_USERNAME = systemInfo.adminUser.userName;
+            DEFAULT_USERNAME = stackCommon.adminUser.userName;
           }
           // optionalAttrs (cfg.serialPort != null) {
             ZWAVE_PORT = cfg.serialPort;

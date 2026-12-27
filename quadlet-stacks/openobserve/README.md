@@ -14,6 +14,11 @@ hmStacks.openobserve = {
   imageVersion = "x.y.z"; # Replace with desired version tag
   adminPassword = config.sops.secrets."openobserve/admin_password".path;
   adminPasswordBase64 = config.sops.secrets."openobserve/admin_password_base64".path;
+  adminUser = {
+    displayName = "value";
+    email = "admin@example.com";
+    userName = "admin";
+  };
   alertDestinations = config.sops.secrets."openobserve/alert_destinations".path;
   alertTemplates = config.sops.secrets."openobserve/alert_templates".path;
   alerts = config.sops.secrets."openobserve/alerts".path;
@@ -36,6 +41,9 @@ hmStacks.openobserve = {
 | :--- | :--- | :--- | :--- |
 | `adminPassword` | `path` | `None` | Path to the OpenObserve root user password secret file (ZO_ROOT_USER_PASSWORD). |
 | `adminPasswordBase64` | `path` | `None` | Path to the base64-encoded admin password secret file (ADMIN_PASSWORD_BASE64). |
+| `adminUser.displayName` | `null or str` | `null` | Optional human-readable display name. |
+| `adminUser.email` | `str` | `"admin@example.com"` | Email address for account setup, notifications, or TLS certificates. |
+| `adminUser.userName` | `str` | `"admin"` | Login username. |
 | `alertDestinations` | `listOf path` | `[ ./provision/alert-destination-ntfy.json ]` | List of OpenObserve alert destination JSON files to provision. These define where notifications are sent (e.g., Slack, ntfy). <https://openobserve.ai/docs/user-guide/management/alert-destinations/> |
 | `alertTemplates` | `listOf path` | `[ ./provision/alert-template-ntfy.json ]` | List of OpenObserve alert template JSON files to provision. These templates define the format of alert notifications. <https://openobserve.ai/docs/user-guide/management/templates/> |
 | `alerts` | `listOf path` | `[ ./provision/alert-warn-error-logs.json ]` | List of OpenObserve alert JSON files to provision. These define the conditions that trigger notifications and link them to destinations. <https://openobserve.ai/docs/user-guide/alerts/alert-conditions/> |

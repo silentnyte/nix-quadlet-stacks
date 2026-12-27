@@ -42,7 +42,11 @@ hmStacks.frps = {
   webServer = {
     addr = "127.0.0.1";
     adminPassword = config.sops.secrets."frps/admin_password".path;
-    adminUser = "value";
+    adminUser = {
+      displayName = "value";
+      email = "admin@example.com";
+      userName = "admin";
+    };
     enable = false;
     port = 7500;
   };
@@ -75,7 +79,10 @@ hmStacks.frps = {
 | `vhostHTTPSPort` | `port` | `null` | Port to listen on for HTTPS vhost requests. |
 | `webServer.addr` | `str` | `"127.0.0.1"` | Listen address for the admin dashboard (bind to 127.0.0.1 for security). |
 | `webServer.adminPassword` | `null or path` | `null` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
-| `webServer.adminUser` | `str` | `{ email = "admin@example.com"; userName = "admin"; }` | Admin dashboard username. |
+| `webServer.adminUser` | `submodule` | `{ }` | The administrative user record for the admin dashboard. |
+| `webServer.adminUser.displayName` | `null or str` | `null` | Optional human-readable display name. |
+| `webServer.adminUser.email` | `str` | `"admin@example.com"` | Email address for account setup, notifications, or TLS certificates. |
+| `webServer.adminUser.userName` | `str` | `"admin"` | Login username. |
 | `webServer.enable` | `bool` | `false` | Whether to enable the frps administrative web dashboard. |
 | `webServer.port` | `signed integer` | `7500` | Listen port for the admin dashboard. |
 

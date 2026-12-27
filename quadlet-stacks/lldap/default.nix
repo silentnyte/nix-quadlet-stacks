@@ -6,9 +6,9 @@
   config,
   lib,
   pkgs,
-  systemInfo,
   stackCommon,
   mkSettingsOption,
+  userType,
   ...
 }:
 with lib; let
@@ -51,16 +51,13 @@ in {
 
     baseDn = mkOption {
       type = types.str;
-      default =
-        if systemInfo ? domain
-        then concatStringsSep "," (map (p: "DC=${p}") (splitString "." systemInfo.domain))
-        else "DC=example,DC=com";
+      default = concatStringsSep "," (map (p: "DC=${p}") (splitString "." stackCommon.domain));
       description = "The base Distinguished Name for LDAP.";
     };
 
     adminUser = mkOption {
-      type = types.attrs;
-      default = systemInfo.adminUser;
+      type = userType;
+      default = {};
       description = "The administrative user record for initial setup or authentication.";
     };
 

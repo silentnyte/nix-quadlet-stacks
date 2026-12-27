@@ -35,7 +35,6 @@
   lib,
   pkgs,
   stackCommon,
-  systemInfo,
   mkSettingsOption,
   ...
 }:
@@ -159,9 +158,7 @@ in {
 
     addHosts = mkOption {
       type = types.listOf types.str;
-      default = [
-        "auth.${systemInfo.domain}:${systemInfo.hostIP}"
-      ];
+      default = optional (stackCommon.hostIP != null && stackCommon.hostIP != "") "auth.${config.hmStacks.traefik.domain}:${stackCommon.hostIP}";
       description = "List of additional hosts to add to the Pangolin pod /etc/hosts.";
     };
   };

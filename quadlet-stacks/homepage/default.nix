@@ -4,7 +4,6 @@
   lib,
   pkgs,
   stackCommon,
-  systemInfo,
   mkSettingsOption,
   ...
 }:
@@ -122,7 +121,7 @@ in {
 
       # <https://gethomepage.dev/configs/settings/>
       settings = mkDefault {
-        title = "${systemInfo.subdomain} Homepage";
+        title = "${stackCommon.subdomain} Homepage";
         statusStyle = "dot";
         useEqualHeights = true;
       };
@@ -134,7 +133,7 @@ in {
         // {
           port = mkDefault "3000";
           socketProxy = mkDefault true;
-          subdomain = mkDefault "home.${systemInfo.subdomain}";
+          subdomain = mkDefault "home.${stackCommon.subdomain}";
           healthPath = mkDefault "/api/healthcheck";
         };
 

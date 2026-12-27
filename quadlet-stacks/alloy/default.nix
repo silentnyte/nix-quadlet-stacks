@@ -1,9 +1,7 @@
 # Stack docs: <https://grafana.com/docs/alloy/latest/>
 {
   config,
-  osConfig,
   lib,
-  systemInfo,
   stackCommon,
   mkSettingsOption,
   linesFormat,
@@ -49,6 +47,12 @@ in {
       type = types.bool;
       default = config.hmStacks.traefik.enable or false;
       description = "Whether to mount and scrape Traefik JSON access logs.";
+    };
+
+    scrapeNodeExporter = mkOption {
+      type = types.bool;
+      default = false;
+      description = "Whether to scrape host Prometheus Node Exporter metrics on `host.containers.internal:9100`.";
     };
 
     hostLogging = {
@@ -149,7 +153,7 @@ in {
 
     hmStacks.${stack}.settings = mkDefault (
       import ./settings-config-journal.nix {
-        inherit lib cfg stackCommon systemInfo loggingContainerRegex containerTierRegexes traefikAlertTier blockyAlertTier osConfig appCfg;
+        inherit lib cfg stackCommon loggingContainerRegex containerTierRegexes traefikAlertTier blockyAlertTier appCfg;
       }
     );
 
@@ -159,7 +163,7 @@ in {
         // {
           alertTier = mkDefault 5;
           port = mkDefault "12345";
-          subdomain = mkDefault "${stack}.${systemInfo.subdomain}";
+          subdomain = mkDefault "${stack}.${stackCommon.subdomain}";
           healthPath = mkDefault "/-/ready";
           healthConditions = mkDefault [
             "[STATUS] == 200"
@@ -230,7 +234,7 @@ in {
         addGroups = ["keep-groups"];
 
         environments = {
-          OTEL_RESOURCE_ATTRIBUTES = "host.name=${systemInfo.hostName}";
+          OTEL_RESOURCE_ATTRIBUTES = "host.name=${stackCommon.hostName}";
           JOURNAL_MAX_PRIORITY = "6";
         };
 

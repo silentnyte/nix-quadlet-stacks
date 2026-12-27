@@ -3,7 +3,6 @@
   config,
   lib,
   pkgs,
-  systemInfo,
   stackCommon,
   mkSettingsOption,
   ...
@@ -103,7 +102,7 @@ in {
         ];
 
         environments = {
-          OTEL_RESOURCE_ATTRIBUTES = "host.name=${systemInfo.hostName},service.name=podman-metrics";
+          OTEL_RESOURCE_ATTRIBUTES = "host.name=${stackCommon.hostName},service.name=podman-metrics";
           # ADMIN_PASSWORD_BASE64 is set in stack-secrets
         };
 

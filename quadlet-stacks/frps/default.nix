@@ -4,8 +4,8 @@
   lib,
   pkgs,
   stackCommon,
-  systemInfo ? {},
   mkSettingsOption,
+  userType,
   ...
 }:
 with lib; let
@@ -184,9 +184,9 @@ in {
       };
 
       adminUser = mkOption {
-        type = types.str;
-        default = systemInfo.adminUser;
-        description = "Admin dashboard username.";
+        type = userType;
+        default = {};
+        description = "The administrative user record for the admin dashboard.";
       };
 
       adminPassword = mkOption {

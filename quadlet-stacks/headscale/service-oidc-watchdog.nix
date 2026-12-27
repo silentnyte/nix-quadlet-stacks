@@ -2,8 +2,7 @@
   config,
   lib,
   pkgs,
-  stackCommon ? null,
-  systemInfo ? null,
+  stackCommon,
   ...
 }:
 with lib; let
@@ -22,14 +21,18 @@ in {
         ExecStart = pkgs.writeShellScript "headscale-oidc-watchdog" ''
           export PATH=${makeBinPath [pkgs.curl pkgs.coreutils pkgs.systemd]}:$PATH
           AUTH_URL="${
-            if stackCommon != null && stackCommon ? authUrl
+            if stackCommon.authUrl != null
             then stackCommon.authUrl
-            else "https://auth.${systemInfo.domain}"
+            else "https://auth.${
+              if config.hmStacks.traefik.enable
+              then config.hmStacks.traefik.domain
+              else stackCommon.domain
+            }"
           }"
           DOMAIN="${
-            if systemInfo != null && systemInfo ? domain
-            then systemInfo.domain
-            else "example.com"
+            if config.hmStacks.traefik.enable
+            then config.hmStacks.traefik.domain
+            else stackCommon.domain
           }"
 
           echo "Waiting for Authelia ($AUTH_URL/.well-known/openid-configuration)..."

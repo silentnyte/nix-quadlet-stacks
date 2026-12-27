@@ -25,8 +25,13 @@ hmStacks.forgejo = {
       };
   };
   adminProvisioning = {
+    adminPassword = config.sops.secrets."forgejo/admin_password".path;
+    adminUser = {
+      displayName = "value";
+      email = "admin@example.com";
+      userName = "forgejo-admin";
+    };
     enable = true;
-    password = config.sops.secrets."forgejo/admin_password".path;
   };
   dbPassword = config.sops.secrets."forgejo/db_password".path;
   dbType = "postgres";
@@ -59,9 +64,12 @@ hmStacks.forgejo = {
 | `actionsSecrets.orgs` | `attrsOf attrsOf path` | `{ }` | Organization-scoped Actions secrets keyed by organization name, then secret name to secret file path. |
 | `actionsSecrets.repos` | `attrsOf attrsOf path` | `{ }` | Repository-scoped Actions secrets keyed by `owner/repo`, then secret name to secret file path. |
 | `actionsSecrets.user` | `attrsOf path` | `{ }` | User-scoped Actions secrets for the `apiToken` owner, mapping secret names to secret file paths. |
+| `adminProvisioning.adminPassword` | `path` | `None` | Path to the file containing the admin user password. |
+| `adminProvisioning.adminUser` | `submodule` | `{ }` | The administrative user record for initial setup or authentication. Cannot be `admin` as that username is reserved. |
+| `adminProvisioning.adminUser.displayName` | `null or str` | `null` | Optional human-readable display name. |
+| `adminProvisioning.adminUser.email` | `str` | `"admin@example.com"` | Email address for account setup, notifications, or TLS certificates. |
+| `adminProvisioning.adminUser.userName` | `str` | `"forgejo-admin"` | Login username. |
 | `adminProvisioning.enable` | `bool` | `true` | Whether to automatically create an admin user on the first run. |
-| `adminProvisioning.password` | `path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
-| `adminProvisioning.user` | `attribute set` | `{ email = "admin@example.com"; userName = "forgejo-admin"; }` | The administrative user record for initial setup or authentication. Cannot be `admin` as that username is reserved. |
 | `dbPassword` | `null or path` | `null` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
 | `dbType` | `one of "sqlite", "postgres"` | `"postgres"` | Type of the database to use. |
 | `giteaPath` | `str` | `"/var/lib/gitea"` | Path to gitea directory rootless = /var/lib/gitea standard = /data/gitea |

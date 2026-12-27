@@ -3,9 +3,9 @@
   config,
   lib,
   pkgs,
-  systemInfo,
   stackCommon,
   mkSettingsOption,
+  userType,
   ...
 }:
 with lib; let
@@ -21,7 +21,7 @@ with lib; let
   dataDir = "${stackCommon.stacksDataDir}/${stack}";
   configDir = "${stackCommon.stacksConfigDir}/${stack}";
 
-  subdomain = "${systemInfo.subdomain}.${cfg.domain}";
+  subdomain = "${stackCommon.subdomain}.${cfg.domain}";
   url = "https://${stack}.${subdomain}";
 
   yaml = pkgs.formats.yaml {};
@@ -42,8 +42,8 @@ in {
     };
 
     adminUser = mkOption {
-      type = types.attrs;
-      default = systemInfo.adminUser;
+      type = userType;
+      default = {};
       description = "The administrative user record for notifications and SSL certificates.";
     };
 
@@ -71,7 +71,7 @@ in {
 
     domain = mkOption {
       type = types.str;
-      default = systemInfo.domain;
+      default = stackCommon.domain;
       description = ''
         Base domain for Traefik.
         <https://doc.traefik.io/traefik/routing/entrypoints/>
@@ -160,12 +160,12 @@ in {
     internalAllowedRanges = mkOption {
       type = types.listOf types.str;
       default = [];
-      description = "List of IP ranges allowed by the internal whitelist middleware (`private-chain`). Appends to the module's loopback and internal LAN base CIDRs; use `lib.mkForce` to replace them.";
+      description = "List of IP ranges allowed by the internal whitelist middleware (`private-chain`). Appends to the module's loopback base CIDRs and `hmStacks.common.internalCIDRs`; use `lib.mkForce` to replace them.";
     };
 
     trustedProxies = mkOption {
       type = types.nullOr (types.listOf types.str);
-      default = systemInfo.trustedProxies or null;
+      default = stackCommon.trustedProxies;
       example = ["192.0.2.10/32"];
       description = ''
         List of trusted reverse proxy CIDRs for `X-Forwarded-*` headers on `web` (:80)
@@ -188,7 +188,7 @@ in {
       };
       subnet = mkOption {
         type = types.str;
-        default = systemInfo.containerSubnet;
+        default = stackCommon.containerSubnet;
         description = "First 3 octets of the subnet for the podman traefik proxy network (e.g. '10.42.1').";
       };
     };
@@ -208,24 +208,13 @@ in {
 
     # Set the static configuration with conditional merging
     hmStacks.${stack} = {
-      # Base loopback + internal LAN CIDRs in config (not option default) so host entries append; use mkForce to replace
-      internalAllowedRanges = [
-        "127.0.0.1/32"
-        "::1/128"
-        "${systemInfo.ipv4Prefix}.10.0/24" # Internal LAN
-        "${systemInfo.ulaPrefix}:10::/64" # Internal LAN ULA IPv6
-        # Disabled: WireGuard subnet unused; append per-host if enabled
-        # "${systemInfo.wgSubnet}.0/24" # Wireguard
-        # "${systemInfo.ulaPrefix}:100::/64" # Wireguard ULA IPv6
-        #
-        # Disabled: prevents compromised internet-facing containers on traefik-proxy from reaching unauthenticated private-chain endpoints (loki/prometheus)
-        # "172.16.0.0/12" # Local container bridge fallback
-        # "${systemInfo.containerSubnet}.0/24" # Local container subnet
-        #
-        # Disabled: broad CGNAT/ULA includes untrusted edge vps and edge-guests; pin individual admin /32s per host instead
-        # "100.64.0.0/10" # Tailscale
-        # "fd7a:115c:a1e0::/48" # Tailscale
-      ];
+      # Base loopback + hub internalCIDRs in config (not option default) so host entries append; use mkForce to replace
+      internalAllowedRanges =
+        [
+          "127.0.0.1/32"
+          "::1/128"
+        ]
+        ++ stackCommon.internalCIDRs;
 
       settings = mkMerge [
         (import ./settings-traefik.nix {inherit lib cfg subdomain;})
@@ -280,7 +269,7 @@ in {
           ip = mkIf (!(config.hmStacks.pangolin.enable or false)) (mkDefault "${cfg.network.subnet}.11");
           port = mkDefault "8082";
           socketProxy = mkDefault (cfg.provider == "docker");
-          subdomain = mkDefault "${stack}.${systemInfo.subdomain}";
+          subdomain = mkDefault "${stack}.${stackCommon.subdomain}";
           metricsPort = mkDefault "9100";
           healthPath = mkDefault "/api/overview";
           healthConditions = mkDefault [

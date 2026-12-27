@@ -13,6 +13,11 @@ hmStacks.grafana = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
   adminPassword = config.sops.secrets."grafana/admin_password".path;
+  adminUser = {
+    displayName = "value";
+    email = "admin@example.com";
+    userName = "admin";
+  };
   alerting = {
       # settings
     };
@@ -45,6 +50,9 @@ hmStacks.grafana = {
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `adminPassword` | `path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
+| `adminUser.displayName` | `null or str` | `null` | Optional human-readable display name. |
+| `adminUser.email` | `str` | `"admin@example.com"` | Email address for account setup, notifications, or TLS certificates. |
+| `adminUser.userName` | `str` | `"admin"` | Login username. |
 | `alerting` | `null or path or YAML 1.1 value` | `null` | Grafana alerting rules configuration structure. Setting this option enables Grafana alerting and mounts it via `stack-files`. Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file. |
 | `dashboardProvider` | `path or YAML 1.1 value` | `{ }` | Grafana dashboard provider configuration structure. Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file. |
 | `dashboards` | `attrsOf listOf path` | *Discovered from enabled stacks* | Attribute set of stack names to their dashboard JSON files |

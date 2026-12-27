@@ -4,7 +4,6 @@
   lib,
   pkgs,
   stackCommon,
-  systemInfo,
   mkSettingsOption,
   ...
 }:
@@ -97,7 +96,7 @@ in {
     hasSmtp = stackCommon.smtp.host != null && stackCommon.smtp.password != null;
   in {
     hmStacks.${stack}.settings = mkDefault (let
-      baseSettings = import ./settings-config.nix {inherit lib stackCommon systemInfo;};
+      baseSettings = import ./settings-config.nix {inherit lib stackCommon;};
     in
       baseSettings
       // {
@@ -120,7 +119,7 @@ in {
           alertTier = mkDefault 5;
           port = mkDefault "8080";
           socketProxy = mkDefault true;
-          subdomain = mkDefault "${stack}.${systemInfo.subdomain}";
+          subdomain = mkDefault "${stack}.${stackCommon.subdomain}";
         };
 
       socket-proxy-ext.permissions = {

@@ -3,7 +3,7 @@
   config,
   lib,
   stackCommon,
-  systemInfo,
+  userType,
   ...
 }:
 with lib; let
@@ -43,8 +43,8 @@ in {
     };
 
     adminUser = mkOption {
-      type = types.attrs;
-      default = systemInfo.adminUser;
+      type = userType;
+      default = {};
       description = "The administrative user record for initial setup or authentication.";
     };
 

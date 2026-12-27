@@ -2,7 +2,6 @@
 {
   config,
   lib,
-  systemInfo,
   stackCommon,
   ...
 }:
@@ -29,13 +28,13 @@ in {
 
     primaryDomain = mkOption {
       type = types.str;
-      default = systemInfo.domain;
+      default = stackCommon.domain;
       description = "Primary email domain for Maddy (MADDY_DOMAIN).";
     };
 
     hostname = mkOption {
       type = types.str;
-      default = "mx.${systemInfo.domain}";
+      default = "mx.${stackCommon.domain}";
       description = "Mail server hostname for Maddy (MADDY_HOSTNAME).";
     };
 

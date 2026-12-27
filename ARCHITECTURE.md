@@ -116,6 +116,7 @@ Shared helpers in `lib/default.nix` are exposed either automatically via `_modul
 | Helper | Injection | Purpose |
 |---|---|---|
 | `mkSettingsOption` | `_module.args` | Unified `settings` option (`types.either types.path format.type`) attaching `__toString` and `__format` so attrsets serialize lazily in `stack-files` or string interpolation while remaining inspectable as Nix attributes. |
+| `mkUserType` / `userType` | `_module.args` | Open `types.submodule` helper (`userName`, `email`, optional `displayName`, plus freeform host attrs) for `adminUser` and provisioning records. `userType` pre-fills defaults from `hmStacks.common.adminUser`. |
 | `linesFormat` | `_module.args` | `pkgs.formats`-compatible helper for plain line-based config files (`types.lines` + `pkgs.writeText`). |
 | `haYaml` | `_module.args` | YAML format helper that unquotes Home Assistant custom tags (`!include`, `!secret`, `!env_var`). |
 | `mkPermissionCheckScript` | `callPackage ../../lib` | Generates `ExecStartPre` scripts verifying host directory UID/GID ownership before container launch. |
@@ -134,9 +135,24 @@ Configured once per host/user to direct storage paths and shared endpoints:
 
 | Option | Default | Purpose |
 |---|---|---|
+| `hostName` | `"localhost"` | Host name label used for observability, dashboards, and alerts. |
+| `systemName` | `cfg.hostName` | Logical system identifier for per-host pages and OIDC client naming. |
+| `domain` | `"example.com"` | Primary DNS base domain for stacks. |
+| `subdomain` | `cfg.hostName` | Per-host subdomain label appended under `domain`. |
+| `adminUser` | `{}` (`userName = "admin"`, `email = "admin@${cfg.domain}"`) | Default administrative user record (`mkUserType` open submodule) for stack bootstrapping and alerts. |
+| `uid` / `gid` | `1000` / `100` | POSIX UID/GID of the rootless container operator user. |
+| `hostIP` / `hostIPv6` | `null` | Optional primary IPv4/IPv6 addresses of the host. |
+| `containerSubnet` | `"10.89.0"` | First 3 octets of the local Podman bridge subnet. |
+| `internalCIDRs` | `[]` | Trusted LAN CIDRs allowed by internal middlewares (e.g. Traefik `private-chain`). |
+| `trustedSiteCIDRs` | `cfg.internalCIDRs` | Broader site CIDRs whitelisted by CrowdSec parsers and bouncers. |
+| `reverseDnsZones` | `[]` | Reverse DNS ARPA zones forwarded to `gateway` by Blocky. |
+| `gateway` | `null` | Optional LAN gateway IPv4 address used by Blocky. |
+| `iotSubnet` / `iotIP` | `null` | Optional IoT VLAN /24 prefix and host IPv4 address for Blocky. |
+| `trustedProxies` | `null` | Optional trusted reverse proxy CIDRs passed as default to Traefik. |
+| `timeZone` | `"UTC"` | IANA timezone mounted into Quadlet containers and exported as `TZ`. |
 | `stacksConfigDir` | `${config.home.homeDirectory}/stacks/config` | Base path for mutable container configurations. |
 | `stacksDataDir` | `${config.home.homeDirectory}/stacks/data` | Base path for persistent application data. |
-| `stacksMediaDir` | `${systemInfo.persistMediaDir}` | Base path for shared media libraries. |
+| `stacksMediaDir` | `${config.home.homeDirectory}/stacks/media` | Base path for shared media libraries (bind-mounted by `nsPersistence` when `media.enable = true`). |
 | `socketLocation` | `/run/user/<uid>/podman/podman.sock` | Path to the rootless user Podman socket. |
 | `authUrl` | `null` | External Authelia OIDC issuer URL (e.g. `https://auth.example.com`). |
 | `ntfyUrl` | `null` | Shared ntfy notification endpoint URL. |
@@ -150,7 +166,7 @@ Standard options exposed on stacks derived from `quadlet-stacks/template/default
 |---|---|---|---|
 | `enable` | `bool` | `false` | Enables and deploys the container stack. |
 | `imageVersion` | `str` | `"latest"` | Container image tag/version to deploy. |
-| `adminUser` | `attrs` | `systemInfo.adminUser` | Administrative user metadata used for initial account provisioning. |
+| `adminUser` | `submodule` (`userType`) | `{}` (inherits `stackCommon.adminUser`) | Administrative user record used for initial account provisioning. |
 | `settings` | `either path format.type` | `{}` | Unified `mkSettingsOption` configuration (Nix attrset serialized to YAML/JSON/TOML/INI, or a custom raw file path). |
 | `grafanaDashboards` | `listOf path` | `./grafana_dashboard.json` (if present) | Grafana dashboard JSON files provisioned for this stack. |
 | `openobserveDashboards` | `listOf path` | `./o2_dashboard.json` (if present) | OpenObserve dashboard JSON files provisioned for this stack. |

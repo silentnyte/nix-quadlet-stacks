@@ -1,16 +1,11 @@
 {
-  cfg ? {
-    hostAlertTier = 5;
-    pipelineAlertTier = 5;
-  },
-  stackCommon ? {
-    grafanaUrl = null;
-  },
+  cfg,
+  stackCommon,
   ...
 }: let
-  hostTier = toString (cfg.hostAlertTier or 5);
-  pipelineTier = toString (cfg.pipelineAlertTier or 5);
-  hasGrafana = (stackCommon.grafanaUrl or null) != null;
+  hostTier = toString cfg.hostAlertTier;
+  pipelineTier = toString cfg.pipelineAlertTier;
+  hasGrafana = stackCommon.grafanaUrl != null;
   hostClick =
     if hasGrafana
     then {

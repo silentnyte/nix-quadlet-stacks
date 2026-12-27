@@ -3,14 +3,13 @@
   config,
   lib,
   pkgs,
-  systemInfo,
   stackCommon,
   mkSettingsOption,
   ...
 }:
 with lib; let
   stack = "blocky";
-  inherit (systemInfo) hostIP;
+  inherit (stackCommon) hostIP;
   stackMeta = {
     displayName = "Blocky";
     group = "Networking";
@@ -78,17 +77,17 @@ in {
         ];
 
       settings = let
-        defaultSettings = import ./settings-config.nix {inherit lib systemInfo;};
+        defaultSettings = import ./settings-config.nix {inherit lib stackCommon;};
         # Bind explicit loopback/LAN/IoT/IPv6 addresses in host network mode:
         # - 127.0.0.1:53 serves rootless Podman containers (host.containers.internal / pasta) without colliding with systemd-resolved (127.0.0.53:53)
         # - Omits tailscale0 intentionally
         dnsListenAddrs =
           [
             "127.0.0.1:53"
-            "${hostIP}:53"
           ]
-          ++ optional ((systemInfo.iotSubnet or null) != null) "${systemInfo.iotIP}:53"
-          ++ optional ((systemInfo.hostIPv6 or null) != null && systemInfo.hostIPv6 != "") "[${systemInfo.hostIPv6}]:53";
+          ++ optional (hostIP != null && hostIP != "" && hostIP != "127.0.0.1") "${hostIP}:53"
+          ++ optional (stackCommon.iotSubnet != null && stackCommon.iotIP != null) "${stackCommon.iotIP}:53"
+          ++ optional (stackCommon.hostIPv6 != null && stackCommon.hostIPv6 != "") "[${stackCommon.hostIPv6}]:53";
       in
         # Apply mkDefault to leaves and merge recursively so customDNS.mapping doesn't clobber customDNS.zone/customTTL
         recursiveUpdate
@@ -99,7 +98,7 @@ in {
             # Avoid startup race if IPv6/VLAN addresses finish DAD after network-online
             freeBind = mkDefault true;
           };
-          customDNS.mapping = mkIf config.hmStacks.traefik.enable (mkDefault {
+          customDNS.mapping = mkIf (config.hmStacks.traefik.enable && hostIP != null) (mkDefault {
             "${config.hmStacks.traefik.domain}" = hostIP;
           });
           prometheus.enable = mkIf appCfg.alloy-ext.metricsEnabled (mkDefault true);

@@ -18,6 +18,11 @@ hmStacks.lldap = {
   enable = true;
   imageVersion = "x.y.z"; # Replace with desired version tag
   adminPassword = config.sops.secrets."lldap/admin_password".path;
+  adminUser = {
+    displayName = "value";
+    email = "admin@example.com";
+    userName = "admin";
+  };
   baseDn = "DC=example,DC=com";
   bootstrap = {
     cleanUp = false;
@@ -76,6 +81,9 @@ hmStacks.lldap = {
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `adminPassword` | `path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
+| `adminUser.displayName` | `null or str` | `null` | Optional human-readable display name. |
+| `adminUser.email` | `str` | `"admin@example.com"` | Email address for account setup, notifications, or TLS certificates. |
+| `adminUser.userName` | `str` | `"admin"` | Login username. |
 | `baseDn` | `str` | `"DC=example,DC=com"` | The base Distinguished Name for LDAP. |
 | `bootstrap.cleanUp` | `bool` | `false` | Whether to delete groups and users not specified in the config, also remove users from groups that they do not belong to |
 | `bootstrap.groupSchemas` | `attrsOf submodule` | `{ }` | Group schemas. Can be used to create custom group attributes. |

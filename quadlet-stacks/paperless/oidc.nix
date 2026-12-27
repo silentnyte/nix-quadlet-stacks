@@ -3,7 +3,6 @@
   lib,
   pkgs,
   stackCommon,
-  hmUser,
   ...
 }:
 with lib; let
@@ -15,7 +14,7 @@ with lib; let
   json = pkgs.formats.json {};
   utils = pkgs.callPackage ../../lib {inherit config;};
 
-  runtimeOidcConfigPath = "/run/user/${toString hmUser.uid}/${stack}/socialaccount_providers.json";
+  runtimeOidcConfigPath = "/run/user/${toString stackCommon.uid}/${stack}/socialaccount_providers.json";
 
   providersTemplate = json.generate "paperless-socialaccount-template.json" {
     openid_connect = {

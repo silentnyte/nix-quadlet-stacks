@@ -16,7 +16,6 @@
 {
   config,
   lib,
-  systemInfo,
   stackCommon,
   ...
 }:
@@ -68,7 +67,7 @@ in {
     hmStacks.traefik.extraDynamicConfig = {
       http = {
         routers.${stack} = {
-          rule = "Host(`${appCfg.meta.subdomain}.${systemInfo.domain}`)";
+          rule = "Host(`${appCfg.meta.subdomain}.${config.hmStacks.traefik.domain}`)";
           service = stack;
           entryPoints = [
             "websecure"
@@ -109,7 +108,7 @@ in {
 
         # Host networking is injected by `stack-defaults.nix` via `meta.hostNetwork = true`.
         addHosts = lib.mkForce [
-          "auth.${systemInfo.domain}:127.0.0.1"
+          "auth.${config.hmStacks.traefik.domain}:127.0.0.1"
         ];
 
         healthCmd = "curl -fsS -o /dev/null --connect-timeout 2 --max-time 3 --noproxy '*' http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
