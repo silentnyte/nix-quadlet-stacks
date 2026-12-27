@@ -33,6 +33,12 @@ with lib; let
 
   yaml = pkgs.formats.yaml {};
 
+  # firewallBouncer requires the Debian image variant to read host systemd journal logs
+  imageTag =
+    if cfg.firewallBouncer.enable && !(hasSuffix "-debian" cfg.imageVersion)
+    then "${cfg.imageVersion}-debian"
+    else cfg.imageVersion;
+
   whitelistParserFile = yaml.generate "00-whitelist-admin.yaml" {
     name = "custom/whitelist-admin";
     description = "Whitelist admin and tailnet IPs";
@@ -447,7 +453,7 @@ in {
         ++ (mapAttrsToList (acquisName: file: "${file}:${configDir}/acquis.d/${acquisName}.yaml") cfg.acquis.sources);
 
       containerConfig = {
-        image = "docker.io/crowdsecurity/crowdsec:${cfg.imageVersion}";
+        image = "docker.io/crowdsecurity/crowdsec:${imageTag}";
 
         publishPorts = optional cfg.firewallBouncer.enable "127.0.0.1:${appCfg.meta.port}:${appCfg.meta.port}";
 
