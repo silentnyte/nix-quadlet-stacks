@@ -24,14 +24,6 @@ with lib; let
 in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
-
-    # renovate: datasource=docker depName=docker.io/prom/prometheus
-    imageVersion = mkOption {
-      type = types.str;
-      default = "v3.17.0";
-      description = "The specific container image tag/version to deploy.";
-    };
-
     settings = mkSettingsOption {
       format = yaml;
       fileName = "prometheus.yml";
@@ -128,7 +120,7 @@ in {
       authelia-ext.enable = true;
 
       containerConfig = {
-        image = "docker.io/prom/prometheus:${cfg.imageVersion}";
+        image = mkDefault "docker.io/prom/prometheus:v3.17.0";
 
         # Use keep-id to map host user (1000:100) to container user (1000:100)
         userns = "keep-id";

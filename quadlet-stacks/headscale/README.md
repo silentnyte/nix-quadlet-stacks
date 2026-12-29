@@ -40,7 +40,6 @@ podman exec -it headscale headscale nodes list
 ```nix
 hmStacks.headscale = {
   enable = true;
-  imageVersion = "x.y.z"; # Replace with desired version tag
   acl = {
     enable = false;
     extraGroups = [ ];

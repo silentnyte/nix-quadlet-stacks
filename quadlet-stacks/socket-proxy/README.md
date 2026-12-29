@@ -11,7 +11,6 @@ Security proxy for the Docker/Podman Socket
 ```nix
 hmStacks.socket-proxy = {
   enable = true;
-  imageVersion = "x.y.z"; # Replace with desired version tag
 };
 ```
 

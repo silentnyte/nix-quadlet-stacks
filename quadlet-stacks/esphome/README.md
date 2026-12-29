@@ -11,7 +11,6 @@ Control ESP8266 and ESP32 microcontrollers via simple configuration files
 ```nix
 hmStacks.esphome = {
   enable = true;
-  imageVersion = "x.y.z"; # Replace with desired version tag
   adminPassword = config.sops.secrets."esphome/admin_password".path;
   adminUser = {
     displayName = "value";

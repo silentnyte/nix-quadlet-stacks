@@ -21,14 +21,6 @@ with lib; let
 in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
-
-    # renovate: datasource=docker depName=ghcr.io/esphome/esphome
-    imageVersion = mkOption {
-      type = types.str;
-      default = "2026.12.2";
-      description = "The specific container image tag/version to deploy.";
-    };
-
     devices = mkOption {
       type = types.listOf types.str;
       default = [];
@@ -95,7 +87,7 @@ in {
       };
 
       containerConfig = {
-        image = "ghcr.io/esphome/esphome:${cfg.imageVersion}";
+        image = mkDefault "ghcr.io/esphome/esphome:2026.12.2";
 
         # Required for ESPHome device discovery via pings (SSDTP/CoAP)
         addCapabilities = ["NET_RAW"];

@@ -28,7 +28,6 @@ To allow non-admin SSO users in `paperless_user` to access the UI without a `403
 ```nix
 hmStacks.paperless = {
   enable = true;
-  imageVersion = "x.y.z"; # Replace with desired version tag
   port = "21";
   adminProvisioning = {
     adminPassword = config.sops.secrets."paperless/admin_password".path;
@@ -51,11 +50,6 @@ hmStacks.paperless = {
     port = "21";
     publicIP = "127.0.0.1";
   };
-  imageVersionFtp = "x.y.z"; # Replace with desired version tag
-  imageVersionGotenberg = "x.y.z"; # Replace with desired version tag
-  imageVersionPostgres = "x.y.z"; # Replace with desired version tag
-  imageVersionRedisValkey = "x.y.z"; # Replace with desired version tag
-  imageVersionTika = "x.y.z"; # Replace with desired version tag
   secretKey = config.sops.secrets."paperless/secret_key".path;
   oidc = {
     enable = true;
@@ -85,11 +79,6 @@ hmStacks.paperless = {
 | `ftp.passivePorts` | `str` | `"40000-40009"` | The FTP passive ports range. |
 | `ftp.port` | `str` | `"21"` | The FTP port. |
 | `ftp.publicIP` | `null or str` | `"127.0.0.1"` | Public IP address for the FTP server (useful for passive mode NAT traversal). |
-| `imageVersionFtp` | `str` | - | The specific container image tag/version to deploy for ftp server. |
-| `imageVersionGotenberg` | `str` | - | The specific container image tag/version to deploy for Gotenberg. |
-| `imageVersionPostgres` | `str` | - | The specific container image tag/version to deploy for postgres. |
-| `imageVersionRedisValkey` | `str` | - | The specific container image tag/version to deploy for redis. |
-| `imageVersionTika` | `str` | - | The specific container image tag/version to deploy for Apache Tika. |
 | `secretKey` | `path` | `None` | Path to the file containing the Paperless secret key. See <https://docs.paperless-ngx.com/configuration/#PAPERLESS_SECRET_KEY> |
 
 ## OIDC SSO Integration

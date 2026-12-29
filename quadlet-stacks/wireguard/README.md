@@ -11,7 +11,6 @@ Fast, modern, secure VPN tunnel
 ```nix
 hmStacks.wireguard = {
   enable = true;
-  imageVersion = "x.y.z"; # Replace with desired version tag
   port = "51820";
   peers = {
     "entry-name" = {

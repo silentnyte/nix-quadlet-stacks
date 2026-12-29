@@ -26,14 +26,6 @@ in {
 
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
-
-    # renovate: datasource=docker depName=docker.io/fatedier/frpc
-    imageVersion = mkOption {
-      type = types.str;
-      default = "v0.72.1";
-      description = "The specific container image tag/version to deploy.";
-    };
-
     serverAddr = mkOption {
       type = types.str;
       example = "vps.example.org";
@@ -132,7 +124,7 @@ in {
       };
 
       containerConfig = {
-        image = "docker.io/fatedier/frpc:${cfg.imageVersion}";
+        image = mkDefault "docker.io/fatedier/frpc:v0.72.1";
 
         healthCmd = "frpc --version";
         healthInterval = "60s";

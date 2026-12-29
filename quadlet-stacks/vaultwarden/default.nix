@@ -19,14 +19,6 @@ with lib; let
 in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
-
-    # renovate: datasource=docker depName=ghcr.io/dani-garcia/vaultwarden
-    imageVersion = mkOption {
-      type = types.str;
-      default = "1.38.0";
-      description = "The specific container image tag/version to deploy.";
-    };
-
     adminToken = mkOption {
       type = types.path;
       example = config.sops.secrets."${stack}/admin_token".path;
@@ -79,7 +71,7 @@ in {
         };
 
       containerConfig = {
-        image = "ghcr.io/dani-garcia/vaultwarden:${cfg.imageVersion}";
+        image = mkDefault "ghcr.io/dani-garcia/vaultwarden:1.38.0";
 
         # Dockerfile HEALTHCHECK "/healthcheck.sh"
         # healthStartupCmd = "curl -fsS -o /dev/null --connect-timeout 2 --max-time 3 --noproxy '*'S -o /dev/null --connect-timeout 2 --max-time 3 --noproxy '*' http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";

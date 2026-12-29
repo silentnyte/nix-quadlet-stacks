@@ -43,7 +43,6 @@ Configure the OIDC Identity Provider in the Pangolin Admin UI Dashboard
 ```nix
 hmStacks.pangolin = {
   enable = true;
-  imageVersion = "x.y.z"; # Replace with desired version tag
   addHosts = [ ];
   dashboardUrl = "https://pangolin.example.com";
   dbConnection = "value";
@@ -56,8 +55,6 @@ hmStacks.pangolin = {
     };
   };
   gerbilBaseEndpoint = "pangolin.example.com";
-  imageVersionGerbil = "x.y.z"; # Replace with desired version tag
-  imageVersionPostgres = "x.y.z"; # Replace with desired version tag
   pangolinBadger = {
     pluginVersion = "x.y.z"; # Replace with desired version tag
   };
@@ -88,8 +85,6 @@ hmStacks.pangolin = {
 | `domains.*.certResolver` | `str` | `"letsencrypt"` | The certificate resolver to use. |
 | `domains.*.preferWildcardCert` | `bool` | `true` | Whether to prefer wildcard certificates. |
 | `gerbilBaseEndpoint` | `str` | `"pangolin.example.com"` | The base endpoint URL for Gerbil (e.g., pangolin.example.com). |
-| `imageVersionGerbil` | `str` | - | The specific container image tag/version to deploy for gerbil. |
-| `imageVersionPostgres` | `str` | - | The specific container image tag/version to deploy for database. |
 | `pangolinBadger.pluginVersion` | `str` | - | The specific Traefik badger plugin version to deploy. |
 | `serverSecret` | `str` | `None` | The server secret for Pangolin. |
 | `settings` | `path or YAML 1.1 value` | `{ }` | Structured configuration settings for Pangolin. Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file. <https://docs.pangolin.net/self-host/advanced/config-file> |

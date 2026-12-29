@@ -192,11 +192,15 @@ with lib; let
     || cfg.extraEnv ? LLAMA_ARG_MODEL_URL
     || cfg.extraEnv ? LLAMA_ARG_DOCKER_REPO;
 
+  # Keep floating `latest` until v1.3+: v1.2.0 (Dec 16) predates critical Qwen4 mmap-prefetch (#34074),
+  # small-k MMVQ (#33019), and ternary CUDA (#31512) fixes that double/quadruple throughput.
+  imageVersion = "latest";
+
   # Compose upstream GHCR tag: server[-<backend>][-<version>] (e.g., server-cuda13-v1.2.0, server-v1.2.0)
   mkImageTag = backend:
     "server"
     + optionalString (backend != "cpu") "-${backend}"
-    + optionalString (cfg.imageVersion != "latest") "-${cfg.imageVersion}";
+    + optionalString (imageVersion != "latest") "-${imageVersion}";
 
   sharedSecrets =
     optionalAttrs (cfg.apiKey != null) {
@@ -212,14 +216,6 @@ with lib; let
 in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
-
-    # Keep floating `latest` until v1.3+: v1.2.0 (Dec 16) predates critical Qwen4 mmap-prefetch (#34074),
-    # small-k MMVQ (#33019), and ternary CUDA (#31512) fixes that double/quadruple throughput.
-    imageVersion = mkOption {
-      type = types.str;
-      default = "latest";
-      description = "The llama.cpp release version tag (e.g., `v1.2.0`, or `latest` for the rolling upstream tag).";
-    };
 
     backend = mkOption {
       type = types.enum ["cpu" "cuda" "cuda12" "cuda13" "rocm" "vulkan" "intel"];
@@ -554,7 +550,7 @@ in {
         stack-secrets = sharedSecrets;
 
         containerConfig = {
-          image = "ghcr.io/ggml-org/llama.cpp:${mkImageTag cfg.backend}";
+          image = mkDefault "ghcr.io/ggml-org/llama.cpp:${mkImageTag cfg.backend}";
 
           publishPorts = ["${appCfg.meta.port}:${appCfg.meta.port}"];
 
@@ -620,7 +616,7 @@ in {
         stack-secrets = sharedSecrets;
 
         containerConfig = {
-          image = "ghcr.io/ggml-org/llama.cpp:${mkImageTag "cpu"}";
+          image = mkDefault "ghcr.io/ggml-org/llama.cpp:${mkImageTag "cpu"}";
 
           publishPorts = ["${cpuAppCfg.meta.port}:${cpuAppCfg.meta.port}"];
 

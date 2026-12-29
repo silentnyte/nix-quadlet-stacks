@@ -58,14 +58,6 @@ in {
 
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
-
-    # renovate: datasource=docker depName=ghcr.io/juanfont/headscale
-    imageVersion = mkOption {
-      type = types.str;
-      default = "v0.29.9";
-      description = "The specific container image tag/version to deploy.";
-    };
-
     stunPort = mkOption {
       type = types.port;
       default = 3478;
@@ -185,7 +177,7 @@ in {
         ++ optional cfg.acl.enable "${cfg.acl.file}:${configDir}/acl.json";
 
       containerConfig = {
-        image = "ghcr.io/juanfont/headscale:${cfg.imageVersion}";
+        image = mkDefault "ghcr.io/juanfont/headscale:v0.29.9";
 
         healthCmd = null;
 

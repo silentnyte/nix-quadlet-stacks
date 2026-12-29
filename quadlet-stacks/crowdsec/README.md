@@ -24,7 +24,6 @@ podman exec crowdsec cscli machines validate <MACHINE_NAME>
 ```nix
 hmStacks.crowdsec = {
   enable = true;
-  imageVersion = "x.y.z"; # Replace with desired version tag
   acquis = {
     collections = [ ];
     enable = false;

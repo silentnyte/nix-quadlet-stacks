@@ -20,13 +20,6 @@ with lib; let
 in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
-
-    # renovate: datasource=docker depName=docker.io/deluan/navidrome
-    imageVersion = mkOption {
-      type = types.str;
-      default = "0.66.0";
-      description = "The specific container image tag/version to deploy.";
-    };
   };
 
   config = mkIf cfg.enable {
@@ -39,7 +32,7 @@ in {
         };
 
       containerConfig = {
-        image = "docker.io/deluan/navidrome:${cfg.imageVersion}";
+        image = mkDefault "docker.io/deluan/navidrome:0.66.0";
 
         healthCmd = "curl -fsS -o /dev/null --connect-timeout 2 --max-time 3 --noproxy '*' http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
 

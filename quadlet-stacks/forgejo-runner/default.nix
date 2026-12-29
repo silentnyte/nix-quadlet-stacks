@@ -38,14 +38,6 @@ with lib; let
 in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
-
-    # renovate: datasource=docker depName=data.forgejo.org/forgejo/runner
-    imageVersion = mkOption {
-      type = types.str;
-      default = "13.3.0";
-      description = "The specific container image tag/version to deploy.";
-    };
-
     instanceUrl = mkOption {
       type = types.nullOr types.str;
       default =
@@ -160,7 +152,7 @@ in {
       };
 
       containerConfig = {
-        image = "data.forgejo.org/forgejo/runner:${cfg.imageVersion}";
+        image = mkDefault "data.forgejo.org/forgejo/runner:13.3.0";
 
         # Upstream image sets USER 1000:1000; map host 1000:100 so config.yaml (0600) and /data stay accessible
         userns = "keep-id";

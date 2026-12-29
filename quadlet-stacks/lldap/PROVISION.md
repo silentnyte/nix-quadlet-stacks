@@ -69,8 +69,7 @@ The user registry in `system-users.nix` is the **single source of truth** for al
 
 ```nix
 hmStacks.lldap = {
-  enable       = true;
-  imageVersion = "2026-03-04-alpine-rootless";
+  enable        = true;
   adminPassword = config.sops.secrets."lldap/admin_password".path;
   jwtSecret     = config.sops.secrets."lldap/jwt_secret".path;
   keySeed       = config.sops.secrets."lldap/key_seed".path;

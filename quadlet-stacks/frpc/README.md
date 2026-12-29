@@ -11,7 +11,6 @@ Fast Reverse Proxy client for publishing local services and game servers to an f
 ```nix
 hmStacks.frpc = {
   enable = true;
-  imageVersion = "x.y.z"; # Replace with desired version tag
   proxies = {
     "entry-name" = {
       localIP = "traefik";

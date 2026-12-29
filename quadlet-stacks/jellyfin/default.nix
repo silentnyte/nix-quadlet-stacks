@@ -50,13 +50,6 @@ in {
 
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
-
-    # renovate: datasource=docker depName=lscr.io/linuxserver/jellyfin
-    imageVersion = mkOption {
-      type = types.str;
-      default = "10.11.11";
-      description = "The specific container image tag/version to deploy.";
-    };
   };
 
   config = mkIf cfg.enable {
@@ -74,7 +67,7 @@ in {
         };
 
       containerConfig = {
-        image = "lscr.io/linuxserver/jellyfin:${cfg.imageVersion}";
+        image = mkDefault "lscr.io/linuxserver/jellyfin:10.11.11";
 
         # linuxserver.io uses s6-overlay, which must run as PID 1
         runInit = false;

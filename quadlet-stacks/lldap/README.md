@@ -16,7 +16,6 @@ For detailed instructions on declaratively managing users, groups, schemas, and 
 ```nix
 hmStacks.lldap = {
   enable = true;
-  imageVersion = "x.y.z"; # Replace with desired version tag
   adminPassword = config.sops.secrets."lldap/admin_password".path;
   adminUser = {
     displayName = "value";

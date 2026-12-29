@@ -11,7 +11,6 @@ Lightweight MQTT message broker for IoT and home automation
 ```nix
 hmStacks.mosquitto = {
   enable = true;
-  imageVersion = "x.y.z"; # Replace with desired version tag
   allowAnonymous = true;
   clientPasswords = config.sops.secrets."mosquitto/client_passwords".path;
   settings = ''

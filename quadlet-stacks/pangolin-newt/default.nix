@@ -18,14 +18,6 @@ with lib; let
 in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
-
-    # renovate: datasource=docker depName=ghcr.io/fosrl/newt
-    imageVersion = mkOption {
-      type = types.str;
-      default = "1.22.2";
-      description = "The specific container image tag/version to deploy.";
-    };
-
     grafanaDashboards = mkOption {
       type = types.listOf types.path;
       default = [
@@ -98,7 +90,7 @@ in {
       };
 
       containerConfig = {
-        image = "ghcr.io/fosrl/newt:${cfg.imageVersion}";
+        image = mkDefault "ghcr.io/fosrl/newt:1.22.2";
 
         healthCmd = "wget -q -O /dev/null -T 3 -t 1 -Y off -nv http://127.0.0.1:${appCfg.meta.metricsPort}/metrics";
         healthInterval = "60s";

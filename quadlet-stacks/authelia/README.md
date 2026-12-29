@@ -11,7 +11,6 @@ Provides Single Sign-On and user authentication
 ```nix
 hmStacks.authelia = {
   enable = true;
-  imageVersion = "x.y.z"; # Replace with desired version tag
   accessControl = {
     extraRuleEntries = {
       "entry-name" = {
@@ -21,7 +20,6 @@ hmStacks.authelia = {
     };
   };
   encryptionKey = config.sops.secrets."authelia/encryption_key".path;
-  imageVersionRedisValkey = "x.y.z"; # Replace with desired version tag
   jwtSecret = config.sops.secrets."authelia/jwt_secret".path;
   sessionProvider = "memory";
   sessionSecret = config.sops.secrets."authelia/session_secret".path;
@@ -46,7 +44,6 @@ hmStacks.authelia = {
 | `accessControl.extraRuleEntries.*.rules` | `listOf (attribute set)` | `[ ]` | Cleaned Authelia `access_control.rules` entries in this group. |
 | `accessControl.extraRuleEntries.*.rulesOrder` | `signed integer` | `1000` | Ordering priority for this rule group in Authelia's `access_control.rules`. |
 | `encryptionKey` | `path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
-| `imageVersionRedisValkey` | `str` | - | The specific container image tag/version to deploy for redis. |
 | `jwtSecret` | `path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
 | `sessionProvider` | `one of "memory", "redis"` | `"memory"` | Session provider for Authelia (memory or redis) |
 | `sessionSecret` | `path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |

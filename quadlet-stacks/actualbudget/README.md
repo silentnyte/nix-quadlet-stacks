@@ -17,7 +17,6 @@ Actual Budget OAuth docs: <https://actualbudget.org/docs/config/oauth-auth/>
 ```nix
 hmStacks.actualbudget = {
   enable = true;
-  imageVersion = "x.y.z"; # Replace with desired version tag
   settings = {
       # settings
     };

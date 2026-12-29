@@ -11,7 +11,6 @@ Provides lightweight, client-side agent for the Pangolin
 ```nix
 hmStacks.pangolin-newt = {
   enable = true;
-  imageVersion = "x.y.z"; # Replace with desired version tag
   newtId = config.sops.secrets."pangolin-newt/newt_id".path;
   newtSecret = config.sops.secrets."pangolin-newt/newt_secret".path;
   pangolinEndpoint = config.sops.secrets."pangolin-newt/pangolin_endpoint".path;

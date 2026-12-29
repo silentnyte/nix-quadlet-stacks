@@ -29,19 +29,6 @@ in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
-    # renovate: datasource=docker depName=ghcr.io/authelia/authelia
-    imageVersion = mkOption {
-      type = types.str;
-      default = "4.39.28";
-      description = "The specific container image tag/version to deploy.";
-    };
-
-    imageVersionRedisValkey = mkOption {
-      type = types.str;
-      default = stackCommon.imageVersionRedisValkey;
-      description = "The specific container image tag/version to deploy for redis.";
-    };
-
     jwtSecret = mkOption {
       type = types.path;
       example = config.sops.secrets."${stack}/jwt_secret".path;
@@ -188,7 +175,7 @@ in {
           ];
 
           containerConfig = {
-            image = "ghcr.io/authelia/authelia:${cfg.imageVersion}";
+            image = mkDefault "ghcr.io/authelia/authelia:4.39.28";
             pod = "${stack}.pod";
 
             user = "1000:100";
@@ -220,7 +207,7 @@ in {
           };
 
           containerConfig = {
-            image = "docker.io/valkey/valkey:${cfg.imageVersionRedisValkey}";
+            image = mkDefault stackCommon.images.valkey;
             pod = "${stack}.pod";
 
             healthCmd = "valkey-cli ping || exit 1";

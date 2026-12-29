@@ -80,19 +80,15 @@ with lib; let
     description = "Local large language model runner and API server";
   };
 
+  # renovate: datasource=docker depName=docker.io/ollama/ollama
+  imageVersion = "0.40.26";
+
   cfg = config.hmStacks.${stack};
   appCfg = config.virtualisation.quadlet.containers.${stack};
   dataDir = "${stackCommon.stacksDataDir}/${stack}";
 in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
-
-    # renovate: datasource=docker depName=docker.io/ollama/ollama
-    imageVersion = mkOption {
-      type = types.str;
-      default = "0.40.26";
-      description = "The specific container image tag/version to deploy.";
-    };
 
     rocm = mkEnableOption "AMD ROCm GPU support (uses the `-rocm` image tag suffix)";
 
@@ -146,7 +142,7 @@ in {
         };
 
       containerConfig = {
-        image = "docker.io/ollama/ollama:${cfg.imageVersion}${optionalString cfg.rocm "-rocm"}";
+        image = mkDefault "docker.io/ollama/ollama:${imageVersion}${optionalString cfg.rocm "-rocm"}";
 
         publishPorts = ["127.0.0.1:${appCfg.meta.port}:${appCfg.meta.port}"];
 

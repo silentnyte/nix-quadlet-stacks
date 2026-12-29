@@ -19,13 +19,6 @@ with lib; let
 in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
-
-    # renovate: datasource=docker depName=ghcr.io/n8n-io/n8n
-    imageVersion = mkOption {
-      type = types.str;
-      default = "3.8.2";
-      description = "The specific container image tag/version to deploy.";
-    };
   };
 
   config = mkIf cfg.enable {
@@ -43,7 +36,7 @@ in {
         };
 
       containerConfig = {
-        image = "ghcr.io/n8n-io/n8n:${cfg.imageVersion}";
+        image = mkDefault "ghcr.io/n8n-io/n8n:3.8.2";
 
         # Reap orphaned child processes from workflow command execution and forward signals cleanly
         runInit = true;

@@ -11,7 +11,6 @@ Monitors service health and uptime dynamically
 ```nix
 hmStacks.gatus = {
   enable = true;
-  imageVersion = "x.y.z"; # Replace with desired version tag
   extraEndpoints = [ ];
   ntfyAlertToken = config.sops.secrets."gatus/ntfy_alert_token".path;
   settings = {

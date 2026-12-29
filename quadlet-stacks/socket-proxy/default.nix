@@ -19,14 +19,6 @@ with lib; let
 in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
-
-    # renovate: datasource=docker depName=ghcr.io/wollomatic/socket-proxy
-    imageVersion = mkOption {
-      type = types.str;
-      default = "1.14.0";
-      description = "The specific container image tag/version to deploy.";
-    };
-
     address = mkOption {
       type = types.str;
       default = "tcp://${stack}:${appCfg.meta.port}";
@@ -79,7 +71,7 @@ in {
       healthCheck.enable = mkDefault false;
 
       containerConfig = {
-        image = "ghcr.io/wollomatic/socket-proxy:${cfg.imageVersion}";
+        image = mkDefault "ghcr.io/wollomatic/socket-proxy:1.14.0";
 
         user = "0:0";
 

@@ -26,6 +26,14 @@ You can install plugins using these resources:
   - [IAmParadox27/jellyfin-plugin-file-transformation](https://github.com/IAmParadox27/jellyfin-plugin-file-transformation)
   - [IAmParadox27/jellyfin-plugin-pages](https://github.com/IAmParadox27/jellyfin-plugin-pages)
 
+### Database Optimization
+
+The built-in **Optimize database** scheduled task runs every 6 hours by default and
+executes `VACUUM` on the full `jellyfin.db`. To reduce disk write churn, change its
+schedule to daily or weekly in **Dashboard -> Scheduled Tasks -> Optimize database**,
+or update it via Jellyfin's REST API (`POST /ScheduledTasks/{taskId}/Triggers`) using
+an API key after startup.
+
 ## Example Configuration
 
 *File: `systems/<host>/stacks-vops.nix`*
@@ -33,7 +41,6 @@ You can install plugins using these resources:
 ```nix
 hmStacks.jellyfin = {
   enable = true;
-  imageVersion = "x.y.z"; # Replace with desired version tag
   oidc = {
     enable = true;
     clientSecret = config.sops.secrets."jellyfin/oidc_client_secret".path;

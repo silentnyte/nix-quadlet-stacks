@@ -51,19 +51,6 @@ in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
-    # renovate: datasource=docker depName=codeberg.org/forgejo/forgejo
-    imageVersion = mkOption {
-      type = types.str;
-      default = "17.0.5-rootless";
-      description = "The specific container image tag/version to deploy.";
-    };
-
-    imageVersionPostgres = mkOption {
-      type = types.str;
-      default = stackCommon.imageVersionPostgres;
-      description = "The PostgreSQL container image tag/version.";
-    };
-
     sshPort = mkOption {
       type = types.str;
       default = "2222";
@@ -240,7 +227,7 @@ in {
           };
 
           containerConfig = {
-            image = "codeberg.org/forgejo/forgejo:${cfg.imageVersion}";
+            image = mkDefault "codeberg.org/forgejo/forgejo:17.0.5-rootless";
 
             pod = mkIf (cfg.dbType == "postgres") "${stack}.pod";
 
@@ -315,7 +302,7 @@ in {
           };
 
           containerConfig = {
-            image = "docker.io/postgres:${cfg.imageVersionPostgres}";
+            image = mkDefault stackCommon.images.postgres;
             pod = "${stack}.pod";
 
             healthCmd = "pg_isready -d ${stack} -U ${dbUser}";

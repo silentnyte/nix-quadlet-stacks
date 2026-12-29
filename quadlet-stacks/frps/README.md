@@ -11,7 +11,6 @@ Fast Reverse Proxy server for exposing internal services and game ports
 ```nix
 hmStacks.frps = {
   enable = true;
-  imageVersion = "x.y.z"; # Replace with desired version tag
   port = "7000";
   additionalPublishPorts = [ ];
   allowPorts = [ ];

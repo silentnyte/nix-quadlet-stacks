@@ -113,14 +113,6 @@ in {
 
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
-
-    # renovate: datasource=docker depName=docker.io/nodered/node-red
-    imageVersion = mkOption {
-      type = types.str;
-      default = "5.0.12";
-      description = "The specific container image tag/version to deploy.";
-    };
-
     enableProjects = mkOption {
       type = types.bool;
       default = false;
@@ -189,7 +181,7 @@ in {
       };
 
       containerConfig = {
-        image = "docker.io/nodered/node-red:${cfg.imageVersion}";
+        image = mkDefault "docker.io/nodered/node-red:5.0.12";
 
         userns = "keep-id";
         user = "1000:100";

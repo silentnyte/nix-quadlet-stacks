@@ -28,14 +28,6 @@ in {
 
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
-
-    # renovate: datasource=docker depName=ghcr.io/actualbudget/actual-server
-    imageVersion = mkOption {
-      type = types.str;
-      default = "26.12.0";
-      description = "The container image tag for actual-server.";
-    };
-
     uploadFileSizeLimitMB = mkOption {
       type = types.int;
       default = 20;
@@ -90,7 +82,7 @@ in {
       ];
 
       containerConfig = {
-        image = "ghcr.io/actualbudget/actual-server:${cfg.imageVersion}";
+        image = mkDefault "ghcr.io/actualbudget/actual-server:26.12.0";
 
         healthCmd = "node src/scripts/health-check.js";
 

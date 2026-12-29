@@ -19,14 +19,6 @@ with lib; let
 in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
-
-    # renovate: datasource=docker depName=ghcr.io/matter-js/matterjs-server
-    imageVersion = mkOption {
-      type = types.str;
-      default = "1.6.2";
-      description = "The specific container image tag/version to deploy.";
-    };
-
     primaryInterface = mkOption {
       type = types.nullOr types.str;
       default = null;
@@ -94,7 +86,7 @@ in {
         };
 
       containerConfig = {
-        image = "ghcr.io/matter-js/matterjs-server:${cfg.imageVersion}";
+        image = mkDefault "ghcr.io/matter-js/matterjs-server:1.6.2";
 
         # Host networking is injected by `stack-defaults.nix` via `meta.hostNetwork = true`.
         userns = "keep-id";

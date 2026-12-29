@@ -11,7 +11,6 @@ Collects and routes telemetry data.
 ```nix
 hmStacks.otelcol-contrib = {
   enable = true;
-  imageVersion = "x.y.z"; # Replace with desired version tag
   openobserveToken = config.sops.secrets."otelcol-contrib/openobserve_token".path;
   settings = {
       # settings

@@ -54,14 +54,6 @@ in {
 
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
-
-    # renovate: datasource=docker depName=ghcr.io/panonim/dynacat
-    imageVersion = mkOption {
-      type = types.str;
-      default = "3.0.4";
-      description = "The specific container image tag/version to deploy.";
-    };
-
     adminUser = mkOption {
       type = userType;
       default = {};
@@ -193,7 +185,7 @@ in {
       };
 
       containerConfig = {
-        image = "ghcr.io/panonim/dynacat:${cfg.imageVersion}";
+        image = mkDefault "ghcr.io/panonim/dynacat:3.0.4";
 
         healthCmd = "wget -q -O /dev/null -T 3 -t 1 -Y off -nv http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
 

@@ -42,19 +42,6 @@ in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
-    # renovate: datasource=docker depName=ghcr.io/mozilla-services/syncstorage-rs/syncserver-postgres
-    imageVersion = mkOption {
-      type = types.str;
-      default = "0.26.0";
-      description = "The specific container image tag/version to deploy.";
-    };
-
-    imageVersionPostgres = mkOption {
-      type = types.str;
-      default = stackCommon.imageVersionPostgres;
-      description = "The PostgreSQL container image tag/version.";
-    };
-
     masterSecret = mkOption {
       type = types.path;
       example = config.sops.secrets."${stack}/master_secret".path;
@@ -151,7 +138,7 @@ in {
           };
 
           containerConfig = {
-            image = "ghcr.io/mozilla-services/syncstorage-rs/syncserver-postgres:${cfg.imageVersion}";
+            image = mkDefault "ghcr.io/mozilla-services/syncstorage-rs/syncserver-postgres:0.26.0";
 
             pod = "${stack}.pod";
 
@@ -190,7 +177,7 @@ in {
           };
 
           containerConfig = {
-            image = "docker.io/postgres:${cfg.imageVersionPostgres}";
+            image = mkDefault stackCommon.images.postgres;
             pod = "${stack}.pod";
 
             healthCmd = "pg_isready -d ${stack} -U ${dbUser}";

@@ -28,14 +28,6 @@ in {
 
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
-
-    # renovate: datasource=docker depName=docker.io/grafana/grafana
-    imageVersion = mkOption {
-      type = types.str;
-      default = "13.4.1";
-      description = "The specific container image tag/version to deploy.";
-    };
-
     adminUser = mkOption {
       type = userType;
       default = {};
@@ -175,7 +167,7 @@ in {
           cfg.dashboards));
 
       containerConfig = {
-        image = "docker.io/grafana/grafana:${cfg.imageVersion}";
+        image = mkDefault "docker.io/grafana/grafana:13.4.1";
 
         userns = "keep-id";
         user = "1000:100";

@@ -18,14 +18,6 @@ with lib; let
 in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
-
-    # renovate: datasource=docker depName=docker.io/foxcpp/maddy
-    imageVersion = mkOption {
-      type = types.str;
-      default = "0.9.8";
-      description = "The specific container image tag/version to deploy.";
-    };
-
     primaryDomain = mkOption {
       type = types.str;
       default = stackCommon.domain;
@@ -103,7 +95,7 @@ in {
       ];
 
       containerConfig = {
-        image = "docker.io/foxcpp/maddy:${cfg.imageVersion}";
+        image = mkDefault "docker.io/foxcpp/maddy:0.9.8";
 
         healthCmd = "maddy version";
 

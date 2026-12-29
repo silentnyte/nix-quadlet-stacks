@@ -24,14 +24,6 @@ with lib; let
 in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
-
-    # renovate: datasource=docker depName=docker.io/binwiederhier/ntfy
-    imageVersion = mkOption {
-      type = types.str;
-      default = "v2.39.0";
-      description = "The specific container image tag/version to deploy.";
-    };
-
     ntfyAlertToken = mkOption {
       type = types.path;
       example = config.sops.secrets."${stack}/ntfy_alert_token".path;
@@ -120,7 +112,7 @@ in {
         optional (!(cfg.settings.__empty or false)) "${cfg.settings}:${configDir}/server.yml";
 
       containerConfig = {
-        image = "docker.io/binwiederhier/ntfy:${cfg.imageVersion}";
+        image = mkDefault "docker.io/binwiederhier/ntfy:v2.39.0";
 
         healthCmd = "wget -q -O /dev/null -T 3 -t 1 -Y off -nv http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
 

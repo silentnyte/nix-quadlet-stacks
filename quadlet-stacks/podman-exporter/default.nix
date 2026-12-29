@@ -18,14 +18,6 @@ with lib; let
 in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
-
-    # renovate: datasource=docker depName=quay.io/navidys/prometheus-podman-exporter
-    imageVersion = mkOption {
-      type = types.str;
-      default = "v2.1.0";
-      description = "The specific container image tag/version to deploy.";
-    };
-
     grafanaDashboards = mkOption {
       type = types.listOf types.path;
       default = [
@@ -77,7 +69,7 @@ in {
       };
 
       containerConfig = {
-        image = "quay.io/navidys/prometheus-podman-exporter:${cfg.imageVersion}";
+        image = mkDefault "quay.io/navidys/prometheus-podman-exporter:v2.1.0";
 
         # Use keep-id to map host user (1000:100) to container user (1000:100)
         userns = "keep-id";

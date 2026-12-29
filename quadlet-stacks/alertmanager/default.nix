@@ -27,13 +27,6 @@ in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
-    # renovate: datasource=docker depName=docker.io/prom/alertmanager
-    imageVersion = mkOption {
-      type = types.str;
-      default = "v0.35.1";
-      description = "The specific container image tag/version to deploy.";
-    };
-
     settings = mkSettingsOption {
       format = yaml;
       fileName = "alertmanager.yml";
@@ -51,13 +44,6 @@ in {
         // {
           default = stackCommon.ntfyUrl != null;
         };
-
-      # renovate: datasource=docker depName=ghcr.io/alexbakker/alertmanager-ntfy
-      imageVersion = mkOption {
-        type = types.str;
-        default = "1.2.1";
-        description = "The specific container image tag/version to deploy.";
-      };
 
       token = mkOption {
         type = types.nullOr types.path;
@@ -136,7 +122,7 @@ in {
           ];
 
           containerConfig = {
-            image = "docker.io/prom/alertmanager:${cfg.imageVersion}";
+            image = mkDefault "docker.io/prom/alertmanager:v0.35.1";
             pod = "${stack}.pod";
 
             user = "1000:100";
@@ -176,7 +162,7 @@ in {
           };
 
           containerConfig = {
-            image = "ghcr.io/alexbakker/alertmanager-ntfy:${cfg.ntfy.imageVersion}";
+            image = mkDefault "ghcr.io/alexbakker/alertmanager-ntfy:1.2.1";
             pod = "${stack}.pod";
 
             healthCmd = null;

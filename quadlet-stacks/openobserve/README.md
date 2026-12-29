@@ -11,7 +11,6 @@ Stores, visualizes and analyzes telemetry data.
 ```nix
 hmStacks.openobserve = {
   enable = true;
-  imageVersion = "x.y.z"; # Replace with desired version tag
   adminPassword = config.sops.secrets."openobserve/admin_password".path;
   adminPasswordBase64 = config.sops.secrets."openobserve/admin_password_base64".path;
   adminUser = {

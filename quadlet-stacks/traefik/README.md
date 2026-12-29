@@ -11,7 +11,6 @@ Routes and load-balances HTTP networking traffic
 ```nix
 hmStacks.traefik = {
   enable = true;
-  imageVersion = "x.y.z"; # Replace with desired version tag
   acmeChallenge = "dns";
   adminUser = {
     displayName = "value";

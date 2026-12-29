@@ -171,7 +171,6 @@ extraEnv = {
 ```nix
 hmStacks.llama-cpp = {
   enable = true;
-  imageVersion = "x.y.z"; # Replace with desired version tag
   apiKey = config.sops.secrets."llama-cpp/api_key".path;
   backend = "cpu";
   cpuSidecar = {

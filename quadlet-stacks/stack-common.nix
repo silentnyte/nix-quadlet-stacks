@@ -149,25 +149,24 @@ in {
       description = "Socket location for stacks";
     };
 
-    # renovate: datasource=docker depName=docker.io/postgres
-    imageVersionPostgres = mkOption {
-      type = types.str;
-      default = "18-alpine3.23";
-      description = "The PostgreSQL container image tag/version.";
-    };
+    images = {
+      postgres = mkOption {
+        type = types.str;
+        default = "docker.io/postgres:18-alpine3.23";
+        description = "The shared PostgreSQL container image reference (`repo:tag`).";
+      };
 
-    # renovate: datasource=docker depName=docker.io/valkey/valkey
-    imageVersionRedisValkey = mkOption {
-      type = types.str;
-      default = "9-alpine3.23";
-      description = "The specific container image tag/version to deploy for redis.";
-    };
+      valkey = mkOption {
+        type = types.str;
+        default = "docker.io/valkey/valkey:9-alpine3.23";
+        description = "The shared Valkey/Redis-compatible container image reference (`repo:tag`).";
+      };
 
-    # renovate: datasource=docker depName=docker.io/library/alpine
-    imageVersionAlpine = mkOption {
-      type = types.str;
-      default = "3.25";
-      description = "The specific container image tag/version to deploy for Alpine base.";
+      alpine = mkOption {
+        type = types.str;
+        default = "docker.io/library/alpine:3.25";
+        description = "The shared Alpine base container image reference (`repo:tag`).";
+      };
     };
 
     authUrl = mkOption {

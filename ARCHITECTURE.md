@@ -155,7 +155,7 @@ Configured once per host/user to direct storage paths and shared endpoints:
 | `stacksDataDir` | `${config.home.homeDirectory}/stacks/data` | Base path for persistent application data. |
 | `stacksMediaDir` | `${config.home.homeDirectory}/stacks/media` | Base path for shared media libraries (bind-mounted by `nsPersistence` when `media.enable = true`). |
 | `socketLocation` | `/run/user/<uid>/podman/podman.sock` | Path to the rootless user Podman socket. |
-| `imageVersion{Postgres,RedisValkey,Alpine}` | pinned tags | Shared base/database container image tags tracked by Renovate. |
+| `images.{postgres,valkey,alpine}` | pinned `repo:tag` | Shared base/database container image references tracked by Renovate. |
 | `authUrl` | `null` | External Authelia OIDC issuer URL (e.g. `https://auth.example.com`). |
 | `ntfyUrl` | `null` | Shared ntfy notification endpoint URL. |
 | `lokiUrl` / `prometheusUrl` / `openobserveUrl` / `alertmanagerUrl` / `grafanaUrl` | `null` | Shared observability service URLs auto-populated when the corresponding stack is enabled locally or set in hub config. |
@@ -170,7 +170,6 @@ Standard options exposed on stacks derived from `quadlet-stacks/template/default
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `enable` | `bool` | `false` | Enables and deploys the container stack. |
-| `imageVersion` | `str` | `"latest"` | Container image tag/version to deploy. |
 | `adminUser` | `submodule` (`userType`) | `{}` (inherits `stackCommon.adminUser`) | Administrative user record used for initial account provisioning. |
 | `settings` | `either path format.type` | `{}` | Unified `mkSettingsOption` configuration (Nix attrset serialized to YAML/JSON/TOML/INI, or a custom raw file path). |
 | `grafanaDashboards` | `listOf path` | `./grafana_dashboard.json` (if present) | Grafana dashboard JSON files provisioned for this stack. |

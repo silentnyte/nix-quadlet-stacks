@@ -187,10 +187,29 @@
     "customManagers": [
         {
             // Matches `# renovate: datasource=... depName=...` comments above mkOption default or attr assignments
+            // (used for npm, github-releases, and derived/coupled-tag let bindings)
             "customType": "regex",
             "managerFilePatterns": ["/.*\\.nix$/"],
             "matchStrings": [
                 "#\\s*renovate:\\s*datasource=(?<datasource>[a-z-]+?)\\s+depName=(?<depName>[^\\s]+?)(?:\\s+versioning=(?<versioning>[^\\s]+?))?\\s*\\n\\s*(?:(?:[a-zA-Z0-9_]+\\s*=\\s*mkOption\\s*\\{[^}]*?)?default\\s*=\\s*|[a-zA-Z0-9_]+\\s*=\\s*(?:mkDefault\\s+)?)\"(?<currentValue>[^\"]+?)\";"
+            ]
+        },
+        {
+            // Matches uncommented `image = mkDefault "repo:tag[@sha256:...]";` (skips Nix-interpolated `${...}` and `<placeholder>` strings)
+            "customType": "regex",
+            "managerFilePatterns": ["/.*\\.nix$/"],
+            "datasourceTemplate": "docker",
+            "matchStrings": [
+                "^[ \\t]*image\\s*=\\s*mkDefault\\s+\"(?<depName>[^$\":\\s<>]+/[^$\":\\s<>]+):(?<currentValue>[^$\"@\\s<>]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?\";"
+            ]
+        },
+        {
+            // Matches uncommented `default = "repo:tag[@sha256:...]";` for shared base images in stack-common.nix
+            "customType": "regex",
+            "managerFilePatterns": ["/quadlet-stacks/stack-common\\.nix$/"],
+            "datasourceTemplate": "docker",
+            "matchStrings": [
+                "^[ \\t]*default\\s*=\\s*\"(?<depName>[^$\":\\s]+/[^$\":\\s]+):(?<currentValue>[^$\"@\\s]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?\";"
             ]
         }
     ]

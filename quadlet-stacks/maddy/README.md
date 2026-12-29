@@ -11,7 +11,6 @@ Composable all-in-one mail server
 ```nix
 hmStacks.maddy = {
   enable = true;
-  imageVersion = "x.y.z"; # Replace with desired version tag
   hostname = "mx.example.com";
   primaryDomain = "example.com";
   publishPorts = [ ];

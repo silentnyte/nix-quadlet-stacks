@@ -37,12 +37,6 @@ in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
-    imageVersion = mkOption {
-      type = types.str;
-      default = "latest";
-      description = "The specific container image tag/version to deploy.";
-    };
-
     # Remove if the application does not require bootstrapping or an initial admin user
     adminUser = mkOption {
       type = userType;
@@ -141,7 +135,7 @@ in {
       };
 
       containerConfig = {
-        image = "docker.io/<org>/<image>:${cfg.imageVersion}";
+        image = mkDefault "docker.io/<org>/<image>:<tag>";
 
         # Container Permissions (see ../../container-permissions-guide.md):
         # - Default rootless (no userns): for images running as root internally (Traefik, Gatus) or S6/LSIO

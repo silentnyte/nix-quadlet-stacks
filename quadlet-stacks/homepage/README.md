@@ -11,7 +11,6 @@ Hosts a customizable application dashboard
 ```nix
 hmStacks.homepage = {
   enable = true;
-  imageVersion = "x.y.z"; # Replace with desired version tag
   bookmarks = {
       # settings
     };

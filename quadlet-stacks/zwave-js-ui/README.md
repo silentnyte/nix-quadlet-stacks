@@ -11,7 +11,6 @@ Z-Wave control panel and MQTT gateway
 ```nix
 hmStacks.zwave-js-ui = {
   enable = true;
-  imageVersion = "x.y.z"; # Replace with desired version tag
   defaultPassword = config.sops.secrets."zwave-js-ui/default_password".path;
   devices = [ ];
   extraEnv = {

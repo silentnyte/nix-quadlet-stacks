@@ -11,7 +11,6 @@ Music Server and Streamer
 ```nix
 hmStacks.navidrome = {
   enable = true;
-  imageVersion = "x.y.z"; # Replace with desired version tag
 };
 ```
 

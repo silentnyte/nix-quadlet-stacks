@@ -28,14 +28,6 @@ with lib; let
 in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
-
-    # renovate: datasource=docker depName=docker.io/zwavejs/zwave-js-ui
-    imageVersion = mkOption {
-      type = types.str;
-      default = "11.28.1";
-      description = "The specific container image tag/version to deploy.";
-    };
-
     wsPort = mkOption {
       type = types.nullOr types.port;
       default = 3000;
@@ -236,7 +228,7 @@ in {
         };
 
       containerConfig = {
-        image = "docker.io/zwavejs/zwave-js-ui:${cfg.imageVersion}";
+        image = mkDefault "docker.io/zwavejs/zwave-js-ui:11.28.1";
 
         healthCmd = "wget -q -O /dev/null -T 3 -t 1 -Y off -nv http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
 

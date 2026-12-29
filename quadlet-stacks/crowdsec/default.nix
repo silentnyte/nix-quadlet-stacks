@@ -33,11 +33,14 @@ with lib; let
 
   yaml = pkgs.formats.yaml {};
 
+  # renovate: datasource=docker depName=docker.io/crowdsecurity/crowdsec
+  imageVersion = "v1.8.3";
+
   # firewallBouncer requires the Debian image variant to read host systemd journal logs
   imageTag =
-    if cfg.firewallBouncer.enable && !(hasSuffix "-debian" cfg.imageVersion)
-    then "${cfg.imageVersion}-debian"
-    else cfg.imageVersion;
+    if cfg.firewallBouncer.enable && !(hasSuffix "-debian" imageVersion)
+    then "${imageVersion}-debian"
+    else imageVersion;
 
   whitelistParserFile = yaml.generate "00-whitelist-admin.yaml" {
     name = "custom/whitelist-admin";
@@ -55,13 +58,6 @@ in {
 
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
-
-    # renovate: datasource=docker depName=docker.io/crowdsecurity/crowdsec
-    imageVersion = mkOption {
-      type = types.str;
-      default = "v1.8.3";
-      description = "The specific container image tag/version to deploy.";
-    };
 
     lapiHost = mkOption {
       type = types.str;
@@ -449,7 +445,7 @@ in {
         ++ (mapAttrsToList (acquisName: file: "${file}:${configDir}/acquis.d/${acquisName}.yaml") cfg.acquis.sources);
 
       containerConfig = {
-        image = "docker.io/crowdsecurity/crowdsec:${imageTag}";
+        image = mkDefault "docker.io/crowdsecurity/crowdsec:${imageTag}";
 
         publishPorts = optional cfg.firewallBouncer.enable "127.0.0.1:${appCfg.meta.port}:${appCfg.meta.port}";
 

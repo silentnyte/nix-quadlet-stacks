@@ -63,26 +63,6 @@ in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
-    # renovate: datasource=docker depName=ghcr.io/fosrl/pangolin
-    imageVersion = mkOption {
-      type = types.str;
-      default = "postgresql-1.24.0";
-      description = "The specific container image tag/version to deploy.";
-    };
-
-    imageVersionPostgres = mkOption {
-      type = types.str;
-      default = stackCommon.imageVersionPostgres;
-      description = "The specific container image tag/version to deploy for database.";
-    };
-
-    # renovate: datasource=docker depName=docker.io/fosrl/gerbil
-    imageVersionGerbil = mkOption {
-      type = types.str;
-      default = "1.6.1";
-      description = "The specific container image tag/version to deploy for gerbil.";
-    };
-
     dbPassword = mkOption {
       type = types.path;
       example = config.sops.secrets."${stack}/db_password".path;
@@ -277,7 +257,7 @@ in {
             };
 
           containerConfig = {
-            image = "ghcr.io/fosrl/pangolin:${cfg.imageVersion}";
+            image = mkDefault "ghcr.io/fosrl/pangolin:postgresql-1.24.0";
             pod = "${stack}.pod";
 
             healthCmd = "curl -fsS -o /dev/null --connect-timeout 2 --max-time 3 --noproxy '*' http://127.0.0.1:3001/api/v1/";
@@ -329,7 +309,7 @@ in {
           };
 
           containerConfig = {
-            image = "docker.io/fosrl/gerbil:${cfg.imageVersionGerbil}";
+            image = mkDefault "docker.io/fosrl/gerbil:1.6.1";
             pod = "${stack}.pod";
 
             user = "0:0";
@@ -358,7 +338,7 @@ in {
           };
 
           containerConfig = {
-            image = "docker.io/postgres:${cfg.imageVersionPostgres}";
+            image = mkDefault stackCommon.images.postgres;
             pod = "${stack}.pod";
 
             healthCmd = "pg_isready -d ${stack} -U ${dbUser}";

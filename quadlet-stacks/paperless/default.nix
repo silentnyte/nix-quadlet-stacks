@@ -48,46 +48,6 @@ in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
 
-    # renovate: datasource=docker depName=ghcr.io/paperless-ngx/paperless-ngx
-    imageVersion = mkOption {
-      type = types.str;
-      default = "3.6.3";
-      description = "The specific container image tag/version to deploy.";
-    };
-
-    imageVersionRedisValkey = mkOption {
-      type = types.str;
-      default = stackCommon.imageVersionRedisValkey;
-      description = "The specific container image tag/version to deploy for redis.";
-    };
-
-    imageVersionPostgres = mkOption {
-      type = types.str;
-      default = stackCommon.imageVersionPostgres;
-      description = "The specific container image tag/version to deploy for postgres.";
-    };
-
-    # renovate: datasource=docker depName=docker.io/garethflowers/ftp-server
-    imageVersionFtp = mkOption {
-      type = types.str;
-      default = "0.10.0";
-      description = "The specific container image tag/version to deploy for ftp server.";
-    };
-
-    # renovate: datasource=docker depName=docker.io/apache/tika
-    imageVersionTika = mkOption {
-      type = types.str;
-      default = "3.4.0.0";
-      description = "The specific container image tag/version to deploy for Apache Tika.";
-    };
-
-    # renovate: datasource=docker depName=docker.io/gotenberg/gotenberg
-    imageVersionGotenberg = mkOption {
-      type = types.str;
-      default = "9.16.0";
-      description = "The specific container image tag/version to deploy for Gotenberg.";
-    };
-
     enableTika = mkOption {
       type = types.bool;
       default = false;
@@ -238,7 +198,7 @@ in {
             # };
 
             containerConfig = {
-              image = "ghcr.io/paperless-ngx/paperless-ngx:${cfg.imageVersion}";
+              image = mkDefault "ghcr.io/paperless-ngx/paperless-ngx:3.6.3";
               pod = "${stack}.pod";
 
               # s6-overlay requires running as PID 1; Podman runInit/catatonit breaks s6-overlay-suexec
@@ -299,7 +259,7 @@ in {
             };
 
             containerConfig = {
-              image = "docker.io/valkey/valkey:${cfg.imageVersionRedisValkey}";
+              image = mkDefault stackCommon.images.valkey;
               pod = "${stack}.pod";
 
               healthCmd = "valkey-cli ping || exit 1";
@@ -320,7 +280,7 @@ in {
             };
 
             containerConfig = {
-              image = "docker.io/postgres:${cfg.imageVersionPostgres}";
+              image = mkDefault stackCommon.images.postgres;
               pod = "${stack}.pod";
 
               healthCmd = "pg_isready -d ${stack} -U ${dbUser}";
@@ -347,7 +307,7 @@ in {
             };
 
             containerConfig = {
-              image = "docker.io/apache/tika:${cfg.imageVersionTika}";
+              image = mkDefault "docker.io/apache/tika:3.4.0.0";
               pod = "${stack}.pod";
 
               healthCmd = null;
@@ -362,7 +322,7 @@ in {
             };
 
             containerConfig = {
-              image = "docker.io/gotenberg/gotenberg:${cfg.imageVersionGotenberg}";
+              image = mkDefault "docker.io/gotenberg/gotenberg:9.16.0";
               pod = "${stack}.pod";
 
               healthCmd = "curl -fsS -o /dev/null --connect-timeout 2 --max-time 3 --noproxy '*' http://127.0.0.1:3000/health";
@@ -394,7 +354,7 @@ in {
             };
 
             containerConfig = {
-              image = "docker.io/garethflowers/ftp-server:${cfg.imageVersionFtp}";
+              image = mkDefault "docker.io/garethflowers/ftp-server:0.10.0";
 
               # Inject catatonit as PID 1 so vsftpd does not adopt orphaned healthcheck processes
               runInit = true;

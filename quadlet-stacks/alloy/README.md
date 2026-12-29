@@ -11,7 +11,6 @@ Collects, processes, and routes telemetry data
 ```nix
 hmStacks.alloy = {
   enable = true;
-  imageVersion = "x.y.z"; # Replace with desired version tag
   extraDropPatterns = [ ];
   hostLogging = {
     alertTier = 5;

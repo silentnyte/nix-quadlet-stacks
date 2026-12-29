@@ -11,7 +11,6 @@ Aggregates and queries system application logs
 ```nix
 hmStacks.loki = {
   enable = true;
-  imageVersion = "x.y.z"; # Replace with desired version tag
   rules = {
       # settings
     };

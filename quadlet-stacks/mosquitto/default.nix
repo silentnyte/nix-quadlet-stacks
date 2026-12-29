@@ -22,14 +22,6 @@ with lib; let
 in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
-
-    # renovate: datasource=docker depName=docker.io/library/eclipse-mosquitto
-    imageVersion = mkOption {
-      type = types.str;
-      default = "2.1.4-alpine";
-      description = "The specific container image tag/version to deploy.";
-    };
-
     websocketPort = mkOption {
       type = types.nullOr types.port;
       default = null;
@@ -112,7 +104,7 @@ in {
       };
 
       containerConfig = {
-        image = "docker.io/library/eclipse-mosquitto:${cfg.imageVersion}";
+        image = mkDefault "docker.io/library/eclipse-mosquitto:2.1.4-alpine";
 
         userns = "keep-id";
         user = "1000:100";

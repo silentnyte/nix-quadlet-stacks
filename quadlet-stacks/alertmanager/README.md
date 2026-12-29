@@ -11,10 +11,8 @@ Handles and routes alerts
 ```nix
 hmStacks.alertmanager = {
   enable = true;
-  imageVersion = "x.y.z"; # Replace with desired version tag
   ntfy = {
     enable = true;
-    imageVersion = "x.y.z"; # Replace with desired version tag
     settings = {
         # settings
       };
@@ -33,7 +31,6 @@ hmStacks.alertmanager = {
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `ntfy.enable` | `bool` | `true` | Whether to enable Forward to ntfy. |
-| `ntfy.imageVersion` | `str` | - | The specific container image tag/version to deploy. |
 | `ntfy.settings` | `path or YAML 1.1 value` | `{ }` | Structured configuration settings for alertmanager-ntfy. Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file. <https://github.com/alexbakker/alertmanager-ntfy/blob/master/config.example.yml> |
 | `ntfy.token` | `null or path` | `null` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. Used as a config file for alertmanager-ntfy. |
 | `settings` | `path or YAML 1.1 value` | `{ }` | Structured configuration settings for Alertmanager. Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file. <https://prometheus.io/docs/alerting/latest/configuration/> |

@@ -11,7 +11,6 @@ Manages and secures user passwords
 ```nix
 hmStacks.vaultwarden = {
   enable = true;
-  imageVersion = "x.y.z"; # Replace with desired version tag
   adminToken = config.sops.secrets."vaultwarden/admin_token".path;
   oidc = {
     enable = true;

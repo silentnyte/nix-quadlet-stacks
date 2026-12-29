@@ -24,14 +24,6 @@ with lib; let
 in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
-
-    # renovate: datasource=docker depName=docker.io/grafana/loki
-    imageVersion = mkOption {
-      type = types.str;
-      default = "3.7.11";
-      description = "The specific container image tag/version to deploy.";
-    };
-
     settings = mkSettingsOption {
       format = yaml;
       fileName = "local-config.yaml";
@@ -103,7 +95,7 @@ in {
       authelia-ext.enable = true;
 
       containerConfig = {
-        image = "docker.io/grafana/loki:${cfg.imageVersion}";
+        image = mkDefault "docker.io/grafana/loki:3.7.11";
 
         # Use keep-id to map host user (1000:100) to container user (1000:100)
         userns = "keep-id";

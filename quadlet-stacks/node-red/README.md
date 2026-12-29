@@ -11,7 +11,6 @@ Flow-based low-code programming for event-driven applications
 ```nix
 hmStacks.node-red = {
   enable = true;
-  imageVersion = "x.y.z"; # Replace with desired version tag
   credentialSecret = config.sops.secrets."node-red/credential_secret".path;
   enableProjects = false;
   settings = {

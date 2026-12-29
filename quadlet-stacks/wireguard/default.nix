@@ -37,14 +37,6 @@ with lib; let
 in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
-
-    # renovate: datasource=docker depName=docker.io/procustodibus/wireguard
-    imageVersion = mkOption {
-      type = types.str;
-      default = "v1.0.20260223";
-      description = "The specific container image tag/version to deploy.";
-    };
-
     port = mkOption {
       type = types.nullOr types.port;
       default = 51820;
@@ -104,7 +96,7 @@ in {
       ];
 
       containerConfig = {
-        image = "docker.io/procustodibus/wireguard:${cfg.imageVersion}";
+        image = mkDefault "docker.io/procustodibus/wireguard:v1.0.20260223";
 
         healthCmd = "wg show";
         healthInterval = "60s";

@@ -11,7 +11,6 @@ Visualizes metrics, logs, and traces interactively
 ```nix
 hmStacks.grafana = {
   enable = true;
-  imageVersion = "x.y.z"; # Replace with desired version tag
   adminPassword = config.sops.secrets."grafana/admin_password".path;
   adminUser = {
     displayName = "value";

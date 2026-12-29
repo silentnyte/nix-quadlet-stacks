@@ -24,14 +24,6 @@ with lib; let
 in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
-
-    # renovate: datasource=docker depName=docker.io/koenkk/zigbee2mqtt
-    imageVersion = mkOption {
-      type = types.str;
-      default = "2.14.4";
-      description = "The specific container image tag/version to deploy.";
-    };
-
     devices = mkOption {
       type = types.listOf types.str;
       default = optional (cfg.serial.port != null && hasPrefix "/dev/" cfg.serial.port) "${cfg.serial.port}:${cfg.serial.port}";
@@ -153,7 +145,7 @@ in {
       };
 
       containerConfig = {
-        image = "docker.io/koenkk/zigbee2mqtt:${cfg.imageVersion}";
+        image = mkDefault "docker.io/koenkk/zigbee2mqtt:2.14.4";
 
         healthCmd = "wget -q -O /dev/null -T 3 -t 1 -Y off -nv http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
         healthStartupRetries = 20;

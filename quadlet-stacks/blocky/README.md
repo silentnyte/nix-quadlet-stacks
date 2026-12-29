@@ -11,7 +11,6 @@ Proxies DNS requests and blocks ads
 ```nix
 hmStacks.blocky = {
   enable = true;
-  imageVersion = "x.y.z"; # Replace with desired version tag
   settings = {
       # settings
     };

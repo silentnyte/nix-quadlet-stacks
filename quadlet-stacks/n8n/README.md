@@ -11,7 +11,6 @@ Automates workflows using a visual editor
 ```nix
 hmStacks.n8n = {
   enable = true;
-  imageVersion = "x.y.z"; # Replace with desired version tag
 };
 ```
 

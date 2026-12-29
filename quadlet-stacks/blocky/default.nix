@@ -24,14 +24,6 @@ with lib; let
 in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
-
-    # renovate: datasource=docker depName=ghcr.io/0xerr0r/blocky
-    imageVersion = mkOption {
-      type = types.str;
-      default = "v0.39.0";
-      description = "The specific container image tag/version to deploy.";
-    };
-
     settings = mkSettingsOption {
       format = yaml;
       fileName = "config.yml";
@@ -175,7 +167,7 @@ in {
       ];
 
       containerConfig = {
-        image = "ghcr.io/0xerr0r/blocky:${cfg.imageVersion}";
+        image = mkDefault "ghcr.io/0xerr0r/blocky:v0.39.0";
 
         userns = "keep-id";
         user = "1000:100";

@@ -11,7 +11,6 @@ Actions runner for Forgejo
 ```nix
 hmStacks.forgejo-runner = {
   enable = true;
-  imageVersion = "x.y.z"; # Replace with desired version tag
   instanceUrl = "https://git.example.com";
   settings = {
       # settings

@@ -11,7 +11,6 @@ Zigbee to MQTT bridge
 ```nix
 hmStacks.zigbee2mqtt = {
   enable = true;
-  imageVersion = "x.y.z"; # Replace with desired version tag
   port = "null";
   devices = [ ];
   homeassistant = true;

@@ -80,7 +80,6 @@ extraEnv = {
 ```nix
 hmStacks.ollama = {
   enable = true;
-  imageVersion = "x.y.z"; # Replace with desired version tag
   devices = [ ];
   extraEnv = {
       # settings

@@ -11,7 +11,6 @@ Matter Controller and server implementation in JavaScript
 ```nix
 hmStacks.matter-server = {
   enable = true;
-  imageVersion = "x.y.z"; # Replace with desired version tag
   extraEnv = {
       # settings
     };

@@ -11,7 +11,6 @@ Dynamic dashboard for aggregating feeds, widgets, and services
 ```nix
 hmStacks.dynacat = {
   enable = true;
-  imageVersion = "x.y.z"; # Replace with desired version tag
   adminUser = {
     displayName = "value";
     email = "admin@example.com";
@@ -47,7 +46,7 @@ hmStacks.dynacat = {
 | `adminUser.userName` | `str` | `"admin"` | Login username. |
 | `authSecret` | `null or path` | `null` | Path to the secret key file used for authentication session encryption. |
 | `pages` | `attrsOf submodule` | `{ }` | Declarative Dynacat pages rendered to individual pages/<name>.yml files and included in dynacat.yml. |
-| `pages.<name>.columns` | `listOf submodule` | `None` | The columns to display on the page. |
+| `pages.<name>.columns` | `submodule` | `None` | The columns to display on the page. |
 | `pages.<name>.name` | `str` | `"‹name›"` | The display name/tab title of the page. Defaults to the attribute name. |
 | `pages.<name>.rank` | `signed integer` | `1000` | Display order of the page after Home (lower values appear first). |
 | `settings` | `path or YAML 1.1 value` | `{ }` | Structured configuration settings for Dynacat. Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file. <https://dynacat.artur.zone/#configuration> |

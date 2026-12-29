@@ -27,13 +27,6 @@ in {
       <https://openobserve.ai/docs/user-guide/identity-and-access-management/sso/#oidc>
     '';
 
-    # renovate: datasource=docker depName=docker.io/dexidp/dex
-    imageVersionDex = mkOption {
-      type = types.str;
-      default = "v2.46.1-alpine";
-      description = "The specific container image tag/version to deploy for Dex.";
-    };
-
     dexPort = mkOption {
       type = types.str;
       default = "5556";
@@ -195,7 +188,7 @@ in {
       };
 
       containerConfig = {
-        image = "docker.io/dexidp/dex:${cfg.oidc.imageVersionDex}";
+        image = mkDefault "docker.io/dexidp/dex:v2.46.1-alpine";
 
         healthCmd = null;
 

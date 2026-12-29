@@ -11,7 +11,6 @@ Sends push notifications to mobile and web
 ```nix
 hmStacks.ntfy = {
   enable = true;
-  imageVersion = "x.y.z"; # Replace with desired version tag
   ntfyAlertToken = config.sops.secrets."ntfy/ntfy_alert_token".path;
   ntfyAuthTokens = config.sops.secrets."ntfy/ntfy_auth_tokens".path;
   ntfyAuthUsers = config.sops.secrets."ntfy/ntfy_auth_users".path;

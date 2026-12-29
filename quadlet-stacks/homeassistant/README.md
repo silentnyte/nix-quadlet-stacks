@@ -26,7 +26,6 @@ Controls and automates smart home devices
 ```nix
 hmStacks.homeassistant = {
   enable = true;
-  imageVersion = "x.y.z"; # Replace with desired version tag
   customComponents = {
     "entry-name" = {
       domain = "value";

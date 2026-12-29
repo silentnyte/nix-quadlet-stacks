@@ -40,14 +40,6 @@ in {
 
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
-
-    # renovate: datasource=docker depName=ghcr.io/home-assistant/home-assistant
-    imageVersion = mkOption {
-      type = types.str;
-      default = "2026.12.3";
-      description = "The specific container image tag/version to deploy.";
-    };
-
     enableHacs = mkOption {
       type = types.bool;
       default = true;
@@ -101,7 +93,7 @@ in {
       unitConfig.After = ["traefik.service"];
 
       containerConfig = {
-        image = "ghcr.io/home-assistant/home-assistant:${cfg.imageVersion}";
+        image = mkDefault "ghcr.io/home-assistant/home-assistant:2026.12.3";
 
         # home-assistant uses s6-overlay, which must run as PID 1
         runInit = false;

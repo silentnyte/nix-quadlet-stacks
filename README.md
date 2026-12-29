@@ -118,9 +118,8 @@ Stacks are declared and enabled on a host within `nix-systems/systems/<host>/sta
 ```nix
 {
   hmStacks.vaultwarden = {
-    enable       = true;
-    imageVersion = "1.33.2";
-    adminToken   = config.sops.secrets."vaultwarden/admin_token".path;
+    enable     = true;
+    adminToken = config.sops.secrets."vaultwarden/admin_token".path;
   };
 }
 ```

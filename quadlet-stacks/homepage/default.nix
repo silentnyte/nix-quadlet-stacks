@@ -23,14 +23,6 @@ with lib; let
 in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
-
-    # renovate: datasource=docker depName=ghcr.io/gethomepage/homepage
-    imageVersion = mkOption {
-      type = types.str;
-      default = "v2.11.0";
-      description = "The specific container image tag/version to deploy.";
-    };
-
     settings = mkSettingsOption {
       format = yaml;
       description = ''
@@ -156,7 +148,7 @@ in {
       authelia-ext.enable = true;
 
       containerConfig = {
-        image = "ghcr.io/gethomepage/homepage:${cfg.imageVersion}";
+        image = mkDefault "ghcr.io/gethomepage/homepage:v2.11.0";
 
         # Dockerfile HEALTHCHECK "wget --no-verbose --tries=1 --spider -Y off http://127.0.0.1:$PORT/api/healthcheck || exit 1"
         healthCmd = "wget -q -O /dev/null -T 3 -t 1 -Y off -nv http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";

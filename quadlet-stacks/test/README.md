@@ -11,7 +11,6 @@ Provides a testing environment for stacks
 ```nix
 hmStacks.test = {
   enable = true;
-  imageVersion = "x.y.z"; # Replace with desired version tag
   dbPassword = config.sops.secrets."test/db_password".path;
   secretEnv = config.sops.secrets."test/secret_env".path;
   settings = {

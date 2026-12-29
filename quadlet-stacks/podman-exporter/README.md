@@ -11,7 +11,6 @@ Exports Podman container metrics
 ```nix
 hmStacks.podman-exporter = {
   enable = true;
-  imageVersion = "x.y.z"; # Replace with desired version tag
 };
 ```
 

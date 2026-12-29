@@ -11,7 +11,6 @@ Collects and stores time-series monitoring metrics
 ```nix
 hmStacks.prometheus = {
   enable = true;
-  imageVersion = "x.y.z"; # Replace with desired version tag
   hostAlertTier = 5;
   pipelineAlertTier = 5;
   rules = {

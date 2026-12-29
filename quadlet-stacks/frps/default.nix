@@ -44,14 +44,6 @@ with lib; let
 in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
-
-    # renovate: datasource=docker depName=docker.io/fatedier/frps
-    imageVersion = mkOption {
-      type = types.str;
-      default = "v0.72.1";
-      description = "The specific container image tag/version to deploy.";
-    };
-
     port = mkOption {
       type = types.str;
       default = "7000";
@@ -284,7 +276,7 @@ in {
 
       containerConfig =
         {
-          image = "docker.io/fatedier/frps:${cfg.imageVersion}";
+          image = mkDefault "docker.io/fatedier/frps:v0.72.1";
 
           healthCmd = "frps --version";
           healthInterval = "60s";

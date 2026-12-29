@@ -11,7 +11,6 @@ Official containerized version of the Pangolin CLI tool and VPN client
 ```nix
 hmStacks.pangolin-cli = {
   enable = true;
-  imageVersion = "x.y.z"; # Replace with desired version tag
   clientId = config.sops.secrets."pangolin-cli/client_id".path;
   clientSecret = config.sops.secrets."pangolin-cli/client_secret".path;
   pangolinEndpoint = config.sops.secrets."pangolin-cli/pangolin_endpoint".path;

@@ -21,6 +21,9 @@ with lib; let
 
   dbUser = "${stack}_db_user";
 
+  # renovate: datasource=docker depName=ghcr.io/immich-app/immich-server
+  imageVersion = "v4.0.1";
+
   cfg = config.hmStacks.${stack};
   # appCfg = config.virtualisation.quadlet.containers.${stackMain};
   dataDir = "${stackCommon.stacksDataDir}/${stack}";
@@ -46,26 +49,6 @@ in {
 
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
-
-    # renovate: datasource=docker depName=ghcr.io/immich-app/immich-server
-    imageVersion = mkOption {
-      type = types.str;
-      default = "v4.0.1";
-      description = "The specific container image tag/version to deploy.";
-    };
-
-    # renovate: datasource=docker depName=ghcr.io/immich-app/postgres
-    imageVersionDb = mkOption {
-      type = types.str;
-      default = "18-vectorchord1.1.1-pgvector0.8.5@sha256:e0b09660f2848fc32b5fa4a58936ddf1991efa7d03b9f043ff426a39f480ab47";
-      description = "The specific container image tag/version to deploy for database.";
-    };
-
-    imageVersionRedisValkey = mkOption {
-      type = types.str;
-      default = stackCommon.imageVersionRedisValkey;
-      description = "The specific container image tag/version to deploy for redis.";
-    };
 
     dbPassword = mkOption {
       type = types.nullOr types.path;
@@ -189,7 +172,7 @@ in {
             };
 
             containerConfig = {
-              image = "ghcr.io/immich-app/immich-server:${cfg.imageVersion}";
+              image = mkDefault "ghcr.io/immich-app/immich-server:${imageVersion}";
               pod = "${stack}.pod";
 
               user = "1000:100";
@@ -226,7 +209,7 @@ in {
             };
 
             containerConfig = {
-              image = "docker.io/valkey/valkey:${cfg.imageVersionRedisValkey}";
+              image = mkDefault stackCommon.images.valkey;
               pod = "${stack}.pod";
 
               healthCmd = "valkey-cli ping || exit 1";
@@ -251,7 +234,7 @@ in {
             };
 
             containerConfig = {
-              image = "ghcr.io/immich-app/postgres:${cfg.imageVersionDb}";
+              image = mkDefault "ghcr.io/immich-app/postgres:18-vectorchord1.1.1-pgvector0.8.5@sha256:e0b09660f2848fc32b5fa4a58936ddf1991efa7d03b9f043ff426a39f480ab47";
               pod = "${stack}.pod";
 
               # Dockerfile HEALTHCHECK "/usr/local/bin/healthcheck.sh"
@@ -301,7 +284,7 @@ in {
             };
 
             containerConfig = {
-              image = "ghcr.io/immich-app/immich-machine-learning:${cfg.imageVersion}${optionalString (cfg.machineLearning.backend != "cpu") "-${cfg.machineLearning.backend}"}";
+              image = mkDefault "ghcr.io/immich-app/immich-machine-learning:${imageVersion}${optionalString (cfg.machineLearning.backend != "cpu") "-${cfg.machineLearning.backend}"}";
               pod = mkIf (!cfg.mlOnly) "${stack}.pod";
 
               # Dockerfile HEALTHCHECK "python3 healthcheck.py"

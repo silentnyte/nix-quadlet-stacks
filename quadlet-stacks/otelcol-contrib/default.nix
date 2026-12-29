@@ -22,14 +22,6 @@ with lib; let
 in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
-
-    # renovate: datasource=docker depName=docker.io/otel/opentelemetry-collector-contrib
-    imageVersion = mkOption {
-      type = types.str;
-      default = "0.167.0";
-      description = "The specific container image tag/version to deploy.";
-    };
-
     settings = mkSettingsOption {
       format = yaml;
       fileName = "config.yaml";
@@ -89,7 +81,7 @@ in {
       };
 
       containerConfig = {
-        image = "docker.io/otel/opentelemetry-collector-contrib:${cfg.imageVersion}";
+        image = mkDefault "docker.io/otel/opentelemetry-collector-contrib:0.167.0";
 
         healthCmd = null;
 

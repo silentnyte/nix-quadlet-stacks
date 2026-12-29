@@ -16,14 +16,6 @@ with lib; let
 in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
-
-    # renovate: datasource=docker depName=ghcr.io/fosrl/cli
-    imageVersion = mkOption {
-      type = types.str;
-      default = "0.24.3";
-      description = "The specific container image tag/version to deploy.";
-    };
-
     pangolinEndpoint = mkOption {
       type = types.path;
       description = "Path to the Pangolin endpoint secret file (PANGOLIN_ENDPOINT).";
@@ -68,7 +60,7 @@ in {
       };
 
       containerConfig = {
-        image = "ghcr.io/fosrl/cli:${cfg.imageVersion}";
+        image = mkDefault "ghcr.io/fosrl/cli:0.24.3";
 
         healthCmd = "pangolin-cli version";
         healthInterval = "60s";

@@ -52,14 +52,6 @@ with lib; let
 in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
-
-    # renovate: datasource=docker depName=ghcr.io/twin/gatus
-    imageVersion = mkOption {
-      type = types.str;
-      default = "v5.38.0";
-      description = "The specific container image tag/version to deploy.";
-    };
-
     settings = mkSettingsOption {
       format = yaml;
       fileName = "config.yaml";
@@ -170,7 +162,7 @@ in {
         };
 
       containerConfig = {
-        image = "ghcr.io/twin/gatus:${cfg.imageVersion}";
+        image = mkDefault "ghcr.io/twin/gatus:v5.38.0";
 
         # Dockerfile HEALTHCHECK `wget --no-verbose --tries=1 --spider -Y off http://127.0.0.1:$PORT/api/healthcheck || exit 1`
         healthCmd = null;

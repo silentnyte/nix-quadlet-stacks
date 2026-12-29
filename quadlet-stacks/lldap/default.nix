@@ -30,14 +30,6 @@ in {
 
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
-
-    # renovate: datasource=docker depName=ghcr.io/lldap/lldap
-    imageVersion = mkOption {
-      type = types.str;
-      default = "2026-09-22-alpine-rootless";
-      description = "The specific container image tag/version to deploy.";
-    };
-
     settings = mkSettingsOption {
       format = toml;
       fileName = "lldap_config.toml";
@@ -133,7 +125,7 @@ in {
       ];
 
       containerConfig = {
-        image = "ghcr.io/lldap/lldap:${cfg.imageVersion}";
+        image = mkDefault "ghcr.io/lldap/lldap:2026-09-22-alpine-rootless";
 
         userns = "keep-id";
         user = "1000:100";

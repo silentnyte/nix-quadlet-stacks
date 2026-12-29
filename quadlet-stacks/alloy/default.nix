@@ -22,14 +22,6 @@ with lib; let
 in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
-
-    # renovate: datasource=docker depName=docker.io/grafana/alloy
-    imageVersion = mkOption {
-      type = types.str;
-      default = "v1.23.0";
-      description = "The specific container image tag/version to deploy.";
-    };
-
     openobserveToken = mkOption {
       type = types.nullOr types.path;
       default = null;
@@ -211,7 +203,7 @@ in {
       ];
 
       containerConfig = {
-        image = "docker.io/grafana/alloy:${cfg.imageVersion}";
+        image = mkDefault "docker.io/grafana/alloy:v1.23.0";
 
         healthCmd = null;
 
