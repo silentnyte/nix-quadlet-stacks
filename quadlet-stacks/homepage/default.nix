@@ -153,6 +153,8 @@ in {
         "${cfg.settings}:${configDir}/settings.yaml"
       ];
 
+      authelia-ext.enable = true;
+
       containerConfig = {
         image = "ghcr.io/gethomepage/homepage:${cfg.imageVersion}";
 

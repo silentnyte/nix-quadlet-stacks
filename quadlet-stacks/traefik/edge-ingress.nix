@@ -12,12 +12,6 @@ with lib; let
   yaml = pkgs.formats.yaml {};
   activeEdgeServices = filterAttrs (_name: svc: svc.mode != "blocked") cfg.edgeIngress.services;
 
-  proxyAuthFile = yaml.generate "15-proxy-auth.yml" {
-    http.middlewares.edge-proxy-auth.headers.customRequestHeaders = {
-      ${cfg.edgeIngress.proxyAuth.headerName} = ''{{ env "EDGE_PROXY_SIGNATURE" }}'';
-    };
-  };
-
   proxyValidationFile = yaml.generate "15-proxy-validation.yml" (
     {
       http.routers =
@@ -27,7 +21,6 @@ with lib; let
             rule =
               "Host(`${svc.subdomain}.${cfg.domain}`)"
               + (optionalString (cfg.proxyValidation.edgeIP != null) " && ClientIP(`${cfg.proxyValidation.edgeIP}/32`)")
-              + (optionalString (!cfg.proxyValidation.mtls.enable) " && Header(`${cfg.proxyValidation.headerName}`, `{{ env \"EDGE_PROXY_SIGNATURE\" }}`)")
               + (optionalString (svc.extraRule != null) " && (${svc.extraRule})");
             service = resolveServiceName name;
             priority = 100;
@@ -45,7 +38,7 @@ with lib; let
               // optionalAttrs cfg.proxyValidation.mtls.enable {
                 options = "edge-mtls@file";
               };
-            middlewares = resolveEdgeMiddlewares name;
+            middlewares = resolveEdgeMiddlewares name svc;
           };
         })
         cfg.proxyValidation.services;
@@ -76,11 +69,16 @@ with lib; let
 
   # Preserve per-container middlewares (e.g., authelia ForwardAuth) on edge routers while
   # bypassing private-chain (edge traffic arrives from vps over Tailscale, outside internalAllowedRanges)
-  resolveEdgeMiddlewares = name: let
+  # and honoring per-service skipMiddlewares (e.g., machine-to-machine mTLS telemetry pushes).
+  resolveEdgeMiddlewares = name: svc: let
     c = resolveContainer name;
+    skipped = map normalizeMiddleware (svc.skipMiddlewares or []);
     extra =
       if c != null && (c.traefik-ext.enable or false)
-      then map normalizeMiddleware c.traefik-ext.extraMiddleware
+      then
+        c.traefik-ext.extraMiddleware
+        |> map normalizeMiddleware
+        |> filter (m: !(elem m skipped))
       else [];
   in
     unique (extra
@@ -170,27 +168,6 @@ in {
           description = "Path to the sops-managed PEM private key for the edge proxy client certificate.";
         };
       };
-
-      proxyAuth = {
-        enable = mkOption {
-          type = types.bool;
-          default = false;
-          description = "Enable static shared proxy secret headers on outbound edge ingress requests.";
-        };
-
-        headerName = mkOption {
-          type = types.str;
-          default = "X-Proxy-Signature";
-          description = "HTTP header name for static shared proxy secret authentication.";
-        };
-
-        secret = mkOption {
-          type = types.nullOr types.path;
-          default = null;
-          example = config.sops.secrets."${stack}/edge_proxy_signature".path;
-          description = "Path to the sops-managed secret file containing the proxy signature.";
-        };
-      };
     };
 
     settingsEdgeIngressFile = mkOption {
@@ -229,19 +206,6 @@ in {
         };
       };
 
-      headerName = mkOption {
-        type = types.str;
-        default = "X-Proxy-Signature";
-        description = "Header name for static shared proxy secret validation.";
-      };
-
-      secret = mkOption {
-        type = types.nullOr types.path;
-        default = null;
-        example = config.sops.secrets."${stack}/edge_proxy_signature".path;
-        description = "Path to the sops-managed secret file containing the expected proxy signature.";
-      };
-
       edgeIP = mkOption {
         type = types.nullOr types.str;
         default = null;
@@ -262,6 +226,11 @@ in {
               default = null;
               description = "Additional router rule condition appended with && (e.g. 'PathPrefix(`/loki/api/v1/push`) || Path(`/ready`)').";
             };
+            skipMiddlewares = mkOption {
+              type = types.listOf types.str;
+              default = [];
+              description = "Container `extraMiddleware` names omitted from this edge router (e.g. `[\"authelia\"]` for machine-to-machine mTLS endpoints).";
+            };
           };
         }));
         default = {};
@@ -275,10 +244,6 @@ in {
       assertions =
         [
           {
-            assertion = !cfg.edgeIngress.proxyAuth.enable || cfg.edgeIngress.proxyAuth.secret != null;
-            message = "The option 'hmStacks.traefik.edgeIngress.proxyAuth.secret' must be specified when 'hmStacks.traefik.edgeIngress.proxyAuth.enable' is true.";
-          }
-          {
             assertion = !cfg.edgeIngress.mtls.enable || (cfg.edgeIngress.mtls.clientCert != null && cfg.edgeIngress.mtls.clientKey != null);
             message = "Both 'hmStacks.traefik.edgeIngress.mtls.clientCert' and 'clientKey' must be specified when 'hmStacks.traefik.edgeIngress.mtls.enable' is true.";
           }
@@ -290,39 +255,28 @@ in {
           activeEdgeServices);
 
       virtualisation.quadlet.containers.${stack} = {
-        stack-secrets = mkMerge [
-          (mkIf (cfg.edgeIngress.proxyAuth.enable && cfg.edgeIngress.proxyAuth.secret != null) {
-            "edge_proxy_signature" = {
-              source = cfg.edgeIngress.proxyAuth.secret;
-              type = "env";
-              target = "EDGE_PROXY_SIGNATURE";
-            };
-          })
-          (mkIf cfg.edgeIngress.mtls.enable {
-            "edge_mtls_cert" = {
-              source = cfg.edgeIngress.mtls.clientCert;
-            };
-            "edge_mtls_key" = {
-              source = cfg.edgeIngress.mtls.clientKey;
-            };
-          })
-        ];
+        stack-secrets = mkIf cfg.edgeIngress.mtls.enable {
+          "edge_mtls_cert" = {
+            source = cfg.edgeIngress.mtls.clientCert;
+          };
+          "edge_mtls_key" = {
+            source = cfg.edgeIngress.mtls.clientKey;
+          };
+        };
 
         stack-files =
           [
             "${cfg.settingsEdgeIngressFile}:${configDir}/conf.d/10-edge-ingress.yml"
           ]
-          ++ (map (p: "${p}:${configDir}/certs/${baseNameOf p}") cfg.edgeIngress.caCertificates)
-          ++ (optional (cfg.edgeIngress.proxyAuth.enable && cfg.edgeIngress.proxyAuth.secret != null)
-            "${proxyAuthFile}:${configDir}/conf.d/15-proxy-auth.yml:0400");
+          ++ (map (p: "${p}:${configDir}/certs/${baseNameOf p}") cfg.edgeIngress.caCertificates);
       };
     })
 
     (mkIf cfg.proxyValidation.enable {
       assertions = [
         {
-          assertion = cfg.proxyValidation.mtls.enable || cfg.proxyValidation.secret != null;
-          message = "The option 'hmStacks.traefik.proxyValidation.secret' must be specified when 'hmStacks.traefik.proxyValidation.enable' is true without mTLS.";
+          assertion = cfg.proxyValidation.mtls.enable;
+          message = "hmStacks.traefik.proxyValidation requires mTLS (`proxyValidation.mtls.enable = true`).";
         }
         {
           assertion = !cfg.proxyValidation.mtls.enable || cfg.proxyValidation.mtls.caCert != null;
@@ -331,20 +285,11 @@ in {
       ];
 
       virtualisation.quadlet.containers.${stack} = {
-        stack-secrets = mkMerge [
-          (mkIf (!cfg.proxyValidation.mtls.enable && cfg.proxyValidation.secret != null) {
-            "edge_proxy_signature" = {
-              source = cfg.proxyValidation.secret;
-              type = "env";
-              target = "EDGE_PROXY_SIGNATURE";
-            };
-          })
-          (mkIf cfg.proxyValidation.mtls.enable {
-            "edge_mtls_ca" = {
-              source = cfg.proxyValidation.mtls.caCert;
-            };
-          })
-        ];
+        stack-secrets = mkIf cfg.proxyValidation.mtls.enable {
+          "edge_mtls_ca" = {
+            source = cfg.proxyValidation.mtls.caCert;
+          };
+        };
 
         stack-files =
           optional (cfg.proxyValidation.services != {})

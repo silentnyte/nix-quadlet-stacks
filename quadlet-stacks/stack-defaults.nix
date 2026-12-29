@@ -547,7 +547,8 @@ with lib; let
           ];
           addHosts = mkIf ((traefikConfig.enable or false) && isNotPOD && needsTraefikNetwork) (
             mkBefore
-            (optional hasAuthRouting "auth.${traefikConfig.domain}:169.254.1.2")
+            # Exclude traefik itself so ForwardAuth never hairpins back into local :443
+            (optional (hasAuthRouting && name != "traefik") "auth.${traefikConfig.domain}:169.254.1.2")
             # ++ (optional (systemConfig.hmStacks.pangolin.enable or false) "${traefikConfig.domain}:169.254.1.2")
           );
           volumes = mkBefore [

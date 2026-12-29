@@ -3,8 +3,11 @@
   cfg,
   stack,
   subdomain,
+  hmStacks ? {},
   ...
-}: {
+}: let
+  hasAuth = (hmStacks.authelia.enable or false) || ((hmStacks.common.authUrl or null) != null);
+in {
   tls = {
     options.default = {
       sniStrict = true;
@@ -27,7 +30,7 @@
         rule = "Host(`${stack}.${subdomain}`)";
         service = "api@internal";
         entryPoints = ["websecure"];
-        middlewares = ["private-chain"];
+        middlewares = lib.optional hasAuth "authelia" ++ ["private-chain"];
         tls =
           {
             certResolver = "letsencrypt";

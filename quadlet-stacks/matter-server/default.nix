@@ -65,7 +65,9 @@ in {
             "websecure-internal"
           ];
           tls = {};
-          middlewares = ["private-chain@file"];
+          middlewares =
+            ["private-chain@file"]
+            ++ optional ((config.hmStacks.authelia.enable or false) || (stackCommon.authUrl != null)) "authelia@file";
         };
         services.${stack} = {
           loadBalancer = {

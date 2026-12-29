@@ -182,7 +182,7 @@ in {
       };
 
       unitConfig = {
-        Wants = concatStringsSep " " (
+        Wants =
           (optional config.hmStacks.socket-proxy.enable "socket-proxy.service")
           ++ (optional config.hmStacks.loki.enable "loki.service")
           ++ (optional config.hmStacks.prometheus.enable "prometheus.service")
@@ -190,9 +190,8 @@ in {
           ++ (optional config.hmStacks.alertmanager.enable "alertmanager-pod.service")
           ++ (optional config.hmStacks.openobserve.enable "openobserve.service")
           ++ (optional cfg.scrapeBlockyQueryLogs "blocky.service")
-          ++ (optional cfg.scrapeTraefikAccessLogs "traefik.service")
-        );
-        After = concatStringsSep " " (
+          ++ (optional cfg.scrapeTraefikAccessLogs "traefik.service");
+        After =
           (optional config.hmStacks.socket-proxy.enable "socket-proxy.service")
           ++ (optional config.hmStacks.loki.enable "loki.service")
           ++ (optional config.hmStacks.prometheus.enable "prometheus.service")
@@ -200,8 +199,7 @@ in {
           ++ (optional config.hmStacks.alertmanager.enable "alertmanager-pod.service")
           ++ (optional config.hmStacks.openobserve.enable "openobserve.service")
           ++ (optional cfg.scrapeBlockyQueryLogs "blocky.service")
-          ++ (optional cfg.scrapeTraefikAccessLogs "traefik.service")
-        );
+          ++ (optional cfg.scrapeTraefikAccessLogs "traefik.service");
       };
 
       stack-secrets = mkIf (cfg.openobserveToken != null) {

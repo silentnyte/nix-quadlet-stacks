@@ -250,13 +250,13 @@ in {
       host = mkOption {
         type = types.nullOr types.str;
         default = null;
-        description = "SMTP server hostname or path to secret file containing the hostname.";
+        description = "SMTP server hostname.";
       };
 
       port = mkOption {
         type = types.port;
         default = 587;
-        description = "SMTP server port or path to secret file containing the port.";
+        description = "SMTP server port.";
       };
 
       username = mkOption {
@@ -280,13 +280,14 @@ in {
       fromName = mkOption {
         type = types.nullOr types.str;
         default = "Administrator";
-        description = "Default sender name or path to secret file containing the sender name.";
+        description = "Default sender display name.";
       };
 
       address = mkOption {
         type = types.nullOr types.str;
         default = null;
-        description = "Full SMTP address URL for services like Authelia (e.g. submission://smtp.gmail.com:587 or path to secret).";
+        visible = false;
+        description = "Full SMTP address URL for services like Authelia (e.g. submission://smtp.example.com:587).";
       };
     };
   };

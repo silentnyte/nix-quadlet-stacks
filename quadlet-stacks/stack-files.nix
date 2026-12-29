@@ -156,11 +156,11 @@ with lib; {
               1. String syntax: "src:dest" or "src:dest:mode" (mirrors volume mounts)
               2. Attribute set syntax:
                  {
-                   source = cfg.settings; # Attrset, list, string lines, or store/sops path
+                   source = cfg.settings;         # Attrset, list, string lines, or store/sops path
                    dest   = "${configDir}/config.yaml";
-                   format = "yaml";       # Optional: inferred from dest (.yaml, .json, .toml, .ini)
-                   mode   = "0640";       # Optional: defaults to 0640
-                   name   = "config.yaml";# Optional: custom nix-store derivation name
+                   format = pkgs.formats.yaml {}; # Optional when source uses mkSettingsOption (__format)
+                   mode   = "0640";               # Optional: defaults to 0640
+                   name   = "config.yaml";        # Optional: custom nix-store derivation name
                  }
 
               Each entry is copied into the mutable destination path via ExecStartPre before

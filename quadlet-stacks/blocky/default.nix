@@ -120,7 +120,8 @@ in {
             tls = {};
             middlewares =
               ["private-chain@file"]
-              ++ optional (stackCommon.grafanaUrl != null) "cors-blocky@file";
+              ++ optional (stackCommon.grafanaUrl != null) "cors-blocky@file"
+              ++ optional ((config.hmStacks.authelia.enable or false) || (stackCommon.authUrl != null)) "authelia@file";
           };
           services.${stack} = {
             loadBalancer = {

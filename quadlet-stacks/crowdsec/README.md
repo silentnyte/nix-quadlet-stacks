@@ -49,7 +49,6 @@ hmStacks.crowdsec = {
   lapiScheme = "value";
   remoteAgent = {
     enable = false;
-    lapiCert = config.sops.secrets."crowdsec/lapi_cert".path;
     lapiKey = config.sops.secrets."crowdsec/lapi_key".path;
   };
   settings = {
@@ -87,8 +86,7 @@ hmStacks.crowdsec = {
 | `lapiHost` | `str` | `"crowdsec:8080"` | Host of the CrowdSec LAPI server. |
 | `lapiScheme` | `one of "http", "https"` | `if config.hmStacks.crowdsec.remoteAgent.enable then "https" else "http"` | Scheme of the CrowdSec LAPI server (`https` by default for remote agents, `http` for local container-to-container LAPI). |
 | `remoteAgent.enable` | `bool` | `false` | Enable Remote Agent mode for CrowdSec. Disables local API. |
-| `remoteAgent.lapiCert` | `null or path` | `null` | Path to the LAPI certificate file for TLS authentication. |
-| `remoteAgent.lapiKey` | `null or path` | `null` | Path to the LAPI key file for TLS authentication. |
+| `remoteAgent.lapiKey` | `null or path` | `null` | Path to the LAPI TLS server private key file (`LAPI_KEY_FILE`). |
 | `settings` | `path or YAML 1.1 value` | `{ }` | Structured configuration settings for CrowdSec. Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file. <https://docs.crowdsec.net/docs/configuration/crowdsec_configuration/> |
 | `traefikBouncer.clientTrustedIPs` | `listOf str` | `[ "127.0.0.1/32" "::1/128" "172.16.0.0/12" "10.0.0.0/16" "fd00:ci::/48" ]` | List of trusted IPs for Traefik bouncer. |
 | `traefikBouncer.enable` | `bool` | `true` | Enable CrowdSec bouncer for Traefik. This adds the CrowdSec bouncer plugin to Traefik and automatically adds it to the public middleware. Requires traefik to be enabled. |

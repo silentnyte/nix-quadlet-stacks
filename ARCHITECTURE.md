@@ -64,6 +64,8 @@ All stacks define common service metadata under `meta.*`. These options cascade 
 | `meta.logging = true` | `stack-defaults.nix`<br>`alloy-ext.nix` | Sets `alloy-ext.loggingEnable = true`, enabling centralized Alloy/Loki journald log collection for the container. |
 | `meta.alertTier = 5` | `stack-defaults.nix`<br>`alloy` | Sets ntfy-aligned alert tier (`5`, `4`, `3`, `2`, `0`; default `4`, `5` for core infra/`gatus`/`immich`) for Alloy/Loki logs and seeds `meta.gatusAlertTier` (clamped `5`–`3` so Gatus never silences downtime). Pod sidecars inherit via `meta.parent`. |
 | `meta.socketProxy = true` | `stack-defaults.nix`<br>`socket-proxy-ext.nix` | Auto-enables `socket-proxy-ext.enable = true`. Injects `socket-proxy` network or mounts host Docker/Podman socket directly. |
+| `meta.hostNetwork = true` | `stack-defaults.nix` | Sets `containerConfig.networks = ["host"]` and skips automatic `traefik-proxy` and `addHosts` injection. |
+| `meta.edge.{enable,mode}` | `stack-defaults.nix`<br>`edge-ingress-gen` | Controls discoverability and default access control mode (`"public"`, `"private"`, `"blocked"`) for edge ingress routing. |
 
 ---
 
@@ -71,11 +73,12 @@ All stacks define common service metadata under `meta.*`. These options cascade 
 
 | Extension Module | Trigger / Auto-Populated By | Output Directives & Actions |
 |---|---|---|
-| `traefik-ext.nix` | Auto: `meta.port`, `meta.subdomain`, `meta.expose`, `meta.internalHost` | Injects Traefik labels into `containerConfig.labels` (`traefik.enable`, router rules, service port, public/private middleware chain, websecure entrypoints). |
+| `traefik-ext.nix` | Auto: `meta.port`, `meta.subdomain`, `meta.expose`, `meta.internalHost` | Generates Traefik router/service/middleware config (`dynamicConfigExport` for the default `"file"` provider, or `containerConfig.labels` when `provider = "docker"`). |
 | `homepage-ext.nix` | Auto: `meta.port`, `meta.group`, `meta.displayName`, `meta.icon`, `meta.description`, `meta.externalUrl`, `meta.internalUrl` | Injects Homepage service discovery labels (`homepage.group`, `homepage.name`, `homepage.icon`, `homepage.href`, `homepage.description`, widgets). |
 | `dynacat-ext.nix` | Auto: `meta.group`, `meta.displayName`, `meta.icon`, `meta.description`, `meta.parent`, `meta.externalUrl` | Groups containers by `category` and generates Dynacat Docker container monitoring widgets for dashboard tracking. |
 | `gatus-ext.nix` | Auto: `meta.healthPath`, `meta.internalUrl`, `meta.healthConditions`, `meta.displayName`, `meta.group` | Generates dynamic HTTP health-check endpoints collected into Gatus `config.yaml` with alerts and response conditions. |
 | `alloy-ext.nix` | Auto: `meta.metricsPort`, `meta.internalHost`, `meta.metricsPath`, `meta.logging` | Injects `alloy.metrics-target` and `alloy.metrics-path` labels for Prometheus scraping; enables journald log forwarding. |
+| `backup-ext.nix` | **Explicit opt-in**: `backup-ext.type = "postgres" \| "sqlite"` | Declares database dump metadata discovered by `nix-systems`'s `mkDatabaseDumpHooks` for pre-backup `pg_dumpall` / SQLite `.backup`. |
 | `socket-proxy-ext.nix` | Auto: `meta.socketProxy` | When `useProxy` (`socket-proxy.enable`), injects `socket-proxy` network (standalone containers only) and sets `socketHost = "tcp://socket-proxy:2375"`. When direct, mounts `targetLocation` (defaults to `/var/run/docker.sock`). |
 | `authelia-ext.nix` | **Explicit opt-in**: `authelia-ext.enable = true` (No `meta` triggers) | Injects `"authelia"` into `traefik-ext.extraMiddleware`, placing the route behind Authelia ForwardAuth SSO. |
 
@@ -119,8 +122,6 @@ Shared helpers in `lib/default.nix` are exposed either automatically via `_modul
 | `mkUserType` / `userType` | `_module.args` | Open `types.submodule` helper (`userName`, `email`, optional `displayName`, plus freeform host attrs) for `adminUser` and provisioning records. `userType` pre-fills defaults from `hmStacks.common.adminUser`. |
 | `linesFormat` | `_module.args` | `pkgs.formats`-compatible helper for plain line-based config files (`types.lines` + `pkgs.writeText`). |
 | `haYaml` | `_module.args` | YAML format helper that unquotes Home Assistant custom tags (`!include`, `!secret`, `!env_var`). |
-| `mkPermissionCheckScript` | `callPackage ../../lib` | Generates `ExecStartPre` scripts verifying host directory UID/GID ownership before container launch. |
-| `genSettingsFile` | `callPackage ../../lib` | Substitutes `{{key}}` placeholders in a static template file into a Nix store derivation. |
 | `mkGomplateScript` | `callPackage ../../lib` | Generates an `ExecStartPre` script rendering runtime templates via `gomplate` (mode `0600`) for apps requiring secret values inside config files. |
 
 ---
@@ -154,9 +155,13 @@ Configured once per host/user to direct storage paths and shared endpoints:
 | `stacksDataDir` | `${config.home.homeDirectory}/stacks/data` | Base path for persistent application data. |
 | `stacksMediaDir` | `${config.home.homeDirectory}/stacks/media` | Base path for shared media libraries (bind-mounted by `nsPersistence` when `media.enable = true`). |
 | `socketLocation` | `/run/user/<uid>/podman/podman.sock` | Path to the rootless user Podman socket. |
+| `imageVersion{Postgres,RedisValkey,Alpine}` | pinned tags | Shared base/database container image tags tracked by Renovate. |
 | `authUrl` | `null` | External Authelia OIDC issuer URL (e.g. `https://auth.example.com`). |
 | `ntfyUrl` | `null` | Shared ntfy notification endpoint URL. |
-| `smtp.*` | — | Shared SMTP relay settings (`host`, `port`, `username`, `password`, `fromAddress`). |
+| `lokiUrl` / `prometheusUrl` / `openobserveUrl` / `alertmanagerUrl` / `grafanaUrl` | `null` | Shared observability service URLs auto-populated when the corresponding stack is enabled locally or set in hub config. |
+| `alertTiers` | `{}` | Per-stack or per-container alert promotion/demotion tier overrides (`5`, `4`, `3`, `2`, `0`). |
+| `healthCheck.{enable,interval}` | `true` / `"20m"` | Global Quadlet container health check toggle and continuous check interval. |
+| `smtp.*` | — | Shared SMTP relay settings (`host`, `port`, `username`, `password`, `fromAddress`, `fromName`, `address`). |
 
 ### Stack-Specific Boilerplate Options (`hmStacks.<stack>.*`)
 

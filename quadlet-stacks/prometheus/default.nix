@@ -125,6 +125,8 @@ in {
         "${cfg.rules}:${configDir}/rules.yml"
       ];
 
+      authelia-ext.enable = true;
+
       containerConfig = {
         image = "docker.io/prom/prometheus:${cfg.imageVersion}";
 

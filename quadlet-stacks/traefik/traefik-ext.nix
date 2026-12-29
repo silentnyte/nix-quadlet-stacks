@@ -23,7 +23,7 @@
 with lib; let
   # Reference to Traefik stack configuration
   traefikCfg = config.hmStacks.traefik or {enable = false;};
-  traefikEnable = traefikCfg.enable or (traefikCfg.remoteExport.enable or false);
+  traefikEnable = traefikCfg.enable or false;
 
   # Submodule configuration for Traefik extension
   traefikContainerOptions = {

@@ -107,7 +107,7 @@ in {
         runInit = false;
 
         # Host networking is injected by `stack-defaults.nix` via `meta.hostNetwork = true`.
-        addHosts = lib.mkForce [
+        addHosts = [
           "auth.${config.hmStacks.traefik.domain}:127.0.0.1"
         ];
 

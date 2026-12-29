@@ -17,13 +17,7 @@ in {
     lapiKey = mkOption {
       type = types.nullOr types.path;
       default = null;
-      description = "Path to the LAPI key file for TLS authentication.";
-    };
-
-    lapiCert = mkOption {
-      type = types.nullOr types.path;
-      default = null;
-      description = "Path to the LAPI certificate file for TLS authentication.";
+      description = "Path to the LAPI TLS server private key file (`LAPI_KEY_FILE`).";
     };
   };
 
@@ -40,28 +34,22 @@ in {
           After = ["wait-for-crowdsec.service"];
         };
 
-        stack-secrets = mkMerge [
-          (mkIf (cfg.remoteAgent.lapiKey != null) {
-            "lapi_key" = {
-              source = cfg.remoteAgent.lapiKey;
-              type = "env";
-              target = "LAPI_KEY_FILE";
-            };
-
-            # "lapi_cert" = {
-            #   source = cfg.remoteAgent.lapiCertFile;
-            #   type = "env";
-            #   target = "LAPI_CERT_FILE";
-            # };
-          })
-        ];
+        stack-secrets = mkIf (cfg.remoteAgent.lapiKey != null) {
+          "lapi_key" = {
+            source = cfg.remoteAgent.lapiKey;
+          };
+        };
 
         containerConfig = {
-          environments = {
-            DISABLE_LOCAL_API = "true";
-            USE_TLS = boolToString (cfg.lapiScheme == "https");
-            LOCAL_API_URL = "${cfg.lapiScheme}://${cfg.lapiHost}";
-          };
+          environments =
+            {
+              DISABLE_LOCAL_API = "true";
+              USE_TLS = boolToString (cfg.lapiScheme == "https");
+              LOCAL_API_URL = "${cfg.lapiScheme}://${cfg.lapiHost}";
+            }
+            // optionalAttrs (cfg.remoteAgent.lapiKey != null) {
+              LAPI_KEY_FILE = "/run/secrets/lapi_key";
+            };
         };
       };
     })

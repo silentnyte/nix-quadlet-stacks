@@ -387,11 +387,7 @@ in {
     };
 
     virtualisation.quadlet.containers.${stack} = {
-      # Ephemeral decision/ban cache - re-fetched from CAPI automatically
-      # backup-ext = {
-      #   type = "sqlite";
-      #   paths = ["${dataDir}/crowdsec.db"];
-      # };
+      # backup-ext not needed: ephemeral decision/ban cache re-fetched from CAPI (db at ${dataDir}/crowdsec.db)
 
       meta =
         stackMeta

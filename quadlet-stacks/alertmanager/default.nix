@@ -164,11 +164,16 @@ in {
             After = ["ntfy.service"];
           };
 
-          stack-files =
-            [
-              "${cfg.ntfy.settings}:${configDir}/ntfy/config.yml"
-            ]
-            ++ optional (cfg.ntfy.token != null) "${cfg.ntfy.token}:${configDir}/ntfy/auth.yml";
+          stack-files = [
+            "${cfg.ntfy.settings}:${configDir}/ntfy/config.yml"
+          ];
+
+          stack-secrets = mkIf (cfg.ntfy.token != null) {
+            "ntfy_auth" = {
+              source = cfg.ntfy.token;
+              target = "/run/secrets/ntfy_auth.yml";
+            };
+          };
 
           containerConfig = {
             image = "ghcr.io/alexbakker/alertmanager-ntfy:${cfg.ntfy.imageVersion}";
@@ -181,7 +186,7 @@ in {
               "${configDir}/ntfy:/etc/alertmanager-ntfy:ro"
             ];
 
-            exec = "--configs /etc/alertmanager-ntfy/config.yml" + optionalString (cfg.ntfy.token != null) ",/etc/alertmanager-ntfy/auth.yml";
+            exec = "--configs /etc/alertmanager-ntfy/config.yml" + optionalString (cfg.ntfy.token != null) ",/run/secrets/ntfy_auth.yml";
           };
         };
       };

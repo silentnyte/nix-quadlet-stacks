@@ -27,10 +27,36 @@ with lib; let
   hasAuth = autheliaEnable || (authUrl != null);
   normalizedAuthUrl = removeSuffix "/" authUrl;
 
+  edgeIngressCfg = traefikCfg.edgeIngress or {};
+  authEdgeSvc = edgeIngressCfg.services.authelia or null;
+  usesEdgeAuthelia =
+    (!autheliaEnable)
+    && (edgeIngressCfg.enable or false)
+    && (authEdgeSvc != null)
+    && (authEdgeSvc.mode != "blocked")
+    && (hasAttr authEdgeSvc.node (edgeIngressCfg.nodeAddresses or {}));
+  usesEdgeMtls = usesEdgeAuthelia && (edgeIngressCfg.mtls.enable or false);
+  authEdgeHost = "${authEdgeSvc.subdomain}.${traefikCfg.domain}";
+  authEdgeIP = edgeIngressCfg.nodeAddresses.${authEdgeSvc.node};
+  authEdgePort =
+    if authEdgeSvc.port != null
+    then authEdgeSvc.port
+    else if usesEdgeMtls
+    then 8443
+    else 443;
+  authEdgeTls = optionalAttrs usesEdgeMtls {
+    tls = {
+      cert = "/run/secrets/edge_mtls_cert";
+      key = "/run/secrets/edge_mtls_key";
+    };
+  };
+
   autheliaMainCfg = config.virtualisation.quadlet.containers.authelia-main;
   forwardAuthBaseUrl =
     if autheliaEnable
     then autheliaMainCfg.meta.internalUrl
+    else if usesEdgeAuthelia
+    then "${authEdgeSvc.scheme}://${authEdgeHost}:${toString authEdgePort}"
     else normalizedAuthUrl;
   forwardAuthExternalUrl =
     if autheliaEnable
@@ -228,30 +254,39 @@ in {
       hmStacks.traefik.dynamicConfig = mkDefault {
         http.middlewares = {
           # default forwardAuth middleware
-          authelia.forwardAuth = {
-            # URL-encode authelia_url query parameter per Authelia forward-auth spec
-            address = "${forwardAuthBaseUrl}/api/authz/forward-auth?authelia_url=${escapeURL "${forwardAuthExternalUrl}/"}";
-            trustForwardHeader = true;
-            authResponseHeaders = [
-              "Remote-User"
-              "Remote-Groups"
-              "Remote-Email"
-              "Remote-Name"
-            ];
-            # FIXME(authelia): authelia.forwardAuth.max setting breaks traefik
-            # maxBodySize = mkDefault 10485760;
-            maxResponseBodySize = mkDefault 8192;
-          };
+          authelia.forwardAuth =
+            {
+              # URL-encode authelia_url query parameter per Authelia forward-auth spec
+              address = "${forwardAuthBaseUrl}/api/authz/forward-auth?authelia_url=${escapeURL "${forwardAuthExternalUrl}/"}";
+              trustForwardHeader = true;
+              authResponseHeaders = [
+                "Remote-User"
+                "Remote-Groups"
+                "Remote-Email"
+                "Remote-Name"
+              ];
+              # FIXME(authelia): authelia.forwardAuth.max setting breaks traefik
+              # maxBodySize = mkDefault 10485760;
+              maxResponseBodySize = mkDefault 8192;
+            }
+            // authEdgeTls;
 
           # forwardAuth middleware for headless clients like Subsonic
-          authelia-basic.forwardAuth = {
-            address = "${forwardAuthBaseUrl}/api/authz/forward-auth?auth=basic";
-            trustForwardHeader = true;
-            authResponseHeaders = ["Remote-User"];
-            maxResponseBodySize = mkDefault 8192;
-          };
+          authelia-basic.forwardAuth =
+            {
+              address = "${forwardAuthBaseUrl}/api/authz/forward-auth?auth=basic";
+              trustForwardHeader = true;
+              authResponseHeaders = ["Remote-User"];
+              maxResponseBodySize = mkDefault 8192;
+            }
+            // authEdgeTls;
         };
       };
+
+      # Point Traefik directly at the edge Authelia node so ForwardAuth does not loop through
+      # local :443 (which lacks trustedProxies and strips X-Forwarded-* headers).
+      virtualisation.quadlet.containers.traefik.containerConfig.addHosts =
+        mkIf usesEdgeAuthelia ["${authEdgeHost}:${authEdgeIP}"];
     })
 
     (mkIf autheliaEnable {

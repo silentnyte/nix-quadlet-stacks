@@ -89,11 +89,7 @@ in {
     hmStacks.common.ntfyUrl = mkDefault appCfg.meta.internalUrl;
 
     virtualisation.quadlet.containers.${stack} = {
-      # Ephemeral cache and tokens provisioned declaratively via stack-secrets
-      # backup-ext = {
-      #   type = "sqlite";
-      #   paths = ["${dataDir}/auth.db"];
-      # };
+      # backup-ext not needed: ephemeral cache and tokens provisioned declaratively via stack-secrets (db at ${dataDir}/auth.db)
 
       meta =
         stackMeta

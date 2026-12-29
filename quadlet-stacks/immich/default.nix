@@ -25,7 +25,6 @@ with lib; let
   # appCfg = config.virtualisation.quadlet.containers.${stackMain};
   dataDir = "${stackCommon.stacksDataDir}/${stack}";
   mediaDir = "${stackCommon.stacksMediaDir}/${stack}";
-  configDir = "${stackCommon.stacksConfigDir}/${stack}";
 
   json = pkgs.formats.json {};
   utils = pkgs.callPackage ../../lib {inherit config;};
@@ -154,6 +153,7 @@ in {
           podConfig = {
             userns = "keep-id";
 
+            # Mounted at pod level so immich-db and immich-main share one secret volume without duplicating stack-secrets
             volumes = [
               "${cfg.dbPassword}:/run/secrets/db_password:ro"
             ];
@@ -188,10 +188,6 @@ in {
               ];
             };
 
-            stack-files = [
-              "${runtimeConfigPath}:${configDir}/config.json"
-            ];
-
             containerConfig = {
               image = "ghcr.io/immich-app/immich-server:${cfg.imageVersion}";
               pod = "${stack}.pod";
@@ -205,7 +201,8 @@ in {
 
               volumes = [
                 "${mediaDir}/upload:/usr/src/app/upload:rw"
-                "${configDir}:/usr/src/app/config:rw"
+                # Mount tmpfs-rendered config (0600, contains OIDC/SMTP secrets) directly so secrets never hit persistent disk
+                "${runtimeConfigDir}:/usr/src/app/config:ro"
               ];
 
               environments = {

@@ -25,9 +25,15 @@ with lib; let
   url = "https://${stack}.${subdomain}";
 
   yaml = pkgs.formats.yaml {};
+
+  dynamicConfigExport =
+    config.virtualisation.quadlet.containers
+    |> attrValues
+    |> filter (c: c.traefik-ext.enable)
+    |> map (c: c.traefik-ext.dynamicConfigExport)
+    |> foldl recursiveUpdate {};
 in {
   imports = [
-    ./remote-export.nix
     ./edge-ingress.nix
     ./service-log-rotate.nix
   ];
@@ -135,7 +141,7 @@ in {
         cfg.dynamicConfig
         (lib.recursiveUpdate (
             if cfg.provider == "file"
-            then cfg.dynamicConfigExport
+            then dynamicConfigExport
             else {}
           )
           cfg.extraDynamicConfig)

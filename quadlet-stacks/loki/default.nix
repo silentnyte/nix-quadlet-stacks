@@ -100,6 +100,8 @@ in {
         ]
         ++ optional (stackCommon.alertmanagerUrl != null) "${cfg.rules}:${configDir}/rules/fake/rules.yml";
 
+      authelia-ext.enable = true;
+
       containerConfig = {
         image = "docker.io/grafana/loki:${cfg.imageVersion}";
 

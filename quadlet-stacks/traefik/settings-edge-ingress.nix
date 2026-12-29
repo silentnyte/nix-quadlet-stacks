@@ -5,7 +5,6 @@
 }:
 with lib; let
   activeEdgeServices = filterAttrs (_name: svc: svc.mode != "blocked") cfg.edgeIngress.services;
-  proxyAuthEnabled = cfg.edgeIngress.proxyAuth.enable && (cfg.edgeIngress.proxyAuth.secret != null);
   defaultPort =
     if cfg.edgeIngress.mtls.enable
     then 8443
@@ -25,12 +24,9 @@ in {
             "websecure-internal"
           ];
           middlewares =
-            (
-              if svc.mode == "public"
-              then ["public-chain@file"]
-              else ["private-chain@file"]
-            )
-            ++ (optional proxyAuthEnabled "edge-proxy-auth@file");
+            if svc.mode == "public"
+            then ["public-chain@file"]
+            else ["private-chain@file"];
           tls = {
             certResolver = "letsencrypt";
           };
