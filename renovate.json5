@@ -196,11 +196,12 @@
         },
         {
             // Matches uncommented `image = mkDefault "repo:tag[@sha256:...]";` (skips Nix-interpolated `${...}` and `<placeholder>` strings)
+            // Renovate's RE2 engine matches per-file without `/m`, so use `(?:^|\n)` instead of `^`
             "customType": "regex",
             "managerFilePatterns": ["/.*\\.nix$/"],
             "datasourceTemplate": "docker",
             "matchStrings": [
-                "^[ \\t]*image\\s*=\\s*mkDefault\\s+\"(?<depName>[^$\":\\s<>]+/[^$\":\\s<>]+):(?<currentValue>[^$\"@\\s<>]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?\";"
+                "(?:^|\\n)[ \\t]*image\\s*=\\s*mkDefault\\s+\"(?<depName>[^$\":\\s<>]+/[^$\":\\s<>]+):(?<currentValue>[^$\"@\\s<>]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?\";"
             ]
         },
         {
@@ -209,7 +210,7 @@
             "managerFilePatterns": ["/quadlet-stacks/stack-common\\.nix$/"],
             "datasourceTemplate": "docker",
             "matchStrings": [
-                "^[ \\t]*default\\s*=\\s*\"(?<depName>[^$\":\\s]+/[^$\":\\s]+):(?<currentValue>[^$\"@\\s]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?\";"
+                "(?:^|\\n)[ \\t]*default\\s*=\\s*\"(?<depName>[^$\":\\s]+/[^$\":\\s]+):(?<currentValue>[^$\"@\\s]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?\";"
             ]
         }
     ]
