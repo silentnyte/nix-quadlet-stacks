@@ -234,7 +234,7 @@ in {
             };
 
             containerConfig = {
-              image = mkDefault "ghcr.io/immich-app/postgres:18-vectorchord1.1.1-pgvector0.8.5@sha256:e0b09660f2848fc32b5fa4a58936ddf1991efa7d03b9f043ff426a39f480ab47";
+              image = mkDefault "ghcr.io/immich-app/postgres:19-vectorchord1.5.0";
               pod = "${stack}.pod";
 
               # Dockerfile HEALTHCHECK "/usr/local/bin/healthcheck.sh"
