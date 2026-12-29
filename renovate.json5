@@ -106,6 +106,12 @@
             "automerge": false
         },
         {
+            "description": "Parse postgresql-<version> tags for Pangolin",
+            "matchDatasources": ["docker"],
+            "matchPackageNames": ["ghcr.io/fosrl/pangolin"],
+            "versioning": "regex:^postgresql-(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$"
+        },
+        {
             "description": "Track database updates on dashboard without generating PRs",
             "matchDatasources": ["docker"],
             "matchPackageNames": [
