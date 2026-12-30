@@ -21,7 +21,7 @@ in {
     enable = mkEnableOption stackMeta.displayName;
     adminToken = mkOption {
       type = types.path;
-      example = config.sops.secrets."${stack}/admin_token".path;
+      example = literalExpression ''config.sops.secrets."${stack}/admin_token".path'';
       description = "Path to the admin token secret file (ADMIN_TOKEN_FILE).";
     };
   };
@@ -49,25 +49,13 @@ in {
           "admin_token" = {source = cfg.adminToken;};
         }
         // optionalAttrs (stackCommon.smtp.username != null) {
-          "smtp_username" = {
-            source = stackCommon.smtp.username;
-            type = "env";
-            target = "SMTP_USERNAME";
-          };
+          "smtp_username" = {source = stackCommon.smtp.username;};
         }
         // optionalAttrs (stackCommon.smtp.password != null) {
-          "smtp_password" = {
-            source = stackCommon.smtp.password;
-            type = "env";
-            target = "SMTP_PASSWORD";
-          };
+          "smtp_password" = {source = stackCommon.smtp.password;};
         }
         // optionalAttrs (stackCommon.smtp.fromAddress != null) {
-          "smtp_from" = {
-            source = stackCommon.smtp.fromAddress;
-            type = "env";
-            target = "SMTP_FROM";
-          };
+          "smtp_from" = {source = stackCommon.smtp.fromAddress;};
         };
 
       containerConfig = {
@@ -98,6 +86,15 @@ in {
           }
           // optionalAttrs (stackCommon.smtp.fromName != null) {
             SMTP_FROM_NAME = toString stackCommon.smtp.fromName;
+          }
+          // optionalAttrs (stackCommon.smtp.username != null) {
+            SMTP_USERNAME_FILE = "/run/secrets/smtp_username";
+          }
+          // optionalAttrs (stackCommon.smtp.password != null) {
+            SMTP_PASSWORD_FILE = "/run/secrets/smtp_password";
+          }
+          // optionalAttrs (stackCommon.smtp.fromAddress != null) {
+            SMTP_FROM_FILE = "/run/secrets/smtp_from";
           };
       };
     };

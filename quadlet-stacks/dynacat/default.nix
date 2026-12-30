@@ -63,7 +63,7 @@ in {
     authSecret = mkOption {
       type = types.nullOr types.path;
       default = null;
-      example = config.sops.secrets."dynacat/auth_secret".path;
+      example = literalExpression ''config.sops.secrets."dynacat/auth_secret".path'';
       description = "Path to the secret key file used for authentication session encryption.";
     };
 
@@ -177,11 +177,7 @@ in {
         ++ map (p: "${yaml.generate "${p.fileName}.yml" [p.config]}:${configDir}/pages/${p.fileName}.yml") pageList;
 
       stack-secrets = mkIf (cfg.authSecret != null) {
-        "auth_secret" = {
-          source = cfg.authSecret;
-          type = "env";
-          target = "AUTH_SECRET";
-        };
+        "auth_secret" = {source = cfg.authSecret;};
       };
 
       containerConfig = {

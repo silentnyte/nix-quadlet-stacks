@@ -34,19 +34,19 @@ in {
 
     pangolinEndpoint = mkOption {
       type = types.path;
-      example = config.sops.secrets."${stack}/pangolin_endpoint".path;
+      example = literalExpression ''config.sops.secrets."${stack}/pangolin_endpoint".path'';
       description = "Path to a sensitive file (e.g., API key or cert) to be mounted into the container.";
     };
 
     newtId = mkOption {
       type = types.path;
-      example = config.sops.secrets."${stack}/newt_id".path;
+      example = literalExpression ''config.sops.secrets."${stack}/newt_id".path'';
       description = "Path to a sensitive file (e.g., API key or cert) to be mounted into the container.";
     };
 
     newtSecret = mkOption {
       type = types.path;
-      example = config.sops.secrets."${stack}/newt_secret".path;
+      example = literalExpression ''config.sops.secrets."${stack}/newt_secret".path'';
       description = "Path to a sensitive file (e.g., API key or cert) to be mounted into the container.";
     };
   };

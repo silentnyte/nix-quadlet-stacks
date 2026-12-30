@@ -90,13 +90,13 @@ in {
 
     agentUsername = mkOption {
       type = types.path;
-      example = config.sops.secrets."${stack}/agent_username".path;
+      example = literalExpression ''config.sops.secrets."${stack}/agent_username".path'';
       description = "Agent username for API access";
     };
 
     agentPassword = mkOption {
       type = types.path;
-      example = config.sops.secrets."${stack}/agent_password".path;
+      example = literalExpression ''config.sops.secrets."${stack}/agent_password".path'';
       description = "Agent password for API access";
     };
 
@@ -145,7 +145,7 @@ in {
 
       key = mkOption {
         type = types.path;
-        example = config.sops.secrets."${stack}/bouncer_key_traefik".path;
+        example = literalExpression ''config.sops.secrets."${stack}/bouncer_key_traefik".path'';
         description = "Bouncer key for Traefik plugin.";
       };
 
@@ -187,7 +187,7 @@ in {
 
       key = mkOption {
         type = types.path;
-        example = config.sops.secrets."${stack}/bouncer_key_firewall".path;
+        example = literalExpression ''config.sops.secrets."${stack}/bouncer_key_firewall".path'';
         description = "Bouncer key for host firewall bouncer.";
       };
 

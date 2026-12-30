@@ -67,9 +67,16 @@
   notifier =
     if (stackCommon.smtp.address != null)
     then {
-      smtp = {
-        address = stackCommon.smtp.address;
-      };
+      smtp =
+        {
+          address = stackCommon.smtp.address;
+        }
+        // lib.optionalAttrs (stackCommon.smtp.username != null) {
+          username = ''{{ secret "/run/secrets/smtp_username" }}'';
+        }
+        // lib.optionalAttrs (stackCommon.smtp.fromAddress != null) {
+          sender = ''{{ secret "/run/secrets/smtp_from" }}'';
+        };
     }
     else {
       filesystem.filename = "/data/notification.txt";

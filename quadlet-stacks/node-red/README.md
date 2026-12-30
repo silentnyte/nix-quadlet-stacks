@@ -30,7 +30,7 @@ hmStacks.node-red = {
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `credentialSecret` | `null or path` | `null` | Path to the secret file containing the Node-RED credential encryption key (NODE_RED_CREDENTIAL_SECRET). |
+| `credentialSecret` | `null or path` | `null` | Path to the secret file containing the Node-RED credential encryption key (mounted at `/run/secrets/credential_secret`). |
 | `enableProjects` | `bool` | `false` | Whether to enable the Node-RED projects feature (Git integration). |
 | `settings` | `null or path or strs concatenated with "\n"` | `null` | Optional configuration content or path for custom settings.js configuration file. |
 

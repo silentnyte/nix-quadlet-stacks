@@ -45,14 +45,14 @@ in {
     tlsCert = mkOption {
       type = types.nullOr types.path;
       default = null;
-      example = config.sops.secrets."${stack}/tls_cert".path;
+      example = literalExpression ''config.sops.secrets."${stack}/tls_cert".path'';
       description = "Path to fullchain TLS certificate file to mount into /data/tls/fullchain.pem.";
     };
 
     tlsKey = mkOption {
       type = types.nullOr types.path;
       default = null;
-      example = config.sops.secrets."${stack}/tls_key".path;
+      example = literalExpression ''config.sops.secrets."${stack}/tls_key".path'';
       description = "Path to TLS private key file to mount into /data/tls/privkey.pem.";
     };
 

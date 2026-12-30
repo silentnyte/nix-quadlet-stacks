@@ -65,19 +65,19 @@ in {
 
     dbPassword = mkOption {
       type = types.path;
-      example = config.sops.secrets."${stack}/db_password".path;
+      example = literalExpression ''config.sops.secrets."${stack}/db_password".path'';
       description = "Path to a sensitive file (e.g., API key or cert) to be mounted into the container.";
     };
 
     serverSecret = mkOption {
       type = types.str;
-      example = config.sops.secrets."${stack}/server_secret".path;
+      example = literalExpression ''config.sops.secrets."${stack}/server_secret".path'';
       description = "The server secret for Pangolin.";
     };
 
     dbConnection = mkOption {
       type = types.str;
-      example = config.sops.secrets."${stack}/db_connection".path;
+      example = literalExpression ''config.sops.secrets."${stack}/db_connection".path'';
       description = "The database connection string.";
     };
 
@@ -229,31 +229,14 @@ in {
 
           stack-secrets =
             {
-              "server_secret" = {
-                source = cfg.serverSecret;
-                type = "env";
-                target = "SERVER_SECRET";
-              };
-
-              "db_connection" = {
-                source = cfg.dbConnection;
-                type = "env";
-                target = "POSTGRES_CONNECTION_STRING";
-              };
+              "server_secret" = {source = cfg.serverSecret;};
+              "db_connection" = {source = cfg.dbConnection;};
             }
             // optionalAttrs (stackCommon.smtp.username != null) {
-              "smtp_user" = {
-                source = stackCommon.smtp.username;
-                type = "env";
-                target = "EMAIL_SMTP_USER";
-              };
+              "smtp_user" = {source = stackCommon.smtp.username;};
             }
             // optionalAttrs (stackCommon.smtp.password != null) {
-              "smtp_password" = {
-                source = stackCommon.smtp.password;
-                type = "env";
-                target = "EMAIL_SMTP_PASS";
-              };
+              "smtp_password" = {source = stackCommon.smtp.password;};
             };
 
           containerConfig = {
@@ -266,6 +249,18 @@ in {
               "${configDir}:/app/config:rw"
               "${dataDir}/next-cache:/app/.next/cache:rw"
             ];
+
+            environments =
+              {
+                SERVER_SECRET_FILE = "/run/secrets/server_secret";
+                POSTGRES_CONNECTION_STRING_FILE = "/run/secrets/db_connection";
+              }
+              // optionalAttrs (stackCommon.smtp.username != null) {
+                EMAIL_SMTP_USER_FILE = "/run/secrets/smtp_user";
+              }
+              // optionalAttrs (stackCommon.smtp.password != null) {
+                EMAIL_SMTP_PASS_FILE = "/run/secrets/smtp_password";
+              };
 
             # Manual labels for the two extra routers traefik-ext cannot express
             # (different port + path conditions). traefik-ext handles pangolin-main.

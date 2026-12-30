@@ -35,7 +35,7 @@ in {
 
     openobserveToken = mkOption {
       type = types.path;
-      example = config.sops.secrets."openobserve/admin_password_base64".path;
+      example = literalExpression ''config.sops.secrets."openobserve/admin_password_base64".path'';
       description = "Path to the base64-encoded OpenObserve admin password secret file.";
     };
   };
@@ -54,10 +54,11 @@ in {
         };
 
       stack-secrets = {
+        # otelcol-contrib image runs as UID/GID 10001
         "openobserve_token" = {
           source = cfg.openobserveToken;
-          type = "env";
-          target = "ADMIN_PASSWORD_BASE64";
+          uid = "10001";
+          gid = "10001";
         };
       };
 
@@ -95,7 +96,6 @@ in {
 
         environments = {
           OTEL_RESOURCE_ATTRIBUTES = "host.name=${stackCommon.hostName},service.name=podman-metrics";
-          # ADMIN_PASSWORD_BASE64 is set in stack-secrets
         };
 
         # exec = "--config=/etc/otelcol-contrib/config.yaml";

@@ -28,7 +28,7 @@ with lib; let
   mappedOidcClients = mapAttrs (k: v:
     if secretClients ? ${k}
     then v // {client_secret = ''{{ secret "${mkClientSecretPath k}" }}'';}
-    else v)
+    else removeAttrs v ["client_secret"])
   cfg.oidc.clients;
 in {
   options.hmStacks.${stack}.oidc = {
@@ -158,8 +158,7 @@ in {
       containerConfig = {
         environments = {
           AUTHELIA_IDENTITY_PROVIDERS_OIDC_HMAC_SECRET_FILE = "/run/secrets/oidc_hmac_secret";
-          # Enable gomplate templating for JWKS key injection and client secret resolution
-          X_AUTHELIA_CONFIG_FILTERS = "template";
+          # X_AUTHELIA_CONFIG_FILTERS = "template" is enabled in authelia/default.nix
           X_AUTHELIA_CONFIG = "/config/configuration.yml,/config/jwks_key_config.yml";
         };
       };

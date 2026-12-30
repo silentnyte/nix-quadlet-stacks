@@ -157,14 +157,14 @@ in {
         clientCert = mkOption {
           type = types.nullOr types.path;
           default = null;
-          example = config.sops.secrets."${stack}/edge_mtls_cert".path;
+          example = literalExpression ''config.sops.secrets."${stack}/edge_mtls_cert".path'';
           description = "Path to the sops-managed PEM client certificate presented by the edge proxy.";
         };
 
         clientKey = mkOption {
           type = types.nullOr types.path;
           default = null;
-          example = config.sops.secrets."${stack}/edge_mtls_key".path;
+          example = literalExpression ''config.sops.secrets."${stack}/edge_mtls_key".path'';
           description = "Path to the sops-managed PEM private key for the edge proxy client certificate.";
         };
       };
@@ -195,7 +195,7 @@ in {
         caCert = mkOption {
           type = types.nullOr types.path;
           default = null;
-          example = config.sops.secrets."${stack}/edge_mtls_ca".path;
+          example = literalExpression ''config.sops.secrets."${stack}/edge_mtls_ca".path'';
           description = "Path to the sops-managed PEM CA certificate used to verify the edge proxy client certificate.";
         };
 

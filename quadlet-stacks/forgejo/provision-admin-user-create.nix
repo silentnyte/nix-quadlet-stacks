@@ -1,6 +1,7 @@
 {
   pkgs,
   cfg,
+  giteaPath,
   configDir,
   stackMain,
 }:
@@ -18,7 +19,7 @@ pkgs.writeShellApplication {
   ];
   text = ''
     CONTAINER_NAME="${stackMain}"
-    CONFIG_PATH="${cfg.giteaPath}${configDir}/conf/app.ini"
+    CONFIG_PATH="${giteaPath}${configDir}/conf/app.ini"
     ADMIN_USERNAME="${cfg.adminProvisioning.adminUser.userName}"
     ADMIN_EMAIL="${cfg.adminProvisioning.adminUser.email}"
 

@@ -235,14 +235,14 @@ in {
     apiKey = mkOption {
       type = types.nullOr types.path;
       default = null;
-      example = config.sops.secrets."llama-cpp/api_key".path;
+      example = literalExpression ''config.sops.secrets."llama-cpp/api_key".path'';
       description = "Optional path to a sops-managed file containing API keys (one per line) passed via `--api-key-file`.";
     };
 
     hfToken = mkOption {
       type = types.nullOr types.path;
       default = null;
-      example = config.sops.secrets."llama-cpp/hf_token".path;
+      example = literalExpression ''config.sops.secrets."llama-cpp/hf_token".path'';
       description = "Optional path to a sops-managed Hugging Face token (`HF_TOKEN`) for downloading gated models.";
     };
 

@@ -48,7 +48,7 @@ in {
     # Configure Dynacat's OIDC authentication in dynacat.yml
     hmStacks.${stack}.settings = {
       auth = {
-        secret-key = "\${AUTH_SECRET}";
+        secret-key = "\${secret:auth_secret}";
         disable-password = mkDefault true;
         oidc = {
           issuer-url = stackCommon.authUrl;

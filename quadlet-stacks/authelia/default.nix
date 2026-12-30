@@ -31,19 +31,19 @@ in {
 
     jwtSecret = mkOption {
       type = types.path;
-      example = config.sops.secrets."${stack}/jwt_secret".path;
+      example = literalExpression ''config.sops.secrets."${stack}/jwt_secret".path'';
       description = "Path to a sensitive file (e.g., API key or cert) to be mounted into the container.";
     };
 
     sessionSecret = mkOption {
       type = types.path;
-      example = config.sops.secrets."${stack}/session_secret".path;
+      example = literalExpression ''config.sops.secrets."${stack}/session_secret".path'';
       description = "Path to a sensitive file (e.g., API key or cert) to be mounted into the container.";
     };
 
     encryptionKey = mkOption {
       type = types.path;
-      example = config.sops.secrets."${stack}/encryption_key".path;
+      example = literalExpression ''config.sops.secrets."${stack}/encryption_key".path'';
       description = "Path to a sensitive file (e.g., API key or cert) to be mounted into the container.";
     };
 
@@ -153,21 +153,13 @@ in {
               "ldap_password" = {source = config.hmStacks.lldap.adminPassword;};
             }
             // optionalAttrs (stackCommon.smtp.username != null) {
-              "smtp_username" = {
-                source = stackCommon.smtp.username;
-                type = "env";
-                target = "AUTHELIA_NOTIFIER_SMTP_USERNAME";
-              };
+              "smtp_username" = {source = stackCommon.smtp.username;};
             }
             // optionalAttrs (stackCommon.smtp.password != null) {
               "smtp_password" = {source = stackCommon.smtp.password;};
             }
             // optionalAttrs (stackCommon.smtp.fromAddress != null) {
-              "smtp_from" = {
-                source = stackCommon.smtp.fromAddress;
-                type = "env";
-                target = "AUTHELIA_NOTIFIER_SMTP_SENDER";
-              };
+              "smtp_from" = {source = stackCommon.smtp.fromAddress;};
             };
 
           stack-files = [
@@ -190,6 +182,8 @@ in {
             ];
 
             environments = {
+              # Enable gomplate templating for file-backed secrets (SMTP username/sender, OIDC JWKS/client secrets)
+              X_AUTHELIA_CONFIG_FILTERS = "template";
               AUTHELIA_IDENTITY_VALIDATION_RESET_PASSWORD_JWT_SECRET_FILE = "/run/secrets/jwt_secret";
               AUTHELIA_SESSION_SECRET_FILE = "/run/secrets/session_secret";
               AUTHELIA_STORAGE_ENCRYPTION_KEY_FILE = "/run/secrets/encryption_key";

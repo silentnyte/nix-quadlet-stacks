@@ -49,11 +49,7 @@ in
     ];
     text = ''
       CONTAINER_NAME="${stackMain}"
-      CONFIG_PATH="${cfg.giteaPath}${
-        if cfg.giteaPath == "/var/lib/gitea"
-        then "/custom"
-        else ""
-      }/conf/app.ini"
+      CONFIG_PATH="/var/lib/gitea/custom/conf/app.ini"
       PROVIDER_NAME="${oidcProviderName}"
 
       # Post-Start Readiness Check: Wait for Forgejo CLI to become responsive (up to 30s)

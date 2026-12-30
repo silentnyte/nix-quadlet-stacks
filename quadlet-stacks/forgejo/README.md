@@ -33,12 +33,9 @@ hmStacks.forgejo = {
     enable = true;
   };
   dbPassword = config.sops.secrets."forgejo/db_password".path;
-  dbType = "postgres";
-  giteaPath = "/var/lib/gitea";
   internalToken = config.sops.secrets."forgejo/internal_token".path;
   jwtSecret = config.sops.secrets."forgejo/jwt_secret".path;
   lfsJwtSecret = config.sops.secrets."forgejo/lfs_jwt_secret".path;
-  requireSignInView = true;
   secretKey = config.sops.secrets."forgejo/secret_key".path;
   settings = {
       # settings
@@ -68,13 +65,10 @@ hmStacks.forgejo = {
 | `adminProvisioning.adminUser.email` | `str` | `"admin@example.com"` | Email address for account setup, notifications, or TLS certificates. |
 | `adminProvisioning.adminUser.userName` | `str` | `"forgejo-admin"` | Login username. |
 | `adminProvisioning.enable` | `bool` | `true` | Whether to automatically create an admin user on the first run. |
-| `dbPassword` | `null or path` | `null` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
-| `dbType` | `one of "sqlite", "postgres"` | `"postgres"` | Type of the database to use. |
-| `giteaPath` | `str` | `"/var/lib/gitea"` | Path to gitea directory rootless = /var/lib/gitea standard = /data/gitea |
+| `dbPassword` | `path` | `None` | Path to the sops-managed PostgreSQL database password secret file. |
 | `internalToken` | `path` | `None` | Path to a file containing the internal token. |
 | `jwtSecret` | `path` | `None` | Path to a file containing the OAuth2 jwt secret. |
 | `lfsJwtSecret` | `path` | `None` | Path to a file containing the LFS JWT secret. |
-| `requireSignInView` | `bool` | `true` | Whether to require sign-in to view any pages or repositories in Forgejo. |
 | `secretKey` | `path` | `None` | Path to a file containing the global secret key. |
 | `settings` | `null or path or attrsOf section of an INI file (attrs of INI atom (null, bool, int, float or str))` | `null` | Structured configuration settings for Forgejo. Serialized to INI and mounted via `stack-files`. Override with a custom path to supply an external file. <https://forgejo.org/docs/latest/admin/config-cheat-sheet/> |
 | `sshPort` | `str` | `"2222"` | The external SSH port exposed on the host. |

@@ -24,16 +24,13 @@ with lib; let
   cfg = config.hmStacks.${stack};
   appCfg = config.virtualisation.quadlet.containers.${stackMain};
   dataDir = "${stackCommon.stacksDataDir}/${stack}";
-
-  configDir =
-    if cfg.giteaPath == "/var/lib/gitea"
-    then "/custom"
-    else "";
+  giteaPath = "/var/lib/gitea";
+  configDir = "/custom";
 
   ini = pkgs.formats.ini {};
 
   provisionAdminScript = pkgs.callPackage ./provision-admin-user-create.nix {
-    inherit cfg configDir stackMain;
+    inherit cfg giteaPath configDir stackMain;
   };
 
   hasActionsSecrets =
@@ -96,20 +93,15 @@ in {
 
       adminPassword = mkOption {
         type = types.path;
-        example = config.sops.secrets."${stack}/admin_password".path;
+        example = literalExpression ''config.sops.secrets."${stack}/admin_password".path'';
         description = "Path to the file containing the admin user password.";
       };
     };
 
-    dbType = mkOption {
-      type = types.enum ["sqlite" "postgres"];
-      default = "postgres";
-      description = "Type of the database to use.";
-    };
     dbPassword = mkOption {
-      type = types.nullOr types.path;
-      example = config.sops.secrets."${stack}/db_password".path;
-      description = "Path to a sensitive file (e.g., API key or cert) to be mounted into the container.";
+      type = types.path;
+      example = literalExpression ''config.sops.secrets."${stack}/db_password".path'';
+      description = "Path to the sops-managed PostgreSQL database password secret file.";
     };
 
     settings = mkSettingsOption {
@@ -123,26 +115,12 @@ in {
         <https://forgejo.org/docs/latest/admin/config-cheat-sheet/>
       '';
     };
-    giteaPath = mkOption {
-      type = types.str;
-      default = "/var/lib/gitea";
-      description = ''        Path to gitea directory
-        rootless = /var/lib/gitea
-        standard = /data/gitea
-      '';
-    };
-
-    requireSignInView = mkOption {
-      type = types.bool;
-      default = true;
-      description = "Whether to require sign-in to view any pages or repositories in Forgejo.";
-    };
 
     actionsSecrets = {
       apiToken = mkOption {
         type = types.nullOr types.path;
         default = null;
-        example = config.sops.secrets."forgejo/api_token".path;
+        example = literalExpression ''config.sops.secrets."forgejo/api_token".path'';
         description = "Path to a sops-managed Forgejo PAT (`write:organization`, `write:repository`, and/or `write:user`) used to declaratively upsert Actions secrets via the local API on startup.";
       };
 
@@ -194,11 +172,11 @@ in {
       }
     ];
     hmStacks.${stack}.settings = mkDefault (import ./settings-config.nix {
-      inherit cfg appCfg;
+      inherit cfg appCfg giteaPath;
     });
 
     virtualisation.quadlet = {
-      pods.${stack} = mkIf (cfg.dbType == "postgres") {
+      pods.${stack} = {
         podConfig = {
           userns = "keep-id";
 
@@ -221,7 +199,7 @@ in {
               ];
             };
 
-          unitConfig = mkIf (cfg.dbType == "postgres") {
+          unitConfig = {
             Requires = ["${stackDb}.service"];
             After = ["${stackDb}.service"];
           };
@@ -229,39 +207,29 @@ in {
           containerConfig = {
             image = mkDefault "codeberg.org/forgejo/forgejo:17.0.5-rootless";
 
-            pod = mkIf (cfg.dbType == "postgres") "${stack}.pod";
-
-            userns = mkIf (cfg.dbType == "sqlite") "keep-id";
+            pod = "${stack}.pod";
             user = "1000:100";
 
             healthCmd = "curl -fsS -o /dev/null --connect-timeout 2 --max-time 3 --noproxy '*' http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
 
             volumes = [
               "${pkgs.tzdata}/share/zoneinfo:/usr/share/zoneinfo:ro"
-              "${dataDir}:${cfg.giteaPath}:rw"
+              "${dataDir}:${giteaPath}:rw"
             ];
 
-            environments = mkMerge [
-              {
-                USER_UID = "1000";
-                USER_GID = "100";
-                FORGEJO__server__LFS_JWT_SECRET_URI = "file:/run/secrets/lfs_jwt_secret";
-                FORGEJO__security__SECRET_KEY_URI = "file:/run/secrets/secret_key";
-                FORGEJO__security__INTERNAL_TOKEN_URI = "file:/run/secrets/internal_token";
-                FORGEJO__oauth2__JWT_SECRET_URI = "file:/run/secrets/jwt_secret";
-              }
-              (mkIf (cfg.dbType == "postgres") {
-                FORGEJO__database__DB_TYPE = "postgres";
-                FORGEJO__database__HOST = "localhost:5432";
-                FORGEJO__database__NAME = stack;
-                FORGEJO__database__USER = "${dbUser}";
-                FORGEJO__database__PASSWD_URI = "file:/run/secrets/db_password";
-              })
-              (mkIf (cfg.dbType == "sqlite") {
-                FORGEJO__database__DB_TYPE = "sqlite3";
-                FORGEJO__database__PATH = "${cfg.giteaPath}/gitea.db";
-              })
-            ];
+            environments = {
+              USER_UID = "1000";
+              USER_GID = "100";
+              FORGEJO__server__LFS_JWT_SECRET_URI = "file:/run/secrets/lfs_jwt_secret";
+              FORGEJO__security__SECRET_KEY_URI = "file:/run/secrets/secret_key";
+              FORGEJO__security__INTERNAL_TOKEN_URI = "file:/run/secrets/internal_token";
+              FORGEJO__oauth2__JWT_SECRET_URI = "file:/run/secrets/jwt_secret";
+              FORGEJO__database__DB_TYPE = "postgres";
+              FORGEJO__database__HOST = "localhost:5432";
+              FORGEJO__database__NAME = stack;
+              FORGEJO__database__USER = "${dbUser}";
+              FORGEJO__database__PASSWD_URI = "file:/run/secrets/db_password";
+            };
           };
 
           stack-files = mkIf (cfg.settings != null) [
@@ -279,20 +247,16 @@ in {
             ];
           };
 
-          stack-secrets = mkMerge [
-            {
-              "lfs_jwt_secret" = {source = cfg.lfsJwtSecret;};
-              "secret_key" = {source = cfg.secretKey;};
-              "internal_token" = {source = cfg.internalToken;};
-              "jwt_secret" = {source = cfg.jwtSecret;};
-            }
-            (mkIf (cfg.dbType == "postgres") {
-              "db_password" = {source = cfg.dbPassword;};
-            })
-          ];
+          stack-secrets = {
+            "lfs_jwt_secret" = {source = cfg.lfsJwtSecret;};
+            "secret_key" = {source = cfg.secretKey;};
+            "internal_token" = {source = cfg.internalToken;};
+            "jwt_secret" = {source = cfg.jwtSecret;};
+            "db_password" = {source = cfg.dbPassword;};
+          };
         };
 
-        ${stackDb} = mkIf (cfg.dbType == "postgres") {
+        ${stackDb} = {
           backup-ext.type = "postgres";
 
           meta = {

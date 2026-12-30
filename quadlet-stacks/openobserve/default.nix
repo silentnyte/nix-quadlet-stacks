@@ -32,13 +32,13 @@ in {
 
     adminPassword = mkOption {
       type = types.path;
-      example = config.sops.secrets."${stack}/admin_password".path;
+      example = literalExpression ''config.sops.secrets."${stack}/admin_password".path'';
       description = "Path to the OpenObserve root user password secret file (ZO_ROOT_USER_PASSWORD).";
     };
 
     adminPasswordBase64 = mkOption {
       type = types.path;
-      example = config.sops.secrets."${stack}/admin_password_base64".path;
+      example = literalExpression ''config.sops.secrets."${stack}/admin_password_base64".path'';
       description = "Path to the base64-encoded admin password secret file (ADMIN_PASSWORD_BASE64).";
     };
 

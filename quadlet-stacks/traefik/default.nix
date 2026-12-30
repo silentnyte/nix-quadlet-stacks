@@ -63,7 +63,7 @@ in {
     cfDnsApiToken = mkOption {
       type = types.nullOr types.path;
       default = null;
-      example = config.sops.secrets."${stack}/cf_dns_api_token".path;
+      example = literalExpression ''config.sops.secrets."${stack}/cf_dns_api_token".path'';
       description = "Path to the Cloudflare DNS API token secret file (CF_DNS_API_TOKEN_FILE). Required when `acmeChallenge = \"dns\"`.";
     };
 

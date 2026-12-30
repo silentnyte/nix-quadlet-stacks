@@ -95,6 +95,9 @@
     default ? {},
     description ? "Structured configuration settings.",
     example ? null,
+    visible ? null,
+    internal ? null,
+    readOnly ? null,
     ...
   }: let
     baseType = lib.types.either lib.types.path format.type;
@@ -123,5 +126,8 @@
           else format.generate fileName v;
       }
       // lib.optionalAttrs (example != null) {inherit example;}
+      // lib.optionalAttrs (visible != null) {inherit visible;}
+      // lib.optionalAttrs (internal != null) {inherit internal;}
+      // lib.optionalAttrs (readOnly != null) {inherit readOnly;}
     );
 }

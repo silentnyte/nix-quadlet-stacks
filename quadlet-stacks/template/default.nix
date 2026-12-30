@@ -48,13 +48,13 @@ in {
     # Note: Do not append "File" to the end of secret option names.
     secret = mkOption {
       type = types.path;
-      example = config.sops.secrets."${stack}/service_token".path;
+      example = literalExpression ''config.sops.secrets."${stack}/service_token".path'';
       description = "Path to a sensitive file (e.g., API key or cert) to be mounted into the container.";
     };
 
     secretEnv = mkOption {
       type = types.path;
-      example = config.sops.secrets."${stack}/service_env".path;
+      example = literalExpression ''config.sops.secrets."${stack}/service_env".path'';
       description = "Path to an environment file (sh format) containing secret variables.";
     };
 

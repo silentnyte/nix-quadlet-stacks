@@ -53,7 +53,7 @@ in {
     dbPassword = mkOption {
       type = types.nullOr types.path;
       default = null;
-      example = config.sops.secrets."${stack}/db_password".path;
+      example = literalExpression ''config.sops.secrets."${stack}/db_password".path'';
       description = "Path to the sops-managed PostgreSQL password file. Required unless `mlOnly` is enabled.";
     };
 

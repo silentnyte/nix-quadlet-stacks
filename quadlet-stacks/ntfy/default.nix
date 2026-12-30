@@ -26,19 +26,19 @@ in {
     enable = mkEnableOption stackMeta.displayName;
     ntfyAlertToken = mkOption {
       type = types.path;
-      example = config.sops.secrets."${stack}/ntfy_alert_token".path;
+      example = literalExpression ''config.sops.secrets."${stack}/ntfy_alert_token".path'';
       description = "Path to the ntfy alert token secret file (NTFY_ALERT_TOKEN).";
     };
 
     ntfyAuthTokens = mkOption {
       type = types.path;
-      example = config.sops.secrets."${stack}/ntfy_auth_tokens".path;
+      example = literalExpression ''config.sops.secrets."${stack}/ntfy_auth_tokens".path'';
       description = "Path to the ntfy auth tokens secret file (NTFY_AUTH_TOKENS).";
     };
 
     ntfyAuthUsers = mkOption {
       type = types.path;
-      example = config.sops.secrets."${stack}/ntfy_auth_users".path;
+      example = literalExpression ''config.sops.secrets."${stack}/ntfy_auth_users".path'';
       description = "Path to the ntfy auth users secret file (NTFY_AUTH_USERS).";
     };
 

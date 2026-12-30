@@ -59,7 +59,7 @@ with lib; let
     '';
   };
 
-  # Node-RED does not read NODE_RED_CREDENTIAL_SECRET automatically; wire it into settings.js
+  # Node-RED reads credentialSecret from settings.js; load from the mounted Podman secret file
   provisionCredentialSecretScript = pkgs.writeShellApplication {
     name = "node-red-provision-credential-secret";
     runtimeInputs = [
@@ -74,7 +74,7 @@ with lib; let
       fi
       cat <<'EOF' >> "$SETTINGS"
       // BEGIN NIX CREDENTIAL SECRET
-      module.exports.credentialSecret = process.env.NODE_RED_CREDENTIAL_SECRET;
+      module.exports.credentialSecret = require("fs").readFileSync("/run/secrets/credential_secret", "utf8").trim();
       // END NIX CREDENTIAL SECRET
       EOF
     '';
@@ -122,8 +122,8 @@ in {
     credentialSecret = mkOption {
       type = types.nullOr types.path;
       default = null;
-      example = config.sops.secrets."${stack}/credential_secret".path;
-      description = "Path to the secret file containing the Node-RED credential encryption key (NODE_RED_CREDENTIAL_SECRET).";
+      example = literalExpression ''config.sops.secrets."${stack}/credential_secret".path'';
+      description = "Path to the secret file containing the Node-RED credential encryption key (mounted at `/run/secrets/credential_secret`).";
     };
 
     settings = mkSettingsOption {
@@ -173,11 +173,7 @@ in {
       );
 
       stack-secrets = optionalAttrs (cfg.credentialSecret != null) {
-        "credential_secret" = {
-          source = cfg.credentialSecret;
-          type = "env";
-          target = "NODE_RED_CREDENTIAL_SECRET";
-        };
+        "credential_secret" = {source = cfg.credentialSecret;};
       };
 
       containerConfig = {

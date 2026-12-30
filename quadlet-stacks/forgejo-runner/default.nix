@@ -51,14 +51,14 @@ in {
     uuid = mkOption {
       type = types.nullOr types.path;
       default = null;
-      example = config.sops.secrets."${stack}/uuid".path;
+      example = literalExpression ''config.sops.secrets."${stack}/uuid".path'';
       description = "Path to the sops-managed runner UUID secret file for the primary connection, rendered into the runtime `config.yaml` via `gomplate` (upstream lacks `uuid_url`). Pair with `token`, or omit both when defining `settings.server.connections` manually.";
     };
 
     token = mkOption {
       type = types.nullOr types.path;
       default = null;
-      example = config.sops.secrets."${stack}/token".path;
+      example = literalExpression ''config.sops.secrets."${stack}/token".path'';
       description = "Path to the sops-managed runner token secret file for the primary connection, mounted via `stack-secrets` and loaded through `token_url`.";
     };
 

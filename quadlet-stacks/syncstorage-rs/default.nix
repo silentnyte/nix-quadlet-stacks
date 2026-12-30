@@ -44,13 +44,13 @@ in {
 
     masterSecret = mkOption {
       type = types.path;
-      example = config.sops.secrets."${stack}/master_secret".path;
+      example = literalExpression ''config.sops.secrets."${stack}/master_secret".path'';
       description = "Path to the sops-managed secret file containing the master secret used for cryptographic operations.";
     };
 
     databaseUrl = mkOption {
       type = types.path;
-      example = config.sops.secrets."${stack}/database_url".path;
+      example = literalExpression ''config.sops.secrets."${stack}/database_url".path'';
       description = ''
         Path to the sops-managed secret (or sops template) containing the database connection URL
         (e.g., postgres://${dbUser}:<password>@127.0.0.1:5432/${stack}).
@@ -60,7 +60,7 @@ in {
     tokenserverDatabaseUrl = mkOption {
       type = types.path;
       default = cfg.databaseUrl;
-      example = config.sops.secrets."${stack}/tokenserver_database_url".path;
+      example = literalExpression ''config.sops.secrets."${stack}/tokenserver_database_url".path'';
       description = ''
         Path to the sops-managed secret file containing the tokenserver database URL.
         Defaults to databaseUrl.
@@ -70,7 +70,7 @@ in {
     dbPassword = mkOption {
       type = types.nullOr types.path;
       default = null;
-      example = config.sops.secrets."${stack}/db_password".path;
+      example = literalExpression ''config.sops.secrets."${stack}/db_password".path'';
       description = "Path to the sops-managed secret file containing the database password for the built-in PostgreSQL container.";
     };
 

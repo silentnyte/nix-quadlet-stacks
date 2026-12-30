@@ -30,7 +30,7 @@ in {
     secrets = mkOption {
       type = types.nullOr types.path;
       default = null;
-      example = config.sops.secrets."${stack}/secrets".path;
+      example = literalExpression ''config.sops.secrets."${stack}/secrets".path'';
       description = "Path to the sops-managed secrets.yaml file containing ESPHome secrets (!secret).";
     };
 
@@ -42,7 +42,7 @@ in {
 
     adminPassword = mkOption {
       type = types.path;
-      example = config.sops.secrets."${stack}/admin_password".path;
+      example = literalExpression ''config.sops.secrets."${stack}/admin_password".path'';
       description = "Path to a sensitive file (e.g., API key or cert) to be mounted into the container.";
     };
 

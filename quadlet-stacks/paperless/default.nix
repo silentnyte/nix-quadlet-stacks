@@ -60,7 +60,7 @@ in {
 
     secretKey = mkOption {
       type = types.path;
-      example = config.sops.secrets."${stack}/secret_key".path;
+      example = literalExpression ''config.sops.secrets."${stack}/secret_key".path'';
       description = ''
         Path to the file containing the Paperless secret key.
 
@@ -86,7 +86,7 @@ in {
       };
       adminPassword = mkOption {
         type = types.path;
-        example = config.sops.secrets."${stack}/admin_password".path;
+        example = literalExpression ''config.sops.secrets."${stack}/admin_password".path'';
         description = "Path to the file containing the admin user password.";
       };
     };
@@ -103,7 +103,7 @@ in {
 
     dbPassword = mkOption {
       type = types.path;
-      example = config.sops.secrets."${stack}/db_password".path;
+      example = literalExpression ''config.sops.secrets."${stack}/db_password".path'';
       description = "Path to the file containing the database password for Paperless.";
     };
 
@@ -111,7 +111,7 @@ in {
       enable = mkEnableOption "FTP server";
       ftpPassword = mkOption {
         type = types.path;
-        example = config.sops.secrets."${stack}/ftp_password".path;
+        example = literalExpression ''config.sops.secrets."${stack}/ftp_password".path'';
         description = "Path to the file containing the FTP password.";
       };
       port = mkOption {

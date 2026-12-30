@@ -55,19 +55,19 @@ in {
 
     adminPassword = mkOption {
       type = types.path;
-      example = config.sops.secrets."${stack}/admin_password".path;
+      example = literalExpression ''config.sops.secrets."${stack}/admin_password".path'';
       description = "Path to a sensitive file (e.g., API key or cert) to be mounted into the container.";
     };
 
     jwtSecret = mkOption {
       type = types.path;
-      example = config.sops.secrets."${stack}/jwt_secret".path;
+      example = literalExpression ''config.sops.secrets."${stack}/jwt_secret".path'';
       description = "Path to a sensitive file (e.g., API key or cert) to be mounted into the container.";
     };
 
     keySeed = mkOption {
       type = types.path;
-      example = config.sops.secrets."${stack}/key_seed".path;
+      example = literalExpression ''config.sops.secrets."${stack}/key_seed".path'';
       description = "Path to a sensitive file (e.g., API key or cert) to be mounted into the container.";
     };
 

@@ -38,7 +38,7 @@ in {
     clientPasswords = mkOption {
       type = types.nullOr types.path;
       default = null;
-      example = config.sops.secrets."${stack}/client_passwords".path;
+      example = literalExpression ''config.sops.secrets."${stack}/client_passwords".path'';
       description = "Path to a sops-managed password_file containing Mosquitto credentials.";
     };
 

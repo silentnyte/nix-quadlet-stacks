@@ -103,20 +103,14 @@ in {
 
     virtualisation.quadlet.containers.${stack} = {
       stack-secrets = {
-        # FIXME(actualbudget): ACTUAL_OPENID_CLIENT_SECRET_FILE not working
-        # "oidc_client_secret" = {source = cfg.oidc.clientSecret;};
-        "oidc_client_secret" = {
-          source = cfg.oidc.clientSecret;
-          type = "env";
-          target = "ACTUAL_OPENID_CLIENT_SECRET";
-        };
+        "oidc_client_secret" = {source = cfg.oidc.clientSecret;};
       };
 
       containerConfig.environments = {
         ACTUAL_LOGIN_METHOD = "openid";
         ACTUAL_OPENID_DISCOVERY_URL = "${stackCommon.authUrl}/.well-known/openid-configuration";
         ACTUAL_OPENID_CLIENT_ID = stack;
-        # ACTUAL_OPENID_CLIENT_SECRET_FILE = "/run/secrets/oidc_client_secret";
+        ACTUAL_OPENID_CLIENT_SECRET_FILE = "/run/secrets/oidc_client_secret";
         ACTUAL_OPENID_SERVER_HOSTNAME = appCfg.meta.externalUrl;
         ACTUAL_OPENID_AUTH_METHOD = "oauth2";
         ACTUAL_USER_CREATION_MODE = cfg.oidc.userCreationMode;

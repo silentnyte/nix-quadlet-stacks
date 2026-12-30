@@ -50,14 +50,14 @@ in {
     defaultPassword = mkOption {
       type = types.nullOr types.path;
       default = null;
-      example = config.sops.secrets."${stack}/default_password".path;
+      example = literalExpression ''config.sops.secrets."${stack}/default_password".path'';
       description = "Path to secret file containing the default password for Z-Wave JS UI when authentication is enabled (DEFAULT_PASSWORD).";
     };
 
     sessionSecret = mkOption {
       type = types.nullOr types.path;
       default = null;
-      example = config.sops.secrets."${stack}/session_secret".path;
+      example = literalExpression ''config.sops.secrets."${stack}/session_secret".path'';
       description = "Path to the sops-managed secret file containing the web UI session secret (SESSION_SECRET).";
     };
 
@@ -65,42 +65,42 @@ in {
       s0Legacy = mkOption {
         type = types.nullOr types.path;
         default = null;
-        example = config.sops.secrets."${stack}/s0_legacy".path;
+        example = literalExpression ''config.sops.secrets."${stack}/s0_legacy".path'';
         description = "Path to secret containing the S0 Legacy key (32 hex characters).";
       };
 
       s2Authenticated = mkOption {
         type = types.nullOr types.path;
         default = null;
-        example = config.sops.secrets."${stack}/s2_authenticated".path;
+        example = literalExpression ''config.sops.secrets."${stack}/s2_authenticated".path'';
         description = "Path to secret containing the S2 Authenticated key (32 hex characters).";
       };
 
       s2AccessControl = mkOption {
         type = types.nullOr types.path;
         default = null;
-        example = config.sops.secrets."${stack}/s2_access_control".path;
+        example = literalExpression ''config.sops.secrets."${stack}/s2_access_control".path'';
         description = "Path to secret containing the S2 Access Control key (32 hex characters).";
       };
 
       s2Unauthenticated = mkOption {
         type = types.nullOr types.path;
         default = null;
-        example = config.sops.secrets."${stack}/s2_unauthenticated".path;
+        example = literalExpression ''config.sops.secrets."${stack}/s2_unauthenticated".path'';
         description = "Path to secret containing the S2 Unauthenticated key (32 hex characters).";
       };
 
       lrS2Authenticated = mkOption {
         type = types.nullOr types.path;
         default = null;
-        example = config.sops.secrets."${stack}/lr_s2_authenticated".path;
+        example = literalExpression ''config.sops.secrets."${stack}/lr_s2_authenticated".path'';
         description = "Path to secret containing the Long Range S2 Authenticated key (32 hex characters).";
       };
 
       lrS2AccessControl = mkOption {
         type = types.nullOr types.path;
         default = null;
-        example = config.sops.secrets."${stack}/lr_s2_access_control".path;
+        example = literalExpression ''config.sops.secrets."${stack}/lr_s2_access_control".path'';
         description = "Path to secret containing the Long Range S2 Access Control key (32 hex characters).";
       };
     };
@@ -115,7 +115,7 @@ in {
       password = mkOption {
         type = types.nullOr types.path;
         default = null;
-        example = config.sops.secrets."${stack}/mqtt_user_password".path;
+        example = literalExpression ''config.sops.secrets."${stack}/mqtt_user_password".path'';
         description = "Path to the secret file containing the MQTT password.";
       };
     };

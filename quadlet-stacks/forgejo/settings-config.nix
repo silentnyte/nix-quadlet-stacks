@@ -1,29 +1,30 @@
 {
   cfg,
   appCfg,
+  giteaPath,
 }: {
   DEFAULT = {
     APP_NAME = "Forgejo";
     RUN_MODE = "prod";
     APP_SLOGAN = "Beyond coding. We Forge.";
     RUN_USER = "git";
-    WORK_PATH = cfg.giteaPath;
+    WORK_PATH = giteaPath;
   };
 
   repository = {
-    ROOT = "${cfg.giteaPath}/git/repositories";
+    ROOT = "${giteaPath}/git/repositories";
   };
 
   "repository.local" = {
-    LOCAL_COPY_PATH = "${cfg.giteaPath}/tmp/local-repo";
+    LOCAL_COPY_PATH = "${giteaPath}/tmp/local-repo";
   };
 
   "repository.upload" = {
-    TEMP_PATH = "${cfg.giteaPath}/uploads";
+    TEMP_PATH = "${giteaPath}/uploads";
   };
 
   server = {
-    APP_DATA_PATH = cfg.giteaPath;
+    APP_DATA_PATH = giteaPath;
     DOMAIN = appCfg.meta.externalHost or "";
     SSH_DOMAIN = appCfg.meta.externalHost or "";
     ROOT_URL = appCfg.meta.externalUrl or "";
@@ -38,28 +39,28 @@
   };
 
   indexer = {
-    ISSUE_INDEXER_PATH = "${cfg.giteaPath}/indexers/issues.bleve";
+    ISSUE_INDEXER_PATH = "${giteaPath}/indexers/issues.bleve";
   };
 
   session = {
     PROVIDER = "file";
-    PROVIDER_CONFIG = "${cfg.giteaPath}/sessions";
+    PROVIDER_CONFIG = "${giteaPath}/sessions";
   };
 
   picture = {
-    AVATAR_UPLOAD_PATH = "${cfg.giteaPath}/avatars";
-    REPOSITORY_AVATAR_UPLOAD_PATH = "${cfg.giteaPath}/repo-avatars";
+    AVATAR_UPLOAD_PATH = "${giteaPath}/avatars";
+    REPOSITORY_AVATAR_UPLOAD_PATH = "${giteaPath}/repo-avatars";
   };
 
   attachment = {
-    PATH = "${cfg.giteaPath}/attachments";
+    PATH = "${giteaPath}/attachments";
   };
 
   log = {
     MODE = "console";
     LEVEL = "warn";
     # LOGGER_ROUTER_MODE = "none";
-    ROOT_PATH = "${cfg.giteaPath}/log";
+    ROOT_PATH = "${giteaPath}/log";
   };
 
   security = {
@@ -74,7 +75,7 @@
     ALLOW_ONLY_EXTERNAL_REGISTRATION = true;
     ENABLE_PASSWORD_SIGNIN_FORM = false;
     ENABLE_BASIC_AUTHENTICATION = false;
-    REQUIRE_SIGNIN_VIEW = cfg.requireSignInView;
+    REQUIRE_SIGNIN_VIEW = true;
     REGISTER_EMAIL_CONFIRM = false;
     ENABLE_NOTIFY_MAIL = false;
     ENABLE_CAPTCHA = false;
@@ -85,7 +86,7 @@
   };
 
   lfs = {
-    PATH = "${cfg.giteaPath}/git/lfs";
+    PATH = "${giteaPath}/git/lfs";
   };
 
   mailer = {

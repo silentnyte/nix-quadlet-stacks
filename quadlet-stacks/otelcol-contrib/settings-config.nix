@@ -59,7 +59,7 @@ in {
     "otlphttp/openobserve" = {
       endpoint = "${stackCommon.openobserveUrl}/api/default";
       headers = {
-        Authorization = "Basic \${env:ADMIN_PASSWORD_BASE64}";
+        Authorization = "Basic \${file:/run/secrets/openobserve_token}";
       };
     };
   };

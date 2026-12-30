@@ -36,7 +36,7 @@ in {
 
     adminPassword = mkOption {
       type = types.path;
-      example = config.sops.secrets."${stack}/admin_password".path;
+      example = literalExpression ''config.sops.secrets."${stack}/admin_password".path'';
       description = "Path to a sensitive file (e.g., API key or cert) to be mounted into the container.";
     };
 
@@ -60,6 +60,7 @@ in {
 
     dashboardProvider = mkSettingsOption {
       format = yaml;
+      visible = false;
       description = ''
         Grafana dashboard provider configuration structure.
         Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file.
@@ -77,6 +78,7 @@ in {
 
     pluginsProvisioning = mkSettingsOption {
       format = yaml;
+      visible = false;
       default = {
         apiVersion = 1;
         apps = [];

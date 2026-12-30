@@ -25,7 +25,7 @@ in {
     openobserveToken = mkOption {
       type = types.nullOr types.path;
       default = null;
-      example = config.sops.secrets."${stack}/openobserve_token".path;
+      example = literalExpression ''config.sops.secrets."${stack}/openobserve_token".path'';
       description = "Path to a sensitive file (e.g., API key or cert) to be mounted into the container.";
     };
 
