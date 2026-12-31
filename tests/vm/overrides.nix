@@ -116,8 +116,16 @@ in {
       hmStacks.forgejo-runner.instanceUrl = lib.mkDefault "http://127.0.0.1:3000";
     };
 
-    gatus = {
+    gatus = {lib, ...}: {
       imports = [baseModules.socket-proxy];
+      # Gatus panics on startup if `endpoints` is empty; add a self-probe when tested standalone.
+      hmStacks.gatus.extraEndpoints = lib.mkDefault [
+        {
+          name = "Gatus Self";
+          url = "http://127.0.0.1:8080/health";
+          conditions = ["[STATUS] == 200"];
+        }
+      ];
     };
 
     homepage = {
