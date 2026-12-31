@@ -23,11 +23,11 @@ pkgs.writeShellApplication {
     ADMIN_USERNAME="${cfg.adminProvisioning.adminUser.userName}"
     ADMIN_EMAIL="${cfg.adminProvisioning.adminUser.email}"
 
-    # Post-Start Readiness Check: Wait for Forgejo CLI to become responsive (up to 30s)
+    # Post-Start Readiness Check: Wait for Forgejo CLI to become responsive (up to 90s)
     echo "Waiting for Forgejo ($CONTAINER_NAME) database and CLI to become ready..."
     READY=false
     USER_LIST=""
-    for _ in {1..30}; do
+    for _ in {1..90}; do
       if USER_LIST=$(podman exec -u git "$CONTAINER_NAME" forgejo -c "$CONFIG_PATH" admin user list 2>/dev/null); then
         echo "Forgejo is ready for user provisioning."
         READY=true
