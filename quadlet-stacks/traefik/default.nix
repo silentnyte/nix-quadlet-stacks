@@ -50,6 +50,7 @@ in {
         "dns"
         "http"
         "tls"
+        "none"
       ];
       default = "dns";
       description = ''
@@ -57,6 +58,7 @@ in {
         - "dns": Wildcard DNS-01 challenge via Cloudflare (`cfDnsApiToken` required).
         - "http": Per-host HTTP-01 challenge on the `web` entrypoint (:80).
         - "tls": Per-host TLS-ALPN-01 challenge on the `websecure` entrypoint (:443).
+        - "none": Disables ACME certificate resolvers so TLS certificates are supplied via `dynamicConfig.tls.certificates` (e.g., self-signed or custom CA).
       '';
     };
 

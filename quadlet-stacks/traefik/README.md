@@ -82,7 +82,7 @@ hmStacks.traefik = {
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `acmeChallenge` | `one of "dns", "http", "tls"` | `"dns"` | ACME challenge type for Let's Encrypt certificates: - "dns": Wildcard DNS-01 challenge via Cloudflare (`cfDnsApiToken` required). - "http": Per-host HTTP-01 challenge on the `web` entrypoint (:80). - "tls": Per-host TLS-ALPN-01 challenge on the `websecure` entrypoint (:443). |
+| `acmeChallenge` | `one of "dns", "http", "tls", "none"` | `"dns"` | ACME challenge type for Let's Encrypt certificates: - "dns": Wildcard DNS-01 challenge via Cloudflare (`cfDnsApiToken` required). - "http": Per-host HTTP-01 challenge on the `web` entrypoint (:80). - "tls": Per-host TLS-ALPN-01 challenge on the `websecure` entrypoint (:443). - "none": Disables ACME certificate resolvers so TLS certificates are supplied via `dynamicConfig.tls.certificates` (e.g., self-signed or custom CA). |
 | `adminUser.displayName` | `null or str` | `null` | Optional human-readable display name. |
 | `adminUser.email` | `str` | `"admin@example.com"` | Email address for account setup, notifications, or TLS certificates. |
 | `adminUser.userName` | `str` | `"admin"` | Login username. |

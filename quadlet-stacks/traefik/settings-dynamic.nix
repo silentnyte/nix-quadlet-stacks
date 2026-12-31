@@ -32,7 +32,7 @@ in {
         entryPoints = ["websecure"];
         middlewares = lib.optional hasAuth "authelia" ++ ["private-chain"];
         tls =
-          {
+          lib.optionalAttrs (cfg.acmeChallenge != "none") {
             certResolver = "letsencrypt";
           }
           // lib.optionalAttrs (cfg.acmeChallenge == "dns") {

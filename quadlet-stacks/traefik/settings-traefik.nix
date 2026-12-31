@@ -35,7 +35,7 @@
     http = {
       aliasHeadersStrategy = "delete";
       tls =
-        {
+        lib.optionalAttrs (cfg.acmeChallenge != "none") {
           certResolver = "letsencrypt";
         }
         // lib.optionalAttrs (cfg.acmeChallenge == "dns") {
@@ -57,136 +57,129 @@
     // lib.optionalAttrs (webTrustedIPs != []) {
       forwardedHeaders.trustedIPs = webTrustedIPs;
     };
-in {
-  entryPoints =
-    {
-      # External entrypoints (socket activated)
-      web = mkRedirect "websecure";
+in
+  {
+    entryPoints =
+      {
+        # External entrypoints (socket activated)
+        web = mkRedirect "websecure";
 
-      # Used with Socket Activation
-      inherit websecure;
+        # Used with Socket Activation
+        inherit websecure;
 
-      # Internal entrypoints (for container-to-container communication)
-      web-internal = mkRedirect "websecure-internal";
+        # Internal entrypoints (for container-to-container communication)
+        web-internal = mkRedirect "websecure-internal";
 
-      # Used with podman network internal connections
-      websecure-internal = websecure;
+        # Used with podman network internal connections
+        websecure-internal = websecure;
 
-      # API entrypoint for internal access (no TLS, no redirect)
-      api-internal = {
-        address = ":8082";
-        http.aliasHeadersStrategy = "delete";
-      };
-
-      # Traefik internal/diagnostic entrypoint
-      traefik = {
-        http.aliasHeadersStrategy = "delete";
-      };
-    }
-    // lib.optionalAttrs mtlsEdgeEnabled {
-      # Dedicated mTLS entrypoint for inbound edge proxy traffic (keeps :443 untrusted for edge headers)
-      websecure-edge =
-        websecureBase
-        // {
-          address = ":${toString cfg.proxyValidation.mtls.port}";
-        }
-        // lib.optionalAttrs (edgeTrustedIPs != []) {
-          forwardedHeaders.trustedIPs = edgeTrustedIPs;
+        # API entrypoint for internal access (no TLS, no redirect)
+        api-internal = {
+          address = ":8082";
+          http.aliasHeadersStrategy = "delete";
         };
-    };
 
-  serversTransport = {
-    # This is only needed if containers on the podman network are using self-signed certificates
-    insecureSkipVerify = false;
-  };
-
-  api = {
-    dashboard = true;
-    # insecure = true; # Enables API on port 8080 for internal network access
-  };
-
-  providers =
-    {
-      file = {
-        directory = "/etc/traefik/conf.d";
-        watch = true;
-      };
-    }
-    // lib.optionalAttrs (cfg.provider == "docker") {
-      docker = {
-        exposedByDefault = false;
-        network = cfg.network.name;
-        defaultRule = "Host(`{{ coalesce (index .Labels \"com.docker.compose.service\") (normalize .Name) }}.${cfg.domain}`)";
-      };
-    };
-
-  certificatesResolvers = {
-    letsencrypt = {
-      acme =
-        {
-          email = cfg.adminUser.email;
-          storage = "/letsencrypt/acme.json";
-        }
-        // lib.optionalAttrs (cfg.acmeChallenge == "dns") {
-          dnsChallenge = {
-            provider = lib.mkDefault "cloudflare";
-            propagation = {
-              delayBeforeChecks = lib.mkDefault "60s";
-            };
-            # Public resolvers required so split-horizon customDNS does not shadow SOA/TXT _acme-challenge records
-            resolvers = lib.mkDefault [
-              "9.9.9.9:53"
-              "1.1.1.1:53"
-            ];
+        # Traefik internal/diagnostic entrypoint
+        traefik = {
+          http.aliasHeadersStrategy = "delete";
+        };
+      }
+      // lib.optionalAttrs mtlsEdgeEnabled {
+        # Dedicated mTLS entrypoint for inbound edge proxy traffic (keeps :443 untrusted for edge headers)
+        websecure-edge =
+          websecureBase
+          // {
+            address = ":${toString cfg.proxyValidation.mtls.port}";
+          }
+          // lib.optionalAttrs (edgeTrustedIPs != []) {
+            forwardedHeaders.trustedIPs = edgeTrustedIPs;
           };
-        }
-        // lib.optionalAttrs (cfg.acmeChallenge == "http") {
-          httpChallenge.entryPoint = "web";
-        }
-        // lib.optionalAttrs (cfg.acmeChallenge == "tls") {
-          tlsChallenge = {};
+      };
+
+    serversTransport = {
+      # This is only needed if containers on the podman network are using self-signed certificates
+      insecureSkipVerify = false;
+    };
+
+    api = {
+      dashboard = true;
+      # insecure = true; # Enables API on port 8080 for internal network access
+    };
+
+    providers =
+      {
+        file = {
+          directory = "/etc/traefik/conf.d";
+          watch = true;
         };
-    };
-  };
+      }
+      // lib.optionalAttrs (cfg.provider == "docker") {
+        docker = {
+          exposedByDefault = false;
+          network = cfg.network.name;
+          defaultRule = "Host(`{{ coalesce (index .Labels \"com.docker.compose.service\") (normalize .Name) }}.${cfg.domain}`)";
+        };
+      };
 
-  # experimental = {
-  #   plugins = {
-  #     geoblock = {
-  #       moduleName = "github.com/nscuro/traefik-plugin-geoblock";
-  #       version = "v0.14.0";
-  #     };
-  #   };
-  # };
+    # Enable ping endpoint for internal healthchecks
+    ping = {};
 
-  # Enable ping endpoint for internal healthchecks
-  ping = {};
+    accessLog = {
+      filePath = "/var/log/traefik/access.log";
+      format = "json";
+      bufferingSize = 100;
 
-  accessLog = {
-    filePath = "/var/log/traefik/access.log";
-    format = "json";
-    bufferingSize = 100;
+      filters = {
+        statusCodes = ["200-599"];
+      };
 
-    filters = {
-      statusCodes = ["200-599"];
-    };
-
-    fields = {
-      defaultMode = "keep";
-      headers = {
-        defaultMode = "drop";
-        names = {
-          "User-Agent" = "keep";
-          "X-Forwarded-Proto" = "keep";
-          "Authorization" = "redact";
-          "Cookie" = "redact";
-          "Set-Cookie" = "redact";
+      fields = {
+        defaultMode = "keep";
+        headers = {
+          defaultMode = "drop";
+          names = {
+            "User-Agent" = "keep";
+            "X-Forwarded-Proto" = "keep";
+            "Authorization" = "redact";
+            "Cookie" = "redact";
+            "Set-Cookie" = "redact";
+          };
         };
       };
     };
-  };
 
-  log = {
-    format = "json";
-    level = "INFO";
-  };
-}
+    log = {
+      format = "json";
+      level = "INFO";
+    };
+  }
+  // lib.optionalAttrs (cfg.acmeChallenge != "none") {
+    certificatesResolvers = {
+      letsencrypt = {
+        acme =
+          {
+            email = cfg.adminUser.email;
+            storage = "/letsencrypt/acme.json";
+          }
+          // lib.optionalAttrs (cfg.acmeChallenge == "dns") {
+            dnsChallenge = {
+              provider = lib.mkDefault "cloudflare";
+              propagation = {
+                delayBeforeChecks = lib.mkDefault "60s";
+              };
+              # Public resolvers required so split-horizon customDNS does not shadow SOA/TXT _acme-challenge records
+              resolvers = lib.mkDefault [
+                "9.9.9.9:53"
+                "1.1.1.1:53"
+              ];
+            };
+          }
+          // lib.optionalAttrs (cfg.acmeChallenge == "http") {
+            httpChallenge.entryPoint = "web";
+          }
+          // lib.optionalAttrs (cfg.acmeChallenge == "tls") {
+            tlsChallenge = {};
+          };
+      };
+    };
+  }

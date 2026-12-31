@@ -32,7 +32,7 @@ with lib; let
                 "websecure-internal"
               ];
             tls =
-              {
+              lib.optionalAttrs (cfg.acmeChallenge != "none") {
                 certResolver = "letsencrypt";
               }
               // optionalAttrs cfg.proxyValidation.mtls.enable {

@@ -27,7 +27,7 @@ in {
             if svc.mode == "public"
             then ["public-chain@file"]
             else ["private-chain@file"];
-          tls = {
+          tls = lib.optionalAttrs (cfg.acmeChallenge != "none") {
             certResolver = "letsencrypt";
           };
         };
