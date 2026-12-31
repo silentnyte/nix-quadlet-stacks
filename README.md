@@ -2,7 +2,7 @@
 
 Reusable rootless Podman container stack definitions using [quadlet-nix](https://github.com/SEIAROTg/quadlet-nix) within the `nix-platform` ecosystem. Stacks are packaged as Home Manager modules under the `hmStacks.*` namespace.
 
-See the [nix-platform README](../README.md) for overall architecture and [container-permissions-guide.md](container-permissions-guide.md) for container user-namespace rules.
+See the [nix-platform README](https://github.com/silentnyte/nix-platform/blob/main/README.md) for overall architecture and [container-permissions-guide.md](container-permissions-guide.md) for container user-namespace rules.
 
 ---
 
@@ -12,7 +12,7 @@ See the [nix-platform README](../README.md) for overall architecture and [contai
     - `nixpkgs` (stable NixOS channel).
     - [quadlet-nix](https://github.com/SEIAROTg/quadlet-nix) (Home Manager quadlet generator).
 - **Depended on by**:
-    - [nix-systems](../nix-systems/README.md) imports this repository as a flake input (`inputs.nix-quadlet-stacks.stackModules.default`), enabling stacks on target hosts via `stacks-<user>.nix`.
+    - [nix-systems](https://github.com/silentnyte/nix-systems/blob/main/README.md) imports this repository as a flake input (`inputs.nix-quadlet-stacks.stackModules.default`), enabling stacks on target hosts via `stacks-<user>.nix`.
 
 ---
 
@@ -46,7 +46,7 @@ Cross-cutting concerns are factored into reusable container extension attributes
 
 ### Authoring & Provisioning
 
-New stacks follow the **4-Tier Provisioning Architecture** (`stack-files` → `ExecStartPre` → `ExecStartPost` → `oneshot` companion) documented in [create-stack](../.agents/skills/create-stack/SKILL.md). For complete `meta.*`, extension, common options, and OIDC mechanics, see [ARCHITECTURE.md](ARCHITECTURE.md). For the starter scaffold, see [quadlet-stacks/template/default.nix](quadlet-stacks/template/default.nix).
+New stacks follow the **4-Tier Provisioning Architecture** (`stack-files` → `ExecStartPre` → `ExecStartPost` → `oneshot` companion) documented in [create-stack](https://github.com/silentnyte/nix-platform/blob/main/.agents/skills/create-stack/SKILL.md). For complete `meta.*`, extension, common options, and OIDC mechanics, see [ARCHITECTURE.md](ARCHITECTURE.md). For the starter scaffold, see [quadlet-stacks/template/default.nix](quadlet-stacks/template/default.nix).
 
 ---
 
@@ -128,4 +128,4 @@ Stacks are declared and enabled on a host within `nix-systems/systems/<host>/sta
 
 ## Documentation Policy
 
-Individual stack `README.md` files and the stack list above are generated automatically. Never manually edit stack READMEs — see [AGENTS.md §6](../AGENTS.md#6-automated-documentation) and `/nix-platform-documenter`.
+Individual stack `README.md` files and the stack list above are generated automatically. Never manually edit stack READMEs — see [AGENTS.md §6](https://github.com/silentnyte/nix-platform/blob/main/AGENTS.md#6-automated-documentation) and `/nix-platform-documenter`.
