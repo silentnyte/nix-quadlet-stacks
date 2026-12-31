@@ -1,0 +1,209 @@
+name: Trivy Container CVE Scan
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "quadlet-stacks/**/*.nix"
+  schedule:
+    # Weekly full scan on Sunday 10:23 UTC (05:23 EST / 06:23 EDT) to catch newly
+    # disclosed CVEs in already-pinned container images (beyond OSV coverage).
+    - cron: "23 10 * * 0"
+  workflow_dispatch:
+    inputs:
+      images:
+        description: "Comma-separated images to scan (leave empty to scan all pinned stack images)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  trivy-scan:
+    name: Trivy Image Scan
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: aquasecurity/setup-trivy@v0.3.1
+
+      - name: Run Trivy Scan
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          IS_SAME_REPO_PR: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+          MANUAL_IMAGES: ${{ inputs.images }}
+          REPO_NAME: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import os
+          import pathlib
+          import re
+          import subprocess
+          import sys
+          import urllib.error
+          import urllib.request
+
+          PATTERN = re.compile(
+              r'#\s*renovate:\s*datasource=docker\s+depName=(?P<dep>[^\s]+)(?:\s+versioning=[^\s]+)?\s*\n'
+              r'\s*(?:(?:[a-zA-Z0-9_]+\s*=\s*mkOption\s*\{[^}]*?)?default\s*=\s*|[a-zA-Z0-9_]+\s*=\s*(?:mkDefault\s+)?)'
+              r'"(?P<ver>[^"]+)";'
+          )
+          MARKER = "<!-- trivy-scan-report -->"
+          MAX_COMMENT = 60000
+
+          def extract_from_text(text: str) -> set[str]:
+              return {f"{m.group('dep')}:{m.group('ver')}" for m in PATTERN.finditer(text)}
+
+          def git_show(sha: str, path: str) -> str:
+              r = subprocess.run(["git", "show", f"{sha}:{path}"], capture_output=True, text=True)
+              return r.stdout if r.returncode == 0 else ""
+
+          def collect_all_images() -> list[str]:
+              root = pathlib.Path("quadlet-stacks")
+              imgs: set[str] = set()
+              for p in sorted(root.rglob("*.nix")):
+                  rel = p.relative_to(root)
+                  if rel.parts[0] in ("template", "test"):
+                      continue
+                  imgs |= extract_from_text(p.read_text())
+              return sorted(imgs)
+
+          def collect_pr_images(base_sha: str, head_sha: str) -> list[str]:
+              r = subprocess.run(
+                  ["git", "diff", "--name-only", base_sha, head_sha, "--", "quadlet-stacks"],
+                  check=True,
+                  capture_output=True,
+                  text=True,
+              )
+              changed_imgs: set[str] = set()
+              for rel_str in r.stdout.splitlines():
+                  if not rel_str.endswith(".nix"):
+                      continue
+                  parts = pathlib.Path(rel_str).parts
+                  if len(parts) >= 2 and parts[1] in ("template", "test"):
+                      continue
+                  old_imgs = extract_from_text(git_show(base_sha, rel_str))
+                  new_imgs = extract_from_text(git_show(head_sha, rel_str))
+                  changed_imgs |= (new_imgs - old_imgs)
+              return sorted(changed_imgs)
+
+          event = os.environ["EVENT_NAME"]
+          manual = os.environ.get("MANUAL_IMAGES", "").strip()
+          if manual:
+              images = sorted({i.strip() for i in manual.split(",") if i.strip()})
+          elif event == "pull_request":
+              images = collect_pr_images(os.environ["BASE_SHA"], os.environ["HEAD_SHA"])
+          else:
+              images = collect_all_images()
+
+          if not images:
+              print("No Docker images to scan.")
+              sys.exit(0)
+
+          print(f"Scanning {len(images)} image(s):")
+          for img in images:
+              print(f"  - {img}")
+
+          # Download vulnerability DB once, then scan all images without re-fetching DB.
+          subprocess.run(["trivy", "image", "--download-db-only", "--no-progress"], check=True)
+
+          failed: list[str] = []
+          errored: list[str] = []
+          sections: list[str] = []
+
+          for img in images:
+              print(f"\n=== Scanning {img} ===")
+              # --ignore-unfixed prevents unpatchable upstream base-image CVEs from blocking PRs.
+              r = subprocess.run(
+                  [
+                      "trivy",
+                      "image",
+                      "--skip-db-update",
+                      "--no-progress",
+                      "--ignore-unfixed",
+                      "--severity",
+                      "CRITICAL,HIGH",
+                      "--exit-code",
+                      "2",
+                      "--format",
+                      "table",
+                      img,
+                  ],
+                  capture_output=True,
+                  text=True,
+              )
+              out = (r.stdout or "").strip()
+              err = (r.stderr or "").strip()
+              if r.returncode == 0:
+                  print(f"PASS: {img}")
+                  sections.append(f"### `{img}`\nNo fixed CRITICAL/HIGH vulnerabilities detected.")
+              elif r.returncode == 2:
+                  print(out)
+                  failed.append(img)
+                  sections.append(
+                      f"### `{img}`\n<details><summary>CRITICAL/HIGH vulnerabilities found</summary>\n\n```\n{out}\n```\n</details>"
+                  )
+              else:
+                  print(f"ERROR scanning {img} (rc={r.returncode}):\n{err}", file=sys.stderr)
+                  errored.append(img)
+                  sections.append(
+                      f"### `{img}`\n<details><summary>Scan error (exit {r.returncode})</summary>\n\n```\n{err or out}\n```\n</details>"
+                  )
+
+          def api_req(method: str, url: str, token: str, payload: dict | None = None):
+              headers = {
+                  "Authorization": f"Bearer {token}",
+                  "Accept": "application/vnd.github+json",
+                  "X-GitHub-Api-Version": "2022-11-28",
+              }
+              data = None
+              if payload is not None:
+                  data = json.dumps(payload).encode()
+                  headers["Content-Type"] = "application/json"
+              req = urllib.request.Request(url, data=data, headers=headers, method=method)
+              with urllib.request.urlopen(req, timeout=15) as resp:
+                  body = resp.read().decode()
+                  return json.loads(body) if body else None
+
+          pr_num = os.environ.get("PR_NUMBER", "").strip()
+          is_same_repo = os.environ.get("IS_SAME_REPO_PR", "false").lower() == "true"
+          if event == "pull_request" and pr_num and is_same_repo:
+              status = "Failed" if (failed or errored) else "Passed"
+              header = f"{MARKER}\n## Trivy Container Image Scan {status}\n\nScanned {len(images)} updated image(s) for fixed `CRITICAL`/`HIGH` CVEs:\n"
+              comment = header + "\n\n".join(sections)
+              if len(comment) > MAX_COMMENT:
+                  suffix = "\n\n_(Output truncated due to comment size limit.)_"
+                  comment = comment[: MAX_COMMENT - len(suffix)] + suffix
+
+              base = f"https://api.github.com/repos/{os.environ['REPO_NAME']}"
+              token = os.environ["GITHUB_TOKEN"]
+              try:
+                  existing_id = None
+                  for c in api_req("GET", f"{base}/issues/{pr_num}/comments", token) or []:
+                      if MARKER in (c.get("body") or ""):
+                          existing_id = c["id"]
+                          break
+                  if existing_id is not None:
+                      api_req("PATCH", f"{base}/issues/comments/{existing_id}", token, {"body": comment})
+                  else:
+                      api_req("POST", f"{base}/issues/{pr_num}/comments", token, {"body": comment})
+              except urllib.error.URLError as exc:
+                  print(f"Warning: failed to post GitHub PR comment: {exc}", file=sys.stderr)
+
+          if failed or errored:
+              sys.exit(1)
+          PY

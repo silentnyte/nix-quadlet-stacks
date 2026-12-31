@@ -2,13 +2,13 @@
     "$schema": "https://docs.renovatebot.com/renovate-schema.json",
     "commitMessageExtra": "from {{currentValue}} to {{newValue}}",
     "timezone": "America/New_York",
-    // Saturday 04:00-06:59 local; aligns with daily 09:23 UTC (04:23 EST / 05:23 EDT) Forgejo cron
+    // Saturday 04:00-06:59 local; aligns with daily 09:23 UTC (04:23 EST / 05:23 EDT) GitHub Actions cron
     "schedule": ["* 4-6 * * 6"],
     // Cooldown against freshly published/recalled or compromised releases
     "minimumReleaseAge": "7 days",
-    // Queries OSV.dev on Forgejo (covers npm/language ecosystems, not most Docker tags)
+    // Queries OSV.dev alongside GitHub Security Advisories (covers npm/language ecosystems, not most Docker tags)
     "osvVulnerabilityAlerts": true,
-    // Bypass schedule, cooldown, and dashboard approval; [SECURITY] / security label alerts via ntfy alerts-urgent
+    // Bypass schedule, cooldown, and dashboard approval for security advisories
     "vulnerabilityAlerts": {
         "enabled": true,
         "schedule": ["at any time"],
@@ -28,7 +28,7 @@
         "schedule": ["* 4-6 * * 6"],
         "automergeType": "pr",
     },
-    // Opt-in beta manager; requires native `nix` binary on runner (runs-on: nix-latest)
+    // Opt-in beta manager; requires native `nix` binary on runner (ubuntu-26.04 + Determinate Nix)
     "nix": {
         "enabled": true
     },
@@ -38,7 +38,7 @@
     //     "**/quadlet-stacks/template/**",
     //     "**/quadlet-stacks/test/**"
     // ],
-    // Let Forgejo merge once CI passes (requires v10+) so the runner doesn't block waiting
+    // Let GitHub merge once required CI checks pass so the runner doesn't block waiting
     "platformAutomerge": true,
     // Throttle registries that rate-limit tag lookups (HTTP 429)
     "hostRules": [
@@ -173,7 +173,6 @@
             "automerge": false,
         },
         {
-            // Renovate's github-actions manager also parses .forgejo/workflows/*.yaml
             "description": "Group and label GitHub Actions workflows",
             "matchManagers": ["github-actions"],
             "groupName": "GitHub Actions",
