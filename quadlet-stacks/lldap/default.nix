@@ -128,7 +128,7 @@ in {
         image = mkDefault "ghcr.io/lldap/lldap:2026-09-22-alpine-rootless";
 
         userns = "keep-id";
-        user = "1000:100";
+        user = stackCommon.uidGid;
 
         # Dockerfile HEALTHCHECK "/app/lldap healthcheck --config-file /data/lldap_config.toml"
         # healthStartupCmd = "wget -q -O /dev/null -T 3 -t 1 -Y off -nv http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";

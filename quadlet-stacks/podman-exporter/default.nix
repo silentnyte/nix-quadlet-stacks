@@ -71,16 +71,16 @@ in {
       containerConfig = {
         image = mkDefault "quay.io/navidys/prometheus-podman-exporter:v2.1.0";
 
-        # Use keep-id to map host user (1000:100) to container user (1000:100)
+        # Use keep-id to map host user uid:gid to container user uid:gid
         userns = "keep-id";
-        user = "1000:100";
+        user = stackCommon.uidGid;
 
         healthCmd = "wget -q -O /dev/null -T 3 -t 1 -Y off -nv http://127.0.0.1:${appCfg.meta.metricsPort}/";
         healthInterval = "60s";
 
         environments = {
           CONTAINER_HOST = appCfg.socket-proxy-ext.socketHost;
-          # FIXME(podman-exporter): Prevent "stat /.config: no such file or directory" error when using 'user = "1000:100"'
+          # FIXME(podman-exporter): Prevent "stat /.config: no such file or directory" error when using `user = stackCommon.uidGid`
           HOME = "/tmp";
         };
 

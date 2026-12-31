@@ -154,9 +154,9 @@ in {
       containerConfig = {
         image = mkDefault "data.forgejo.org/forgejo/runner:13.3.0";
 
-        # Upstream image sets USER 1000:1000; map host 1000:100 so config.yaml (0600) and /data stay accessible
+        # Upstream image sets USER 1000:1000; map host uid:gid so config.yaml (0600) and /data stay accessible
         userns = "keep-id";
-        user = "1000:100";
+        user = stackCommon.uidGid;
 
         networks = [stack];
 

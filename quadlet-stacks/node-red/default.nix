@@ -180,7 +180,7 @@ in {
         image = mkDefault "docker.io/nodered/node-red:5.0.12";
 
         userns = "keep-id";
-        user = "1000:100";
+        user = stackCommon.uidGid;
 
         healthCmd = "node /healthcheck.js";
 

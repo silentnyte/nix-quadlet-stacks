@@ -172,7 +172,7 @@ in {
         image = mkDefault "docker.io/grafana/grafana:13.4.1";
 
         userns = "keep-id";
-        user = "1000:100";
+        user = stackCommon.uidGid;
 
         healthCmd = "curl -fsS -o /dev/null --connect-timeout 2 --max-time 3 --noproxy '*' http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
 

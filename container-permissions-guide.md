@@ -1,6 +1,6 @@
 # Container Permissions Guide for Nix Quadlet Stacks
 
-Host user UID `1000`, GID `100`. All persistent host storage must be owned by `1000:100`.
+Host user UID/GID are configured via `hmStacks.common.{uid,gid}` (default `1000:100`, exposed as `stackCommon.uidGid`). All persistent host storage must be owned by that operator UID:GID.
 
 ## User Namespace Archetypes
 
@@ -10,7 +10,7 @@ Host user UID `1000`, GID `100`. All persistent host storage must be owned by `1
 
 2. **Keep-ID Non-Root (`1000 -> 1000`)**:
    - **Use for**: Images enforcing non-root execution (`n8n`, `prometheus`, `grafana`, `loki`, `blocky`, `lldap`, `podman-exporter`).
-   - **Must set both** `userns = "keep-id";` and `user = "1000:100";` in `containerConfig`. Setting `keep-id` without `user = "1000:100"` maps container root to host subuid `100000`, breaking access to `1000:100` paths.
+   - **Must set both** `userns = "keep-id";` and `user = stackCommon.uidGid;` in `containerConfig`. Setting `keep-id` without `user = stackCommon.uidGid;` maps container root to host subuid `100000`, breaking access to host-owned paths.
 
 3. **Keep-ID Pods with Internal Daemons (`postgres`, `valkey`, `redis`)**:
    - **Use for**: `keep-id` pods with DB/cache daemons (`authelia`, `immich`, `paperless`, `forgejo`, `syncstorage-rs`, `pangolin`).
@@ -27,7 +27,7 @@ Host user UID `1000`, GID `100`. All persistent host storage must be owned by `1
    podman image inspect <image-name>:<tag> | jq '.[0].Config.User'
    ```
    - `""`, `"root"`, or `"0"`: Starts as root — leave `userns` unset (including LinuxServer.io / `s6-overlay` images, which require UID `0` to drop privileges via `PUID`/`PGID`).
-   - Specific UID (e.g. `"472"` for Grafana, `"10001"` for Loki): Enforces non-root — set `userns = "keep-id";` and `user = "1000:100";`.
+   - Specific UID (e.g. `"472"` for Grafana, `"10001"` for Loki): Enforces non-root — set `userns = "keep-id";` and `user = stackCommon.uidGid;`.
 
 2. **Inspect internal directory ownership**:
    ```fish

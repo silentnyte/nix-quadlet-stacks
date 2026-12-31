@@ -263,8 +263,8 @@ in {
               "/etc/machine-id:/etc/machine-id:ro"
             ];
             environments = {
-              PUID = "1000";
-              PGID = "100";
+              PUID = toString stackCommon.uid;
+              PGID = toString stackCommon.gid;
             };
             exec = "sh -c '/data/check-env ${namelsio}'";
           };
@@ -284,15 +284,15 @@ in {
           containerConfig = {
             image = imageLSIO;
             pod = "${stack}.pod";
-            user = "1000:100";
+            user = stackCommon.uidGid;
             volumes = [
               "${dataDir}/${podlsio}:/data:rw"
               "${cfg.settings}:/config/config.yml:ro"
               "${cfg.dbPassword}:/config/secrets/db_password:ro"
             ];
             environments = {
-              PUID = "1000";
-              PGID = "100";
+              PUID = toString stackCommon.uid;
+              PGID = toString stackCommon.gid;
             };
             exec = "sh -c '/data/check-env ${podlsio}'";
           };
@@ -313,7 +313,7 @@ in {
           containerConfig = {
             image = imageAlpine;
             userns = "keep-id";
-            user = "1000:100";
+            user = stackCommon.uidGid;
             volumes = [
               "${pkgs.tzdata}/share/zoneinfo:/usr/share/zoneinfo:ro"
               "${dataDir}/${namealpine}:/data:rw"
@@ -341,7 +341,7 @@ in {
           containerConfig = {
             image = imageAlpine;
             pod = "${stack}.pod";
-            user = "1000:100";
+            user = stackCommon.uidGid;
             volumes = [
               "${pkgs.tzdata}/share/zoneinfo:/usr/share/zoneinfo:ro"
               "${dataDir}/${podalpine}:/data:rw"
@@ -367,7 +367,7 @@ in {
           containerConfig = {
             image = imageSlim;
             userns = "keep-id";
-            user = "1000:100";
+            user = stackCommon.uidGid;
             volumes = [
               "${dataDir}/${nameslim}:/data:rw"
               "${cfg.settings}:/config/config.yml:ro"
@@ -377,8 +377,8 @@ in {
               "/etc/machine-id:/etc/machine-id:ro"
             ];
             environments = {
-              PUID = "1000";
-              PGID = "100";
+              PUID = toString stackCommon.uid;
+              PGID = toString stackCommon.gid;
             };
             exec = "sh -c '/data/check-env ${nameslim}'";
           };
@@ -398,15 +398,15 @@ in {
           containerConfig = {
             image = imageSlim;
             pod = "${stack}.pod";
-            user = "1000:100";
+            user = stackCommon.uidGid;
             volumes = [
               "${dataDir}/${podslim}:/data:rw"
               "${cfg.settings}:/config/config.yml:ro"
               "${cfg.dbPassword}:/config/secrets/db_password:ro"
             ];
             environments = {
-              PUID = "1000";
-              PGID = "100";
+              PUID = toString stackCommon.uid;
+              PGID = toString stackCommon.gid;
             };
             exec = "sh -c '/data/check-env ${podslim}'";
           };
@@ -427,7 +427,7 @@ in {
           containerConfig = {
             image = imageUbuntu;
             userns = "keep-id";
-            user = "1000:100";
+            user = stackCommon.uidGid;
             volumes = [
               "${pkgs.tzdata}/share/zoneinfo:/usr/share/zoneinfo:ro"
               "${dataDir}/${nameubuntu}:/data:rw"
@@ -438,8 +438,8 @@ in {
               "/etc/machine-id:/etc/machine-id:ro"
             ];
             environments = {
-              PUID = "1000";
-              PGID = "100";
+              PUID = toString stackCommon.uid;
+              PGID = toString stackCommon.gid;
             };
             exec = "sh -c '/data/check-env ${nameubuntu}'";
           };
@@ -459,7 +459,7 @@ in {
           containerConfig = {
             image = imageUbuntu;
             pod = "${stack}.pod";
-            user = "1000:100";
+            user = stackCommon.uidGid;
             volumes = [
               "${pkgs.tzdata}/share/zoneinfo:/usr/share/zoneinfo:ro"
               "${dataDir}/${podubuntu}:/data:rw"
@@ -467,8 +467,8 @@ in {
               "${cfg.dbPassword}:/config/secrets/db_password:ro"
             ];
             environments = {
-              PUID = "1000";
-              PGID = "100";
+              PUID = toString stackCommon.uid;
+              PGID = toString stackCommon.gid;
             };
             exec = "sh -c '/data/check-env ${podubuntu}'";
           };
@@ -489,7 +489,7 @@ in {
           containerConfig = {
             image = imageRedhat;
             userns = "keep-id";
-            user = "1000:100";
+            user = stackCommon.uidGid;
             volumes = [
               "${pkgs.tzdata}/share/zoneinfo:/usr/share/zoneinfo:ro"
               "${dataDir}/${nameredhat}:/data:rw"
@@ -517,7 +517,7 @@ in {
           containerConfig = {
             image = imageRedhat;
             pod = "${stack}.pod";
-            user = "1000:100";
+            user = stackCommon.uidGid;
             volumes = [
               "${pkgs.tzdata}/share/zoneinfo:/usr/share/zoneinfo:ro"
               "${dataDir}/${podredhat}:/data:rw"
@@ -544,11 +544,11 @@ in {
             image = imageDistroless;
             userns = "keep-id";
             # Required for Busybox to work with (userns = "keep-id");
-            user = "1000:100";
+            user = stackCommon.uidGid;
             volumes = [
               "${busyboxStatic}/bin:/busybox:ro"
               # Required for Busybox to work with (userns = "keep-id");
-              "${pkgs.writeText "passwd" "vops:x:1000:100:vops:/home/vops:/bin/sh"}:/etc/passwd:ro"
+              "${pkgs.writeText "passwd" "vops:x:${stackCommon.uidGid}:vops:/home/vops:/bin/sh"}:/etc/passwd:ro"
               "${dataDir}/${namedistroless}:/data:rw"
               "${cfg.settings}:/config/config.yml:ro"
               "${cfg.dbPassword}:/config/secrets/db_password:ro"
@@ -578,11 +578,11 @@ in {
             image = imageDistroless;
             pod = "${stack}.pod";
             # Required for Busybox to work with (userns = "keep-id");
-            user = "1000:100";
+            user = stackCommon.uidGid;
             volumes = [
               "${busyboxStatic}/bin:/busybox:ro"
               # Required for Busybox to work with (userns = "keep-id");
-              "${pkgs.writeText "passwd" "vops:x:1000:100:vops:/home/vops:/bin/sh"}:/etc/passwd:ro"
+              "${pkgs.writeText "passwd" "vops:x:${stackCommon.uidGid}:vops:/home/vops:/bin/sh"}:/etc/passwd:ro"
               "${dataDir}/${poddistroless}:/data:rw"
               "${cfg.settings}:/config/config.yml:ro"
               "${cfg.dbPassword}:/config/secrets/db_password:ro"

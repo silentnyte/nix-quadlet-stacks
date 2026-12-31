@@ -122,9 +122,9 @@ in {
       containerConfig = {
         image = mkDefault "docker.io/prom/prometheus:v3.17.0";
 
-        # Use keep-id to map host user (1000:100) to container user (1000:100)
+        # Use keep-id to map host user uid:gid to container user uid:gid
         userns = "keep-id";
-        user = "1000:100";
+        user = stackCommon.uidGid;
 
         healthCmd = "wget -q -O /dev/null -T 3 -t 1 -Y off -nv http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
 

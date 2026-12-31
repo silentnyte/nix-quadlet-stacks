@@ -141,7 +141,7 @@ in {
         # - Default rootless (no userns): for images running as root internally (Traefik, Gatus) or S6/LSIO
         # - Keep-id non-root: if image enforces a non-root user (Grafana, Prometheus, n8n), set BOTH:
         # userns = "keep-id";
-        # user = "1000:100";
+        # user = stackCommon.uidGid;
 
         # Set to the appropriate health check command
         # healthCmd = "wget -q -O /dev/null -T 3 -t 1 -Y off -nv http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";

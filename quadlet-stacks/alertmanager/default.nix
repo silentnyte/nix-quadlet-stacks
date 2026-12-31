@@ -125,7 +125,7 @@ in {
             image = mkDefault "docker.io/prom/alertmanager:v0.35.1";
             pod = "${stack}.pod";
 
-            user = "1000:100";
+            user = stackCommon.uidGid;
 
             healthCmd = "wget -q -O /dev/null -T 3 -t 1 -Y off -nv http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
 

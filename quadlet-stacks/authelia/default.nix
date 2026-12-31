@@ -170,7 +170,7 @@ in {
             image = mkDefault "ghcr.io/authelia/authelia:4.39.28";
             pod = "${stack}.pod";
 
-            user = "1000:100";
+            user = stackCommon.uidGid;
 
             # TODO(healthStartupCmd): not able to set to healthCmd. healthStartupCmd timer is never created or started.
             # Dockerfile HEALTHCHECK "/app/healthcheck.sh"

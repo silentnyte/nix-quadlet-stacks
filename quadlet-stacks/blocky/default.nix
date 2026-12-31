@@ -170,7 +170,7 @@ in {
         image = mkDefault "ghcr.io/0xerr0r/blocky:v0.39.0";
 
         userns = "keep-id";
-        user = "1000:100";
+        user = stackCommon.uidGid;
 
         # blocky does not contain dig. This can only be called externally
         # dig @127.0.0.1 -p 53 healthcheck.blocky +short +tries=1

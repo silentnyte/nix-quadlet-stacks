@@ -97,9 +97,9 @@ in {
       containerConfig = {
         image = mkDefault "docker.io/grafana/loki:3.7.11";
 
-        # Use keep-id to map host user (1000:100) to container user (1000:100)
+        # Use keep-id to map host user uid:gid to container user uid:gid
         userns = "keep-id";
-        user = "1000:100";
+        user = stackCommon.uidGid;
 
         healthCmd = null;
 

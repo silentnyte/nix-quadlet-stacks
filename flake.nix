@@ -26,13 +26,19 @@
       "aarch64-darwin"
     ];
   in {
-    stackModules.default = import ./quadlet-stacks/default.nix;
+    stackModules.default = ./quadlet-stacks/default.nix;
+
+    homeModules.default = {
+      imports = [
+        quadlet-nix.homeManagerModules.quadlet
+        ./quadlet-stacks/default.nix
+      ];
+    };
 
     homeConfigurations.ci = home-manager.lib.homeManagerConfiguration {
       pkgs = nixpkgs.legacyPackages."x86_64-linux";
       modules = [
-        quadlet-nix.homeManagerModules.quadlet
-        self.stackModules.default
+        self.homeModules.default
         ./quadlet-stacks/template
         ./tests/ci.nix
         ({dummySecretFile, ...}: {
@@ -48,8 +54,7 @@
     homeConfigurations.ci-oidc = home-manager.lib.homeManagerConfiguration {
       pkgs = nixpkgs.legacyPackages."x86_64-linux";
       modules = [
-        quadlet-nix.homeManagerModules.quadlet
-        self.stackModules.default
+        self.homeModules.default
         ./quadlet-stacks/template
         ./quadlet-stacks/template/oidc.nix
         ./tests/ci-oidc.nix

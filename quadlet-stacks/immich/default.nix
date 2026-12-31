@@ -175,7 +175,7 @@ in {
               image = mkDefault "ghcr.io/immich-app/immich-server:${imageVersion}";
               pod = "${stack}.pod";
 
-              user = "1000:100";
+              user = stackCommon.uidGid;
 
               # Dockerfile HEALTHCHECK "immich-healthcheck"
               # healthStartupCmd = "curl -fsS -o /dev/null --connect-timeout 2 --max-time 3 --noproxy '*' http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";

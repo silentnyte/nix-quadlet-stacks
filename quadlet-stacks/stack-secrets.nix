@@ -11,11 +11,14 @@
 # See ARCHITECTURE.md for complete mapping and mechanics.
 # ==============================================================================
 {
+  config,
   lib,
   pkgs,
   ...
 }:
-with lib; {
+with lib; let
+  systemConfig = config;
+in {
   # Extend quadlet container options with common extensions
   options.virtualisation.quadlet.containers = mkOption {
     type = types.attrsOf (
@@ -47,13 +50,13 @@ with lib; {
                   };
                   uid = mkOption {
                     type = types.nullOr types.str;
-                    default = "1000";
-                    description = "UID to own the secret file (for file type)";
+                    default = toString systemConfig.hmStacks.common.uid;
+                    description = "UID to own the secret file (for file type; defaults to `hmStacks.common.uid`)";
                   };
                   gid = mkOption {
                     type = types.nullOr types.str;
-                    default = "100";
-                    description = "GID to own the secret file (for file type)";
+                    default = toString systemConfig.hmStacks.common.gid;
+                    description = "GID to own the secret file (for file type; defaults to `hmStacks.common.gid`)";
                   };
                   mode = mkOption {
                     type = types.nullOr types.str;

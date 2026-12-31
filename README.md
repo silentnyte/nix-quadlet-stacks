@@ -22,6 +22,7 @@ See the [nix-platform README](https://github.com/silentnyte/nix-platform/blob/ma
     - [quadlet-nix](https://github.com/SEIAROTg/quadlet-nix) (Home Manager quadlet generator).
 - **Depended on by**:
     - [nix-systems](https://github.com/silentnyte/nix-systems/blob/main/README.md) imports this repository as a flake input (`inputs.nix-quadlet-stacks.stackModules.default`), enabling stacks on target hosts via `stacks-<user>.nix`.
+    - Standalone consumers can import `inputs.nix-quadlet-stacks.homeModules.default`, which bundles `quadlet-nix.homeManagerModules.quadlet` alongside the stack modules.
 
 ---
 
@@ -68,30 +69,81 @@ Enabling stacks automatically wires up cross-cutting integrations via the extens
 - Health checks in **Gatus** (`gatus-ext`) and log scraping in **Alloy** (`alloy-ext`)
 - Forward-auth / OIDC clients in **Authelia** (`authelia-ext`) and backups (`backup-ext`)
 
-Stacks are declared and enabled on a host within `nix-systems/systems/<host>/stacks-<user>.nix`:
+### NixOS Host Prerequisites
+
+Rootless Podman Quadlet stacks require the following host-level NixOS settings (handled automatically by `nsPodman` in `nix-modules`, or add directly in a standalone NixOS flake):
 
 ```nix
-{config, ...}:
 {
+  # Enable rootless Podman and allow binding privileged ports (<1024)
+  virtualisation.podman = {
+    enable = true;
+    defaultNetwork.settings.dns_enabled = true;
+  };
+  users.users.<operator>.linger = true;
+  boot.kernel.sysctl."net.ipv4.ip_unprivileged_port_start" = 0;
+
+  # Avoid port 53 conflicts between Podman aardvark-dns and DNS stacks (e.g. Blocky)
+  virtualisation.containers.containersConf.settings.network.dns_bind_port = 1153;
+
+  # Expose security wrappers (newuidmap/newgidmap) and system binaries to user systemd units
+  systemd.user.settings.Manager.DefaultEnvironment =
+    "PATH=/run/wrappers/bin:/run/current-system/sw/bin:/usr/bin:/bin";
+
+  # Workaround for nixpkgs#498524 so podman-user-wait-network-online.service resolves
+  systemd.services."wait-for-network-marker" = {
+    description = "Pull in network-online.target for rootless Podman network readiness";
+    wantedBy = ["default.target"];
+    wants = ["network-online.target"];
+    serviceConfig.Type = "oneshot";
+    script = "true";
+  };
+}
+```
+
+### Home Manager Module Wiring
+
+Import `inputs.nix-quadlet-stacks.homeModules.default` (which includes `quadlet-nix.homeManagerModules.quadlet`; use `stackModules.default` instead if you already import `quadlet-nix` separately), enable Quadlet with `autoEscape`, and configure `hmStacks.common`:
+
+```nix
+{config, inputs, ...}:
+{
+  imports = [
+    inputs.nix-quadlet-stacks.homeModules.default
+  ];
+
+  virtualisation.quadlet = {
+    enable = true;
+    autoEscape = true;
+  };
+
   hmStacks = {
+    common = {
+      hostName = "server";
+      domain = "example.com";
+      uid = 1000;
+      gid = 100;
+      timeZone = "UTC";
+    };
+
     homepage.enable = true;
 
     traefik = {
-      enable        = true;
-      domain        = "example.com";
+      enable = true;
+      domain = "example.com";
       acmeChallenge = "dns";
       cfDnsApiToken = config.sops.secrets."traefik/cf_dns_api_token".path;
     };
 
     vaultwarden = {
-      enable     = true;
+      enable = true;
       adminToken = config.sops.secrets."vaultwarden/admin_token".path;
     };
   };
 }
 ```
 
-Secrets are passed as `lib.types.path` options and injected into containers as native Podman secrets via `stack-secrets`.
+Secrets are passed as `lib.types.path` options and injected into containers as native Podman secrets via `stack-secrets`. Note that `nix-quadlet-stacks` uses `pipe-operators` (`|>`), so enable `"pipe-operators"` in `nix.settings.experimental-features`.
 
 ---
 

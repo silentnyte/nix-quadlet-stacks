@@ -107,7 +107,7 @@ in {
         image = mkDefault "docker.io/library/eclipse-mosquitto:2.1.4-alpine";
 
         userns = "keep-id";
-        user = "1000:100";
+        user = stackCommon.uidGid;
 
         # Avoid `nc -z` TCP connect probes, which trigger per-minute connect/disconnect log spam
         # healthCmd = "nc -z -w 3 127.0.0.1 ${appCfg.meta.port} || exit 1";

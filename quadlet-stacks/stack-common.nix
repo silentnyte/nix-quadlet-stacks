@@ -56,6 +56,14 @@ in {
       description = "POSIX GID of the rootless container operator user.";
     };
 
+    uidGid = mkOption {
+      type = types.str;
+      default = "${toString cfg.uid}:${toString cfg.gid}";
+      readOnly = true;
+      visible = false;
+      description = "Formatted `UID:GID` string derived from `uid` and `gid` for `keep-id` container `user` settings.";
+    };
+
     hostIP = mkOption {
       type = types.nullOr types.str;
       default = null;

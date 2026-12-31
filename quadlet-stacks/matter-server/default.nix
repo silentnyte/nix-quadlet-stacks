@@ -90,7 +90,7 @@ in {
 
         # Host networking is injected by `stack-defaults.nix` via `meta.hostNetwork = true`.
         userns = "keep-id";
-        user = "1000:100";
+        user = stackCommon.uidGid;
 
         # healthCmd = "/usr/local/bin/healthcheck.sh";
 
