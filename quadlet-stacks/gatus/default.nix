@@ -50,6 +50,10 @@ with lib; let
       ) (filterAttrs (_n: c: c.gatus-ext.enable) containers)
     );
 in {
+  imports = [
+    ./oidc.nix
+  ];
+
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
     settings = mkSettingsOption {
@@ -120,17 +124,6 @@ in {
         "${cfg.settings}:${configDir}/config.yaml"
       ];
 
-      authelia-ext = {
-        enable = true;
-        # Allow cross-host peer Gatus health checks without Authelia session cookies
-        rules = [
-          {
-            policy = "bypass";
-            resources = ["^/health$"];
-          }
-        ];
-      };
-
       stack-secrets =
         optionalAttrs (stackCommon.ntfyUrl != null && cfg.ntfyAlertToken != null) {
           "ntfy_alert_token" = {
@@ -180,10 +173,11 @@ in {
         };
       };
 
-      homepage-ext.widget = mkDefault {
+      # Homepage's gatus widget cannot authenticate against Gatus native OIDC (/api/v1/endpoints/statuses)
+      homepage-ext.widget = mkIf (!cfg.oidc.enable) (mkDefault {
         type = "gatus";
         url = appCfg.meta.internalUrl;
-      };
+      });
     };
   });
 }

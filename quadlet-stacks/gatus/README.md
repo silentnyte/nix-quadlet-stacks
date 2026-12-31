@@ -16,6 +16,11 @@ hmStacks.gatus = {
   settings = {
       # settings
     };
+  oidc = {
+    enable = true;
+    clientSecret = config.sops.secrets."gatus/oidc_client_secret".path;
+    clientSecretHash = config.sops.secrets."gatus/oidc_client_secret_hash".path;
+  };
 };
 ```
 
@@ -28,4 +33,10 @@ hmStacks.gatus = {
 | `extraEndpoints` | `listOf (attribute set)` | `[ ]` | List of additional Gatus endpoint definitions to monitor directly. <https://gatus.io/docs/endpoints> |
 | `ntfyAlertToken` | `null or path` | `"<dummy-secret>"` | Path to the ntfy admin token secret file (NTFY_ALERT_TOKEN). |
 | `settings` | `path or YAML 1.1 value` | `{ }` | Structured configuration settings for Gatus. Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file. <https://gatus.io/docs> |
+
+## OIDC SSO Integration
+
+This stack has built-in support for single sign-on (SSO) authentication using Authelia OIDC.
+Enable it in your host's configuration under `hmStacks.gatus.oidc.enable = true`.
+For options and group definitions, refer to the [ARCHITECTURE.md OIDC section](../../ARCHITECTURE.md#6-oidc-sso-integration).
 

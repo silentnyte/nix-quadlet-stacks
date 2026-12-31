@@ -26,6 +26,11 @@ hmStacks.homepage = {
   widgets = {
       # settings
     };
+  oidc = {
+    enable = true;
+    clientSecret = config.sops.secrets."homepage/oidc_client_secret".path;
+    clientSecretHash = config.sops.secrets."homepage/oidc_client_secret_hash".path;
+  };
 };
 ```
 
@@ -40,4 +45,10 @@ hmStacks.homepage = {
 | `services` | `path or YAML 1.1 value` | `[ ]` | Homepage services configuration structure. <https://gethomepage.dev/configs/services> |
 | `settings` | `path or YAML 1.1 value` | `{ }` | Structured configuration settings for Homepage. Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file. <https://gethomepage.dev/configs/settings/> |
 | `widgets` | `path or YAML 1.1 value` | `[ ]` | Homepage widgets configuration structure. <https://gethomepage.dev/configs/info-widgets/> |
+
+## OIDC SSO Integration
+
+This stack has built-in support for single sign-on (SSO) authentication using Authelia OIDC.
+Enable it in your host's configuration under `hmStacks.homepage.oidc.enable = true`.
+For options and group definitions, refer to the [ARCHITECTURE.md OIDC section](../../ARCHITECTURE.md#6-oidc-sso-integration).
 

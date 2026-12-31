@@ -50,6 +50,10 @@ in {
       clientSecretHash = dummySecretFile;
     };
 
+    homepage.oidc = {
+      authSecret = dummySecretFile;
+    };
+
     jellyfin.oidc = {
       clientSecret = dummySecretFile;
       clientSecretHash = dummySecretFile;

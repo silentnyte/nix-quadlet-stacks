@@ -21,6 +21,10 @@ with lib; let
 
   yaml = pkgs.formats.yaml {};
 in {
+  imports = [
+    ./oidc.nix
+  ];
+
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
     settings = mkSettingsOption {
@@ -144,8 +148,6 @@ in {
         "${cfg.docker}:${configDir}/docker.yaml"
         "${cfg.settings}:${configDir}/settings.yaml"
       ];
-
-      authelia-ext.enable = true;
 
       containerConfig = {
         image = mkDefault "ghcr.io/gethomepage/homepage:v2.11.0";
