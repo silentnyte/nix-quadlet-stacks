@@ -143,7 +143,7 @@ Configured once per host/user to direct storage paths and shared endpoints:
 | `adminUser` | `{}` (`userName = "admin"`, `email = "admin@${cfg.domain}"`) | Default administrative user record (`mkUserType` open submodule) for stack bootstrapping and alerts. |
 | `uid` / `gid` | `1000` / `100` | POSIX UID/GID of the rootless container operator user. |
 | `hostIP` / `hostIPv6` | `null` | Optional primary IPv4/IPv6 addresses of the host. |
-| `containerSubnet` | `"10.89.0"` | First 3 octets of the local Podman bridge subnet. |
+| `containerSubnet` | `"10.99.0"` | First 3 octets of the local Podman bridge subnet. |
 | `internalCIDRs` | `[]` | Trusted LAN CIDRs allowed by internal middlewares (e.g. Traefik `private-chain`). |
 | `trustedSiteCIDRs` | `cfg.internalCIDRs` | Broader site CIDRs whitelisted by CrowdSec parsers and bouncers. |
 | `reverseDnsZones` | `[]` | Reverse DNS ARPA zones forwarded to `gateway` by Blocky. |

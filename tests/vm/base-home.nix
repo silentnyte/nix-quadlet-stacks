@@ -55,7 +55,6 @@ with lib; {
       domain = mkDefault "example.com";
       uid = mkDefault 1000;
       gid = mkDefault 100;
-      containerSubnet = mkDefault "10.89.0";
       timeZone = mkDefault "UTC";
       adminUser = {
         userName = mkDefault "admin";

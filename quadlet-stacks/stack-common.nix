@@ -78,7 +78,8 @@ in {
 
     containerSubnet = mkOption {
       type = types.str;
-      default = "10.89.0";
+      # Avoid Podman's built-in default bridge subnet (10.89.0.0/24).
+      default = "10.99.0";
       description = "First 3 octets of the local Podman bridge subnet (e.g. `192.0.2`).";
     };
 
