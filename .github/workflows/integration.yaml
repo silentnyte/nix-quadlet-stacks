@@ -1,0 +1,214 @@
+name: "VM Integration Tests"
+
+on:
+  workflow_dispatch:
+    inputs:
+      tests:
+        description: "Comma-separated stack/test names, 'canary', or 'all' (default: affected stacks)"
+        type: string
+        required: false
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - "**/*.md"
+      - "renovate.json5"
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**/*.md"
+      - "renovate.json5"
+
+permissions:
+  contents: read
+
+env:
+  NIX_CONFIG: |
+    extra-experimental-features = nix-command flakes pipe-operators
+    access-tokens = github.com=${{ github.token }}
+
+jobs:
+  detect:
+    name: Detect Affected VM Tests
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      tests: ${{ steps.affected.outputs.tests }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Filter changed files
+        id: filter
+        uses: dorny/paths-filter@v4
+        with:
+          list-files: json
+          filters: |
+            stacks:
+              - 'quadlet-stacks/*/**'
+              - '!quadlet-stacks/template/**'
+              - '!**/*.md'
+            core:
+              - 'quadlet-stacks/default.nix'
+              - 'quadlet-stacks/stack-*.nix'
+              - 'quadlet-stacks/backup-ext.nix'
+              - 'quadlet-stacks/*/*-ext.nix'
+              - 'lib/**'
+              - 'tests/**'
+              - 'flake.nix'
+              - 'flake.lock'
+      - name: Determine affected tests
+        id: affected
+        env:
+          STACK_FILES: ${{ steps.filter.outputs.stacks_files }}
+          CORE_CHANGED: ${{ steps.filter.outputs.core }}
+          MANUAL_TESTS: ${{ inputs.tests }}
+        run: |
+          set -euo pipefail
+
+          # Keep excluded hardware-only stacks synced with tests/vm/overrides.nix
+          EXCLUDED_LIST="$(sed -n '/excludedStacks = \[/,/];/p' tests/vm/overrides.nix | grep -oE '"[^"]+"' | tr -d '"' || true)"
+          is_excluded() {
+            local name="$1"
+            printf '%s\n' "$EXCLUDED_LIST" | grep -qxF "$name"
+          }
+
+          is_core_infra_stack() {
+            case "$1" in
+              traefik|socket-proxy|lldap|authelia|crowdsec|gatus|alloy) return 0 ;;
+              *) return 1 ;;
+            esac
+          }
+
+          TESTS=()
+          add_stack_tests() {
+            local s="$1"
+            [[ -f "quadlet-stacks/$s/default.nix" ]] || return 0
+            [[ "$s" != "template" ]] || return 0
+            is_excluded "$s" && return 0
+            TESTS+=("${s}-integration")
+            if [[ -d "quadlet-stacks/$s/vm-tests" ]]; then
+              for f in "quadlet-stacks/$s/vm-tests"/*.nix; do
+                [[ -e "$f" ]] || continue
+                local scenario
+                scenario="$(basename "$f" .nix)"
+                if [[ "$scenario" != "default" ]]; then
+                  TESTS+=("${s}-${scenario}-integration")
+                fi
+              done
+            fi
+          }
+
+          add_canary() {
+            TESTS+=("core-canary" "actualbudget-integration" "forgejo-integration")
+          }
+
+          if [[ -n "$MANUAL_TESTS" ]]; then
+            if [[ "$MANUAL_TESTS" == "all" ]]; then
+              for d in quadlet-stacks/*/; do
+                s="$(basename "$d")"
+                add_stack_tests "$s"
+              done
+              TESTS+=("core-canary")
+            elif [[ "$MANUAL_TESTS" == "canary" ]]; then
+              add_canary
+            else
+              IFS=',' read -ra ITEMS <<< "$MANUAL_TESTS"
+              for raw in "${ITEMS[@]}"; do
+                item="$(printf '%s' "$raw" | xargs)"
+                [[ -n "$item" ]] || continue
+                if [[ "$item" == "core-canary" || "$item" == *-integration ]]; then
+                  TESTS+=("$item")
+                elif [[ "$item" == "canary" ]]; then
+                  add_canary
+                else
+                  add_stack_tests "$item"
+                fi
+              done
+            fi
+          else
+            # Changed stack directories (excluding *-ext.nix files handled by the core filter)
+            STACKS="$(
+              printf '%s' "${STACK_FILES:-[]}" \
+                | jq -r '.[]' \
+                | grep -Ev '^quadlet-stacks/[^/]+/[^/]+-ext\.nix$' \
+                | cut -d/ -f2 \
+                | sort -u || true
+            )"
+            for s in $STACKS; do
+              add_stack_tests "$s"
+              if is_core_infra_stack "$s"; then
+                TESTS+=("core-canary")
+              fi
+            done
+
+            if [[ "$CORE_CHANGED" == "true" ]]; then
+              add_canary
+            fi
+          fi
+
+          if [[ "${#TESTS[@]}" -eq 0 ]]; then
+            TESTS_JSON="[]"
+          else
+            TESTS_JSON="$(printf '%s\n' "${TESTS[@]}" | sort -u | jq -R -s -c 'split("\n") | map(select(length > 0))')"
+          fi
+          echo "Selected tests: $TESTS_JSON"
+          echo "tests=$TESTS_JSON" >> "$GITHUB_OUTPUT"
+
+  integration:
+    needs: detect
+    if: needs.detect.outputs.tests != '[]'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    name: VM Test (${{ matrix.test }})
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}-${{ matrix.test }}
+      cancel-in-progress: true
+    strategy:
+      fail-fast: false
+      matrix:
+        test: ${{ fromJson(needs.detect.outputs.tests) }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Enable KVM access for Nix builders
+        run: |
+          if [ -e /dev/kvm ]; then
+            sudo chmod 666 /dev/kvm
+          fi
+      - uses: DeterminateSystems/determinate-nix-action@v3
+      - uses: DeterminateSystems/magic-nix-cache-action@v15
+      - name: Run VM integration test
+        env:
+          TEST: ${{ matrix.test }}
+        run: nix build ".#integrationTests.x86_64-linux.$TEST" --no-link --option sandbox false -L
+
+  # Single stable status check for branch protection (handles dynamic/empty matrix cleanly)
+  integration-results:
+    name: VM Integration Results
+    needs: [detect, integration]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Check integration results
+        env:
+          DETECT_RESULT: ${{ needs.detect.result }}
+          MATRIX_RESULT: ${{ needs.integration.result }}
+          TESTS: ${{ needs.detect.outputs.tests }}
+        run: |
+          set -euo pipefail
+
+          if [[ "$DETECT_RESULT" != "success" ]]; then
+            echo "::error::Test detection failed ($DETECT_RESULT)."
+            exit 1
+          fi
+
+          if [[ "$TESTS" == "[]" ]]; then
+            echo "No affected VM integration tests; nothing to check."
+            exit 0
+          fi
+
+          if [[ "$MATRIX_RESULT" != "success" ]]; then
+            echo "::error::One or more VM integration tests failed ($MATRIX_RESULT)."
+            exit 1
+          fi
+
+          echo "All VM integration tests passed."

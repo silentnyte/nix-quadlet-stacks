@@ -19,12 +19,14 @@
     quadlet-nix,
     ...
   }: let
-    forAllSystems = nixpkgs.lib.genAttrs [
+    inherit (nixpkgs) lib;
+    forAllSystems = lib.genAttrs [
       "aarch64-linux"
       "i686-linux"
       "x86_64-linux"
       "aarch64-darwin"
     ];
+    scenarios = import ./tests/vm/scenarios.nix {inherit lib;};
   in {
     stackModules.default = ./quadlet-stacks/default.nix;
 
@@ -33,6 +35,16 @@
         quadlet-nix.homeManagerModules.quadlet
         ./quadlet-stacks/default.nix
       ];
+    };
+
+    lib = {
+      mkIntegrationTest = import ./tests/vm/mk-integration-test.nix {
+        inherit
+          self
+          home-manager
+          ;
+      };
+      stackTestModules = scenarios.testModules;
     };
 
     homeConfigurations.ci = home-manager.lib.homeManagerConfiguration {
@@ -73,6 +85,36 @@
       ci-eval = self.homeConfigurations.ci.activationPackage;
       ci-oidc-eval = self.homeConfigurations.ci-oidc.activationPackage;
     };
+
+    # NixOS VM integration tests (Linux only; kept outside `checks`/`packages` so `nix flake check` stays fast and sandboxed).
+    # Run with: nix build .#integrationTests.x86_64-linux.<name> --no-link --option sandbox false -L
+    integrationTests = forAllSystems (
+      system: let
+        pkgs = nixpkgs.legacyPackages.${system};
+      in
+        lib.optionalAttrs (builtins.elem system [
+          "aarch64-linux"
+          "x86_64-linux"
+        ]) (
+          (lib.mapAttrs' (
+              name: module:
+                lib.nameValuePair "${name}-integration" (self.lib.mkIntegrationTest {
+                  inherit pkgs;
+                  name = "${name}-integration";
+                  modules = [module];
+                })
+            )
+            self.lib.stackTestModules)
+          // {
+            core-canary = self.lib.mkIntegrationTest {
+              inherit pkgs;
+              name = "core-canary";
+              modules = [(import ./tests/vm/suites/core-canary.nix {inherit (self.lib) stackTestModules;})];
+              waitTimeout = 900;
+            };
+          }
+        )
+    );
 
     # Formatter
     formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.alejandra);

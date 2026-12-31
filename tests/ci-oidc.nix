@@ -1,7 +1,7 @@
 {
   config,
   lib,
-  dummySecretFile,
+  ciFixtures,
   ...
 }: let
   # Automatically discover all stack modules defining an oidc.nix
@@ -26,47 +26,6 @@ in {
     }
   ];
 
-  # Stacks with default oidc client secrets inherit from Authelia; only stacks requiring custom secret overrides appear below
-  hmStacks = lib.recursiveUpdate autoEnabledOidc {
-    authelia.oidc = {
-      hmacSecret = dummySecretFile;
-      jwksRsaKey = dummySecretFile;
-      defaultClientSecret = dummySecretFile;
-      defaultClientSecretHash = dummySecretFile;
-    };
-
-    forgejo.oidc = {
-      clientSecret = dummySecretFile;
-      clientSecretHash = dummySecretFile;
-    };
-
-    frpc.oidc = {
-      clientSecret = dummySecretFile;
-      clientSecretHash = dummySecretFile;
-    };
-
-    grafana.oidc = {
-      clientSecret = dummySecretFile;
-      clientSecretHash = dummySecretFile;
-    };
-
-    homepage.oidc = {
-      authSecret = dummySecretFile;
-    };
-
-    jellyfin.oidc = {
-      clientSecret = dummySecretFile;
-      clientSecretHash = dummySecretFile;
-    };
-
-    node-red.oidc = {
-      clientSecret = dummySecretFile;
-      clientSecretHash = dummySecretFile;
-    };
-
-    vaultwarden.oidc = {
-      clientSecret = dummySecretFile;
-      clientSecretHash = dummySecretFile;
-    };
-  };
+  # Stacks with default oidc client secrets inherit from Authelia; custom secret overrides live in tests/fixtures.nix
+  hmStacks = lib.recursiveUpdate autoEnabledOidc ciFixtures.oidc;
 }

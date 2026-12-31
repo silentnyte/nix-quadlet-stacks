@@ -4,8 +4,8 @@
   pkgs,
   ...
 }: let
-  dummySecretFile = "${pkgs.writeText "dummy-secret" "insecure_ci_test_secret_0123456789abcdef"}";
-  dummySecrets = names: lib.genAttrs names (_: dummySecretFile);
+  dummyValues = import ./vm/dummy-values.nix pkgs;
+  fixtures = import ./fixtures.nix (dummyValues // {inherit lib pkgs;});
 
   # Automatically discover all stack modules under quadlet-stacks/ (ignoring template)
   allDiscoveredStacks =
@@ -33,17 +33,18 @@ in {
     stateVersion = "26.11";
   };
 
-  # Expose dummy secret file helper for flake.nix CI configs
-  _module.args = {
-    inherit dummySecretFile;
-  };
+  # Expose dummy fixtures for flake.nix CI configs and ci-oidc.nix
+  _module.args =
+    dummyValues
+    // {
+      ciFixtures = fixtures;
+    };
 
   # Enable quadlet autoEscape
   virtualisation.quadlet.autoEscape = true;
 
-  # Base directory overrides and stack configurations
-  # Stacks with default settings are auto-enabled via autoEnabledStacks; only stacks requiring secrets/config appear below
-  hmStacks = lib.recursiveUpdate autoEnabledStacks {
+  # Base directory overrides and stack configurations shared via tests/fixtures.nix
+  hmStacks = lib.recursiveUpdate (lib.recursiveUpdate autoEnabledStacks fixtures.stacks) {
     common = {
       systemName = "ci";
       hostName = "ci";
@@ -66,144 +67,10 @@ in {
       ntfyUrl = "https://ntfy.example.com";
     };
 
-    alertmanager = {
-      settings = {};
-      ntfy = {
-        enable = true;
-        token = dummySecretFile;
-      };
-    };
-
-    alloy = {
-      openobserveToken = dummySecretFile;
-    };
-
-    authelia = dummySecrets [
-      "jwtSecret"
-      "sessionSecret"
-      "encryptionKey"
-    ];
-
-    crowdsec = {
-      agentUsername = dummySecretFile;
-      agentPassword = dummySecretFile;
-      traefikBouncer.key = dummySecretFile;
-    };
-
-    dynacat = {
-      authSecret = dummySecretFile;
-    };
-
-    esphome = {
-      adminPassword = dummySecretFile;
-    };
-
-    forgejo =
-      {
-        adminProvisioning.adminPassword = dummySecretFile;
-        actionsSecrets = {
-          apiToken = dummySecretFile;
-          orgs.example.EXAMPLE_SECRET = dummySecretFile;
-        };
-      }
-      // dummySecrets [
-        "jwtSecret"
-        "lfsJwtSecret"
-        "secretKey"
-        "internalToken"
-        "dbPassword"
-      ];
-
-    forgejo-runner = {
-      uuid = dummySecretFile;
-      token = dummySecretFile;
-    };
-
-    frpc = {
-      serverAddr = "127.0.0.1";
-      token = dummySecretFile;
-    };
-
-    frps = {
-      token = dummySecretFile;
-    };
-
-    grafana = {
-      adminPassword = dummySecretFile;
-    };
-
-    immich = {
-      dbPassword = dummySecretFile;
-    };
-
-    lldap = dummySecrets [
-      "adminPassword"
-      "jwtSecret"
-      "keySeed"
-    ];
-
-    ntfy = dummySecrets [
-      "ntfyAlertToken"
-      "ntfyAuthTokens"
-      "ntfyAuthUsers"
-    ];
-
-    openobserve = dummySecrets [
-      "adminPassword"
-      "adminPasswordBase64"
-    ];
-
-    otelcol-contrib = {
-      openobserveToken = dummySecretFile;
-    };
-
-    pangolin = {
-      dbPassword = dummySecretFile;
-      serverSecret = "dummy-secret";
-      dbConnection = "postgres://dummy:dummy@127.0.0.1:5432/pangolin";
-    };
-
-    pangolin-cli = dummySecrets [
-      "pangolinEndpoint"
-      "clientId"
-      "clientSecret"
-    ];
-
-    pangolin-newt = dummySecrets [
-      "pangolinEndpoint"
-      "newtId"
-      "newtSecret"
-    ];
-
-    paperless = {
-      secretKey = dummySecretFile;
-      dbPassword = dummySecretFile;
-      adminProvisioning.adminPassword = dummySecretFile;
-    };
-
-    syncstorage-rs = {
-      masterSecret = dummySecretFile;
-      databaseUrl = dummySecretFile;
-      dbPassword = dummySecretFile;
-    };
-
-    test = {
-      dbPassword = dummySecretFile;
-      secretEnv = "${pkgs.writeText "dummy-secret-env" "EDCBA"}";
-    };
-
-    traefik = {
-      domain = "example.com";
-      cfDnsApiToken = dummySecretFile;
-    };
-
-    vaultwarden = {
-      adminToken = dummySecretFile;
-    };
-
-    wireguard = {
-      privateKey = dummySecretFile;
-      wgAddress = "192.0.2.1/32";
+    # Extra CI-only coverage for optional Forgejo actionsSecrets wiring
+    forgejo.actionsSecrets = {
+      apiToken = dummyValues.dummySecretFile;
+      orgs.example.EXAMPLE_SECRET = dummyValues.dummySecretFile;
     };
   };
 }
