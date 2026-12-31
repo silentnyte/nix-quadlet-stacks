@@ -167,10 +167,13 @@ in {
           # Socket mount is managed by socket-proxy-ext
         ];
 
-        environments = {
-          GATUS_LOG_LEVEL = "WARN";
-          NTFY_URL = stackCommon.ntfyUrl;
-        };
+        environments =
+          {
+            GATUS_LOG_LEVEL = "WARN";
+          }
+          // optionalAttrs (stackCommon.ntfyUrl != null) {
+            NTFY_URL = stackCommon.ntfyUrl;
+          };
       };
 
       # Homepage's gatus widget cannot authenticate against Gatus native OIDC (/api/v1/endpoints/statuses)
