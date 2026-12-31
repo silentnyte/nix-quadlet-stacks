@@ -3,6 +3,7 @@
 [![built with nix](https://img.shields.io/static/v1?logo=nixos&logoColor=white&label=&message=Built%20with%20Nix&color=41439a)](https://builtwithnix.org)
 [![CI](https://github.com/silentnyte/nix-quadlet-stacks/actions/workflows/ci.yaml/badge.svg)](https://github.com/silentnyte/nix-quadlet-stacks/actions/workflows/ci.yaml)
 [![Trivy](https://github.com/silentnyte/nix-quadlet-stacks/actions/workflows/trivy.yaml/badge.svg)](https://github.com/silentnyte/nix-quadlet-stacks/actions/workflows/trivy.yaml)
+[![Renovate](https://img.shields.io/badge/renovate-enabled-brightgreen.svg)](https://renovatebot.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Reusable rootless Podman container stack definitions using [quadlet-nix](https://github.com/SEIAROTg/quadlet-nix) within the `nix-platform` ecosystem. Stacks are packaged as Home Manager modules under the `hmStacks.*` namespace.
