@@ -60,6 +60,7 @@ in {
     tokenserverDatabaseUrl = mkOption {
       type = types.path;
       default = cfg.databaseUrl;
+      defaultText = literalExpression "config.hmStacks.syncstorage-rs.databaseUrl";
       example = literalExpression ''config.sops.secrets."${stack}/tokenserver_database_url".path'';
       description = ''
         Path to the sops-managed secret file containing the tokenserver database URL.

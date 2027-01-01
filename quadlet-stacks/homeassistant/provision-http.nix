@@ -76,6 +76,7 @@ in {
           "${config.hmStacks.traefik.network.subnet}.0/24"
         ]
         ++ optional (stackCommon.hostIP != null && stackCommon.hostIP != "" && stackCommon.hostIP != "127.0.0.1") "${stackCommon.hostIP}/32";
+      defaultText = literalExpression ''[ "127.0.0.1/32" "::1/128" "''${config.hmStacks.traefik.network.subnet}.0/24" ]'';
       description = "List of trusted reverse proxy IP addresses or subnets (in CIDR notation) to allow in Home Assistant's HTTP configuration (`.storage/http`).";
     };
   };

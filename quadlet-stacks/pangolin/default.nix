@@ -139,6 +139,7 @@ in {
     addHosts = mkOption {
       type = types.listOf types.str;
       default = optional (stackCommon.hostIP != null && stackCommon.hostIP != "") "auth.${config.hmStacks.traefik.domain}:${stackCommon.hostIP}";
+      defaultText = literalExpression ''optional (config.hmStacks.common.hostIP != null) "auth.''${config.hmStacks.traefik.domain}:''${config.hmStacks.common.hostIP}"'';
       description = "List of additional hosts to add to the Pangolin pod /etc/hosts.";
     };
   };

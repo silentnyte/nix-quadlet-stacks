@@ -2,6 +2,7 @@
 
 [![built with nix](https://img.shields.io/static/v1?logo=nixos&logoColor=white&label=&message=Built%20with%20Nix&color=41439a)](https://builtwithnix.org)
 [![CI](https://github.com/silentnyte/nix-quadlet-stacks/actions/workflows/ci.yaml/badge.svg)](https://github.com/silentnyte/nix-quadlet-stacks/actions/workflows/ci.yaml)
+[![VM Integration Tests](https://github.com/silentnyte/nix-quadlet-stacks/actions/workflows/integration.yaml/badge.svg)](https://github.com/silentnyte/nix-quadlet-stacks/actions/workflows/integration.yaml)
 [![Trivy](https://github.com/silentnyte/nix-quadlet-stacks/actions/workflows/trivy.yaml/badge.svg)](https://github.com/silentnyte/nix-quadlet-stacks/actions/workflows/trivy.yaml)
 [![Renovate](https://img.shields.io/badge/renovate-enabled-brightgreen.svg)](https://renovatebot.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -213,9 +214,32 @@ Never manually edit stack READMEs — see AGENTS.md §6 and /nix-platform-docume
 
 ---
 
+## Testing & CI
+
+Static checks run on every PR (`ci.yaml`): formatting (`alejandra`), `deadnix`, `statix`, `gitleaks`, Renovate image alignment (`tests/check-renovate-images.py` against `nix eval .#lib.ciImages`), and Home Manager evaluation (`nix flake check`). Container CVE scans (`trivy.yaml`) also pull the exact image list from `.#lib.ciImages`.
+
+### Local VM Integration Tests
+
+Each stack (plus `core-canary` and `harness-selftest`) has a NixOS VM test under `integrationTests.x86_64-linux.<name>`. The harness (`tests/vm/check.sh`) boots rootless Podman inside QEMU and verifies unit startup, container healthchecks, HTTP endpoints, stability grace, and host `1000:100` file ownership (auto-excluding `:U` volumes).
+
+Run VM tests **before committing** a new stack or runtime change (not on every edit). Always enforce a shell `timeout` cap and keep local parallelism to 2–3 VMs (each VM defaults to 4 vCPUs):
+
+```fish
+# Fast static & evaluation checks
+nix flake check
+python3 tests/check-renovate-images.py
+
+# Single stack VM integration test (requires --option sandbox false to pull OCI images)
+timeout --kill-after=15 600 nix build .#integrationTests.x86_64-linux.<stack>-integration --no-link --option sandbox false -L
+```
+
+Typical wall time: ~1–2 min for standard stacks; ~4–6 min for large multi-container stacks (`immich`, `n8n`, `paperless`, `pangolin`, `syncstorage-rs`, `test`).
+
+---
+
 ## Adding a Stack
 
-Start from the canonical scaffold at [quadlet-stacks/template/default.nix](quadlet-stacks/template/default.nix), register the new stack alphabetically in `quadlet-stacks/default.nix`, and run `gen-docs` to generate its documentation. See [ARCHITECTURE.md](ARCHITECTURE.md) for extension contracts and the 4-tier provisioning model.
+Start from the canonical scaffold at [quadlet-stacks/template/default.nix](quadlet-stacks/template/default.nix), register the new stack alphabetically in `quadlet-stacks/default.nix`, wire any required test fixtures/overrides in `tests/fixtures.nix` / `tests/vm/overrides.nix`, and run `gen-docs` to generate its documentation. See [ARCHITECTURE.md](ARCHITECTURE.md) for extension contracts and the 4-tier provisioning model.
 
 ---
 

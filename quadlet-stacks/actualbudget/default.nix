@@ -40,6 +40,7 @@ in {
         "127.0.0.1"
         "${config.hmStacks.traefik.network.subnet}.11"
       ];
+      defaultText = literalExpression ''[ "127.0.0.1" "''${config.hmStacks.traefik.network.subnet}.11" ]'';
       description = "List of IP addresses or CIDR blocks for trusted reverse proxies.";
     };
 

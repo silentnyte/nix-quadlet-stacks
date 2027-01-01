@@ -50,5 +50,5 @@ hmStacks.syncstorage-rs = {
 | `extraEnv` | `attrsOf str` | `{ }` | Extra environment variables passed to the container. |
 | `masterSecret` | `path` | `None` | Path to the sops-managed secret file containing the master secret used for cryptographic operations. |
 | `settings` | `null or path or TOML value` | `null` | Optional structured TOML configuration settings for syncstorage-rs. If provided, the file will be serialized and copied to configDir via `stack-files`. Override with a custom path to supply an external file. |
-| `tokenserverDatabaseUrl` | `path` | `"<dummy-secret>"` | Path to the sops-managed secret file containing the tokenserver database URL. Defaults to databaseUrl. |
+| `tokenserverDatabaseUrl` | `path` | `config.hmStacks.syncstorage-rs.databaseUrl` | Path to the sops-managed secret file containing the tokenserver database URL. Defaults to databaseUrl. |
 

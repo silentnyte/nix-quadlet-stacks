@@ -85,6 +85,7 @@ in {
           "fd7a:115c:a1e0::/48"
         ]
         ++ stackCommon.trustedSiteCIDRs;
+      defaultText = literalExpression ''[ "127.0.0.1/32" "::1/128" "100.64.0.0/10" "fd7a:115c:a1e0::/48" ] ++ config.hmStacks.common.trustedSiteCIDRs'';
       description = "List of CIDRs to whitelist in CrowdSec parser.";
     };
 
@@ -129,6 +130,7 @@ in {
       enable = mkOption {
         type = types.bool;
         default = cfg.enable && config.hmStacks.traefik.enable;
+        defaultText = literalExpression "config.hmStacks.crowdsec.enable && config.hmStacks.traefik.enable";
         description = ''
           Enable CrowdSec bouncer for Traefik.
           This adds the CrowdSec bouncer plugin to Traefik and automatically adds it to the public middleware.
@@ -162,6 +164,7 @@ in {
             # "fd7a:115c:a1e0::/48" # Tailscale
           ]
           ++ stackCommon.trustedSiteCIDRs;
+        defaultText = literalExpression ''[ "127.0.0.1/32" "::1/128" "172.16.0.0/12" ] ++ config.hmStacks.common.trustedSiteCIDRs'';
         description = "List of trusted IPs for Traefik bouncer.";
       };
 

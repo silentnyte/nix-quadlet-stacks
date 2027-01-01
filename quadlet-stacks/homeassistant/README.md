@@ -68,7 +68,7 @@ hmStacks.homeassistant = {
 | `customComponents.<name>.version` | `null or str` | - | Release version of the custom component. |
 | `enableHacs` | `bool` | `true` | Whether to bootstrap the HACS custom component. |
 | `settings` | `path or YAML 1.1 value` | `{ }` | Structured configuration settings for Home Assistant. These values are serialized and provided to the container as a package via `packages/nix_settings.yaml`. Override with a custom path to supply an external file. <https://www.home-assistant.io/docs/configuration/packages/> |
-| `trustedProxies` | `listOf str` | `[ "127.0.0.1/32" "::1/128" "10.0.1.0/24" ]` | List of trusted reverse proxy IP addresses or subnets (in CIDR notation) to allow in Home Assistant's HTTP configuration (`.storage/http`). |
+| `trustedProxies` | `listOf str` | `[ "127.0.0.1/32" "::1/128" "${config.hmStacks.traefik.network.subnet}.0/24" ]` | List of trusted reverse proxy IP addresses or subnets (in CIDR notation) to allow in Home Assistant's HTTP configuration (`.storage/http`). |
 
 ## OIDC SSO Integration
 

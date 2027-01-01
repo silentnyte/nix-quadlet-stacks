@@ -48,7 +48,7 @@ hmStacks.paperless = {
     ftpPassword = config.sops.secrets."paperless/ftp_password".path;
     passivePorts = "40000-40009";
     port = "21";
-    publicIP = "127.0.0.1";
+    publicIP = "value";
   };
   secretKey = config.sops.secrets."paperless/secret_key".path;
   oidc = {
@@ -78,7 +78,7 @@ hmStacks.paperless = {
 | `ftp.ftpPassword` | `path` | `None` | Path to the file containing the FTP password. |
 | `ftp.passivePorts` | `str` | `"40000-40009"` | The FTP passive ports range. |
 | `ftp.port` | `str` | `"21"` | The FTP port. |
-| `ftp.publicIP` | `null or str` | `"127.0.0.1"` | Public IP address for the FTP server (useful for passive mode NAT traversal). |
+| `ftp.publicIP` | `null or str` | `config.hmStacks.common.hostIP` | Public IP address for the FTP server (useful for passive mode NAT traversal). |
 | `secretKey` | `path` | `None` | Path to the file containing the Paperless secret key. See <https://docs.paperless-ngx.com/configuration/#PAPERLESS_SECRET_KEY> |
 
 ## OIDC SSO Integration

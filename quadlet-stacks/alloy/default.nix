@@ -32,12 +32,14 @@ in {
     scrapeBlockyQueryLogs = mkOption {
       type = types.bool;
       default = config.hmStacks.blocky.enable or false;
+      defaultText = literalExpression "config.hmStacks.blocky.enable";
       description = "Whether to mount and scrape Blocky CSV query logs.";
     };
 
     scrapeTraefikAccessLogs = mkOption {
       type = types.bool;
       default = config.hmStacks.traefik.enable or false;
+      defaultText = literalExpression "config.hmStacks.traefik.enable";
       description = "Whether to mount and scrape Traefik JSON access logs.";
     };
 

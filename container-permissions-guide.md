@@ -45,3 +45,4 @@ Host user UID/GID are configured via `hmStacks.common.{uid,gid}` (default `1000:
    ls -ln ~/stacks/data/<stack-name>
    ```
 3. **Align UID/GID**: Ensure persistent host paths are owned by `1000:100`, or use `:rw,U` on DB/cache bind mounts inside `keep-id` pods so Podman chowns them to the daemon's mapped subuid.
+4. **Automated Enforcement**: The VM integration test harness (`tests/vm/check.sh`) automatically audits host `1000:100` ownership under `~/stacks/{config,data,media}` (excluding `:U` mounts) for every stack test.

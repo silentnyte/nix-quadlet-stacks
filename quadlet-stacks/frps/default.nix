@@ -81,6 +81,7 @@ in {
           if stackCommon.authUrl != null
           then stackCommon.authUrl
           else "";
+        defaultText = literalExpression ''config.hmStacks.common.authUrl or ""'';
         example = "https://auth.example.com";
         description = "OIDC issuer URL to verify tokens against.";
       };
@@ -91,6 +92,7 @@ in {
           if stackCommon.authUrl != null
           then stackCommon.authUrl
           else "";
+        defaultText = literalExpression ''config.hmStacks.common.authUrl or ""'';
         example = "https://auth.example.com";
         description = "Audience that the OIDC token should contain. If empty, audience verification is skipped.";
       };

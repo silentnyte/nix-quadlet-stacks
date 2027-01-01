@@ -45,7 +45,7 @@ hmStacks.pangolin = {
   enable = true;
   addHosts = [ ];
   dashboardUrl = "https://pangolin.example.com";
-  dbConnection = "value";
+  dbConnection = config.sops.secrets."pangolin/db_connection".path;
   dbPassword = config.sops.secrets."pangolin/db_password".path;
   domains = {
     "entry-name" = {
@@ -58,7 +58,7 @@ hmStacks.pangolin = {
   pangolinBadger = {
     pluginVersion = "x.y.z"; # Replace with desired version tag
   };
-  serverSecret = "value";
+  serverSecret = config.sops.secrets."pangolin/server_secret".path;
   settings = {
       # settings
     };
@@ -76,9 +76,9 @@ hmStacks.pangolin = {
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `addHosts` | `listOf str` | `[ "auth.example.com:127.0.0.1" ]` | List of additional hosts to add to the Pangolin pod /etc/hosts. |
+| `addHosts` | `listOf str` | `optional (config.hmStacks.common.hostIP != null) "auth.${config.hmStacks.traefik.domain}:${config.hmStacks.common.hostIP}"` | List of additional hosts to add to the Pangolin pod /etc/hosts. |
 | `dashboardUrl` | `str` | `"https://pangolin.example.com"` | The public dashboard URL for Pangolin (e.g., https://pangolin.example.com). |
-| `dbConnection` | `str` | `None` | The database connection string. |
+| `dbConnection` | `path` | `None` | Path to the sops-managed database connection string secret file. |
 | `dbPassword` | `path` | `None` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
 | `domains` | `listOf submodule` | `[ ]` | List of domains to configure for Pangolin. |
 | `domains.*.baseDomain` | `str` | `None` | The base domain for this domain entry. |
@@ -86,7 +86,7 @@ hmStacks.pangolin = {
 | `domains.*.preferWildcardCert` | `bool` | `true` | Whether to prefer wildcard certificates. |
 | `gerbilBaseEndpoint` | `str` | `"pangolin.example.com"` | The base endpoint URL for Gerbil (e.g., pangolin.example.com). |
 | `pangolinBadger.pluginVersion` | `str` | - | The specific Traefik badger plugin version to deploy. |
-| `serverSecret` | `str` | `None` | The server secret for Pangolin. |
+| `serverSecret` | `path` | `None` | Path to the sops-managed server secret file for Pangolin. |
 | `settings` | `path or YAML 1.1 value` | `{ }` | Structured configuration settings for Pangolin. Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file. <https://docs.pangolin.net/self-host/advanced/config-file> |
 
 ## OIDC SSO Integration

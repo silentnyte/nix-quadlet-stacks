@@ -31,7 +31,7 @@ hmStacks.gatus = {
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `extraEndpoints` | `listOf (attribute set)` | `[ ]` | List of additional Gatus endpoint definitions to monitor directly. <https://gatus.io/docs/endpoints> |
-| `ntfyAlertToken` | `null or path` | `"<dummy-secret>"` | Path to the ntfy admin token secret file (NTFY_ALERT_TOKEN). |
+| `ntfyAlertToken` | `null or path` | `if config.hmStacks.ntfy.enable then config.hmStacks.ntfy.ntfyAlertToken else null` | Path to the ntfy admin token secret file (NTFY_ALERT_TOKEN). |
 | `settings` | `path or YAML 1.1 value` | `{ }` | Structured configuration settings for Gatus. Serialized to YAML and mounted via `stack-files`. Override with a custom path to supply an external file. <https://gatus.io/docs> |
 
 ## OIDC SSO Integration

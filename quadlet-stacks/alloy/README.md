@@ -38,8 +38,8 @@ hmStacks.alloy = {
 | `hostLogging.enable` | `bool` | `true` | Whether to scrape host systemd and kernel journal logs alongside container logs. |
 | `hostLogging.unitAlertTiers` | `attrsOf (one of 5, 4, 3, 2, 0)` | `{ }` | Per-unit `service_name` regex/name overrides for host log alert tiers (5, 4, 3, 2, 0). |
 | `openobserveToken` | `null or path` | `null` | Path to a sensitive file (e.g., API key or cert) to be mounted into the container. |
-| `scrapeBlockyQueryLogs` | `bool` | `true` | Whether to mount and scrape Blocky CSV query logs. |
+| `scrapeBlockyQueryLogs` | `bool` | `config.hmStacks.blocky.enable` | Whether to mount and scrape Blocky CSV query logs. |
 | `scrapeNodeExporter` | `bool` | `false` | Whether to scrape host Prometheus Node Exporter metrics on `host.containers.internal:9100`. |
-| `scrapeTraefikAccessLogs` | `bool` | `true` | Whether to mount and scrape Traefik JSON access logs. |
+| `scrapeTraefikAccessLogs` | `bool` | `config.hmStacks.traefik.enable` | Whether to mount and scrape Traefik JSON access logs. |
 | `settings` | `path or strs concatenated with "\n"` | `""` | Structured configuration settings (Alloy syntax) for Alloy. Provided to the container via `stack-files`. Override with a custom path to supply an external file. <https://grafana.com/docs/alloy/latest/configure/> |
 

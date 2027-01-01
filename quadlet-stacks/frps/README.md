@@ -15,9 +15,9 @@ hmStacks.frps = {
   additionalPublishPorts = [ ];
   allowPorts = [ ];
   oidc = {
-    audience = "https://auth.example.com";
+    audience = "value";
     enable = false;
-    issuer = "https://auth.example.com";
+    issuer = "value";
     skipExpiryCheck = false;
     skipIssuerCheck = false;
   };
@@ -60,9 +60,9 @@ hmStacks.frps = {
 | :--- | :--- | :--- | :--- |
 | `additionalPublishPorts` | `listOf str` | `[ ]` | Additional host:container ports to publish, appended to publishPorts. |
 | `allowPorts` | `listOf attrsOf signed integer` | `[ ]` | Whitelist of allowed client remote ports to prevent unauthorized port bindings. |
-| `oidc.audience` | `str` | `"https://auth.example.com"` | Audience that the OIDC token should contain. If empty, audience verification is skipped. |
+| `oidc.audience` | `str` | `config.hmStacks.common.authUrl or ""` | Audience that the OIDC token should contain. If empty, audience verification is skipped. |
 | `oidc.enable` | `bool` | `false` | Whether to use OIDC authentication instead of token. |
-| `oidc.issuer` | `str` | `"https://auth.example.com"` | OIDC issuer URL to verify tokens against. |
+| `oidc.issuer` | `str` | `config.hmStacks.common.authUrl or ""` | OIDC issuer URL to verify tokens against. |
 | `oidc.skipExpiryCheck` | `bool` | `false` | Whether to skip checking if the OIDC token is expired. |
 | `oidc.skipIssuerCheck` | `bool` | `false` | Whether to skip checking if the OIDC token's issuer matches. |
 | `publishPorts` | `listOf str` | `[ "7000:7000" ]` | List of ports to publish from the container to the host in bridge mode. |

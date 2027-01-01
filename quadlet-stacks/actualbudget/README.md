@@ -37,7 +37,7 @@ hmStacks.actualbudget = {
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `settings` | `null or path or JSON value` | `null` | Optional structured JSON configuration settings for Actual Budget. If provided, the file will be serialized and copied to the data directory via `stack-files`. Override with a custom path to supply an external file. |
-| `trustedProxies` | `listOf str` | `[ "127.0.0.1" "10.0.1.11" ]` | List of IP addresses or CIDR blocks for trusted reverse proxies. |
+| `trustedProxies` | `listOf str` | `[ "127.0.0.1" "${config.hmStacks.traefik.network.subnet}.11" ]` | List of IP addresses or CIDR blocks for trusted reverse proxies. |
 | `uploadFileSizeLimitMB` | `signed integer` | `20` | Maximum size in megabytes for sync file uploads. |
 
 ## OIDC SSO Integration

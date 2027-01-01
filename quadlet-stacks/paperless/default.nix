@@ -127,6 +127,7 @@ in {
       publicIP = mkOption {
         type = types.nullOr types.str;
         default = stackCommon.hostIP;
+        defaultText = literalExpression "config.hmStacks.common.hostIP";
         description = "Public IP address for the FTP server (useful for passive mode NAT traversal).";
       };
     };

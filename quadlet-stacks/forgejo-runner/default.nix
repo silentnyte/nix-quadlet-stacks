@@ -44,6 +44,7 @@ in {
         if config.hmStacks.forgejo.enable
         then config.virtualisation.quadlet.containers.forgejo-main.meta.externalUrl
         else null;
+      defaultText = literalExpression "if config.hmStacks.forgejo.enable then config.virtualisation.quadlet.containers.forgejo-main.meta.externalUrl else null";
       example = "https://git.example.com";
       description = "URL of the Forgejo instance for the primary connection. Defaults to the local `forgejo` stack external URL when enabled.";
     };

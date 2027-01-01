@@ -73,6 +73,7 @@ in {
         if config.hmStacks.ntfy.enable or false
         then config.hmStacks.ntfy.ntfyAlertToken
         else null;
+      defaultText = literalExpression "if config.hmStacks.ntfy.enable then config.hmStacks.ntfy.ntfyAlertToken else null";
       example = literalExpression ''config.sops.secrets."ntfy/ntfy_alert_token".path'';
       description = "Path to the ntfy admin token secret file (NTFY_ALERT_TOKEN).";
     };

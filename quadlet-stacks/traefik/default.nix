@@ -189,6 +189,7 @@ in {
       subnet = mkOption {
         type = types.str;
         default = stackCommon.containerSubnet;
+        defaultText = literalExpression "config.hmStacks.common.containerSubnet";
         description = "First 3 octets of the subnet for the podman traefik proxy network (e.g. '10.42.1').";
       };
     };
