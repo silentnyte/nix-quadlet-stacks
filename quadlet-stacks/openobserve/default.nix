@@ -189,11 +189,7 @@ in {
             ZO_MAX_FILE_SIZE_IN_MEMORY = "128";
             # Limit the threads num for compactor to 1
             ZO_FILE_MOVE_THREAD_NUM = "1";
-            # Limit query cache for querier to 256MB
-            ZO_MEMORY_CACHE_MAX_SIZE = "256";
             ZO_MEMORY_CACHE_ENABLED = "false";
-            # Limit query engine memory to 256MB
-            ZO_MEMORY_CACHE_DATAFUSION_MAX_SIZE = "256";
             O2_AUDIT_ENABLED = "false";
             RUST_LOG = "warn";
           };

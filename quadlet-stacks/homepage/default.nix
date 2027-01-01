@@ -156,16 +156,18 @@ in {
         healthCmd = "wget -q -O /dev/null -T 3 -t 1 -Y off -nv http://127.0.0.1:${appCfg.meta.port}${appCfg.meta.healthPath}";
         healthStartupRetries = 20;
 
+        # Homepage v2+ runs Next.js as UID 1000; keep-id prevents files written to /app/config
+        # (e.g. kubernetes.yaml) from leaking to host subuid 100999.
+        userns = "keep-id";
+        user = stackCommon.uidGid;
+
         volumes = [
-          # FIXME(homepage): Warning: Could not chown /app/config; continuing anyway
           "${pkgs.tzdata}/share/zoneinfo:/usr/share/zoneinfo:ro"
           "${configDir}:/app/config:rw"
           # Socket mount is managed by socket-proxy-ext
         ];
 
         environments = {
-          PUID = "0";
-          PGID = "0";
           HOMEPAGE_ALLOWED_HOSTS = lib.concatStringsSep "," [
             appCfg.meta.externalHost
             "${appCfg.meta.internalHost}:${appCfg.meta.port}"

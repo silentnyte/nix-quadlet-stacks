@@ -282,11 +282,14 @@ in {
             // authEdgeTls;
         };
       };
+    })
 
-      # Point Traefik directly at the edge Authelia node so ForwardAuth does not loop through
-      # local :443 (which lacks trustedProxies and strips X-Forwarded-* headers).
-      virtualisation.quadlet.containers.traefik.containerConfig.addHosts =
-        mkIf usesEdgeAuthelia ["${authEdgeHost}:${authEdgeIP}"];
+    # Point Traefik directly at the edge Authelia node so ForwardAuth does not loop through
+    # local :443 (which lacks trustedProxies and strips X-Forwarded-* headers).
+    (mkIf usesEdgeAuthelia {
+      virtualisation.quadlet.containers.traefik.containerConfig.addHosts = [
+        "${authEdgeHost}:${authEdgeIP}"
+      ];
     })
 
     (mkIf autheliaEnable {

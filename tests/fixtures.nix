@@ -14,10 +14,10 @@
   # Required per-stack secret/config wiring (merged over `{ enable = true; }`).
   stacks = {
     alertmanager = {
-      settings = {};
       ntfy = {
         enable = lib.mkDefault true;
-        token = dummySecretFile;
+        # alertmanager-ntfy loads `token` as a YAML config overlay via `--configs ...,/run/secrets/ntfy_auth.yml`.
+        token = "${pkgs.writeText "dummy-alertmanager-ntfy-auth.yml" "ntfy:\n  auth:\n    token: dummy\n"}";
       };
     };
 
@@ -58,7 +58,7 @@
       ];
 
     forgejo-runner = {
-      uuid = dummySecretFile;
+      uuid = "${pkgs.writeText "dummy-runner-uuid" "00000000-0000-4000-8000-000000000001"}";
       token = dummySecretFile;
     };
 
@@ -85,16 +85,19 @@
       "keySeed"
     ];
 
-    ntfy = dummySecrets [
-      "ntfyAlertToken"
-      "ntfyAuthTokens"
-      "ntfyAuthUsers"
-    ];
+    ntfy = {
+      ntfyAlertToken = dummySecretFile;
+      # Must match `user:token[:label]` where token is `tk_` + 29 lowercase alphanumeric chars (32 total).
+      ntfyAuthTokens = "${pkgs.writeText "dummy-ntfy-tokens" "alert-user:tk_0123456789abcdefghijklmnopqrs:ci"}";
+      # Must include regular user `alert-user` to match `NTFY_AUTH_ACCESS` in `ntfy/default.nix`.
+      ntfyAuthUsers = "${pkgs.writeText "dummy-ntfy-users" "alert-user:$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy:user"}";
+    };
 
-    openobserve = dummySecrets [
-      "adminPassword"
-      "adminPasswordBase64"
-    ];
+    openobserve = {
+      # OpenObserve v1.3+ enforces complexity on ZO_ROOT_USER_PASSWORD (upper, lower, digit, special).
+      adminPassword = "${pkgs.writeText "dummy-o2-password" "DummyPass1!"}";
+      adminPasswordBase64 = dummySecretFile;
+    };
 
     otelcol-contrib = {
       openobserveToken = dummySecretFile;
@@ -102,15 +105,20 @@
 
     pangolin = {
       dbPassword = dummySecretFile;
-      serverSecret = "dummy-secret";
-      dbConnection = "postgres://dummy:dummy@127.0.0.1:5432/pangolin";
+      serverSecret = dummySecretFile;
+      dbConnection = "${pkgs.writeText "dummy-pangolin-db-url" "postgres://pangolin_db_user:dummy@127.0.0.1:5432/pangolin"}";
+      domains = [
+        {
+          baseDomain = "example.com";
+        }
+      ];
     };
 
-    pangolin-cli = dummySecrets [
-      "pangolinEndpoint"
-      "clientId"
-      "clientSecret"
-    ];
+    pangolin-cli = {
+      pangolinEndpoint = "${pkgs.writeText "dummy-pangolin-endpoint" "https://pangolin.example.com"}";
+      clientId = dummySecretFile;
+      clientSecret = dummySecretFile;
+    };
 
     pangolin-newt = dummySecrets [
       "pangolinEndpoint"
@@ -126,7 +134,7 @@
 
     syncstorage-rs = {
       masterSecret = dummySecretFile;
-      databaseUrl = dummySecretFile;
+      databaseUrl = "${pkgs.writeText "dummy-sync-db-url" "postgres://syncstorage-rs_db_user:dummy@127.0.0.1:5432/syncstorage-rs"}";
       dbPassword = dummySecretFile;
     };
 

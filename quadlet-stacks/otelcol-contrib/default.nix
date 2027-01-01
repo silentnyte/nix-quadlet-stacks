@@ -54,11 +54,8 @@ in {
         };
 
       stack-secrets = {
-        # otelcol-contrib image runs as UID/GID 10001
         "openobserve_token" = {
           source = cfg.openobserveToken;
-          uid = "10001";
-          gid = "10001";
         };
       };
 
@@ -83,6 +80,10 @@ in {
 
       containerConfig = {
         image = mkDefault "docker.io/otel/opentelemetry-collector-contrib:0.167.0";
+
+        # Upstream image runs as UID 10001; map host uid:gid so stack-files config.yaml (0640) is readable
+        userns = "keep-id";
+        user = stackCommon.uidGid;
 
         healthCmd = null;
 

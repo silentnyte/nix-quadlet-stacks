@@ -70,15 +70,15 @@ in {
     };
 
     serverSecret = mkOption {
-      type = types.str;
+      type = types.path;
       example = literalExpression ''config.sops.secrets."${stack}/server_secret".path'';
-      description = "The server secret for Pangolin.";
+      description = "Path to the sops-managed server secret file for Pangolin.";
     };
 
     dbConnection = mkOption {
-      type = types.str;
+      type = types.path;
       example = literalExpression ''config.sops.secrets."${stack}/db_connection".path'';
-      description = "The database connection string.";
+      description = "Path to the sops-managed database connection string secret file.";
     };
 
     settings = mkSettingsOption {
@@ -309,7 +309,8 @@ in {
 
             user = "0:0";
 
-            healthCmd = "wget -q -O /dev/null -T 3 -t 1 -Y off -nv http://127.0.0.1:3004/";
+            # Gerbil's HTTP server on :3004 serves /metrics (root / returns 404)
+            healthCmd = "wget -q -O /dev/null -T 3 -t 1 -Y off -nv http://127.0.0.1:3004/metrics";
             healthInterval = "20s";
 
             addCapabilities = [
@@ -353,13 +354,15 @@ in {
 
         # Join Traefik to the Pangolin pod's network namespace so it has direct
         # access to the wg0 WireGuard interface.
-        traefik.containerConfig = {
-          pod = "${stack}.pod";
-          # user = "0:0";
-          # environments = {
-          #   LISTEN_FDS = "2";
-          #   LISTEN_FDNAMES = "web:websecure";
-          # };
+        traefik = mkIf (config.hmStacks.traefik.enable or false) {
+          containerConfig = {
+            pod = "${stack}.pod";
+            # user = "0:0";
+            # environments = {
+            #   LISTEN_FDS = "2";
+            #   LISTEN_FDNAMES = "web:websecure";
+            # };
+          };
         };
       };
     };

@@ -353,6 +353,8 @@ in {
     };
 
     virtualisation = {
+      # Multi-vCPU prevents single-core starvation during multi-GB image extraction (n8n, immich, paperless, pangolin).
+      cores = mkDefault 4;
       memorySize = mkDefault (
         if cfg.memorySize != null
         then cfg.memorySize

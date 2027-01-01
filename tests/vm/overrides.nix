@@ -99,7 +99,10 @@ in {
     };
 
     crowdsec = {lib, ...}: {
-      imports = [baseModules.socket-proxy];
+      imports = [
+        baseModules.traefik
+        baseModules.socket-proxy
+      ];
       hmStacks.crowdsec.acquis.enable = lib.mkDefault true;
     };
 
@@ -114,6 +117,58 @@ in {
     forgejo-runner = {lib, ...}: {
       imports = [baseModules.socket-proxy];
       hmStacks.forgejo-runner.instanceUrl = lib.mkDefault "http://127.0.0.1:3000";
+      # Smoke-test gomplate config rendering, secret mount, and binary without booting a full Forgejo server.
+      virtualisation.quadlet.containers.forgejo-runner.containerConfig.exec = lib.mkForce ''sh -c 'test -r /etc/forgejo-runner/config.yaml && test -r /run/secrets/runner_token && /bin/forgejo-runner --version && exec sleep infinity' '';
+    };
+
+    frpc = {
+      config,
+      lib,
+      ...
+    }: {
+      imports = [
+        baseModules.traefik
+        baseModules.frps
+      ];
+      hmStacks.frpc.serverAddr = lib.mkForce "frps";
+      virtualisation.quadlet.containers.frps.containerConfig.networks = [
+        config.hmStacks.traefik.network.name
+      ];
+    };
+
+    maddy = {
+      config,
+      pkgs,
+      ...
+    }: let
+      dummyMaddyConf = pkgs.writeText "dummy-maddy.conf" ''
+        $(hostname) = mx.example.com
+        $(primary_domain) = example.com
+        $(local_domains) = $(primary_domain)
+
+        tls off
+        storage.imapsql local_mailboxes {
+            driver sqlite3
+            dsn imapsql.db
+        }
+        smtp tcp://0.0.0.0:25 {
+            hostname $(hostname)
+            deliver_to &local_mailboxes
+        }
+        openmetrics tcp://0.0.0.0:9749 {
+        }
+      '';
+    in {
+      virtualisation.quadlet.containers.maddy.stack-files = [
+        "${dummyMaddyConf}:${config.hmStacks.common.stacksDataDir}/maddy/maddy.conf:0640"
+      ];
+    };
+
+    openobserve = {lib, ...}: {
+      # OpenObserve v1.3+ enforces a 256 MB minimum per DataFusion pool (~2 GB RAM is below threshold)
+      hmStacksTests.memorySize = lib.mkDefault 4096;
+      # Disable standalone config provisioner wait on unseeded admin password
+      hmStacks.openobserve.enableConfigProvisioning = lib.mkDefault false;
     };
 
     gatus = {lib, ...}: {
@@ -140,12 +195,24 @@ in {
     };
 
     otelcol-contrib = {lib, ...}: {
-      imports = [baseModules.socket-proxy];
+      imports = [
+        baseModules.traefik
+        baseModules.socket-proxy
+      ];
       hmStacks.common.openobserveUrl = lib.mkDefault "http://127.0.0.1:5080";
     };
 
     pangolin = {lib, ...}: {
       hmStacksTests.memorySize = lib.mkDefault 3072;
+    };
+
+    pangolin-cli = {lib, ...}: {
+      # Smoke-test secret env injection and CLI binary without booting a live Pangolin control plane.
+      # Override entrypoint since the image sets ENTRYPOINT ["pangolin-cli"].
+      virtualisation.quadlet.containers.pangolin-cli.containerConfig = {
+        entrypoint = lib.mkForce "/bin/sh";
+        exec = lib.mkForce ''-c 'test -n "$PANGOLIN_ENDPOINT" && test -n "$CLIENT_ID" && test -n "$CLIENT_SECRET" && pangolin-cli version && exec sleep infinity' '';
+      };
     };
 
     pangolin-newt = {
@@ -160,7 +227,10 @@ in {
     };
 
     podman-exporter = {
-      imports = [baseModules.alloy];
+      imports = [
+        baseModules.traefik
+        baseModules.alloy
+      ];
     };
 
     test = {lib, ...}: {

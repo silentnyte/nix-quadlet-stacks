@@ -160,6 +160,11 @@ in {
         ];
       };
 
+      serviceConfig.ExecStartPre = [
+        # stack-defaults only creates top-level volume mount dirs; pre-create CSV queryLog subdir
+        "${pkgs.coreutils}/bin/mkdir -p -m 0755 ${escapeShellArg "${configDir}/logs"}"
+      ];
+
       stack-files = [
         "${cfg.settings}:${configDir}/config.yml"
         "${./allowlist.txt}:${configDir}/allowlist.txt"

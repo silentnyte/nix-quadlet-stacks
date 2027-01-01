@@ -238,58 +238,62 @@ in {
       }
     ];
 
-    virtualisation.quadlet.containers.traefik.stack-files =
-      mkIf (
-        cfg.traefikPassthrough.enable
-        && (config.hmStacks.traefik.enable or false)
-        && cfg.traefikPassthrough.domains != []
-      ) [
-        "${routesFile}:${stackCommon.stacksConfigDir}/traefik/conf.d/10-frp-routes.yml"
-      ];
-
     hmStacks.${stack}.settings = mkDefault (import ./settings-frps.nix {inherit lib cfg;});
 
-    virtualisation.quadlet.containers.${stack} = {
-      meta =
-        stackMeta
-        // {
-          hostNetwork = cfg.useHostNetwork;
-        };
-
-      stack-files = [
-        "${cfg.settings}:${configDir}/frps.toml"
-      ];
-
-      stack-secrets =
-        (optionalAttrs (!cfg.oidc.enable && cfg.token != null) {
-          "frp_token" = {
-            source = cfg.token;
-          };
-        })
-        // (optionalAttrs (cfg.webServer.enable && cfg.webServer.adminPassword != null) {
-          "frps_admin_password" = {
-            source = cfg.webServer.adminPassword;
-            type = "env";
-            target = "FRPS_ADMIN_PASSWORD";
-          };
-        });
-
-      containerConfig =
-        {
-          image = mkDefault "docker.io/fatedier/frps:v0.72.1";
-
-          healthCmd = "frps --version";
-          healthInterval = "60s";
-
-          exec = "-c /etc/frp/frps.toml";
-
-          volumes = [
-            "${configDir}:/etc/frp:ro"
+    virtualisation.quadlet.containers = mkMerge [
+      (mkIf (
+          cfg.traefikPassthrough.enable
+          && (config.hmStacks.traefik.enable or false)
+          && cfg.traefikPassthrough.domains != []
+        ) {
+          traefik.stack-files = [
+            "${routesFile}:${stackCommon.stacksConfigDir}/traefik/conf.d/10-frp-routes.yml"
           ];
-        }
-        // optionalAttrs (!cfg.useHostNetwork && cfg.publishPorts != []) {
-          inherit (cfg) publishPorts;
+        })
+      {
+        ${stack} = {
+          meta =
+            stackMeta
+            // {
+              hostNetwork = cfg.useHostNetwork;
+            };
+
+          stack-files = [
+            "${cfg.settings}:${configDir}/frps.toml"
+          ];
+
+          stack-secrets =
+            (optionalAttrs (!cfg.oidc.enable && cfg.token != null) {
+              "frp_token" = {
+                source = cfg.token;
+              };
+            })
+            // (optionalAttrs (cfg.webServer.enable && cfg.webServer.adminPassword != null) {
+              "frps_admin_password" = {
+                source = cfg.webServer.adminPassword;
+                type = "env";
+                target = "FRPS_ADMIN_PASSWORD";
+              };
+            });
+
+          containerConfig =
+            {
+              image = mkDefault "docker.io/fatedier/frps:v0.72.1";
+
+              healthCmd = "frps --version";
+              healthInterval = "60s";
+
+              exec = "-c /etc/frp/frps.toml";
+
+              volumes = [
+                "${configDir}:/etc/frp:ro"
+              ];
+            }
+            // optionalAttrs (!cfg.useHostNetwork && cfg.publishPorts != []) {
+              inherit (cfg) publishPorts;
+            };
         };
-    };
+      }
+    ];
   };
 }

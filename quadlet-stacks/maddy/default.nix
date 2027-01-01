@@ -76,7 +76,7 @@ in {
         // {
           port = mkDefault "9749";
           subdomain = mkDefault "mx";
-          healthPath = mkDefault "/";
+          healthPath = mkDefault "/metrics";
         };
 
       stack-secrets = mkMerge [

@@ -37,31 +37,31 @@ dump_diagnostics() {
   local failing_unit="${1:-}"
   log "=== DIAGNOSTICS ==="
   log "--- Failed user units ---"
-  systemctl --user list-units --state=failed --no-pager || true
+  timeout 10 systemctl --user list-units --state=failed --no-pager || true
   log "--- Podman containers ---"
-  podman ps -a --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}" || true
+  timeout 10 podman ps -a --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}" || true
   log "--- Podman pods ---"
-  podman pod ps || true
+  timeout 10 podman pod ps || true
 
   if [ -n "$failing_unit" ]; then
     log "--- Status & journal for ${failing_unit} ---"
-    systemctl --user status "$failing_unit" --no-pager || true
-    journalctl --user -u "$failing_unit" -n 150 --no-pager || true
+    timeout 10 systemctl --user status "$failing_unit" --no-pager || true
+    timeout 10 journalctl --user -u "$failing_unit" -n 150 --no-pager || true
 
     local container_name="${failing_unit%.service}"
-    if podman container exists "$container_name" 2>/dev/null; then
+    if timeout 10 podman container exists "$container_name" 2>/dev/null; then
       log "--- Health state for container ${container_name} ---"
-      podman inspect --format '{{json .State.Health}}' "$container_name" || true
+      timeout 10 podman inspect --format '{{json .State.Health}}' "$container_name" || true
     fi
   fi
 
   for dep in wait-for-dns.service wait-for-auth.service wait-for-crowdsec.service traefik.service lldap.service authelia-main.service; do
     if [ "$dep" != "$failing_unit" ] && systemctl --user list-unit-files "$dep" >/dev/null 2>&1; then
       local dep_state
-      dep_state="$(systemctl --user show -p ActiveState --value "$dep" 2>/dev/null || true)"
+      dep_state="$(timeout 5 systemctl --user show -p ActiveState --value "$dep" 2>/dev/null || true)"
       if [ "$dep_state" = "failed" ] || [ "$dep_state" = "activating" ]; then
         log "--- Dependency unit ${dep} (state=${dep_state}) ---"
-        journalctl --user -u "$dep" -n 60 --no-pager || true
+        timeout 10 journalctl --user -u "$dep" -n 60 --no-pager || true
       fi
     fi
   done
@@ -186,10 +186,16 @@ if [ "${#ACTIVE_UNITS[@]}" -gt 0 ] && [ "$STABILITY_GRACE" -gt 0 ]; then
   done
 fi
 
-# Helper: execute curl inside a container's network namespace via podman unshare + nsenter
+# Helper: execute curl inside a container's network namespace (or directly for host-networked containers)
 curl_in_container_netns() {
   local container="$1"
   shift
+  local net_mode
+  net_mode="$(podman inspect --format '{{.HostConfig.NetworkMode}}' "$container" 2>/dev/null || true)"
+  if [ "$net_mode" = "host" ]; then
+    curl "$@"
+    return $?
+  fi
   local pid
   pid="$(podman inspect --format '{{.State.Pid}}' "$container" 2>/dev/null || true)"
   if [ -z "$pid" ] || [ "$pid" = "0" ]; then

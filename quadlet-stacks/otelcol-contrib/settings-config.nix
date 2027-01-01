@@ -27,18 +27,33 @@ in {
     #   ];
     # };
 
-    # Scrapes podman metrics via podman-exporter
+    # Scrapes podman metrics via podman-exporter (falls back to collector self-scrape when disabled so Prometheus receiver stays valid)
     prometheus = {
       config = {
-        scrape_configs = lib.optional podmanExporterEnabled {
-          job_name = "podman";
-          scrape_interval = "15s";
-          static_configs = [
+        scrape_configs =
+          if podmanExporterEnabled
+          then [
             {
-              targets = ["podman-exporter:${podmanExporterPort}"];
+              job_name = "podman";
+              scrape_interval = "15s";
+              static_configs = [
+                {
+                  targets = ["podman-exporter:${podmanExporterPort}"];
+                }
+              ];
+            }
+          ]
+          else [
+            {
+              job_name = "otelcol";
+              scrape_interval = "60s";
+              static_configs = [
+                {
+                  targets = ["127.0.0.1:8888"];
+                }
+              ];
             }
           ];
-        };
       };
     };
   };
@@ -72,16 +87,17 @@ in {
         processors = ["batch" "resourcedetection"];
         exporters = ["otlphttp/openobserve"];
       };
-      logs = {
-        receivers = ["otlp"];
-        processors = ["batch"];
-        exporters = ["otlphttp/openobserve"];
-      };
-      traces = {
-        receivers = ["otlp"];
-        processors = ["batch"];
-        exporters = ["otlphttp/openobserve"];
-      };
+      # Uncomment alongside `receivers.otlp` above if ingesting OTLP logs/traces.
+      # logs = {
+      #   receivers = ["otlp"];
+      #   processors = ["batch"];
+      #   exporters = ["otlphttp/openobserve"];
+      # };
+      # traces = {
+      #   receivers = ["otlp"];
+      #   processors = ["batch"];
+      #   exporters = ["otlphttp/openobserve"];
+      # };
     };
   };
 }
