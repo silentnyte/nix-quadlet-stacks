@@ -20,6 +20,7 @@
   diskSize ? null,
   waitTimeout ? 600,
   stabilityGrace ? 30,
+  urlTimeout ? 60,
   globalTimeout ? null,
   registryMirror ? null,
 }: let
@@ -45,6 +46,7 @@
         extraExpectedUnits
         registryMirror
         stabilityGrace
+        urlTimeout
         waitTimeout
         ;
       memorySize = lib.mkDefault memorySize;

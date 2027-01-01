@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       tests:
-        description: "Comma-separated stack/test names, 'canary', or 'all' (default: affected stacks)"
+        description: "Comma-separated stack/test names, 'canary', 'harness-selftest', or 'all' (default: affected stacks)"
         type: string
         required: false
   pull_request:
@@ -56,11 +56,15 @@ jobs:
               - 'tests/**'
               - 'flake.nix'
               - 'flake.lock'
+            harness:
+              - 'tests/vm/**'
+              - '.github/workflows/integration.yaml'
       - name: Determine affected tests
         id: affected
         env:
           STACK_FILES: ${{ steps.filter.outputs.stacks_files }}
           CORE_CHANGED: ${{ steps.filter.outputs.core }}
+          HARNESS_CHANGED: ${{ steps.filter.outputs.harness }}
           MANUAL_TESTS: ${{ inputs.tests }}
         run: |
           set -euo pipefail
@@ -116,7 +120,7 @@ jobs:
               for raw in "${ITEMS[@]}"; do
                 item="$(printf '%s' "$raw" | xargs)"
                 [[ -n "$item" ]] || continue
-                if [[ "$item" == "core-canary" || "$item" == *-integration ]]; then
+                if [[ "$item" == "core-canary" || "$item" == "harness-selftest" || "$item" == *-integration ]]; then
                   TESTS+=("$item")
                 elif [[ "$item" == "canary" ]]; then
                   add_canary
@@ -143,6 +147,10 @@ jobs:
 
             if [[ "$CORE_CHANGED" == "true" ]]; then
               add_canary
+            fi
+
+            if [[ "$HARNESS_CHANGED" == "true" ]]; then
+              TESTS+=("harness-selftest")
             fi
           fi
 

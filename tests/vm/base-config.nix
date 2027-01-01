@@ -138,6 +138,12 @@ in {
       description = "Seconds running units must remain stable without restarting.";
     };
 
+    urlTimeout = mkOption {
+      type = types.int;
+      default = 60;
+      description = "Shared timeout in seconds for Traefik API and HTTP health probes.";
+    };
+
     diskSize = mkOption {
       type = types.nullOr types.int;
       default = null;
@@ -177,6 +183,7 @@ in {
       "hm-stacks-test/check.conf".text = ''
         WAIT_TIMEOUT=${toString cfg.waitTimeout}
         STABILITY_GRACE=${toString cfg.stabilityGrace}
+        URL_TIMEOUT=${toString cfg.urlTimeout}
         VM_ADDRESS=${config.networking.primaryIPAddress}
         TRAEFIK_ENABLED=${
           if traefikCfg.enable
@@ -188,6 +195,11 @@ in {
           then "true"
           else "false"
         }
+        COLLECT_ALL_FAILURES=${
+          if hmCfg.hmStacksTests.collectAllFailures || hmCfg.hmStacksTests.expectedFailures != []
+          then "true"
+          else "false"
+        }
       '';
 
       "hm-stacks-test/expected-units".text = concatStringsSep "\n" units;
@@ -196,6 +208,7 @@ in {
         mapAttrsToList mkProbeEntry probeContainers
       );
       "hm-stacks-test/backups".text = concatStringsSep "\n" backupEntries;
+      "hm-stacks-test/expected-failures".text = concatStringsSep "\n" hmCfg.hmStacksTests.expectedFailures;
     };
 
     warnings = optional (cfg.expectedUnits == null && containerUnits == []) ''

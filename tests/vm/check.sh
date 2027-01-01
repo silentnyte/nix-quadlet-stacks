@@ -10,6 +10,7 @@ EXPECTED_UNITS_FILE="/etc/hm-stacks-test/expected-units"
 EXPECTED_SOCKETS_FILE="/etc/hm-stacks-test/expected-sockets"
 PROBES_FILE="/etc/hm-stacks-test/probes"
 BACKUPS_FILE="/etc/hm-stacks-test/backups"
+EXPECTED_FAILURES_FILE="/etc/hm-stacks-test/expected-failures"
 CHECK_CONF_FILE="${HM_STACKS_TEST_CONF:-/etc/hm-stacks-test/check.conf}"
 
 # shellcheck source=/dev/null
@@ -17,9 +18,12 @@ CHECK_CONF_FILE="${HM_STACKS_TEST_CONF:-/etc/hm-stacks-test/check.conf}"
 
 WAIT_TIMEOUT="${WAIT_TIMEOUT:-600}"
 STABILITY_GRACE="${STABILITY_GRACE:-30}"
+URL_TIMEOUT="${URL_TIMEOUT:-60}"
 VM_ADDRESS="${VM_ADDRESS:-192.0.2.1}"
 TRAEFIK_ENABLED="${TRAEFIK_ENABLED:-false}"
 CHECK_URLS="${CHECK_URLS:-true}"
+COLLECT_ALL_FAILURES="${COLLECT_ALL_FAILURES:-false}"
+FAILURES=()
 
 log() { printf '[%s] %s\n' "$(date '+%H:%M:%S')" "$*"; }
 
@@ -59,7 +63,10 @@ dump_diagnostics() {
 
 fail() {
   log "FAIL: $*"
-  exit 1
+  FAILURES+=("$*")
+  if [ "$COLLECT_ALL_FAILURES" != "true" ]; then
+    exit 1
+  fi
 }
 
 wait_for_unit() {
@@ -88,6 +95,7 @@ wait_for_unit() {
     log "=== ${unit} did not become active (${expected_substate}) within ${timeout}s ==="
     dump_diagnostics "$unit"
     fail "unit ${unit} not active (${expected_substate})"
+    return 1
   }
   log "unit ${unit} is active (${expected_substate})"
 }
@@ -101,18 +109,25 @@ mapfile -t SOCKETS < <(grep -v '^[[:space:]]*$' "$EXPECTED_SOCKETS_FILE" || true
 mapfile -t UNITS < <(grep -v '^[[:space:]]*$' "$EXPECTED_UNITS_FILE" || true)
 mapfile -t PROBES < <(grep -v '^[[:space:]]*$' "$PROBES_FILE" || true)
 mapfile -t BACKUPS < <(grep -v '^[[:space:]]*$' "$BACKUPS_FILE" || true)
+EXPECTED_FAILURES=()
+if [ -f "$EXPECTED_FAILURES_FILE" ]; then
+  mapfile -t EXPECTED_FAILURES < <(grep -v '^[[:space:]]*$' "$EXPECTED_FAILURES_FILE" || true)
+fi
 
 START_TS="$(date +%s)"
 
 # 1. Verify expected socket units are listening
 for sock in "${SOCKETS[@]}"; do
   remaining=$(( WAIT_TIMEOUT - ($(date +%s) - START_TS) ))
-  [ "$remaining" -gt 0 ] || { dump_diagnostics "$sock"; fail "timeout waiting for socket ${sock}"; }
+  if [ "$remaining" -le 0 ]; then
+    dump_diagnostics "$sock"
+    fail "timeout waiting for socket ${sock}"
+    continue
+  fi
   wait_for_unit "$sock" "listening,running" "$remaining"
 done
 
 # 2. Verify all expected pod and container service units reach active (running)
-URL_TIMEOUT=60
 if [ "${#UNITS[@]}" -eq 0 ]; then
   log "no expected units configured, skipping unit checks"
   STABILITY_GRACE=0
@@ -121,13 +136,17 @@ else
   log "checking ${#UNITS[@]} service unit(s): $(printf '%s ' "${UNITS[@]}")"
 fi
 
+ACTIVE_UNITS=()
 for unit in "${UNITS[@]}"; do
   remaining=$(( WAIT_TIMEOUT - ($(date +%s) - START_TS) ))
   if [ "$remaining" -le 0 ]; then
     dump_diagnostics "$unit"
     fail "global ${WAIT_TIMEOUT}s timeout exceeded waiting for ${unit}"
+    continue
   fi
-  wait_for_unit "$unit" "running" "$remaining"
+  if wait_for_unit "$unit" "running" "$remaining"; then
+    ACTIVE_UNITS+=("$unit")
+  fi
 done
 
 # 3. Verify no user units (including oneshot readiness/provisioning units) failed
@@ -138,17 +157,17 @@ if [ -n "$failed_units" ]; then
   fail "failed user units detected: ${failed_units}"
 fi
 
-# 4. Stability grace period: verify units stay active (running) with zero new restarts
-if [ "${#UNITS[@]}" -gt 0 ] && [ "$STABILITY_GRACE" -gt 0 ]; then
+# 4. Stability grace period: verify running units stay active (running) with zero new restarts
+if [ "${#ACTIVE_UNITS[@]}" -gt 0 ] && [ "$STABILITY_GRACE" -gt 0 ]; then
   declare -A BASELINE_RESTARTS
-  for unit in "${UNITS[@]}"; do
+  for unit in "${ACTIVE_UNITS[@]}"; do
     BASELINE_RESTARTS["$unit"]="$(systemctl --user show -p NRestarts --value "$unit")"
   done
 
   log "waiting ${STABILITY_GRACE}s stability grace period..."
   sleep "$STABILITY_GRACE"
 
-  for unit in "${UNITS[@]}"; do
+  for unit in "${ACTIVE_UNITS[@]}"; do
     state="$(systemctl --user show -p ActiveState --value "$unit")"
     substate="$(systemctl --user show -p SubState --value "$unit")"
     restarts="$(systemctl --user show -p NRestarts --value "$unit")"
@@ -207,6 +226,7 @@ if [ "$CHECK_URLS" = "true" ] && [ "$TRAEFIK_ENABLED" = "true" ]; then
     if [ "$(date +%s)" -ge "$DEADLINE" ]; then
       dump_diagnostics "traefik.service"
       fail "Traefik internal API overview check failed (overview=${overview:-empty})"
+      break
     fi
     sleep 3
   done
@@ -227,6 +247,7 @@ if [ "$CHECK_URLS" = "true" ] && [ "${#PROBES[@]}" -gt 0 ]; then
         if [ "$(date +%s)" -ge "$DEADLINE" ]; then
           dump_diagnostics "${container}.service"
           fail "${container}: Traefik service '${service_ref}' not registered (HTTP ${api_code}${api_err:+, ${api_err}})"
+          break
         fi
         sleep 3
       done
@@ -244,6 +265,7 @@ if [ "$CHECK_URLS" = "true" ] && [ "${#PROBES[@]}" -gt 0 ]; then
         if [ "$(date +%s)" -ge "$DEADLINE" ]; then
           dump_diagnostics "${container}.service"
           fail "${container}: ${target} returned unexpected HTTP ${code}${err:+, ${err}}"
+          break
         fi
         sleep 3
       done
@@ -259,6 +281,7 @@ if [ "$CHECK_URLS" = "true" ] && [ "${#PROBES[@]}" -gt 0 ]; then
         if [ "$(date +%s)" -ge "$DEADLINE" ]; then
           dump_diagnostics "${container}.service"
           fail "${container}: internal ${local_url} returned unexpected HTTP ${code}${err:+, ${err}}"
+          break
         fi
         sleep 3
       done
@@ -284,19 +307,57 @@ if [ "${#BACKUPS[@]}" -gt 0 ]; then
             ls -la "$dbfile" || true
             dump_diagnostics "${container}.service"
             fail "${container}: sqlite backup file '${dbfile}' is not readable by host user $(id -un) (check UID/GID/keep-id permissions)"
+          else
+            log "${container}: sqlite backup file '${dbfile}' is host-readable"
           fi
-          log "${container}: sqlite backup file '${dbfile}' is host-readable"
         done
       fi
     elif [ "$btype" = "postgres" ]; then
       if ! podman exec "$container" pg_dumpall -U "$target" --globals-only >/dev/null 2>&1; then
         dump_diagnostics "${container}.service"
         fail "${container}: postgres backup check failed (pg_dumpall -U ${target} --globals-only)"
+      else
+        log "${container}: postgres backup dump verified for user '${target}'"
       fi
-      log "${container}: postgres backup dump verified for user '${target}'"
     fi
   done
   shopt -u nullglob
+fi
+
+if [ "${#EXPECTED_FAILURES[@]}" -gt 0 ]; then
+  log "=== SELF-TEST: VERIFYING ${#EXPECTED_FAILURES[@]} EXPECTED FAILURE(S) ==="
+  MISSED=()
+  for expected in "${EXPECTED_FAILURES[@]}"; do
+    matched_expected=false
+    for actual in "${FAILURES[@]}"; do
+      if printf '%s' "$actual" | grep -qF "$expected"; then
+        matched_expected=true
+        break
+      fi
+    done
+    if [ "$matched_expected" = "true" ]; then
+      log "  [CAUGHT] ${expected}"
+    else
+      log "  [MISSED] ${expected}"
+      MISSED+=("$expected")
+    fi
+  done
+
+  if [ "${#MISSED[@]}" -gt 0 ]; then
+    log "FAIL: self-test missed ${#MISSED[@]} expected failure(s) — VM harness checks may be broken!"
+    exit 1
+  fi
+
+  log "SUCCESS (self-test): all ${#EXPECTED_FAILURES[@]} expected failure(s) were caught"
+  exit 0
+fi
+
+if [ "${#FAILURES[@]}" -gt 0 ]; then
+  log "=== FAILURE SUMMARY (${#FAILURES[@]} failure(s)) ==="
+  for f in "${FAILURES[@]}"; do
+    log "  - ${f}"
+  done
+  exit 1
 fi
 
 log "SUCCESS: ${#SOCKETS[@]} socket(s), ${#UNITS[@]} service(s), ${#PROBES[@]} HTTP probe(s), and ${#BACKUPS[@]} backup check(s) verified"

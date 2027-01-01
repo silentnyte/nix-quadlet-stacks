@@ -29,6 +29,21 @@ with lib; {
       default = {};
       description = "Additional HTTP status codes accepted per container name during URL probes.";
     };
+
+    collectAllFailures = mkOption {
+      type = types.bool;
+      default = false;
+      description = "Continue running all checks after failures and print a combined failure summary before exiting non-zero.";
+    };
+
+    expectedFailures = mkOption {
+      type = types.listOf types.str;
+      default = [];
+      description = ''
+        Substrings expected to appear in recorded check failures (implies `collectAllFailures = true`).
+        When non-empty, `check.sh` exits 0 if and only if every expected pattern was caught.
+      '';
+    };
   };
 
   config = {

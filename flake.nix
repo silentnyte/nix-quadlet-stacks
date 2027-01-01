@@ -112,6 +112,14 @@
               modules = [(import ./tests/vm/suites/core-canary.nix {inherit (self.lib) stackTestModules;})];
               waitTimeout = 900;
             };
+            harness-selftest = self.lib.mkIntegrationTest {
+              inherit pkgs;
+              name = "harness-selftest";
+              modules = [./tests/vm/suites/harness-selftest.nix];
+              waitTimeout = 300;
+              stabilityGrace = 10;
+              urlTimeout = 10;
+            };
           }
         )
     );
