@@ -10,6 +10,7 @@ EXPECTED_UNITS_FILE="/etc/hm-stacks-test/expected-units"
 EXPECTED_SOCKETS_FILE="/etc/hm-stacks-test/expected-sockets"
 PROBES_FILE="/etc/hm-stacks-test/probes"
 BACKUPS_FILE="/etc/hm-stacks-test/backups"
+OWNERSHIP_EXCLUDE_FILE="/etc/hm-stacks-test/ownership-exclude"
 EXPECTED_FAILURES_FILE="/etc/hm-stacks-test/expected-failures"
 CHECK_CONF_FILE="${HM_STACKS_TEST_CONF:-/etc/hm-stacks-test/check.conf}"
 
@@ -22,6 +23,11 @@ URL_TIMEOUT="${URL_TIMEOUT:-60}"
 VM_ADDRESS="${VM_ADDRESS:-192.0.2.1}"
 TRAEFIK_ENABLED="${TRAEFIK_ENABLED:-false}"
 CHECK_URLS="${CHECK_URLS:-true}"
+CHECK_OWNERSHIP="${CHECK_OWNERSHIP:-true}"
+EXPECTED_UID="${EXPECTED_UID:-1000}"
+EXPECTED_GID="${EXPECTED_GID:-100}"
+STACKS_DATA_DIR="${STACKS_DATA_DIR:-/home/ci/stacks/data}"
+STACKS_CONFIG_DIR="${STACKS_CONFIG_DIR:-/home/ci/stacks/config}"
 COLLECT_ALL_FAILURES="${COLLECT_ALL_FAILURES:-false}"
 FAILURES=()
 
@@ -322,6 +328,44 @@ if [ "${#BACKUPS[@]}" -gt 0 ]; then
     fi
   done
   shopt -u nullglob
+fi
+
+# 8. Host file ownership audit (catches silent subuid drift on non-:U volumes)
+if [ "$CHECK_OWNERSHIP" = "true" ]; then
+  OWNERSHIP_EXCLUDES=()
+  if [ -f "$OWNERSHIP_EXCLUDE_FILE" ]; then
+    mapfile -t OWNERSHIP_EXCLUDES < <(grep -v '^[[:space:]]*$' "$OWNERSHIP_EXCLUDE_FILE" || true)
+  fi
+
+  for audit_dir in "$STACKS_DATA_DIR" "$STACKS_CONFIG_DIR"; do
+    [ -d "$audit_dir" ] || continue
+
+    find_args=("$audit_dir")
+    if [ "${#OWNERSHIP_EXCLUDES[@]}" -gt 0 ]; then
+      find_args+=("(")
+      first_ex=true
+      for ex in "${OWNERSHIP_EXCLUDES[@]}"; do
+        if [ "$first_ex" = true ]; then
+          first_ex=false
+        else
+          find_args+=(-o)
+        fi
+        find_args+=(-path "$ex")
+      done
+      find_args+=(")" -prune -o)
+    fi
+    find_args+=("!" "(" -uid "$EXPECTED_UID" -a -gid "$EXPECTED_GID" ")" -printf '%M (%m) %U:%G %p\n')
+
+    violations="$(find "${find_args[@]}" 2>/dev/null || true)"
+    if [ -n "$violations" ]; then
+      v_count="$(printf '%s\n' "$violations" | wc -l)"
+      log "=== ownership violations under ${audit_dir} (expected ${EXPECTED_UID}:${EXPECTED_GID}) ==="
+      printf '%s\n' "$violations" | head -n 20
+      fail "ownership audit: found ${v_count} path(s) under ${audit_dir} not owned by ${EXPECTED_UID}:${EXPECTED_GID}"
+    else
+      log "ownership audit: all non-:U paths under ${audit_dir} are owned by ${EXPECTED_UID}:${EXPECTED_GID}"
+    fi
+  done
 fi
 
 if [ "${#EXPECTED_FAILURES[@]}" -gt 0 ]; then

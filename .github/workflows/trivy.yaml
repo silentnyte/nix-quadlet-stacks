@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - "quadlet-stacks/**/*.nix"
+      - "flake.nix"
+      - "tests/ci*.nix"
+      - "tests/fixtures.nix"
   schedule:
     # Weekly full scan on Sunday 10:23 UTC (05:23 EST / 06:23 EDT) to catch newly
     # disclosed CVEs in already-pinned container images (beyond OSV coverage).
@@ -12,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       images:
-        description: "Comma-separated images to scan (leave empty to scan all pinned stack images)"
+        description: "Comma-separated images to scan (leave empty to scan all evaluated stack images)"
         required: false
         type: string
 
@@ -22,18 +25,26 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  NIX_CONFIG: |
+    extra-experimental-features = nix-command flakes pipe-operators
+    access-tokens = github.com=${{ github.token }}
 
 jobs:
   trivy-scan:
     name: Trivy Image Scan
     runs-on: ubuntu-26.04
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
+          persist-credentials: false
 
-      - uses: aquasecurity/setup-trivy@v0.3.1
+      - uses: DeterminateSystems/determinate-nix-action@d7938fe2aac02e4b32c5bbe01c7d508b2479ecdb # v3
+      - uses: aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567 # v0.3.1
 
       - name: Run Trivy Scan
         env:
@@ -50,65 +61,78 @@ jobs:
           python3 - <<'PY'
           import json
           import os
-          import pathlib
-          import re
+          import shutil
           import subprocess
           import sys
+          import tempfile
+          import time
           import urllib.error
           import urllib.request
 
-          PATTERN = re.compile(
-              r'#\s*renovate:\s*datasource=docker\s+depName=(?P<dep>[^\s]+)(?:\s+versioning=[^\s]+)?\s*\n'
-              r'\s*(?:(?:[a-zA-Z0-9_]+\s*=\s*mkOption\s*\{[^}]*?)?default\s*=\s*|[a-zA-Z0-9_]+\s*=\s*(?:mkDefault\s+)?)'
-              r'"(?P<ver>[^"]+)";'
-          )
           MARKER = "<!-- trivy-scan-report -->"
           MAX_COMMENT = 60000
 
-          def extract_from_text(text: str) -> set[str]:
-              return {f"{m.group('dep')}:{m.group('ver')}" for m in PATTERN.finditer(text)}
+          FALLBACK_APPLY = (
+              "cfg: let "
+              "cs = builtins.removeAttrs cfg.virtualisation.quadlet.containers [\"template\"]; "
+              "names = builtins.filter (n: !(builtins.substring 0 5 n == \"test-\")) (builtins.attrNames cs); "
+              "imgs = builtins.map (n: cs.${n}.containerConfig.image or \"\") names; "
+              "common = builtins.attrValues cfg.hmStacks.common.images; "
+              "in builtins.filter (s: s != \"\") (imgs ++ common)"
+          )
 
-          def git_show(sha: str, path: str) -> str:
-              r = subprocess.run(["git", "show", f"{sha}:{path}"], capture_output=True, text=True)
-              return r.stdout if r.returncode == 0 else ""
-
-          def collect_all_images() -> list[str]:
-              root = pathlib.Path("quadlet-stacks")
-              imgs: set[str] = set()
-              for p in sorted(root.rglob("*.nix")):
-                  rel = p.relative_to(root)
-                  if rel.parts[0] in ("template", "test"):
-                      continue
-                  imgs |= extract_from_text(p.read_text())
-              return sorted(imgs)
-
-          def collect_pr_images(base_sha: str, head_sha: str) -> list[str]:
+          def eval_images(flake_dir: str) -> set[str]:
               r = subprocess.run(
-                  ["git", "diff", "--name-only", base_sha, head_sha, "--", "quadlet-stacks"],
+                  ["nix", "eval", "--json", f"path:{flake_dir}#lib.ciImages"],
+                  capture_output=True,
+                  text=True,
+              )
+              if r.returncode == 0:
+                  return set(json.loads(r.stdout))
+              # Fallback for base commits created before `lib.ciImages` was added
+              r2 = subprocess.run(
+                  [
+                      "nix",
+                      "eval",
+                      "--json",
+                      f"path:{flake_dir}#homeConfigurations.ci-oidc.config",
+                      "--apply",
+                      FALLBACK_APPLY,
+                  ],
                   check=True,
                   capture_output=True,
                   text=True,
               )
-              changed_imgs: set[str] = set()
-              for rel_str in r.stdout.splitlines():
-                  if not rel_str.endswith(".nix"):
-                      continue
-                  parts = pathlib.Path(rel_str).parts
-                  if len(parts) >= 2 and parts[1] in ("template", "test"):
-                      continue
-                  old_imgs = extract_from_text(git_show(base_sha, rel_str))
-                  new_imgs = extract_from_text(git_show(head_sha, rel_str))
-                  changed_imgs |= (new_imgs - old_imgs)
-              return sorted(changed_imgs)
+              return set(json.loads(r2.stdout))
+
+          def collect_pr_images(base_sha: str) -> list[str]:
+              head_imgs = eval_images(".")
+              tmp_dir = tempfile.mkdtemp(prefix="trivy-base-")
+              try:
+                  subprocess.run(
+                      ["git", "worktree", "add", "--detach", tmp_dir, base_sha],
+                      check=True,
+                      capture_output=True,
+                      text=True,
+                  )
+                  base_imgs = eval_images(tmp_dir)
+              finally:
+                  subprocess.run(
+                      ["git", "worktree", "remove", "--force", tmp_dir],
+                      capture_output=True,
+                      text=True,
+                  )
+                  shutil.rmtree(tmp_dir, ignore_errors=True)
+              return sorted(head_imgs - base_imgs)
 
           event = os.environ["EVENT_NAME"]
           manual = os.environ.get("MANUAL_IMAGES", "").strip()
           if manual:
               images = sorted({i.strip() for i in manual.split(",") if i.strip()})
           elif event == "pull_request":
-              images = collect_pr_images(os.environ["BASE_SHA"], os.environ["HEAD_SHA"])
+              images = collect_pr_images(os.environ["BASE_SHA"])
           else:
-              images = collect_all_images()
+              images = sorted(eval_images("."))
 
           if not images:
               print("No Docker images to scan.")
@@ -125,27 +149,38 @@ jobs:
           errored: list[str] = []
           sections: list[str] = []
 
-          for img in images:
+          def scan_image(img: str) -> subprocess.CompletedProcess[str]:
+              cmd = [
+                  "trivy",
+                  "image",
+                  "--skip-db-update",
+                  "--no-progress",
+                  "--ignore-unfixed",
+                  "--severity",
+                  "CRITICAL,HIGH",
+                  "--exit-code",
+                  "2",
+                  "--timeout",
+                  "5m",
+                  "--format",
+                  "table",
+                  img,
+              ]
+              # Retry once on transient registry/rate-limit errors (exit code != 0 and != 2)
+              for attempt in (1, 2):
+                  r = subprocess.run(cmd, capture_output=True, text=True)
+                  if r.returncode in (0, 2) or attempt == 2:
+                      return r
+                  print(f"Transient error scanning {img} (rc={r.returncode}); retrying in 15s...", file=sys.stderr)
+                  time.sleep(15)
+              return r  # unreachable
+
+          for idx, img in enumerate(images):
+              if idx > 0 and len(images) > 5:
+                  # Gentle pacing on full weekly scans to reduce Docker Hub / GHCR 429 rate limits
+                  time.sleep(1)
               print(f"\n=== Scanning {img} ===")
-              # --ignore-unfixed prevents unpatchable upstream base-image CVEs from blocking PRs.
-              r = subprocess.run(
-                  [
-                      "trivy",
-                      "image",
-                      "--skip-db-update",
-                      "--no-progress",
-                      "--ignore-unfixed",
-                      "--severity",
-                      "CRITICAL,HIGH",
-                      "--exit-code",
-                      "2",
-                      "--format",
-                      "table",
-                      img,
-                  ],
-                  capture_output=True,
-                  text=True,
-              )
+              r = scan_image(img)
               out = (r.stdout or "").strip()
               err = (r.stderr or "").strip()
               if r.returncode == 0:

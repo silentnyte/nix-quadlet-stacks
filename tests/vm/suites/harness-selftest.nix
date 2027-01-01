@@ -8,6 +8,7 @@
 #   5. fail-healthcheck     - failing `healthCmd` (`Notify=healthy` failure)
 #   6. fail-oneshot         - failing systemd user oneshot unit
 #   7. fail-http-500        - healthy HTTP server returning 500 on `/health` (strict HTTP probe)
+#   8. fail-ownership       - healthy container writes 0644 file owned by host subuid on non-`:U` volume
 {
   config,
   lib,
@@ -28,6 +29,7 @@ in {
       "unit fail-healthcheck.service not active (running)"
       "fail-oneshot.service"
       "fail-http-500: internal http://127.0.0.1:8080/health returned unexpected HTTP 500"
+      "ownership audit: found"
     ];
   };
 
@@ -142,6 +144,18 @@ in {
         healthCmd = "nc -z 127.0.0.1 8080";
         healthInterval = "10s";
         exec = ''sh -c 'while true; do printf "HTTP/1.1 500 Internal Server Error\r\nContent-Length: 5\r\nConnection: close\r\n\r\nerror" | nc -l -p 8080 >/dev/null 2>&1; done' '';
+      };
+      traefik-ext.enable = false;
+    };
+
+    # 8. Healthy container writes a world-readable 0644 file owned by host subuid on a non-:U volume
+    fail-ownership = {
+      containerConfig = {
+        image = stackCommon.images.alpine;
+        healthCmd = "test -f /data/subuid-drift.txt";
+        healthInterval = "10s";
+        volumes = ["${dataDir}/ownership:/data:rw"];
+        exec = "sh -c 'touch /data/subuid-drift.txt && chown 1000:1000 /data/subuid-drift.txt && exec sleep infinity'";
       };
       traefik-ext.enable = false;
     };

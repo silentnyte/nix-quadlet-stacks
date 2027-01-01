@@ -45,6 +45,21 @@
           ;
       };
       stackTestModules = scenarios.testModules;
+      # Authoritative list of evaluated container images across all stacks (excluding template/test fixtures).
+      # Consumed by Trivy CVE scanning and the Renovate image-coverage CI guard.
+      ciImages = let
+        ciCfg = self.homeConfigurations.ci-oidc.config;
+        stackContainers =
+          lib.filterAttrs (
+            name: _: name != "template" && !(lib.hasPrefix "test-" name)
+          )
+          ciCfg.virtualisation.quadlet.containers;
+        containerImages = lib.filter (img: img != null && img != "") (
+          lib.mapAttrsToList (_: c: c.containerConfig.image or null) stackContainers
+        );
+        commonImages = lib.attrValues ciCfg.hmStacks.common.images;
+      in
+        lib.unique (lib.sort builtins.lessThan (containerImages ++ commonImages));
     };
 
     homeConfigurations.ci = home-manager.lib.homeManagerConfiguration {

@@ -67,10 +67,18 @@ in {
       ntfyUrl = "https://ntfy.example.com";
     };
 
-    # Extra CI-only coverage for optional Forgejo actionsSecrets wiring
+    # Extra CI-only coverage for optional Forgejo actionsSecrets wiring and Paperless sidecars
     forgejo.actionsSecrets = {
       apiToken = dummyValues.dummySecretFile;
       orgs.example.EXAMPLE_SECRET = dummyValues.dummySecretFile;
+    };
+
+    paperless = {
+      enableTika = lib.mkDefault true;
+      ftp = {
+        enable = lib.mkDefault true;
+        ftpPassword = lib.mkDefault dummyValues.dummySecretFile;
+      };
     };
   };
 }

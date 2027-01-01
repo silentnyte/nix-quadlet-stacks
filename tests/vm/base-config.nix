@@ -84,6 +84,29 @@ with lib; let
     hmCfg.virtualisation.quadlet.containers
   );
 
+  # Auto-exclude host volume paths explicitly marked with `:U` / `,U` (Podman subuid chown,
+  # e.g. keep-id pod Postgres/Valkey volumes) from the 1000:100 ownership audit.
+  extractAutoChownHostPaths = volumes:
+    concatLists (
+      map (
+        vol: let
+          parts = splitString ":" vol;
+          opts =
+            if length parts >= 3
+            then splitString "," (elemAt parts 2)
+            else [];
+        in
+          optional (elem "U" opts) (elemAt parts 0)
+      )
+      volumes
+    );
+
+  ownershipExcludePaths = unique (
+    (concatLists (mapAttrsToList (_: c: extractAutoChownHostPaths (c.containerConfig.volumes or [])) hmCfg.virtualisation.quadlet.containers))
+    ++ (concatLists (mapAttrsToList (_: p: extractAutoChownHostPaths (p.podConfig.volumes or [])) hmCfg.virtualisation.quadlet.pods))
+    ++ hmCfg.hmStacksTests.ownershipExcludePaths
+  );
+
   # Auto-map all Traefik hostnames (and authUrl host) to the VM IP so host-side
   # readiness checks (`wait-for-auth.service`) and `curl` resolve without external DNS.
   traefikHosts = unique (
@@ -195,6 +218,15 @@ in {
           then "true"
           else "false"
         }
+        CHECK_OWNERSHIP=${
+          if hmCfg.hmStacksTests.checkOwnership
+          then "true"
+          else "false"
+        }
+        EXPECTED_UID=${toString commonCfg.uid}
+        EXPECTED_GID=${toString commonCfg.gid}
+        STACKS_DATA_DIR=${toString commonCfg.stacksDataDir}
+        STACKS_CONFIG_DIR=${toString commonCfg.stacksConfigDir}
         COLLECT_ALL_FAILURES=${
           if hmCfg.hmStacksTests.collectAllFailures || hmCfg.hmStacksTests.expectedFailures != []
           then "true"
@@ -208,6 +240,7 @@ in {
         mapAttrsToList mkProbeEntry probeContainers
       );
       "hm-stacks-test/backups".text = concatStringsSep "\n" backupEntries;
+      "hm-stacks-test/ownership-exclude".text = concatStringsSep "\n" ownershipExcludePaths;
       "hm-stacks-test/expected-failures".text = concatStringsSep "\n" hmCfg.hmStacksTests.expectedFailures;
     };
 

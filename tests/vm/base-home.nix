@@ -44,6 +44,18 @@ with lib; {
         When non-empty, `check.sh` exits 0 if and only if every expected pattern was caught.
       '';
     };
+
+    checkOwnership = mkOption {
+      type = types.bool;
+      default = true;
+      description = "Verify persistent host files under stacksConfigDir and stacksDataDir are owned by common.uid:common.gid (excluding `:U` volumes).";
+    };
+
+    ownershipExcludePaths = mkOption {
+      type = types.listOf types.str;
+      default = [];
+      description = "Additional host directory paths excluded from the non-operator UID:GID ownership audit (auto-includes `:U` volume mounts).";
+    };
   };
 
   config = {

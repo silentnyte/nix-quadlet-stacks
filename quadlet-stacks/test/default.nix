@@ -9,15 +9,17 @@
 with lib; let
   stack = "test";
 
-  # Define base image tags
-  imageLSIO = "lscr.io/linuxserver/baseimage-alpine:3.20";
-  imageAlpine = stackCommon.images.alpine;
+  # Versioned test base images (tracked monthly by Renovate)
+  # renovate: datasource=docker depName=lscr.io/linuxserver/baseimage-alpine
+  imageLSIOVersion = "3.20";
+
+  # renovate: datasource=docker depName=docker.io/library/ubuntu
+  imageUbuntuVersion = "24.04";
+
+  # Floating distro base images (no numeric semver tags to pin)
   imageSlim = "docker.io/library/debian:stable-slim";
-  imageUbuntu = "docker.io/library/ubuntu:24.04";
-  imageRedhat = "registry.access.redhat.com/ubi9/ubi-minimal";
-  imageDistroless = "gcr.io/distroless/static-debian12";
-  imageDb = stackCommon.images.postgres;
-  imageRedis = stackCommon.images.valkey;
+  imageRedhat = "registry.access.redhat.com/ubi9/ubi-minimal:latest";
+  imageDistroless = "gcr.io/distroless/static-debian12:latest";
 
   # Apply naming format
   namelsio = "${stack}-lsio";
@@ -253,7 +255,7 @@ in {
           };
 
           containerConfig = {
-            image = imageLSIO;
+            image = mkDefault "lscr.io/linuxserver/baseimage-alpine:${imageLSIOVersion}";
             volumes = [
               "${dataDir}/${namelsio}:/data:rw"
               "${cfg.settings}:/config/config.yml:ro"
@@ -282,7 +284,7 @@ in {
           };
 
           containerConfig = {
-            image = imageLSIO;
+            image = mkDefault "lscr.io/linuxserver/baseimage-alpine:${imageLSIOVersion}";
             pod = "${stack}.pod";
             user = stackCommon.uidGid;
             volumes = [
@@ -311,7 +313,7 @@ in {
           };
 
           containerConfig = {
-            image = imageAlpine;
+            image = mkDefault stackCommon.images.alpine;
             userns = "keep-id";
             user = stackCommon.uidGid;
             volumes = [
@@ -339,7 +341,7 @@ in {
           };
 
           containerConfig = {
-            image = imageAlpine;
+            image = mkDefault stackCommon.images.alpine;
             pod = "${stack}.pod";
             user = stackCommon.uidGid;
             volumes = [
@@ -365,7 +367,7 @@ in {
           };
 
           containerConfig = {
-            image = imageSlim;
+            image = mkDefault imageSlim;
             userns = "keep-id";
             user = stackCommon.uidGid;
             volumes = [
@@ -396,7 +398,7 @@ in {
           };
 
           containerConfig = {
-            image = imageSlim;
+            image = mkDefault imageSlim;
             pod = "${stack}.pod";
             user = stackCommon.uidGid;
             volumes = [
@@ -425,7 +427,7 @@ in {
           };
 
           containerConfig = {
-            image = imageUbuntu;
+            image = mkDefault "docker.io/library/ubuntu:${imageUbuntuVersion}";
             userns = "keep-id";
             user = stackCommon.uidGid;
             volumes = [
@@ -457,7 +459,7 @@ in {
           };
 
           containerConfig = {
-            image = imageUbuntu;
+            image = mkDefault "docker.io/library/ubuntu:${imageUbuntuVersion}";
             pod = "${stack}.pod";
             user = stackCommon.uidGid;
             volumes = [
@@ -487,7 +489,7 @@ in {
           };
 
           containerConfig = {
-            image = imageRedhat;
+            image = mkDefault imageRedhat;
             userns = "keep-id";
             user = stackCommon.uidGid;
             volumes = [
@@ -515,7 +517,7 @@ in {
           };
 
           containerConfig = {
-            image = imageRedhat;
+            image = mkDefault imageRedhat;
             pod = "${stack}.pod";
             user = stackCommon.uidGid;
             volumes = [
@@ -541,7 +543,7 @@ in {
           };
 
           containerConfig = {
-            image = imageDistroless;
+            image = mkDefault imageDistroless;
             userns = "keep-id";
             # Required for Busybox to work with (userns = "keep-id");
             user = stackCommon.uidGid;
@@ -575,7 +577,7 @@ in {
           };
 
           containerConfig = {
-            image = imageDistroless;
+            image = mkDefault imageDistroless;
             pod = "${stack}.pod";
             # Required for Busybox to work with (userns = "keep-id");
             user = stackCommon.uidGid;
@@ -607,7 +609,7 @@ in {
           };
 
           containerConfig = {
-            image = imageDb;
+            image = mkDefault stackCommon.images.postgres;
             pod = "${stack}.pod";
             volumes = [
               "${dataDir}/${poddb1}:/data:rw,U"
@@ -643,7 +645,7 @@ in {
           };
 
           containerConfig = {
-            image = imageDb;
+            image = mkDefault stackCommon.images.postgres;
             pod = "${stack}.pod";
             volumes = [
               "${dataDir}/${poddb2}:/data:rw,U"
@@ -677,7 +679,7 @@ in {
           };
 
           containerConfig = {
-            image = imageRedis;
+            image = mkDefault stackCommon.images.valkey;
             pod = "${stack}.pod";
             volumes = [
               "${dataDir}/${podredis}:/data:rw,U"

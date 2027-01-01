@@ -1,227 +1,230 @@
 {
-    "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-    "commitMessageExtra": "from {{currentValue}} to {{newValue}}",
-    "timezone": "America/New_York",
-    // Saturday 04:00-06:59 local; aligns with daily 09:23 UTC (04:23 EST / 05:23 EDT) GitHub Actions cron
-    "schedule": ["* 4-6 * * 6"],
-    // Cooldown against freshly published/recalled or compromised releases
-    "minimumReleaseAge": "7 days",
-    // Queries OSV.dev alongside GitHub Security Advisories (covers npm/language ecosystems, not most Docker tags)
-    "osvVulnerabilityAlerts": true,
-    // Bypass schedule, cooldown, and dashboard approval for security advisories
-    "vulnerabilityAlerts": {
-        "enabled": true,
-        "schedule": ["at any time"],
-        "minimumReleaseAge": null,
-        "addLabels": ["security"],
-        "commitMessageSuffix": "[SECURITY]",
-        "dependencyDashboardApproval": false
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "github>silentnyte/nix-systems:renovate-preset.json5",
+    "docker:enableMajor"
+  ],
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["* * * * 6"],
+    "automergeType": "pr",
+    "automerge": false,
+    "ignoreTests": false
+  },
+  // Opt-in beta manager; requires native `nix` binary on runner (ubuntu-26.04 + Determinate Nix)
+  "nix": {
+    "enabled": true
+  },
+  // Exclude template stack (contains only placeholder image strings)
+  "ignorePaths": [
+    "**/quadlet-stacks/template/**"
+  ],
+  // Throttle registries that rate-limit tag lookups (HTTP 429)
+  "hostRules": [
+    {
+      "matchHost": "lscr.io",
+      "hostType": "docker",
+      "concurrentRequestLimit": 2,
+      "maxRequestsPerSecond": 2
     },
-    "extends": [
-        "config:recommended",
-        ":prHourlyLimitNone",
-        ":prConcurrentLimitNone",
-        "docker:enableMajor"
-    ],
-    "lockFileMaintenance": {
-        "enabled": true,
-        "schedule": ["* 4-6 * * 6"],
-        "automergeType": "pr",
+    {
+      "matchHost": "ghcr.io",
+      "hostType": "docker",
+      "concurrentRequestLimit": 2,
+      "maxRequestsPerSecond": 2
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Flag major updates",
+      "matchUpdateTypes": ["major"],
+      "addLabels": ["major"],
+      "dependencyDashboardApproval": true
     },
-    // Opt-in beta manager; requires native `nix` binary on runner (ubuntu-26.04 + Determinate Nix)
-    "nix": {
-        "enabled": true
+    {
+      "description": "Flag minor, patch, and digest updates",
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "addLabels": ["minor-patch"]
     },
-    "rebaseWhen": "conflicted",
-    // Exclude template/test fixture stacks from dependency scanning
-    // "ignorePaths": [
-    //     "**/quadlet-stacks/template/**",
-    //     "**/quadlet-stacks/test/**"
-    // ],
-    // Let GitHub merge once required CI checks pass so the runner doesn't block waiting
-    "platformAutomerge": true,
-    // Throttle registries that rate-limit tag lookups (HTTP 429)
-    "hostRules": [
-        {
-            "matchHost": "lscr.io",
-            "hostType": "docker",
-            "concurrentRequestLimit": 2,
-            "maxRequestsPerSecond": 2
-        },
-        {
-            "matchHost": "ghcr.io",
-            "hostType": "docker",
-            "concurrentRequestLimit": 2,
-            "maxRequestsPerSecond": 2
-        }
-    ],
-    "packageRules": [
-        {
-            "description": "Flag major updates",
-            "matchUpdateTypes": ["major"],
-            "addLabels": ["major"],
-            "dependencyDashboardApproval": true
-        },
-        {
-            "description": "Flag minor, patch, and digest updates",
-            "matchUpdateTypes": ["minor", "patch", "digest"],
-            "addLabels": ["minor-patch"]
-        },
-        {
-            "description": "Group major updates per stack",
-            "matchFileNames": ["quadlet-stacks/*/**"],
-            "matchUpdateTypes": ["major"],
-            "groupName": "{{parentDir}} (major)",
-            "dependencyDashboardApproval": true
-        },
-        {
-            "description": "Group non-major auto-mergeable updates into a single PR",
-            "matchFileNames": ["quadlet-stacks/*/**"],
-            "matchUpdateTypes": ["minor", "patch", "digest"],
-            "groupName": "minor and patch stack updates",
-            "automergeType": "pr",
-            "automerge": true,
-        },
-        {
-            "description": "Keep critical infrastructure updates in separate per-stack PRs",
-            "matchFileNames": ["quadlet-stacks/*/**"],
-            "matchUpdateTypes": ["minor", "patch", "digest"],
-            "matchPackageNames": [
-                "/traefik/",
-                "/authelia/",
-                "/vaultwarden/",
-                "/headscale/",
-                "/crowdsec/",
-                "/immich-app/",
-                "/home-assistant/",
-                "*lldap/lldap"
-            ],
-            "groupName": "{{parentDir}}",
-            "addLabels": ["critical"],
-            "automerge": false
-        },
-        {
-            "description": "Parse postgresql-<version> tags for Pangolin",
-            "matchDatasources": ["docker"],
-            "matchPackageNames": ["ghcr.io/fosrl/pangolin"],
-            "versioning": "regex:^postgresql-(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$"
-        },
-        {
-            "description": "Track Alpine base bumps alongside major version for shared postgres and valkey tags",
-            "matchDatasources": ["docker"],
-            "matchFileNames": ["quadlet-stacks/stack-common.nix"],
-            "matchPackageNames": [
-                "docker.io/postgres",
-                "docker.io/valkey/valkey"
-            ],
-            "versioning": "regex:^(?<major>\\d+)-alpine(?<minor>\\d+)\\.(?<patch>\\d+)$"
-        },
-        {
-            "description": "Track database updates on dashboard without generating PRs",
-            "matchDatasources": ["docker"],
-            "matchPackageNames": [
-                "/postgres/",
-                "/pgvector/",
-                "/mysql/",
-                "/mariadb/",
-                "/pgvecto-rs/",
-                "/redis/",
-                "/valkey/",
-                "/meilisearch/",
-                "!/syncserver-postgres/"
-            ],
-            "groupName": null,
-            "automerge": false,
-            "dependencyDashboardApproval": true
-        },
-        {
-            "matchDatasources": ["docker"],
-            "matchPackageNames": ["*lldap/lldap"],
-            "allowedVersions": "/^.+-alpine-rootless$/",
-            "automerge": false,
-        },
-        {
-            // Ignore date-stamped/build-number tags (e.g. >1000)
-            "matchDatasources": ["docker"],
-            "matchPackageNames": ["*linuxserver/jellyfin"],
-            "allowedVersions": "<1000"
-        },
-        {
-            "matchDatasources": ["docker"],
-            "matchPackageNames": ["*dexidp/dex"],
-            "allowedVersions": "/^v?[0-9.]+-alpine$/"
-        },
-        {
-            "description": "Keep Nix-fetched npm packages separate from container updates and require manual SRI hash updates",
-            "matchDatasources": ["npm"],
-            "groupName": "{{parentDir}} (npm)",
-            "addLabels": ["needs-sri-hash"],
-            "prBodyNotes": [
-                "**Manual step required:** Update the Nix SRI `hash` in this file alongside the version bump (Renovate does not update `pkgs.fetchurl` hashes)."
-            ],
-            "automerge": false,
-        },
-        {
-            "description": "Keep Home Assistant custom components separate from container updates and require manual SRI hash updates",
-            "matchDatasources": ["github-releases"],
-            "matchFileNames": ["quadlet-stacks/homeassistant/**"],
-            "groupName": "{{parentDir}} (custom components)",
-            "addLabels": ["needs-sri-hash"],
-            "prBodyNotes": [
-                "**Manual step required:** Update the Nix SRI `hash` for each bumped custom component (`pkgs.fetchzip` hash)."
-            ],
-            "automerge": false,
-        },
-        {
-            "description": "Group and label GitHub Actions workflows",
-            "matchManagers": ["github-actions"],
-            "groupName": "GitHub Actions",
-            "groupSlug": "github-actions",
-            "addLabels": ["github-actions"],
-            "automergeType": "pr",
-            "automerge": true,
-        },
-        {
-            "description": "Show full from/to versions on Docker major updates",
-            "matchDatasources": ["docker"],
-            "matchUpdateTypes": ["major"],
-            "commitMessageExtra": "from {{currentValue}} to **MAJOR** {{newValue}}"
-        },
-        {
-            "description": "Group Nix flake input updates and require manual review",
-            "matchManagers": ["nix"],
-            "groupName": "nix flake inputs",
-            "addLabels": ["nix"]
-        }
-    ],
-    "customManagers": [
-        {
-            // Matches `# renovate: datasource=... depName=...` comments above mkOption default or attr assignments
-            // (used for npm, github-releases, and derived/coupled-tag let bindings)
-            "customType": "regex",
-            "managerFilePatterns": ["/.*\\.nix$/"],
-            "matchStrings": [
-                "#\\s*renovate:\\s*datasource=(?<datasource>[a-z-]+?)\\s+depName=(?<depName>[^\\s]+?)(?:\\s+versioning=(?<versioning>[^\\s]+?))?\\s*\\n\\s*(?:(?:[a-zA-Z0-9_]+\\s*=\\s*mkOption\\s*\\{[^}]*?)?default\\s*=\\s*|[a-zA-Z0-9_]+\\s*=\\s*(?:mkDefault\\s+)?)\"(?<currentValue>[^\"]+?)\";"
-            ]
-        },
-        {
-            // Matches uncommented `image = mkDefault "repo:tag[@sha256:...]";` (skips Nix-interpolated `${...}` and `<placeholder>` strings)
-            // Renovate's RE2 engine matches per-file without `/m`, so use `(?:^|\n)` instead of `^`
-            "customType": "regex",
-            "managerFilePatterns": ["/.*\\.nix$/"],
-            "datasourceTemplate": "docker",
-            "matchStrings": [
-                "(?:^|\\n)[ \\t]*image\\s*=\\s*mkDefault\\s+\"(?<depName>[^$\":\\s<>]+/[^$\":\\s<>]+):(?<currentValue>[^$\"@\\s<>]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?\";"
-            ]
-        },
-        {
-            // Matches uncommented `default = "repo:tag[@sha256:...]";` for shared base images in stack-common.nix
-            "customType": "regex",
-            "managerFilePatterns": ["/quadlet-stacks/stack-common\\.nix$/"],
-            "datasourceTemplate": "docker",
-            "matchStrings": [
-                "(?:^|\\n)[ \\t]*default\\s*=\\s*\"(?<depName>[^$\":\\s]+/[^$\":\\s]+):(?<currentValue>[^$\"@\\s]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?\";"
-            ]
-        }
-    ]
+    {
+      "description": "Group major updates per stack",
+      "matchFileNames": ["quadlet-stacks/*/**"],
+      "matchUpdateTypes": ["major"],
+      "groupName": "{{parentDir}} (major)",
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Group non-major auto-mergeable updates into a single PR",
+      "matchFileNames": ["quadlet-stacks/*/**"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "groupName": "minor and patch stack updates",
+      "automergeType": "pr",
+      "automerge": true,
+      "ignoreTests": false
+    },
+    {
+      "description": "Include shared Alpine base image minor/patch updates in grouped automerge PR",
+      "matchDatasources": ["docker"],
+      "matchFileNames": ["quadlet-stacks/stack-common.nix"],
+      "matchPackageNames": ["docker.io/library/alpine"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "groupName": "minor and patch stack updates",
+      "automergeType": "pr",
+      "automerge": true,
+      "ignoreTests": false
+    },
+    {
+      "description": "Update test stack base images monthly (gated by test-integration VM test)",
+      "matchFileNames": ["quadlet-stacks/test/**"],
+      "schedule": ["* * 1 * *"],
+      "groupName": "test stack fixtures",
+      "addLabels": ["test"],
+      "dependencyDashboardApproval": false,
+      "automergeType": "pr",
+      "automerge": true,
+      "ignoreTests": false
+    },
+    {
+      "description": "Keep test stack Ubuntu image on LTS releases (even-year .04)",
+      "matchDatasources": ["docker"],
+      "matchFileNames": ["quadlet-stacks/test/**"],
+      "matchPackageNames": ["docker.io/library/ubuntu"],
+      "allowedVersions": "/^\\d*[02468]\\.04$/"
+    },
+    {
+      "description": "Keep critical infrastructure updates in separate per-stack PRs",
+      "matchFileNames": ["quadlet-stacks/*/**"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "matchPackageNames": [
+        "/traefik/",
+        "/authelia/",
+        "/vaultwarden/",
+        "/headscale/",
+        "/crowdsec/",
+        "/blocky/",
+        "/socket-proxy/",
+        "/immich-app/",
+        "/home-assistant/",
+        "/lldap\\/lldap/"
+      ],
+      "groupName": "{{parentDir}}",
+      "addLabels": ["critical"],
+      "automerge": false
+    },
+    {
+      "description": "Parse postgresql-<version> tags for Pangolin",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/fosrl/pangolin"],
+      "versioning": "regex:^postgresql-(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$"
+    },
+    {
+      "description": "Track Alpine base bumps alongside major version for shared postgres and valkey tags",
+      "matchDatasources": ["docker"],
+      "matchFileNames": ["quadlet-stacks/stack-common.nix"],
+      "matchPackageNames": [
+        "docker.io/postgres",
+        "docker.io/valkey/valkey"
+      ],
+      "versioning": "regex:^(?<major>\\d+)-alpine(?<minor>\\d+)\\.(?<patch>\\d+)$"
+    },
+    {
+      "description": "Track database updates on dashboard without generating PRs",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": [
+        "/postgres/",
+        "/pgvector/",
+        "/mysql/",
+        "/mariadb/",
+        "/pgvecto-rs/",
+        "/redis/",
+        "/valkey/",
+        "/meilisearch/",
+        "!/syncserver-postgres/"
+      ],
+      "groupName": null,
+      "automerge": false,
+      "dependencyDashboardApproval": true
+    },
+    {
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["/lldap\\/lldap/"],
+      "allowedVersions": "/^.+-alpine-rootless$/",
+      "automerge": false
+    },
+    {
+      // Ignore date-stamped/build-number tags (e.g. >1000)
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["/linuxserver\\/jellyfin/"],
+      "allowedVersions": "<1000"
+    },
+    {
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["/dexidp\\/dex/"],
+      "allowedVersions": "/^v?[0-9.]+-alpine$/"
+    },
+    {
+      "description": "Keep Nix-fetched npm packages separate from container updates and require manual SRI hash updates",
+      "matchDatasources": ["npm"],
+      "groupName": "{{parentDir}} (npm)",
+      "addLabels": ["needs-sri-hash"],
+      "prBodyNotes": [
+        "**Manual step required:** Update the Nix SRI `hash` in this file alongside the version bump (Renovate does not update `pkgs.fetchurl` hashes)."
+      ],
+      "automerge": false
+    },
+    {
+      "description": "Keep Home Assistant custom components separate from container updates and require manual SRI hash updates",
+      "matchDatasources": ["github-releases"],
+      "matchFileNames": ["quadlet-stacks/homeassistant/**"],
+      "groupName": "{{parentDir}} (custom components)",
+      "addLabels": ["needs-sri-hash"],
+      "prBodyNotes": [
+        "**Manual step required:** Update the Nix SRI `hash` for each bumped custom component (`pkgs.fetchzip` hash)."
+      ],
+      "automerge": false
+    },
+    {
+      "description": "Show full from/to versions on Docker major updates",
+      "matchDatasources": ["docker"],
+      "matchUpdateTypes": ["major"],
+      "commitMessageExtra": "from {{currentValue}} to **MAJOR** {{newValue}}"
+    },
+    {
+      "description": "Group Nix flake input updates and require manual review",
+      "matchManagers": ["nix"],
+      "groupName": "nix flake inputs",
+      "addLabels": ["nix"],
+      "automerge": false
+    }
+  ],
+  "customManagers": [
+    {
+      // Matches `# renovate: datasource=... depName=...` comments above mkOption default or attr assignments
+      // (used for npm, github-releases, and derived/coupled-tag let bindings)
+      "customType": "regex",
+      "managerFilePatterns": ["/.*\\.nix$/"],
+      "matchStrings": [
+        "#\\s*renovate:\\s*datasource=(?<datasource>[a-z-]+?)\\s+depName=(?<depName>[^\\s]+?)(?:\\s+versioning=(?<versioning>[^\\s]+?))?\\s*\\n\\s*(?:(?:[a-zA-Z0-9_]+\\s*=\\s*mkOption\\s*\\{[^}]*?)?default\\s*=\\s*|[a-zA-Z0-9_]+\\s*=\\s*(?:mkDefault\\s+)?)\"(?<currentValue>[^\"]+?)\";"
+      ]
+    },
+    {
+      // Matches uncommented `image = mkDefault "repo:tag[@sha256:...]";` (skips Nix-interpolated `${...}` and `<placeholder>` strings)
+      // Renovate's RE2 engine matches per-file without `/m`, so use `(?:^|\n)` instead of `^`
+      "customType": "regex",
+      "managerFilePatterns": ["/.*\\.nix$/"],
+      "datasourceTemplate": "docker",
+      "matchStrings": [
+        "(?:^|\\n)[ \\t]*image\\s*=\\s*mkDefault\\s+\"(?<depName>[^$\":\\s<>]+/[^$\":\\s<>]+):(?<currentValue>[^$\"@\\s<>]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?\";"
+      ]
+    },
+    {
+      // Matches uncommented `default = "repo:tag[@sha256:...]";` for shared base images in stack-common.nix
+      "customType": "regex",
+      "managerFilePatterns": ["/quadlet-stacks/stack-common\\.nix$/"],
+      "datasourceTemplate": "docker",
+      "matchStrings": [
+        "(?:^|\\n)[ \\t]*default\\s*=\\s*\"(?<depName>[^$\":\\s]+/[^$\":\\s]+):(?<currentValue>[^$\"@\\s]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?\";"
+      ]
+    }
+  ]
 }
