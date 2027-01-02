@@ -27,7 +27,7 @@
       port = lib.mkDefault (lib.toInt (mqttCfg.meta.port or "1883"));
       prefix = lib.mkDefault "zwave";
       auth = lib.mkDefault true;
-      username = lib.mkDefault "mqtt_user";
+      username = lib.mkDefault "iot_client";
     };
 
   gateway = {

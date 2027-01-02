@@ -45,14 +45,14 @@ in {
 
       user = mkOption {
         type = types.nullOr types.str;
-        default = "mqtt_user";
+        default = "iot_client";
         description = "MQTT username for broker authentication.";
       };
 
       password = mkOption {
         type = types.nullOr types.path;
         default = null;
-        example = literalExpression ''config.sops.secrets."${stack}/mqtt_user_password".path'';
+        example = literalExpression ''config.sops.secrets."mosquitto/iot_client_password".path'';
         description = "Path to the sops-managed secret file containing the MQTT password.";
       };
     };

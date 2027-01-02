@@ -11,6 +11,7 @@ Sends push notifications to mobile and web
 ```nix
 hmStacks.ntfy = {
   enable = true;
+  alertUser = "alert_publisher";
   ntfyAlertToken = config.sops.secrets."ntfy/ntfy_alert_token".path;
   ntfyAuthTokens = config.sops.secrets."ntfy/ntfy_auth_tokens".path;
   ntfyAuthUsers = config.sops.secrets."ntfy/ntfy_auth_users".path;
@@ -26,6 +27,7 @@ hmStacks.ntfy = {
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
+| `alertUser` | `str` | `"alert_publisher"` | Username granted write-only access to `alerts*` topics in `NTFY_AUTH_ACCESS`. |
 | `ntfyAlertToken` | `path` | `None` | Path to the ntfy alert token secret file (NTFY_ALERT_TOKEN). |
 | `ntfyAuthTokens` | `path` | `None` | Path to the ntfy auth tokens secret file (NTFY_AUTH_TOKENS). |
 | `ntfyAuthUsers` | `path` | `None` | Path to the ntfy auth users secret file (NTFY_AUTH_USERS). |

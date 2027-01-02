@@ -38,7 +38,12 @@ hmStacks.crowdsec = {
     };
   };
   agentPassword = config.sops.secrets."crowdsec/agent_password".path;
-  agentUsername = config.sops.secrets."crowdsec/agent_username".path;
+  agentUsername = "remote_agent";
+  dashboardReader = {
+    enable = true;
+    password = config.sops.secrets."crowdsec/password".path;
+    username = "dashboard_reader";
+  };
   firewallBouncer = {
     enable = false;
     filters = [ ];
@@ -77,8 +82,11 @@ hmStacks.crowdsec = {
 | `acquis.sources.<name>.labels.type` | `str` | `None` |  |
 | `acquis.sources.<name>.log_level` | `str` | `"info"` | Log level to use in the datasource |
 | `acquis.sources.<name>.source` | `str` | `None` | Which type of datasource to use |
-| `agentPassword` | `path` | `None` | Agent password for API access |
-| `agentUsername` | `path` | `None` | Agent username for API access |
+| `agentPassword` | `path` | `None` | Path to the sops-managed password file for the CrowdSec remote agent LAPI account. |
+| `agentUsername` | `str` | `"remote_agent"` | Username for the CrowdSec remote agent LAPI account. |
+| `dashboardReader.enable` | `bool` | `!config.hmStacks.crowdsec.remoteAgent.enable && config.hmStacks.homepage.enable` | Provision a dedicated CrowdSec LAPI machine account for dashboard widgets (e.g., Homepage) and wire it into Homepage. |
+| `dashboardReader.password` | `null or path` | `null` | Path to the sops-managed password file for the dashboard reader LAPI account. |
+| `dashboardReader.username` | `str` | `"dashboard_reader"` | CrowdSec LAPI machine username for dashboard widgets. |
 | `firewallBouncer.enable` | `bool` | `false` | Enable CrowdSec bouncer for host firewall (nftables). This auto-registers the bouncer key in CrowdSec and publishes LAPI on 127.0.0.1 for the host service. |
 | `firewallBouncer.filters` | `listOf str` | `[ "_SYSTEMD_UNIT=sshd.service" ]` | Systemd journal filters for log acquisition. |
 | `firewallBouncer.key` | `path` | `None` | Bouncer key for host firewall bouncer. |

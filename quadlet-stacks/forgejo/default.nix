@@ -129,7 +129,7 @@ in {
         default = {};
         example = literalExpression ''
           {
-            NTFY_TOKEN = config.sops.secrets."ntfy/ntfy_alert_token".path;
+            NTFY_TOKEN = config.sops.secrets."ntfy/alert_publisher_token".path;
           }
         '';
         description = "User-scoped Actions secrets for the `apiToken` owner, mapping secret names to secret file paths.";
@@ -141,8 +141,8 @@ in {
         example = literalExpression ''
           {
             my-org = {
-              NTFY_TOKEN = config.sops.secrets."ntfy/ntfy_alert_token".path;
-              RENOVATE_TOKEN = config.sops.secrets."forgejo/renovate_token".path;
+              NTFY_TOKEN = config.sops.secrets."ntfy/alert_publisher_token".path;
+              RENOVATE_TOKEN = config.sops.secrets."forgejo/dep_updater_token".path;
             };
           }
         '';

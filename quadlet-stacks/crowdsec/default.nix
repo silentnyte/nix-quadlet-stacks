@@ -50,6 +50,15 @@ with lib; let
       cidr = cfg.whitelistCIDRs;
     };
   };
+
+  provisionMachines = optionalAttrs (cfg.dashboardReader.enable && !cfg.remoteAgent.enable) {
+    ${cfg.dashboardReader.username} = "/run/secrets/dashboard_reader_password";
+  };
+
+  provisionMachinesScript = pkgs.callPackage ./provision-machines.nix {
+    inherit stack;
+    machines = provisionMachines;
+  };
 in {
   imports = [
     ./remote-agent.nix
@@ -90,15 +99,37 @@ in {
     };
 
     agentUsername = mkOption {
-      type = types.path;
-      example = literalExpression ''config.sops.secrets."${stack}/agent_username".path'';
-      description = "Agent username for API access";
+      type = types.str;
+      default = "remote_agent";
+      description = "Username for the CrowdSec remote agent LAPI account.";
     };
 
     agentPassword = mkOption {
       type = types.path;
-      example = literalExpression ''config.sops.secrets."${stack}/agent_password".path'';
-      description = "Agent password for API access";
+      example = literalExpression ''config.sops.secrets."${stack}/remote_agent_password".path'';
+      description = "Path to the sops-managed password file for the CrowdSec remote agent LAPI account.";
+    };
+
+    dashboardReader = {
+      enable = mkOption {
+        type = types.bool;
+        default = !cfg.remoteAgent.enable && (config.hmStacks.homepage.enable or false);
+        defaultText = literalExpression "!config.hmStacks.crowdsec.remoteAgent.enable && config.hmStacks.homepage.enable";
+        description = "Provision a dedicated CrowdSec LAPI machine account for dashboard widgets (e.g., Homepage) and wire it into Homepage.";
+      };
+
+      username = mkOption {
+        type = types.str;
+        default = "dashboard_reader";
+        description = "CrowdSec LAPI machine username for dashboard widgets.";
+      };
+
+      password = mkOption {
+        type = types.nullOr types.path;
+        default = null;
+        example = literalExpression ''config.sops.secrets."${stack}/dashboard_reader_password".path'';
+        description = "Path to the sops-managed password file for the dashboard reader LAPI account.";
+      };
     };
 
     settings = mkSettingsOption {
@@ -147,7 +178,7 @@ in {
 
       key = mkOption {
         type = types.path;
-        example = literalExpression ''config.sops.secrets."${stack}/bouncer_key_traefik".path'';
+        example = literalExpression ''config.sops.secrets."${stack}/bouncer_traefik_key".path'';
         description = "Bouncer key for Traefik plugin.";
       };
 
@@ -190,7 +221,7 @@ in {
 
       key = mkOption {
         type = types.path;
-        example = literalExpression ''config.sops.secrets."${stack}/bouncer_key_firewall".path'';
+        example = literalExpression ''config.sops.secrets."${stack}/bouncer_firewall_key".path'';
         description = "Bouncer key for host firewall bouncer.";
       };
 
@@ -283,6 +314,14 @@ in {
         assertion = !cfg.traefikBouncer.enable || config.hmStacks.traefik.enable;
         message = "The option 'hmStacks.crowdsec.traefikBouncer.enable' is set to true, but 'hmStacks.traefik.enable' is false.";
       }
+      {
+        assertion = !(cfg.dashboardReader.enable && cfg.remoteAgent.enable);
+        message = "hmStacks.crowdsec.dashboardReader cannot be enabled when hmStacks.crowdsec.remoteAgent.enable is true.";
+      }
+      {
+        assertion = !cfg.dashboardReader.enable || cfg.dashboardReader.password != null;
+        message = "hmStacks.crowdsec.dashboardReader.password must be set when hmStacks.crowdsec.dashboardReader.enable is true.";
+      }
     ];
 
     hmStacks.${stack} = {
@@ -372,16 +411,14 @@ in {
       };
     };
 
-    # Pass api key to homepage container
-    virtualisation.quadlet.containers.homepage = mkIf (config.hmStacks.homepage.enable or false) {
+    # Pass dedicated dashboard reader credentials to Homepage container (LAPI hosts only)
+    virtualisation.quadlet.containers.homepage = mkIf (cfg.dashboardReader.enable && (config.hmStacks.homepage.enable or false)) {
       stack-secrets = {
-        "agent_username" = {source = cfg.agentUsername;};
-        "agent_password" = {source = cfg.agentPassword;};
+        "crowdsec_dashboard_reader_password" = {source = cfg.dashboardReader.password;};
       };
 
       containerConfig.environments = {
-        HOMEPAGE_FILE_AGENT_USERNAME = "/run/secrets/agent_username";
-        HOMEPAGE_FILE_AGENT_PASSWORD = "/run/secrets/agent_password";
+        HOMEPAGE_FILE_CROWDSEC_PASSWORD = "/run/secrets/crowdsec_dashboard_reader_password";
       };
     };
 
@@ -420,20 +457,25 @@ in {
         ];
       };
 
+      serviceConfig = mkIf (provisionMachines != {}) {
+        ExecStartPost = [
+          "-${getExe provisionMachinesScript}"
+        ];
+      };
+
       stack-secrets =
         {
-          "agent_username" = {
-            source = cfg.agentUsername;
-            type = "env";
-            target = "AGENT_USERNAME";
-          };
-          "agent_password" = {
+          "remote_agent_password" = {
             source = cfg.agentPassword;
             type = "env";
             target = "AGENT_PASSWORD";
           };
         }
+        // optionalAttrs (cfg.dashboardReader.enable && !cfg.remoteAgent.enable) {
+          "dashboard_reader_password" = {source = cfg.dashboardReader.password;};
+        }
         // optionalAttrs (cfg.traefikBouncer.enable && !cfg.remoteAgent.enable) {
+          # In-container name must keep the `bouncer_key_` prefix expected by upstream docker_start.sh
           "bouncer_key_traefik" = {source = cfg.traefikBouncer.key;};
         }
         // optionalAttrs (cfg.firewallBouncer.enable && !cfg.remoteAgent.enable) {
@@ -476,6 +518,7 @@ in {
 
         environments =
           {
+            AGENT_USERNAME = cfg.agentUsername;
             COLLECTIONS = builtins.concatStringsSep " " cfg.acquis.collections;
             LOCAL_API_URL = mkDefault "http://0.0.0.0:8080/"; # Will be correctly overridden by remote-agent module if enabled
             # Suppress Gin debug/startup output on LAPI stdout
@@ -503,13 +546,13 @@ in {
           else "";
         # FIXME(crowdsec): homepage api shows `cscli alerts list -a` it should not use `-a`
         widget = mkDefault (
-          if cfg.remoteAgent.enable
+          if !cfg.dashboardReader.enable
           then null
           else {
             type = "crowdsec";
             url = appCfg.meta.internalUrl;
-            username = "{{HOMEPAGE_FILE_AGENT_USERNAME}}";
-            password = "{{HOMEPAGE_FILE_AGENT_PASSWORD}}";
+            username = cfg.dashboardReader.username;
+            password = "{{HOMEPAGE_FILE_CROWDSEC_PASSWORD}}";
           }
         );
       };

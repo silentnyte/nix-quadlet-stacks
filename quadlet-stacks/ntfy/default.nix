@@ -24,9 +24,15 @@ with lib; let
 in {
   options.hmStacks.${stack} = {
     enable = mkEnableOption stackMeta.displayName;
+    alertUser = mkOption {
+      type = types.str;
+      default = "alert_publisher";
+      description = "Username granted write-only access to `alerts*` topics in `NTFY_AUTH_ACCESS`.";
+    };
+
     ntfyAlertToken = mkOption {
       type = types.path;
-      example = literalExpression ''config.sops.secrets."${stack}/ntfy_alert_token".path'';
+      example = literalExpression ''config.sops.secrets."${stack}/alert_publisher_token".path'';
       description = "Path to the ntfy alert token secret file (NTFY_ALERT_TOKEN).";
     };
 
@@ -136,7 +142,7 @@ in {
           # NTFY_UPSTREAM_BASE_URL = "https://ntfy.sh";
           # NTFY_AUTH_USERS is set via stack-secrets (NTFY_AUTH_USERS)
           # Required for UnifiedPush "*:up*:write-only"
-          NTFY_AUTH_ACCESS = "*:up*:write-only,alert-user:alerts*:write-only";
+          NTFY_AUTH_ACCESS = "*:up*:write-only,${cfg.alertUser}:alerts*:write-only";
           # NTFY_AUTH_TOKENS is set via stack-secrets (NTFY_AUTH_TOKENS)
           # NTFY_MESSAGE_SIZE_LIMIT = "65536"; # Increase from 4KB to 64KB for log alerts
           NTFY_ENABLE_METRICS = boolToString appCfg.alloy-ext.metricsEnabled;

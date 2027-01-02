@@ -7,7 +7,6 @@
   dummySecretFile,
   dummyClientSecretHashFile,
   dummyRsaKeyFile,
-  dummyUserFile,
   dummySecrets,
   ...
 }: {
@@ -32,8 +31,8 @@
     ];
 
     crowdsec = {
-      agentUsername = dummyUserFile;
       agentPassword = dummySecretFile;
+      dashboardReader.password = dummySecretFile;
       traefikBouncer.key = dummySecretFile;
     };
 
@@ -88,9 +87,9 @@
     ntfy = {
       ntfyAlertToken = dummySecretFile;
       # Must match `user:token[:label]` where token is `tk_` + 29 lowercase alphanumeric chars (32 total).
-      ntfyAuthTokens = "${pkgs.writeText "dummy-ntfy-tokens" "alert-user:tk_0123456789abcdefghijklmnopqrs:ci"}";
-      # Must include regular user `alert-user` to match `NTFY_AUTH_ACCESS` in `ntfy/default.nix`.
-      ntfyAuthUsers = "${pkgs.writeText "dummy-ntfy-users" "alert-user:$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy:user"}";
+      ntfyAuthTokens = "${pkgs.writeText "dummy-ntfy-tokens" "alert_publisher:tk_0123456789abcdefghijklmnopqrs:ci"}";
+      # Must include regular user `alert_publisher` to match `NTFY_AUTH_ACCESS` in `ntfy/default.nix`.
+      ntfyAuthUsers = "${pkgs.writeText "dummy-ntfy-users" "alert_publisher:$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy:user"}";
     };
 
     openobserve = {
