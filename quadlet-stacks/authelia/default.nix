@@ -95,6 +95,13 @@ in {
       collections = ["LePresidente/authelia"];
     };
 
+    hmStacks.traefik = mkIf (config.hmStacks.traefik.enable or false) {
+      dynamicConfig = mkDefault {
+        # Keep idle backend connections shorter than Authelia's 6s default server.timeouts.read to avoid stale keep-alive reuse
+        http.serversTransports.authelia.forwardingTimeouts.idleConnTimeout = "4s";
+      };
+    };
+
     virtualisation.quadlet = {
       pods.${stack} = {
         unitConfig = {
@@ -190,6 +197,10 @@ in {
               AUTHELIA_AUTHENTICATION_BACKEND_LDAP_PASSWORD_FILE = mkIf config.hmStacks.lldap.enable "/run/secrets/ldap_password";
               AUTHELIA_NOTIFIER_SMTP_PASSWORD_FILE = mkIf (stackCommon.smtp.password != null) "/run/secrets/smtp_password";
             };
+          };
+
+          traefik-ext = {
+            serversTransport = mkDefault "authelia";
           };
         };
 

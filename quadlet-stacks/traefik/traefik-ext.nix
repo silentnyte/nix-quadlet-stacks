@@ -133,6 +133,15 @@ with lib; let
         '';
       };
 
+      serversTransport = mkOption {
+        type = types.nullOr types.str;
+        default = null;
+        description = ''
+          Named Traefik `serversTransport` (defined under `http.serversTransports`) to apply
+          to this service's load balancer. Leave null to use Traefik's global default transport.
+        '';
+      };
+
       entryPoints = mkOption {
         type = types.listOf types.str;
         default = [
@@ -225,11 +234,15 @@ with lib; let
               }
               // optionalAttrs (cfg.port != "") {
                 services."${cfg.serviceName}" = {
-                  loadBalancer = {
-                    servers = [
-                      {url = "http://${cfg.internalHost}:${cfg.port}";}
-                    ];
-                  };
+                  loadBalancer =
+                    {
+                      servers = [
+                        {url = "http://${cfg.internalHost}:${cfg.port}";}
+                      ];
+                    }
+                    // optionalAttrs (cfg.serversTransport != null) {
+                      inherit (cfg) serversTransport;
+                    };
                 };
               };
           }
@@ -262,6 +275,12 @@ with lib; let
           // optionalAttrs (cfg.port != "") {
             # Service configuration (loadbalancer port)
             "traefik.http.services.${cfg.serviceName}.loadbalancer.server.port" = cfg.port;
+          }
+          // optionalAttrs (cfg.port != "" && cfg.serversTransport != null) {
+            "traefik.http.services.${cfg.serviceName}.loadbalancer.serverstransport" =
+              if strings.hasInfix "@" cfg.serversTransport
+              then cfg.serversTransport
+              else "${cfg.serversTransport}@file";
           }
           // optionalAttrs (cfg.certResolver != null) {
             "traefik.http.routers.${cfg.serviceName}.tls.certresolver" = cfg.certResolver;
@@ -303,6 +322,37 @@ in {
       if flat == []
       then null
       else builtins.head flat;
+    validServersTransports =
+      (
+        if
+          (traefikCfg.enable or false)
+          && traefikCfg ? dynamicConfig
+          && traefikCfg.dynamicConfig ? http
+          && traefikCfg.dynamicConfig.http ? serversTransports
+        then attrNames traefikCfg.dynamicConfig.http.serversTransports
+        else []
+      )
+      ++ (
+        if
+          (traefikCfg.enable or false)
+          && traefikCfg ? extraDynamicConfig
+          && traefikCfg.extraDynamicConfig ? http
+          && traefikCfg.extraDynamicConfig.http ? serversTransports
+        then attrNames traefikCfg.extraDynamicConfig.http.serversTransports
+        else []
+      );
+
+    invalidServersTransport = let
+      transports =
+        config.virtualisation.quadlet.containers
+        |> attrValues
+        |> filter (c: (c.traefik-ext.enable or false) && c.traefik-ext.serversTransport != null)
+        |> map (c: c.traefik-ext.serversTransport)
+        |> filter (t: !(strings.hasInfix "@" t) && !(builtins.elem t validServersTransports));
+    in
+      if transports == []
+      then null
+      else builtins.head transports;
   in
     mkIf traefikEnable {
       assertions = [
@@ -314,6 +364,16 @@ in {
             Valid middleware: ${builtins.concatStringsSep ", " validMiddlewares}
 
             Check your traefik-ext.extraMiddleware configuration.
+          '';
+        }
+        {
+          assertion = invalidServersTransport == null;
+          message = ''
+            Traefik serversTransport "${invalidServersTransport}" is not registered in the dynamic configuration.
+
+            Valid serversTransports: ${builtins.concatStringsSep ", " validServersTransports}
+
+            Check your traefik-ext.serversTransport configuration.
           '';
         }
       ];
